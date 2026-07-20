@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Math | DSA Interview Notes</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header{ padding:32px 24px 20px; border-bottom:1px solid var(--card-border); background:linear-gradient(180deg,#ffffff,#f6f7fb); }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{ max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card); border:1px solid var(--card-border); border-radius:10px; }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{ background:var(--card); border:1px solid var(--card-border); border-radius:12px; padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px; box-shadow:0 1px 2px rgba(20,20,40,.04); }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🔢 Math — DSA Interview Notes</h1>
+  <p class="sub">Brand-new pattern page · classic math / number-theory interview problems in Java · Brute Force → Optimal · TC/SC</p>
+  <details class="tamil">
+    <summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
+    <div class="inner">Math pattern-ல, number-ஐ string ஆக்காம direct-ஆ digit extraction (mod/divide loop), factor counting (trailing zeros), binary search on answer space (sqrt), repeated squaring (fast power), and slope-based collinearity (gcd reduced fractions) — இதெல்லாம் தான் core tricks. String conversion avoid பண்ணி, pure arithmetic operations வெச்சு efficient-ஆ solve பண்றது தான் இந்த pattern-ஓட main skill.</div>
+  </details>
+</header>
+
+<section class="recognize">
+  <h2>🔍 Pattern Radar — How Do You Know It's a Math Problem?</h2>
+  <p>Math problems don't scream "use an array" or "use a hashmap" the way other patterns do — the giveaway is usually a <b>constraint that bans the easy way out</b> ("don't convert to string," "don't use the built-in function") forcing you to fall back on plain arithmetic: mod/divide loops, factor counting, and exploiting monotonic structure. Once you spot the banned shortcut, the real technique is usually hiding right behind it.</p>
+  <ul class="signals">
+    <li><span class="tag">Without converting to string</span> The moment a problem says "solve this <b>without converting to string</b>" for a number problem (palindrome check, digit reversal, digit sum), that's your cue to extract digits with <code>% 10</code> and <code>/ 10</code> in a loop instead (Palindrome Number).</li>
+    <li><span class="tag">Carry / overflow at the array boundary</span> "Add one to this digit array" is really testing whether you handle the carry chain correctly AND the edge case where every digit is 9 and the array itself needs to grow by one (Plus One).</li>
+    <li><span class="tag">Trailing zeroes of N!</span> Anytime you see "trailing zeroes of a factorial," don't even think about computing the factorial — it overflows instantly. Count factors of <b>5</b>, not 2, since 5 is always the bottleneck in a 2×5=10 pair: <code>n/5 + n/25 + n/125 + ...</code> (Factorial Trailing Zeroes).</li>
+    <li><span class="tag">Built-in function is banned</span> "Compute sqrt without using the built-in function" is a straight-up invitation to <b>binary search the answer space</b> (or use Newton's method as the fast-converging alternative) — same mental model as "binary search on the answer" from the Binary Search pattern (Sqrt(x)).</li>
+    <li><span class="tag">Compute x^n efficiently</span> "Compute x^n efficiently" or any power function with a huge exponent bound is asking for <b>fast exponentiation by repeated squaring</b> — halve the exponent every step instead of multiplying n times, and don't forget negative exponents (Pow(x, n)).</li>
+    <li><span class="tag">Given points, find max collinear</span> "Given a set of points, find the maximum number that lie on the same line" is a slope-grouping problem: for each point, bucket every other point by its <b>reduced-fraction slope</b> in a hashmap — watch out for vertical lines (dx = 0) and duplicate points (dx = dy = 0) (Max Points on a Line).</li>
+  </ul>
+  <p>Mental model to keep: if the problem explicitly forbids the "obvious" library shortcut (string conversion, <code>Math.sqrt</code>, naive multiplication loop, computing a factorial directly), it's telling you exactly which arithmetic trick it wants you to reach for instead.</p>
+</section>
+
+<nav class="toc">
+  <h2>Problems in this pattern</h2>
+  <ol>
+    <li><a href="#q1">Palindrome Number — LC 9</a></li>
+    <li><a href="#q2">Plus One — LC 66</a></li>
+    <li><a href="#q3">Factorial Trailing Zeroes — LC 172</a></li>
+    <li><a href="#q4">Sqrt(x) — LC 69</a></li>
+    <li><a href="#q5">Pow(x, n) — LC 50</a></li>
+    <li><a href="#q6">Max Points on a Line — LC 149</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section class="problem" id="q1">
+  <h2>Q1. Palindrome Number <span class="badge easy">Easy</span> <span class="badge company">LC 9</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Number-ஐ string-ஆ convert பண்ணாம, direct-ஆ half number-ஐ reverse பண்ணி மத்த half-ஓட compare பண்ணிடலாம். Last digit-ஐ ஒவ்வொரு loop-லயும் <code>% 10</code> வெச்சு எடுத்து <code>reversedHalf</code>-ல push பண்ணிக்கிட்டே போனா, ஒரு point-ல remaining number-உம் reversed part-உம் equal-ஆ ஆயிடும் (அல்லது cross ஆயிடும்) — அப்போ stop பண்ணி compare பண்ணு.</div>
+  </details>
+  <p class="statement">Given an integer <code>x</code>, return <code>true</code> if <code>x</code> is a palindrome, and <code>false</code> otherwise. Solve it <b>without converting the integer to a string</b>.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/palindrome-number/" target="_blank">leetcode.com/problems/palindrome-number</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>x = 12321</code></div>
+    <div class="io-card"><div class="label">Output</div><code>true</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>x = -121</code></div>
+    <div class="io-card"><div class="label">Output</div><code>false</code> (negative numbers read differently forwards/backwards)</div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Don't convert to string. First knock out edge cases: negative numbers are never palindromes, and any number ending in 0 (except 0 itself) can't be a palindrome since the reversed version would have a leading zero. Then peel off the last digit with <code>% 10</code>, build it into <code>reversedHalf</code>, and shrink <code>x</code> with <code>/ 10</code> — stop the moment <code>x &lt;= reversedHalf</code>, since you've now reversed at least half the digits.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Reverse the Whole Number and Compare</summary>
+    <div class="inner">
+      <pre><code class="language-java">static boolean isPalindromeBrute(int x) {
+    if (x < 0) return false;
+    long original = x;
+    long reversed = 0;
+    int n = x;
+    while (n != 0) {
+        reversed = reversed * 10 + n % 10;
+        n /= 10;
+    }
+    return original == reversed;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(log10 x)</b> — one pass over the digits</span>
+        <span>Space: <b>O(1)</b> (uses <code>long</code> to dodge overflow, no string built)</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Reverse Only Half the Digits</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — x = 12321</p>
+      <table class="dry-run">
+        <tr><th>step</th><th>x (before)</th><th>reversedHalf (before)</th><th>x &gt; reversedHalf?</th><th>action</th></tr>
+        <tr><td>1</td><td>12321</td><td>0</td><td>yes</td><td class="hl">reversedHalf = 1, x = 1232</td></tr>
+        <tr><td>2</td><td>1232</td><td>1</td><td>yes</td><td class="hl">reversedHalf = 12, x = 123</td></tr>
+        <tr><td>3</td><td>123</td><td>12</td><td>yes</td><td class="hl">reversedHalf = 123, x = 12</td></tr>
+        <tr><td>4</td><td>12</td><td>123</td><td>no</td><td class="hl">loop stops — compare x=12 with reversedHalf/10=12 → palindrome!</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public boolean isPalindrome(int x) {
+        // negative numbers, and any positive multiple of 10 (except 0), can't be palindromes
+        if (x < 0 || (x % 10 == 0 && x != 0)) return false;
+
+        int reversedHalf = 0;
+        while (x > reversedHalf) {
+            reversedHalf = reversedHalf * 10 + x % 10;
+            x /= 10;
+        }
+
+        // even digit count: x == reversedHalf
+        // odd digit count: middle digit sits in reversedHalf's last position, so drop it with /10
+        return x == reversedHalf || x == reversedHalf / 10;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(log10 x)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q2">
+  <h2>Q2. Plus One <span class="badge easy">Easy</span> <span class="badge company">LC 66</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Digits array-ஐ back இருந்து loop பண்ணு. Last digit 9 இல்லைனா, simple-ஆ +1 போட்டு உடனே return பண்ணிடு. 9-ஆ இருந்தா அத 0 ஆக்கி, carry அடுத்த (left side) digit-க்கு போகும். எல்லா digits-உம் 9-ஆ இருந்தா (like 999), array size ஒண்ணு extra ஆகணும் — front-ல ஒரு புது 1 வந்து சேரும்.</div>
+  </details>
+  <p class="statement">You're given a large integer represented as an array of digits, where each element is a single digit (most significant digit first, no leading zeros). Increment the integer by one and return the resulting array of digits.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/plus-one/" target="_blank">leetcode.com/problems/plus-one</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>digits = [1,2,3]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[1,2,4]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>digits = [9,9,9]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[1,0,0,0]</code> (carry overflows past the array — needs an extra digit)</div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Walk the array from right to left. If a digit is less than 9, just increment it and return immediately — no further carry needed. If it's 9, it wraps to 0 and the carry keeps moving left. If you fall off the front of the array (every digit was 9), that means the number needs one extra digit — allocate a new array one size bigger with a leading 1 and all zeros after it.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Convert to a Big Number, Add 1, Convert Back</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int[] plusOneBrute(int[] digits) {
+    StringBuilder sb = new StringBuilder();
+    for (int d : digits) sb.append(d);
+
+    java.math.BigInteger num = new java.math.BigInteger(sb.toString());
+    num = num.add(java.math.BigInteger.ONE);
+
+    String result = num.toString();
+    int[] res = new int[result.length()];
+    for (int i = 0; i < result.length(); i++) {
+        res[i] = result.charAt(i) - '0';
+    }
+    return res;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b> — building the string + BigInteger add is linear in digit count</span>
+        <span>Space: <b>O(N)</b> for the string/BigInteger and the result array</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — In-Place Carry Propagation</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — digits = [9, 9, 9]</p>
+      <table class="dry-run">
+        <tr><th>i</th><th>digits[i] before</th><th>action</th></tr>
+        <tr><td>2</td><td>9</td><td class="hl">== 9 → set digits[2] = 0, carry continues</td></tr>
+        <tr><td>1</td><td>9</td><td class="hl">== 9 → set digits[1] = 0, carry continues</td></tr>
+        <tr><td>0</td><td>9</td><td class="hl">== 9 → set digits[0] = 0, carry continues</td></tr>
+        <tr><td>—</td><td>—</td><td class="hl">loop exhausted → new array [1,0,0,0]</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public int[] plusOne(int[] digits) {
+        int n = digits.length;
+
+        for (int i = n - 1; i >= 0; i--) {
+            if (digits[i] < 9) {
+                digits[i]++;
+                return digits;      // no carry — done immediately
+            }
+            digits[i] = 0;          // 9 -> 0, carry moves to the next digit
+        }
+
+        // every digit was 9 (e.g. 999 -> 1000): need one more digit up front
+        int[] newDigits = new int[n + 1];
+        newDigits[0] = 1;
+        return newDigits;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b> worst case (all 9s), O(1) amortized in most cases</span>
+        <span>Space: <b>O(1)</b> extra (O(N) only for the rare all-9s case needing a new array)</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q3">
+  <h2>Q3. Factorial Trailing Zeroes <span class="badge medium">Medium</span> <span class="badge company">LC 172</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">n! directly calculate பண்ண வேண்டாம் — அது huge number ஆயிடும், overflow ஆயிடும். Trailing zero வரணும்னா ஒரு <b>2 × 5</b> pair வேணும். ஆனா n!-ல factors of 2, factors of 5-ஐ விட எப்பவும் அதிகமா இருக்கும், அதனால 5 தான் bottleneck. அதனால <code>n/5 + n/25 + n/125 + ...</code> — இப்படி எல்லா multiples of 5-உம் (25, 125 extra factors கொடுக்கும் digit) count பண்ணா trailing zero count கிடைச்சிடும்.</div>
+  </details>
+  <p class="statement">Given an integer <code>n</code>, return the number of trailing zeroes in <code>n!</code>. Do it without computing the factorial directly.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/factorial-trailing-zeroes/" target="_blank">leetcode.com/problems/factorial-trailing-zeroes</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>n = 5</code></div>
+    <div class="io-card"><div class="label">Output</div><code>1</code> (5! = 120)</div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>n = 30</code></div>
+    <div class="io-card"><div class="label">Output</div><code>7</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Never compute <code>n!</code> — it overflows almost instantly for any realistic <code>n</code>. A trailing zero comes from a factor of 10, and 10 = 2 × 5. Since <code>n!</code> always has far more factors of 2 than factors of 5, the count of trailing zeroes is exactly the count of times 5 divides into all the numbers from 1 to <code>n</code> — including "bonus" factors from 25 (contributes two 5s), 125 (three 5s), etc. Sum <code>n/5 + n/25 + n/125 + ...</code> until the divisor exceeds <code>n</code>.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Compute n! Then Count Trailing Zeroes</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int trailingZeroesBrute(int n) {
+    java.math.BigInteger fact = java.math.BigInteger.ONE;
+    for (int i = 2; i <= n; i++) {
+        fact = fact.multiply(java.math.BigInteger.valueOf(i));
+    }
+
+    String s = fact.toString();
+    int count = 0;
+    for (int i = s.length() - 1; i >= 0 && s.charAt(i) == '0'; i--) {
+        count++;
+    }
+    return count;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N^2)</b> roughly — big-integer multiplication grows more expensive each step, plus building/scanning the digit string</span>
+        <span>Space: <b>O(N log N)</b> — <code>n!</code> itself has that many digits, impractical for large n</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Count Factors of 5</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — n = 30</p>
+      <table class="dry-run">
+        <tr><th>divisor</th><th>n / divisor</th><th>running total</th></tr>
+        <tr><td>5</td><td>6</td><td class="hl">6</td></tr>
+        <tr><td>25</td><td>1</td><td class="hl">7</td></tr>
+        <tr><td>125</td><td>—</td><td class="hl">125 &gt; 30, stop → answer = 7</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public int trailingZeroes(int n) {
+        int count = 0;
+        for (long divisor = 5; divisor <= n; divisor *= 5) {
+            count += n / divisor;
+        }
+        return count;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(log5 N)</b> — divisor grows 5x each iteration</span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q4">
+  <h2>Q4. Sqrt(x) <span class="badge easy">Easy</span> <span class="badge company">LC 69</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner"><code>Math.sqrt()</code> use பண்ண கூடாதுன்னா, answer range-ஐயே binary search பண்ணிடலாம் — <code>1</code> to <code>x/2</code> range-ல <code>mid*mid</code>-ஐ <code>x</code>-ஓட compare பண்ணி narrow பண்ணிக்கிட்டே போ. Bonus-ஆ Newton's method-உம் இருக்கு, அது ஒரு guess-ஐ ஒவ்வொரு step-லயும் refine பண்ணி even fast-ஆ converge ஆகும்.</div>
+  </details>
+  <p class="statement">Given a non-negative integer <code>x</code>, return the square root of <code>x</code> rounded down to the nearest integer. You must not use any built-in exponent function like <code>Math.pow(x, 0.5)</code> or <code>Math.sqrt()</code>.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/sqrtx/" target="_blank">leetcode.com/problems/sqrtx</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>x = 4</code></div>
+    <div class="io-card"><div class="label">Output</div><code>2</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>x = 8</code></div>
+    <div class="io-card"><div class="label">Output</div><code>2</code> (sqrt(8) = 2.828..., rounded down)</div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Binary search the <b>answer</b>, not the input — there's no array here. The answer lies between 1 and <code>x/2</code> for any <code>x &gt;= 2</code>. For a candidate <code>mid</code>, compare <code>mid*mid</code> against <code>x</code> (use <code>long</code> to avoid overflow) — this is monotonic, exactly like the "binary search on the answer" template. Bonus: Newton's method (<code>r = (r + x/r) / 2</code>) converges even faster if you're allowed to use floating point.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Linear Scan Upward</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int mySqrtBrute(int x) {
+    if (x < 2) return x;
+    long i = 1;
+    while (i * i <= x) {
+        i++;
+    }
+    return (int) (i - 1);
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(sqrt(x))</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Binary Search on the Answer Space</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — x = 8</p>
+      <table class="dry-run">
+        <tr><th>left</th><th>right</th><th>mid</th><th>mid*mid</th><th>action</th></tr>
+        <tr><td>1</td><td>4</td><td>2</td><td>4</td><td class="hl">4 &lt; 8 → left = 3</td></tr>
+        <tr><td>3</td><td>4</td><td>3</td><td>9</td><td class="hl">9 &gt; 8 → right = 2</td></tr>
+        <tr><td>3</td><td>2</td><td>—</td><td>—</td><td class="hl">left &gt; right → return right = 2</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public int mySqrt(int x) {
+        if (x < 2) return x;
+
+        long left = 1, right = x / 2;
+        while (left <= right) {
+            long mid = left + (right - left) / 2;
+            long sq = mid * mid;
+
+            if (sq == x) return (int) mid;
+            else if (sq < x) left = mid + 1;
+            else right = mid - 1;
+        }
+        return (int) right;   // right converges to floor(sqrt(x))
+    }
+
+    // Bonus: Newton's method — converges in far fewer iterations
+    public int mySqrtNewton(int x) {
+        if (x == 0) return 0;
+        double r = x;
+        while (r * r > x) {
+            r = (r + x / r) / 2;
+        }
+        return (int) r;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(log x)</b> binary search (Newton's method is O(log log x) in practice)</span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q5">
+  <h2>Q5. Pow(x, n) <span class="badge medium">Medium</span> <span class="badge company">LC 50</span> ⭐ VVI</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner"><code>x^n</code>-ஐ n தடவை multiply பண்ணி calculate பண்ணாம, repeated squaring use பண்ணு — n even-ஆ இருந்தா <code>x^n = (x^(n/2))^2</code>, odd-ஆ இருந்தா ஒரு extra <code>x</code> multiply பண்ணு. இது ஒவ்வொரு step-லயும் <code>n</code>-ஐ half ஆக்கிடும், அதனால O(log n)-ல முடிஞ்சிடும். Negative <code>n</code> வந்தா, <code>x</code>-ஐ <code>1/x</code> ஆக்கி <code>n</code>-ஐ positive ஆக்கிடு (careful: <code>Integer.MIN_VALUE</code>-ஐ negate பண்ணா overflow ஆகும், அதனால <code>long</code> use பண்ணு).</div>
+  </details>
+  <p class="statement">Implement <code>pow(x, n)</code>, which calculates <code>x</code> raised to the power <code>n</code> (i.e., x^n), for a double <code>x</code> and an integer <code>n</code>. <code>n</code> can be negative.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/powx-n/" target="_blank">leetcode.com/problems/powx-n</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>x = 2.00000, n = 10</code></div>
+    <div class="io-card"><div class="label">Output</div><code>1024.00000</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>x = 2.00000, n = -2</code></div>
+    <div class="io-card"><div class="label">Output</div><code>0.25000</code> (1 / 2^2)</div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Multiplying <code>x</code> by itself <code>n</code> times is O(n) — too slow for large exponents. Instead notice: <code>x^n = (x^(n/2))^2</code> when <code>n</code> is even, and <code>x^n = x * x^(n-1)</code> when <code>n</code> is odd. Each step halves the exponent, so you land on the answer in O(log n) multiplications. Two traps: negative <code>n</code> (invert <code>x</code> to <code>1/x</code> and flip <code>n</code> to positive), and <code>n = Integer.MIN_VALUE</code> (negating it overflows a 32-bit int — widen to <code>long</code> first).</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Multiply x, n Times</summary>
+    <div class="inner">
+      <pre><code class="language-java">static double myPowBrute(double x, int n) {
+    long N = n;
+    boolean negative = N < 0;
+    N = Math.abs(N);
+
+    double result = 1.0;
+    for (long i = 0; i < N; i++) {
+        result *= x;
+    }
+    return negative ? 1.0 / result : result;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b> — one multiplication per unit of exponent</span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Fast Exponentiation by Repeated Squaring</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — x = 2, n = 10 (binary of 10 is 1010)</p>
+      <table class="dry-run">
+        <tr><th>step</th><th>N before</th><th>N &amp; 1 (odd?)</th><th>result</th><th>currentProduct after squaring</th></tr>
+        <tr><td>1</td><td>10</td><td>0</td><td>1 (unchanged)</td><td class="hl">4 (2*2), N = 5</td></tr>
+        <tr><td>2</td><td>5</td><td>1</td><td>1*4 = 4</td><td class="hl">16 (4*4), N = 2</td></tr>
+        <tr><td>3</td><td>2</td><td>0</td><td>4 (unchanged)</td><td class="hl">256 (16*16), N = 1</td></tr>
+        <tr><td>4</td><td>1</td><td>1</td><td>4*256 = 1024</td><td class="hl">N = 0 → loop ends, return 1024</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public double myPow(double x, int n) {
+        long N = n;              // widen to long — Integer.MIN_VALUE would overflow negation
+        if (N < 0) {
+            x = 1 / x;
+            N = -N;
+        }
+
+        double result = 1.0;
+        double currentProduct = x;
+        while (N > 0) {
+            if ((N & 1) == 1) {
+                result *= currentProduct;   // this bit is set — fold it into the answer
+            }
+            currentProduct *= currentProduct;   // square the base for the next bit
+            N >>= 1;                             // move to the next bit of the exponent
+        }
+        return result;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(log N)</b> — exponent is halved every iteration</span>
+        <span>Space: <b>O(1)</b> iterative (O(log N) call stack if written recursively)</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q6">
+  <h2>Q6. Max Points on a Line <span class="badge hard">Hard</span> <span class="badge company">LC 149</span> ⭐ VVI</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Ovvoru point-ஐயும் fix பண்ணி (anchor), மத்த எல்லா points-உம் அந்த point-ஓட என்ன slope-ல இருக்குன்னு group பண்ணு. Floating point slope use பண்ணா precision issues வரும் (almost same slope-ஆ இருந்தாலும் exact-ஆ equal-ஆ தெரியாம போயிடும்), அதனால <code>dx/dy</code>-ஐ <code>gcd</code> வெச்சு reduce பண்ணி, அந்த reduced fraction-ஐ hashmap key ஆ store பண்ணு. Vertical line (<code>dx = 0</code>) மற்றும் duplicate points (<code>dx = dy = 0</code>) இதுக்கு special-ஆ handle பண்ணணும்.</div>
+  </details>
+  <p class="statement">Given an array of <code>points</code> where <code>points[i] = [xi, yi]</code> represents a point on the X-Y plane, return the maximum number of points that lie on the same straight line.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/max-points-on-a-line/" target="_blank">leetcode.com/problems/max-points-on-a-line</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>points = [[1,1],[2,2],[3,3]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>3</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>points = [[1,1],[3,2],[5,3],[4,1],[2,3],[1,4]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>4</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">For every point, treat it as the "anchor" and compute the slope to every other point as a <b>reduced fraction</b> <code>(dx/g, dy/g)</code> where <code>g = gcd(dx, dy)</code>, instead of a floating-point division — floating point slopes silently break when two nearly-identical-but-not-quite slopes should actually be equal. Normalize the sign of the reduced fraction (e.g. always make <code>dx &gt;= 0</code>) so the same line always maps to the same hashmap key. Handle <code>dx == 0</code> (vertical line) and <code>dx == 0 &amp;&amp; dy == 0</code> (duplicate point, not a slope at all) as special cases before calling gcd.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Check Every Triple for Collinearity</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int maxPointsBrute(int[][] points) {
+    int n = points.length;
+    if (n <= 2) return n;
+
+    int max = 2;
+    for (int i = 0; i < n; i++) {
+        for (int j = i + 1; j < n; j++) {
+            int count = 0;
+            for (int k = 0; k < n; k++) {
+                if (isCollinear(points[i], points[j], points[k])) count++;
+            }
+            max = Math.max(max, count);
+        }
+    }
+    return max;
+}
+
+private static boolean isCollinear(int[] a, int[] b, int[] c) {
+    // cross product of (b - a) and (c - a) == 0 means the three points are collinear
+    long cross = (long) (b[0] - a[0]) * (c[1] - a[1]) - (long) (b[1] - a[1]) * (c[0] - a[0]);
+    return cross == 0;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N^3)</b> — every pair of points checked against every other point</span>
+        <span>Space: <b>O(1)</b> extra</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Slope-Grouping with a HashMap (Reduced-Fraction Key)</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — anchor point = (1,1), points = [[1,1],[3,2],[5,3],[4,1],[2,3],[1,4]]</p>
+      <table class="dry-run">
+        <tr><th>other point j</th><th>dx</th><th>dy</th><th>gcd</th><th>reduced (dx,dy)</th><th>slope key</th></tr>
+        <tr><td>(3,2)</td><td>2</td><td>1</td><td>1</td><td>(2,1)</td><td class="hl">"2_1"</td></tr>
+        <tr><td>(5,3)</td><td>4</td><td>2</td><td>2</td><td>(2,1)</td><td class="hl">"2_1"</td></tr>
+        <tr><td>(4,1)</td><td>3</td><td>0</td><td>3</td><td>(1,0)</td><td class="hl">"1_0"</td></tr>
+        <tr><td>(2,3)</td><td>1</td><td>2</td><td>1</td><td>(1,2)</td><td class="hl">"1_2"</td></tr>
+        <tr><td>(1,4)</td><td>0</td><td>3</td><td>3</td><td>(0,1)</td><td class="hl">"0_1"</td></tr>
+      </table>
+      <p class="step-label">Slope "2_1" wins with count 2 → the line through (1,1), (3,2), (5,3) has 3 points total (anchor + 2 in that group).</p>
+      <pre><code class="language-java">class Solution {
+    public int maxPoints(int[][] points) {
+        int n = points.length;
+        if (n <= 2) return n;
+
+        int maxTotal = 1;
+
+        for (int i = 0; i < n; i++) {
+            Map&lt;String, Integer&gt; slopeCount = new HashMap&lt;&gt;();
+            int duplicates = 0;
+            int localMax = 0;
+
+            for (int j = 0; j < n; j++) {
+                if (j == i) continue;
+
+                int dx = points[j][0] - points[i][0];
+                int dy = points[j][1] - points[i][1];
+
+                if (dx == 0 && dy == 0) {
+                    duplicates++;          // same point as the anchor — not a slope
+                    continue;
+                }
+
+                int g = gcd(dx, dy);
+                dx /= g;
+                dy /= g;
+
+                // normalize sign so the same line always produces the same key
+                if (dx < 0) {
+                    dx = -dx;
+                    dy = -dy;
+                } else if (dx == 0) {
+                    dy = 1;                // canonical vertical-line direction
+                }
+
+                String key = dx + "_" + dy;
+                int c = slopeCount.getOrDefault(key, 0) + 1;
+                slopeCount.put(key, c);
+                localMax = Math.max(localMax, c);
+            }
+
+            // +1 for the anchor point itself, plus any duplicate points sitting on it
+            maxTotal = Math.max(maxTotal, localMax + duplicates + 1);
+        }
+
+        return maxTotal;
+    }
+
+    private int gcd(int a, int b) {
+        a = Math.abs(a);
+        b = Math.abs(b);
+        while (b != 0) {
+            int t = b;
+            b = a % b;
+            a = t;
+        }
+        return a == 0 ? 1 : a;   // guard against gcd(0, 0) — never hit due to duplicate check above
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N^2)</b> — for each point, one pass over every other point (gcd cost is amortized as near-constant)</span>
+        <span>Space: <b>O(N)</b> for the hashmap built per anchor point</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer>DSA Interview Notes · Math pattern · Java solutions · LeetCode Top Interview 150 gap-fill</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

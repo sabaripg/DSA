@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stacks &amp; Queues — Part 2 — DSA Interview Notes</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.6;
+  }
+  header{
+    padding:32px 24px 20px; border-bottom:1px solid var(--card-border);
+    background:linear-gradient(180deg,#ffffff,#f6f7fb);
+  }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{
+    max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card);
+    border:1px solid var(--card-border); border-radius:10px;
+  }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{
+    background:var(--card); border:1px solid var(--card-border); border-radius:12px;
+    padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px;
+    box-shadow:0 1px 2px rgba(20,20,40,.04);
+  }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+  .stack-viz{display:flex; flex-direction:column-reverse; gap:4px; width:70px; margin:10px 0;}
+  .stack-viz .cell{height:32px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:13px; color:var(--accent2);}
+  .stack-viz .cell.top{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .stack-row{display:flex; gap:28px; flex-wrap:wrap; align-items:flex-end;}
+  .stack-row .stack-group{text-align:center;}
+
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📚 Stacks &amp; Queues — Part 2 <span style="font-size:16px;color:var(--muted);font-weight:400;">(More from LeetCode 75)</span></h1>
+  <p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Continues from <code>Stacks_and_Queues.html</code></p>
+  <details class="tamil">
+    <summary>💬 Part 2-ல என்ன இருக்கு? (Tamil-ல)</summary>
+    <div class="inner">Part 1-ல stack/queue basics, Valid Parentheses, Min Stack, Next Greater Element எல்லாம் பாத்தாச்சு இல்ல? இப்போ LeetCode 75 gap-fill ஆக இன்னும் 6 problems பாக்கலாம் — string-ஐ stack வெச்சு build பண்றது (Removing Stars, Decode String), simulation-க்கு stack use பண்றது (Asteroid Collision), and queue வெச்சு sliding-window மாதிரி process பண்றது (Recent Calls, Dota2 Senate). கடைசி-ஆ ஒரு monotonic stack design problem (Online Stock Span) கூட இருக்கு. இது எல்லாம் interview-ல அடிக்கடி கேக்குற classic patterns தான், கவனமா பாருங்க!</div>
+  </details>
+</header>
+
+<div class="io-card" style="max-width:900px;margin:16px auto 0;">
+  These six problems extend the Stacks &amp; Queues pattern with the flavors that show up most on LeetCode 75 / Top Interview 150: <b>string-building with a stack</b> (Removing Stars From a String, Decode String), <b>simulation with a stack</b> (Asteroid Collision), and <b>sliding-window-style queues</b> (Number of Recent Calls, Dota2 Senate) — rounded off with a classic monotonic-stack design problem (Online Stock Span).
+</div>
+
+<nav class="toc">
+  <h2>Problems in this pattern (Part 2)</h2>
+  <ol>
+    <li><a href="#q1">Removing Stars From a String — LC 2390</a></li>
+    <li><a href="#q2">Asteroid Collision — LC 735</a></li>
+    <li><a href="#q3">Decode String — LC 394</a></li>
+    <li><a href="#q4">Number of Recent Calls — LC 933</a></li>
+    <li><a href="#q5">Dota2 Senate — LC 649</a></li>
+    <li><a href="#q6">Online Stock Span — LC 901</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section class="problem" id="q1">
+  <h2>Q1. Removing Stars From a String <span class="badge medium">Medium</span> <span class="badge company">LC 2390</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Star (*) வந்தா அதுக்கு இடதுபக்கம் இருக்குற closest character-ஐ delete பண்ணனும். இது exactly stack pop மாதிரி தான் — StringBuilder-ஐயே stack-ஆ use பண்ணிக்கலாம்.</div>
+  </details>
+  <p class="statement">You are given a string <code>s</code>, which contains stars <code>*</code>. In one operation you can: choose a star in <code>s</code>, remove the closest non-star character to its left, and remove the star itself. Return the string after <b>all</b> stars have been removed. It is guaranteed the operation is always possible.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/removing-stars-from-a-string/" target="_blank">leetcode.com/problems/removing-stars-from-a-string</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>s = "leet**cod*e"</code></div>
+    <div class="io-card"><div class="label">Output</div><code>"lecoe"</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>s = "erase*****"</code></div>
+    <div class="io-card"><div class="label">Output</div><code>""</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Every non-star character gets pushed; every star pops exactly one character. That is textbook stack behavior — a <code>StringBuilder</code> where <code>append</code> = push and <code>deleteCharAt(length()-1)</code> = pop works perfectly and avoids a separate <code>Deque</code>.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Repeated indexOf + substring Surgery</summary>
+    <div class="inner">
+      <pre><code class="language-java">static String removeStarsBrute(String s) {
+    StringBuilder sb = new StringBuilder(s);
+    int star = sb.indexOf("*");
+
+    while (star != -1) {                       // re-scan from the start every time
+        sb.delete(star - 1, star + 1);           // remove the char before the star + the star
+        star = sb.indexOf("*");                   // O(N) scan again
+    }
+    return sb.toString();
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N&sup2;)</b> (re-scanning + shifting on every star)</span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — StringBuilder as a Stack</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — s = "leet**cod*e"</p>
+      <table class="dry-run">
+        <tr><th>char</th><th>action</th><th>builder (stack)</th></tr>
+        <tr><td>l</td><td>push</td><td>l</td></tr>
+        <tr><td>e</td><td>push</td><td>le</td></tr>
+        <tr><td>e</td><td>push</td><td>lee</td></tr>
+        <tr><td>t</td><td>push</td><td>leet</td></tr>
+        <tr><td>*</td><td class="hl">pop</td><td>lee</td></tr>
+        <tr><td>*</td><td class="hl">pop</td><td>le</td></tr>
+        <tr><td>c</td><td>push</td><td>lec</td></tr>
+        <tr><td>o</td><td>push</td><td>leco</td></tr>
+        <tr><td>d</td><td>push</td><td>lecod</td></tr>
+        <tr><td>*</td><td class="hl">pop</td><td>leco</td></tr>
+        <tr><td>e</td><td>push</td><td class="hl">lecoe</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public String removeStars(String s) {
+        StringBuilder sb = new StringBuilder();     // doubles as the stack
+
+        for (char c : s.toCharArray()) {
+            if (c == '*') {
+                sb.deleteCharAt(sb.length() - 1);     // pop closest non-star char
+            } else {
+                sb.append(c);                          // push
+            }
+        }
+        return sb.toString();
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b> (single pass)</span>
+        <span>Space: <b>O(N)</b> (output builder)</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q2">
+  <h2>Q2. Asteroid Collision <span class="badge medium">Medium</span> <span class="badge company">LC 735</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Positive value right-ஆ போகுது, negative value left-ஆ போகுது. Stack-ல top (right-ஆ போற ஒண்ணு) இருக்கும்போது ஒரு left-ஆ போற asteroid வந்தா, சின்ன size-ஆ இருக்குறது வெடிக்கும் — சம size-ஆ இருந்தா ரெண்டுமே வெடிச்சிடும்.</div>
+  </details>
+  <p class="statement">We are given an array <code>asteroids</code> of integers representing asteroids in a row. For each asteroid, the absolute value represents its size, and the sign represents its direction (positive = right, negative = left). Each asteroid moves at the same speed. Find out the state of the asteroids after all collisions: two asteroids moving in the same direction never meet; when a right-moving and a left-moving asteroid meet, the smaller explodes — if equal, both explode.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/asteroid-collision/" target="_blank">leetcode.com/problems/asteroid-collision</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>asteroids = [5,10,-5]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[5,10]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>asteroids = [8,-8]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Only a right-moving asteroid (top of stack, positive) followed by a left-moving one (current, negative) can collide. Keep popping the stack while the top is smaller than the incoming asteroid's magnitude; if they're exactly equal, pop once more and discard the current one too — otherwise just push whatever survives.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Simulate with an ArrayList, Restart Scan After Each Collision</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int[] asteroidCollisionBrute(int[] asteroids) {
+    List<Integer> list = new ArrayList<>();
+    for (int a : asteroids) list.add(a);
+
+    boolean collided = true;
+    while (collided) {                              // keep sweeping until a full pass has no collision
+        collided = false;
+        for (int i = 0; i < list.size() - 1; i++) {
+            int left = list.get(i), right = list.get(i + 1);
+            if (left > 0 && right < 0) {              // only possible collision shape
+                if (Math.abs(left) == Math.abs(right)) {
+                    list.remove(i + 1); list.remove(i);
+                } else if (Math.abs(left) > Math.abs(right)) {
+                    list.remove(i + 1);
+                } else {
+                    list.remove(i);
+                }
+                collided = true;
+                break;                                  // restart the sweep
+            }
+        }
+    }
+    return list.stream().mapToInt(Integer::intValue).toArray();
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N&sup2;)</b> (re-sweeping the list after every collision)</span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Single Stack, One Pass</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — asteroids = [5, 10, -5]</p>
+      <table class="dry-run">
+        <tr><th>i</th><th>value</th><th>action</th><th>stack after step</th></tr>
+        <tr><td>0</td><td>5</td><td>push (nothing to collide with)</td><td>5</td></tr>
+        <tr><td>1</td><td>10</td><td>push (same direction as top)</td><td>5, 10</td></tr>
+        <tr><td>2</td><td>-5</td><td class="hl">top(10) &gt; 5 → -5 explodes, 10 survives</td><td>5, 10</td></tr>
+      </table>
+      <p class="step-label">Dry Run — asteroids = [10, 2, -5]</p>
+      <table class="dry-run">
+        <tr><th>i</th><th>value</th><th>action</th><th>stack after step</th></tr>
+        <tr><td>0</td><td>10</td><td>push</td><td>10</td></tr>
+        <tr><td>1</td><td>2</td><td>push</td><td>10, 2</td></tr>
+        <tr><td>2</td><td>-5</td><td class="hl">pop 2 (2&lt;5); top(10)&gt;5 → -5 explodes</td><td>10</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public int[] asteroidCollision(int[] asteroids) {
+        Deque<Integer> stack = new ArrayDeque<>();     // holds surviving right-movers on top
+
+        for (int a : asteroids) {
+            boolean alive = true;
+
+            while (alive && a < 0 && !stack.isEmpty() && stack.peek() > 0) {
+                int top = stack.peek();
+                if (top < -a) {
+                    stack.pop();                          // top explodes, a keeps moving left
+                } else if (top == -a) {
+                    stack.pop();                           // both explode
+                    alive = false;
+                } else {
+                    alive = false;                         // a explodes, top survives
+                }
+            }
+            if (alive) stack.push(a);
+        }
+
+        int[] res = new int[stack.size()];
+        for (int i = res.length - 1; i >= 0; i--) res[i] = stack.pop();
+        return res;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b> (each asteroid pushed/popped at most once)</span>
+        <span>Space: <b>O(N)</b> (stack + result)</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q3">
+  <h2>Q3. Decode String <span class="badge medium">Medium</span> <span class="badge company">⭐ Classic · LC 394</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Nested brackets வந்தா, inner bracket முதல்ல முடிச்சிடனும் — அதுக்காக count-ஐயும் string-ஐயும் ஒரு stack-ல push பண்ணி வெச்சு, <code>]</code> வந்தப்போ pop பண்ணி repeat பண்ணி outer string-ஓட merge பண்ணனும்.</div>
+  </details>
+  <p class="statement">Given an encoded string, return its decoded string. The encoding rule is: <code>k[encoded_string]</code>, where the <code>encoded_string</code> inside the square brackets is repeated exactly <code>k</code> times. Note that <code>k</code> is guaranteed to be a positive integer, and the input may contain nested encodings.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/decode-string/" target="_blank">leetcode.com/problems/decode-string</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>s = "3[a]2[bc]"</code></div>
+    <div class="io-card"><div class="label">Output</div><code>"aaabcbc"</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>s = "3[a2[c]]"</code></div>
+    <div class="io-card"><div class="label">Output</div><code>"accaccacc"</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Every time you hit <code>[</code>, you're about to start a nested scope — stash the current number and the string built so far, then reset both. Every time you hit <code>]</code>, the innermost scope is done: pop the saved count and string, repeat the current buffer that many times, and glue it onto the popped string.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Recursive Descent Parsing</summary>
+    <div class="inner">
+      <pre><code class="language-java">class SolutionRecursive {
+    private int i = 0;
+
+    public String decodeString(String s) {
+        return decode(s);
+    }
+
+    private String decode(String s) {
+        StringBuilder sb = new StringBuilder();
+        while (i < s.length() && s.charAt(i) != ']') {
+            if (Character.isDigit(s.charAt(i))) {
+                int k = 0;
+                while (Character.isDigit(s.charAt(i))) k = k * 10 + (s.charAt(i++) - '0');
+                i++;                                       // skip '['
+                String inner = decode(s);                    // recurse into nested scope
+                i++;                                          // skip ']'
+                for (int j = 0; j < k; j++) sb.append(inner);
+            } else {
+                sb.append(s.charAt(i++));
+            }
+        }
+        return sb.toString();
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(maxK &times; N)</b> (same asymptotic cost as the stack, extra call-stack frames)</span>
+        <span>Space: <b>O(N)</b> (recursion depth = nesting depth)</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Two Stacks (Count Stack + String Stack)</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — s = "3[a]2[bc]"</p>
+      <table class="dry-run">
+        <tr><th>char</th><th>action</th><th>countStack</th><th>strStack</th><th>cur</th></tr>
+        <tr><td>3</td><td>k = 3</td><td>—</td><td>—</td><td></td></tr>
+        <tr><td>[</td><td>push k, push cur; reset</td><td>3</td><td>""</td><td></td></tr>
+        <tr><td>a</td><td>append</td><td>3</td><td>""</td><td>a</td></tr>
+        <tr><td>]</td><td class="hl">pop "3" and ""; repeat "a"x3</td><td>—</td><td>—</td><td>aaa</td></tr>
+        <tr><td>2</td><td>k = 2</td><td>—</td><td>—</td><td>aaa</td></tr>
+        <tr><td>[</td><td>push k, push cur; reset</td><td>2</td><td>"aaa"</td><td></td></tr>
+        <tr><td>b</td><td>append</td><td>2</td><td>"aaa"</td><td>b</td></tr>
+        <tr><td>c</td><td>append</td><td>2</td><td>"aaa"</td><td>bc</td></tr>
+        <tr><td>]</td><td class="hl">pop "2" and "aaa"; repeat "bc"x2</td><td>—</td><td>—</td><td class="hl">aaabcbc</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public String decodeString(String s) {
+        Deque<Integer> countStack = new ArrayDeque<>();
+        Deque<StringBuilder> strStack = new ArrayDeque<>();
+        StringBuilder cur = new StringBuilder();
+        int k = 0;
+
+        for (char c : s.toCharArray()) {
+            if (Character.isDigit(c)) {
+                k = k * 10 + (c - '0');                    // supports multi-digit k
+            } else if (c == '[') {
+                countStack.push(k);
+                strStack.push(cur);
+                cur = new StringBuilder();
+                k = 0;
+            } else if (c == ']') {
+                StringBuilder prev = strStack.pop();
+                int repeat = countStack.pop();
+                for (int i = 0; i < repeat; i++) prev.append(cur);
+                cur = prev;                                  // merge inner result into outer
+            } else {
+                cur.append(c);
+            }
+        }
+        return cur.toString();
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(maxK &times; N)</b> where N = length of decoded string</span>
+        <span>Space: <b>O(N)</b> (stacks + output)</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q4">
+  <h2>Q4. Number of Recent Calls <span class="badge easy">Easy</span> <span class="badge company">LC 933</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Ovvoru ping-உம் queue-ல rear-ல சேரும். Front-ல இருக்குற old pings, current time-க்கு 3000 ms-க்கு முன்னாடி இருந்தா, அத front-ல இருந்தே remove பண்ணிடுவோம் — window slide பண்றது மாதிரி.</div>
+  </details>
+  <p class="statement">Implement the <code>RecentCounter</code> class: <code>RecentCounter()</code> initializes the counter with zero recent requests. <code>int ping(int t)</code> adds a new request at time <code>t</code> (milliseconds), and returns the number of requests that have happened in the inclusive range <code>[t - 3000, t]</code>. It is guaranteed every call to <code>ping</code> uses a strictly larger <code>t</code> than the previous call.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/number-of-recent-calls/" target="_blank">leetcode.com/problems/number-of-recent-calls</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Calls</div><code>ping(1); ping(100); ping(3001); ping(3002);</code></div>
+    <div class="io-card"><div class="label">Returns</div><code>1, 2, 3, 3</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Calls arrive in strictly increasing time order, so the ping times are already sorted — that's a sliding window. Keep them in a <code>Deque</code>/<code>Queue</code>, add each new ping to the rear, and pop stale ones off the front while <code>front &lt; t - 3000</code>. Whatever's left in the queue is the answer.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Store All Pings, Scan the Whole List Every Call</summary>
+    <div class="inner">
+      <pre><code class="language-java">class RecentCounterBrute {
+    private final List<Integer> pings = new ArrayList<>();
+
+    public int ping(int t) {
+        pings.add(t);
+        int count = 0;
+        for (int p : pings) {                        // rescans everything ever pinged
+            if (p >= t - 3000) count++;
+        }
+        return count;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b> per call → <b>O(N&sup2;)</b> total across N calls</span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Sliding-Window Queue</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — ping(1), ping(100), ping(3001), ping(3002)</p>
+      <table class="dry-run">
+        <tr><th>t</th><th>queue after offer</th><th>evict while front &lt; t-3000</th><th>return</th></tr>
+        <tr><td>1</td><td>[1]</td><td>none</td><td class="hl">1</td></tr>
+        <tr><td>100</td><td>[1, 100]</td><td>none</td><td class="hl">2</td></tr>
+        <tr><td>3001</td><td>[1, 100, 3001]</td><td>1 &lt; 1? no → none</td><td class="hl">3</td></tr>
+        <tr><td>3002</td><td>[1, 100, 3001, 3002]</td><td>1 &lt; 2? yes → evict 1</td><td class="hl">3</td></tr>
+      </table>
+      <pre><code class="language-java">class RecentCounter {
+    private final Deque<Integer> queue = new ArrayDeque<>();
+
+    public RecentCounter() { }
+
+    public int ping(int t) {
+        queue.offer(t);                                // enqueue at rear
+        while (queue.peek() < t - 3000) {
+            queue.poll();                                // evict stale pings from front
+        }
+        return queue.size();
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(1)</b> amortized per call</span>
+        <span>Space: <b>O(N)</b> worst case (at most 3000 ms worth of pings in the window)</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q5">
+  <h2>Q5. Dota2 Senate <span class="badge medium">Medium</span> <span class="badge company">LC 649</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Radiant, Dire ரெண்டு parties-க்கும் தனித்தனி queue வெச்சு, index வைச்சு compare பண்ணு. யாருக்கு index சின்னதா இருக்கோ, அவங்க முதல்ல ban பண்றாங்க, அப்புறம் அவங்களே next round-க்கு <code>index+n</code>-ஆ மறுபடி queue-ல சேருவாங்க.</div>
+  </details>
+  <p class="statement">In the world of Dota2, senators from two parties (Radiant and Dire) vote on a change. Each senator can exercise one of two rights in each round: <b>ban</b> one senator's future rights, or <b>announce victory</b> if all remaining senators are from their party. Given a string <code>senate</code> where each character is <code>'R'</code> or <code>'D'</code>, predict which party will ultimately announce victory, given that everyone bans optimally.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/dota2-senate/" target="_blank">leetcode.com/problems/dota2-senate</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>senate = "RD"</code></div>
+    <div class="io-card"><div class="label">Output</div><code>"Radiant"</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>senate = "RDD"</code></div>
+    <div class="io-card"><div class="label">Output</div><code>"Dire"</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Two queues, one per party, storing each senator's original index. In every round compare the front of both queues: whoever has the smaller index goes first and bans the other (they win this face-off), then they re-enter the back of their own queue with index <code>+= n</code> to represent voting again next round. The party whose queue empties first loses.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Simulate Passes with a Banned Array</summary>
+    <div class="inner">
+      <pre><code class="language-java">static String predictPartyVictoryBrute(String senate) {
+    char[] arr = senate.toCharArray();
+    int n = arr.length;
+    boolean[] banned = new boolean[n];
+    int rBans = 0, dBans = 0;                        // bans "in flight", resolved greedily left-to-right
+
+    while (true) {
+        boolean rAlive = false, dAlive = false;
+        for (int i = 0; i < n; i++) {
+            if (banned[i]) continue;
+            if (arr[i] == 'R') {
+                if (dBans > 0) { dBans--; banned[i] = true; continue; }
+                rBans++; rAlive = true;
+            } else {
+                if (rBans > 0) { rBans--; banned[i] = true; continue; }
+                dBans++; dAlive = true;
+            }
+        }
+        if (!rAlive) return "Dire";
+        if (!dAlive) return "Radiant";
+        rBans = dBans = 0;                             // reset for the next full pass
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N&sup2;)</b> worst case (repeated full passes over the array)</span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Two Queues of Indices</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — senate = "RDD" (n = 3), R = [0], D = [1, 2]</p>
+      <table class="dry-run">
+        <tr><th>round</th><th>r front</th><th>d front</th><th>winner</th><th>re-queued as</th></tr>
+        <tr><td>1</td><td>0</td><td>1</td><td class="hl">R (0 &lt; 1), bans D</td><td>radiant = [3]</td></tr>
+        <tr><td>2</td><td>3</td><td>2</td><td class="hl">D (2 &lt; 3), bans R</td><td>dire = [5]</td></tr>
+      </table>
+      <p class="step-label">radiant queue empties after round 2 → Dire wins</p>
+      <pre><code class="language-java">class Solution {
+    public String predictPartyVictory(String senate) {
+        int n = senate.length();
+        Queue<Integer> radiant = new LinkedList<>();
+        Queue<Integer> dire = new LinkedList<>();
+
+        for (int i = 0; i < n; i++) {
+            if (senate.charAt(i) == 'R') radiant.offer(i);
+            else dire.offer(i);
+        }
+
+        while (!radiant.isEmpty() && !dire.isEmpty()) {
+            int r = radiant.poll();
+            int d = dire.poll();
+
+            if (r < d) {
+                radiant.offer(r + n);                    // r bans d, survives to next round
+            } else {
+                dire.offer(d + n);                         // d bans r, survives to next round
+            }
+        }
+
+        return radiant.isEmpty() ? "Dire" : "Radiant";
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b> (each senator processed a constant number of times)</span>
+        <span>Space: <b>O(N)</b> (two queues)</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q6">
+  <h2>Q6. Online Stock Span <span class="badge medium">Medium</span> <span class="badge company">LC 901</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">இது Daily Temperatures-க்கு reverse மாதிரி — இப்போ future தெரியாது, ஒவ்வொரு நாளும் ஒரு ஒரு நாளா தான் வரும். Stack-ல (price, span) pairs வெச்சு, current price-ஐவிட சின்ன அல்லது சம values-ஐ pop பண்ணி அவங்க span-ஐ கூட்டிக்கோ.</div>
+  </details>
+  <p class="statement">Design an algorithm that collects daily price quotes for a stock and returns the <b>span</b> of that stock's price for the current day. The span is the maximum number of consecutive days (starting from today and going backward) for which the price was less than or equal to today's price. Implement <code>StockSpanner</code> with <code>int next(int price)</code>.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/online-stock-span/" target="_blank">leetcode.com/problems/online-stock-span</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Calls</div><code>next(100),next(80),next(60),next(70),next(60),next(75),next(85)</code></div>
+    <div class="io-card"><div class="label">Returns</div><code>1, 1, 1, 2, 1, 4, 6</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">This is Next-Greater-Element-style logic run online (one price at a time, no future lookahead). Keep a monotonic decreasing stack of <code>(price, span)</code> pairs. When a new price arrives, pop every entry whose price is <code>&lt;=</code> it and fold their spans into the running total — those days are now "absorbed" into today's span.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Store All Prices, Scan Backward Every Call</summary>
+    <div class="inner">
+      <pre><code class="language-java">class StockSpannerBrute {
+    private final List<Integer> prices = new ArrayList<>();
+
+    public int next(int price) {
+        prices.add(price);
+        int span = 1;
+        for (int i = prices.size() - 2; i >= 0; i--) {   // walk backward from today
+            if (prices.get(i) > price) break;
+            span++;
+        }
+        return span;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b> per call → <b>O(N&sup2;)</b> total across N calls</span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Monotonic Stack of (price, span) Pairs</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — next(100),next(80),next(60),next(70),next(60),next(75),next(85)</p>
+      <table class="dry-run">
+        <tr><th>price</th><th>pop while top.price &le; price</th><th>span</th><th>stack after push (price:span)</th></tr>
+        <tr><td>100</td><td>none</td><td class="hl">1</td><td>100:1</td></tr>
+        <tr><td>80</td><td>none (100&gt;80)</td><td class="hl">1</td><td>100:1, 80:1</td></tr>
+        <tr><td>60</td><td>none (80&gt;60)</td><td class="hl">1</td><td>100:1, 80:1, 60:1</td></tr>
+        <tr><td>70</td><td>pop 60:1</td><td class="hl">2</td><td>100:1, 80:1, 70:2</td></tr>
+        <tr><td>60</td><td>none (70&gt;60)</td><td class="hl">1</td><td>100:1, 80:1, 70:2, 60:1</td></tr>
+        <tr><td>75</td><td>pop 60:1, pop 70:2</td><td class="hl">4</td><td>100:1, 80:1, 75:4</td></tr>
+        <tr><td>85</td><td>pop 75:4, pop 80:1</td><td class="hl">6</td><td>100:1, 85:6</td></tr>
+      </table>
+      <p class="step-label">Final stack (bottom→top) — prices strictly decreasing</p>
+      <div class="stack-viz">
+        <div class="cell">100 : 1</div>
+        <div class="cell top">85 : 6</div>
+      </div>
+      <pre><code class="language-java">class StockSpanner {
+    private final Deque<int[]> stack = new ArrayDeque<>();   // each entry = {price, span}
+
+    public StockSpanner() { }
+
+    public int next(int price) {
+        int span = 1;
+        while (!stack.isEmpty() && stack.peek()[0] <= price) {
+            span += stack.pop()[1];                            // absorb the popped day's span
+        }
+        stack.push(new int[]{price, span});
+        return span;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(1)</b> amortized per call (each day pushed/popped once)</span>
+        <span>Space: <b>O(N)</b> (stack)</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer>DSA Interview Notes · Stacks &amp; Queues pattern (Part 2) · Java solutions · LeetCode 75 / Top Interview 150 gap-fill</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

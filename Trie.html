@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trie (Prefix Tree) — DSA Interview Notes</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header{ padding:32px 24px 20px; border-bottom:1px solid var(--card-border); background:linear-gradient(180deg,#ffffff,#f6f7fb); }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{ max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card); border:1px solid var(--card-border); border-radius:10px; }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{ background:var(--card); border:1px solid var(--card-border); border-radius:12px; padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px; box-shadow:0 1px 2px rgba(20,20,40,.04); }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+
+  .trie-viz{display:flex; flex-direction:column; gap:4px; margin:12px 0; font-family:monospace; font-size:13px;}
+  .trie-viz .trow{display:flex; align-items:center; gap:6px;}
+  .trie-viz .tnode{padding:4px 10px; border:1px solid var(--card-border); border-radius:6px; background:#f7f8fc;}
+  .trie-viz .tnode.end{border-color:var(--accent); color:var(--accent); font-weight:700; background:rgba(52,84,209,.10);}
+  .trie-viz .indent{color:var(--muted); padding-left:12px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌴 Trie (Prefix Tree) — DSA Interview Notes</h1>
+  <p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Company tags</p>
+  <details class="tamil">
+    <summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
+    <div class="inner">Trie-ல ஒவ்வொரு word-ஐயும் character by character ஒரு tree structure-ல store பண்றோம் — common prefixes இருக்குற எல்லா words-உம் அதே path-ஐ share பண்ணிக்கும், அதனால எந்த prefix வெச்சும் search பண்றது super fast, ஒரு HashSet-ல முடியாத ஒரு trick இது.</div>
+  </details>
+</header>
+
+<section class="recognize">
+  <h2>🔍 Pattern Radar — How Do You Know It's a Trie Problem?</h2>
+  <p>The moment a problem cares about <b>prefixes</b> instead of just exact matches, a Trie should be the first thing you reach for — it turns "scan every word to check its prefix" into "walk one path, character by character."</p>
+  <ul class="signals">
+    <li><span class="tag">Prefix search</span> Phrases like <b>"starts with"</b>, "prefix of," "common prefix" — a HashSet answers "does this exact word exist?" in O(1); a Trie answers "does anything start with this prefix?" — that's the tell (Implement Trie).</li>
+    <li><span class="tag">Autocomplete / suggestions</span> "As the user types," "return up to 3 suggestions," "search suggestions" → you need to repeatedly query growing prefixes of the same string efficiently, which is exactly what a Trie is built for (Search Suggestions System).</li>
+    <li><span class="tag">Dictionary of words + repeated queries</span> You're given a list of words once, then asked many prefix/word-existence queries against it — build the Trie once, pay the cost once, query in O(L) per lookup afterward.</li>
+    <li><span class="tag">Wildcard / pattern word matching</span> "." matches any character," "add and search word" → Trie + DFS backtracking beats re-scanning every word in the dictionary per query.</li>
+    <li><span class="tag">Longest common prefix among many strings</span> Needing the shared prefix across a whole set of words is just a walk down a Trie until it branches or a word ends.</li>
+    <li><span class="tag">Character-by-character branching structure</span> If the natural recursive shape of the problem is "one node per character, shared prefixes share a path," that's a Trie, not a flat HashMap.</li>
+    <li><span class="tag">Not just membership — position matters</span> If you only ever ask "is this exact string in the set," a HashSet is simpler and faster to write. The moment prefixes matter, reach for a Trie instead.</li>
+  </ul>
+  <p>Mental model to keep: a Trie is a tree where the <b>path from the root spells out a string</b>, and nodes shared by multiple words are the compressed common prefix — that's what makes prefix queries O(L) instead of O(N·L).</p>
+</section>
+
+<nav class="toc">
+  <h2>Problems in this pattern</h2>
+  <ol>
+    <li><a href="#q1">Implement Trie (Prefix Tree) — LC 208</a></li>
+    <li><a href="#q2">Search Suggestions System — LC 1268</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section class="problem" id="q1">
+  <h2>Q1. Implement Trie (Prefix Tree) <span class="badge medium">Medium</span> <span class="badge company">LC 208</span> ⭐ Foundational</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Ovvoru TrieNode-க்கும் ஒரு <code>children</code> map இருக்கும் (character → next TrieNode) மற்றும் ஒரு <code>isEnd</code> flag இருக்கும் (இந்த node-ல ஒரு word முடியுதான்னு சொல்ல). Insert பண்ணும்போது character-ஐ character-ஆ walk பண்ணி, path இல்லாட்டா புது node create பண்ணு, கடைசி character-ல <code>isEnd = true</code> வெச்சிடு.</div>
+  </details>
+  <p class="statement">Implement a Trie (prefix tree) with <code>insert(word)</code>, <code>search(word)</code>, and <code>startsWith(prefix)</code>. <code>insert</code> inserts the string <code>word</code> into the trie. <code>search</code> returns true if the exact word was previously inserted. <code>startsWith</code> returns true if any previously inserted word has <code>prefix</code> as a prefix.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/implement-trie-prefix-tree/" target="_blank">leetcode.com/problems/implement-trie-prefix-tree</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Operations</div><code>insert("apple") → search("apple") → search("app") → startsWith("app")</code></div>
+    <div class="io-card"><div class="label">Output</div><code>—, true, false, true</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Operations</div><code>insert("app") → search("app") → startsWith("app")</code></div>
+    <div class="io-card"><div class="label">Output</div><code>—, true, true</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Every node needs two things: a way to reach the next character (<code>Map&lt;Character, TrieNode&gt;</code> or a fixed <code>TrieNode[26]</code> array) and a boolean <code>isEnd</code> marking "a complete word finishes right here." <code>search</code> needs the final node's <code>isEnd</code> to be true; <code>startsWith</code> only needs the path to exist — <code>isEnd</code> doesn't matter for it.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Store Words in a List, Scan Every Query</summary>
+    <div class="inner">
+      <p>No tree at all — just remember every inserted word in a list. <code>search</code> checks the list for an exact match; <code>startsWith</code> checks every stored word's prefix. Works, but every query re-scans the entire word list.</p>
+      <pre><code class="language-java">class TrieBrute {
+    private final List&lt;String&gt; words = new ArrayList&lt;&gt;();
+
+    public void insert(String word) {
+        words.add(word);
+    }
+
+    public boolean search(String word) {
+        for (String w : words)
+            if (w.equals(word)) return true;
+        return false;
+    }
+
+    public boolean startsWith(String prefix) {
+        for (String w : words)
+            if (w.startsWith(prefix)) return true;
+        return false;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>insert O(1)</b>, <b>search/startsWith O(N·L)</b> — N words, L avg length</span>
+        <span>Space: <b>O(N·L)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — TrieNode Tree, Walk One Path Per Query</summary>
+    <div class="inner">
+      <p class="step-label">Trie shape after inserting "apple", "app", "apt" — end-of-word nodes highlighted</p>
+      <div class="trie-viz">
+        <div class="trow"><span class="tnode">root</span></div>
+        <div class="trow"><span class="indent">↳</span><span class="tnode">a</span></div>
+        <div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="tnode">p</span></div>
+        <div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="tnode end">p — isEnd ("app")</span></div>
+        <div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="tnode">l</span></div>
+        <div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="tnode end">e — isEnd ("apple")</span></div>
+        <div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="tnode end">t — isEnd ("apt")</span></div>
+      </div>
+      <p class="step-label">Dry Run — insert("app"), then insert("apt")</p>
+      <table class="dry-run">
+        <tr><th>call</th><th>char</th><th>node action</th></tr>
+        <tr><td>insert("app")</td><td>a</td><td class="hl">root.children['a'] missing → create new TrieNode</td></tr>
+        <tr><td>insert("app")</td><td>p</td><td class="hl">a.children['p'] missing → create new TrieNode</td></tr>
+        <tr><td>insert("app")</td><td>p</td><td class="hl">p.children['p'] missing → create new TrieNode, mark isEnd = true</td></tr>
+        <tr><td>insert("apt")</td><td>a → p</td><td class="hl">both already exist — just walk down</td></tr>
+        <tr><td>insert("apt")</td><td>t</td><td class="hl">p.children['t'] missing → create new TrieNode, mark isEnd = true</td></tr>
+      </table>
+      <pre><code class="language-java">class TrieNode {
+    Map&lt;Character, TrieNode&gt; children = new HashMap&lt;&gt;();
+    boolean isEnd = false;
+}
+
+class Trie {
+    private final TrieNode root = new TrieNode();
+
+    public void insert(String word) {
+        TrieNode node = root;
+        for (char c : word.toCharArray()) {
+            node = node.children.computeIfAbsent(c, k -> new TrieNode());
+        }
+        node.isEnd = true;
+    }
+
+    public boolean search(String word) {
+        TrieNode node = find(word);
+        return node != null && node.isEnd;
+    }
+
+    public boolean startsWith(String prefix) {
+        return find(prefix) != null;
+    }
+
+    // walks the path spelled out by s; returns null if the path breaks
+    private TrieNode find(String s) {
+        TrieNode node = root;
+        for (char c : s.toCharArray()) {
+            node = node.children.get(c);
+            if (node == null) return null;
+        }
+        return node;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(L)</b> per operation — L = length of word/prefix</span>
+        <span>Space: <b>O(total characters inserted)</b> node count in the tree</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q2">
+  <h2>Q2. Search Suggestions System <span class="badge medium">Medium</span> <span class="badge company">LC 1268</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Products-ஐ ஒரு தடவை sort பண்ணி Trie-ல insert பண்ணும்போதே, ovvoru node-லயும் அந்த prefix-ஐ கடக்குற முதல் 3 lexicographically smallest words-ஐ சேமிச்சிடு. Sorted order-ல insert பண்றதால, list-ல முதல் 3-ஐ add பண்ணா போதும் — extra sort தேவையில்ல ovvoru query-க்கும்.</div>
+  </details>
+  <p class="statement">Given an array of strings <code>products</code> and a string <code>searchWord</code>, design a system that suggests at most 3 product names from <code>products</code> after each character of <code>searchWord</code> is typed. The suggested products should share a common prefix with <code>searchWord</code> and be sorted lexicographically. Return a list of lists — one list of suggestions per character typed.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/search-suggestions-system/" target="_blank">leetcode.com/problems/search-suggestions-system</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>products = ["mobile","mouse","moneypot","monitor","mousepad"], searchWord = "mouse"</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[[mobile,moneypot,monitor],[mobile,moneypot,monitor],[mouse,mousepad],[mouse,mousepad],[mouse,mousepad]]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>products = ["havana"], searchWord = "havana"</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[[havana],[havana],[havana],[havana],[havana],[havana]]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Two valid approaches: (1) sort <code>products</code> once, then binary search the prefix bounds for each growing prefix of <code>searchWord</code>, narrowing the search range you already found for the shorter prefix; or (2) sort once and build a Trie where each node caches the top 3 lexicographically smallest words that pass through it, so a query is just a walk down the Trie by <code>searchWord</code>'s characters. Sorting first is what makes "first 3 inserted at a node = correct top 3" true in the Trie approach.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Re-scan All Products for Every Prefix</summary>
+    <div class="inner">
+      <p>For each growing prefix of <code>searchWord</code>, scan the entire <code>products</code> array, collect matches, sort them, and keep the first 3. Correct, but redoes the full scan-and-sort from scratch at every single character typed.</p>
+      <pre><code class="language-java">static List&lt;List&lt;String&gt;&gt; suggestedProductsBrute(String[] products, String searchWord) {
+    List&lt;List&lt;String&gt;&gt; result = new ArrayList&lt;&gt;();
+    StringBuilder prefix = new StringBuilder();
+
+    for (char c : searchWord.toCharArray()) {
+        prefix.append(c);
+        List&lt;String&gt; matches = new ArrayList&lt;&gt;();
+        for (String p : products) {
+            if (p.startsWith(prefix.toString())) matches.add(p);
+        }
+        Collections.sort(matches);
+        result.add(matches.subList(0, Math.min(3, matches.size())));
+    }
+    return result;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(L · N · (K + log N))</b> — L = len(searchWord), N = products, K = avg word length</span>
+        <span>Space: <b>O(N)</b> per step for matches</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Sort Once, Trie Caches Top-3 Suggestions Per Node</summary>
+    <div class="inner">
+      <p class="step-label">Trie (first 3 levels) after inserting sorted products — nodes highlighted with their cached top-3 suggestions</p>
+      <div class="trie-viz">
+        <div class="trow"><span class="tnode">root</span></div>
+        <div class="trow"><span class="indent">↳</span><span class="tnode">m</span></div>
+        <div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="tnode">o</span></div>
+        <div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="tnode end">b → [mobile]</span></div>
+        <div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="tnode end">n → [moneypot, monitor]</span></div>
+        <div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="tnode end">u → [mouse, mousepad]</span></div>
+      </div>
+      <p class="step-label">Dry Run — searchWord = "mouse", sorted products = [mobile, moneypot, monitor, mouse, mousepad]</p>
+      <table class="dry-run">
+        <tr><th>typed</th><th>node reached</th><th>suggestions returned</th></tr>
+        <tr><td>m</td><td>root → m</td><td class="hl">[mobile, moneypot, monitor]</td></tr>
+        <tr><td>mo</td><td>root → m → o</td><td class="hl">[mobile, moneypot, monitor]</td></tr>
+        <tr><td>mou</td><td>… → o → u</td><td class="hl">[mouse, mousepad]</td></tr>
+        <tr><td>mous</td><td>… → u → s</td><td class="hl">[mouse, mousepad]</td></tr>
+        <tr><td>mouse</td><td>… → s → e</td><td class="hl">[mouse, mousepad]</td></tr>
+      </table>
+      <pre><code class="language-java">class TrieNode {
+    Map&lt;Character, TrieNode&gt; children = new HashMap&lt;&gt;();
+    List&lt;String&gt; suggestions = new ArrayList&lt;&gt;();   // up to 3 words, lexicographically smallest first
+}
+
+class Solution {
+    public List&lt;List&lt;String&gt;&gt; suggestedProducts(String[] products, String searchWord) {
+        Arrays.sort(products);          // sort ONCE — makes "first 3 seen" correct at every node
+
+        TrieNode root = new TrieNode();
+        for (String word : products) {
+            TrieNode node = root;
+            for (char c : word.toCharArray()) {
+                node = node.children.computeIfAbsent(c, k -> new TrieNode());
+                if (node.suggestions.size() < 3) {
+                    node.suggestions.add(word);   // sorted insertion order keeps this list sorted
+                }
+            }
+        }
+
+        List&lt;List&lt;String&gt;&gt; result = new ArrayList&lt;&gt;();
+        TrieNode node = root;
+        boolean pathBroken = false;
+
+        for (char c : searchWord.toCharArray()) {
+            if (!pathBroken && node.children.containsKey(c)) {
+                node = node.children.get(c);
+                result.add(node.suggestions);
+            } else {
+                pathBroken = true;              // no product shares this prefix anymore
+                result.add(new ArrayList&lt;&gt;());
+            }
+        }
+        return result;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N log N + N·K)</b> build (sort + insert), <b>O(L)</b> per query — L = len(searchWord)</span>
+        <span>Space: <b>O(N·K)</b> Trie nodes</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer>DSA Interview Notes · Trie pattern · Java solutions · LeetCode 75 / Top Interview 150 gap-fill</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

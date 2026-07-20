@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sliding Window Part 2 — DSA Interview Notes</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header{ padding:32px 24px 20px; border-bottom:1px solid var(--card-border); background:linear-gradient(180deg,#ffffff,#f6f7fb); }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{ max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card); border:1px solid var(--card-border); border-radius:10px; }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{ background:var(--card); border:1px solid var(--card-border); border-radius:12px; padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px; box-shadow:0 1px 2px rgba(20,20,40,.04); }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+
+  .array-viz .cell.win{background:rgba(52,84,209,.14); border-color:var(--accent);}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🪟 Sliding Window — Part 2 <span style="font-size:16px; color:var(--muted); font-weight:400;">(More from LeetCode 75 / Top Interview 150)</span></h1>
+  <p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Company tags · Continues from <code>Sliding_Window.html</code></p>
+  <details class="tamil">
+    <summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
+    <div class="inner">Part 1-ல நாம fixed budget (like "at most k zeros") வெச்சு window-ஐ expand பண்ணோம். இந்த Part 2-ல ஒரு different flavor — window-ஐ expand பண்ணிக்கிட்டே போய், condition (sum ≥ target, அல்லது t-ல உள்ள எல்லா characters-உம் cover ஆகணும்) satisfy ஆனதும், அதை மினிமம் ஆக shrink பண்ணி, smallest valid window எது-ன்னு கண்டுபிடிப்போம் — Min Size Subarray Sum, Min Window Substring மாதிரி problems இந்த category-ல வரும்.</div>
+  </details>
+</header>
+
+<div class="io-card" style="max-width:900px;margin:16px auto 0;">
+  Part 1 problems were all about expanding a window against a fixed budget (at most K zeroes/flips). Part 2 extends the same window idea to a different family: <b>shrink-to-minimum-valid-size</b> problems — keep expanding right until some condition is first satisfied (sum ≥ target, or every character of a pattern string is covered), then greedily shrink left as far as possible while the condition still holds, tracking the smallest window seen. Min Size Subarray Sum and Minimum Window Substring are the canonical examples of this flavor.
+</div>
+
+<nav class="toc">
+  <h2>Problems in this pattern</h2>
+  <ol>
+    <li><a href="#q1">Maximum Average Subarray I — LC 643</a></li>
+    <li><a href="#q2">Maximum Number of Vowels in a Substring of Given Length — LC 1456</a></li>
+    <li><a href="#q3">Longest Subarray of 1's After Deleting One Element — LC 1493</a></li>
+    <li><a href="#q4">Minimum Size Subarray Sum — LC 209</a></li>
+    <li><a href="#q5">Substring with Concatenation of All Words — LC 30</a></li>
+    <li><a href="#q6">Minimum Window Substring — LC 76</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section class="problem" id="q1">
+  <h2>Q1. Maximum Average Subarray I <span class="badge easy">Easy</span> <span class="badge company">LC 643</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Fixed size k window வெச்சு sum-ஐ track பண்ணு, right side-ல ஒரு element add பண்ணும்போதே அதே நேரம் left side-ல ஒரு element remove பண்ணிடு — sum/k தான் average, max sum கிடைக்குற இடத்துல தான் max average.</div>
+  </details>
+  <p class="statement">Given an integer array <code>nums</code> and an integer <code>k</code>, find a contiguous subarray whose length is exactly <code>k</code> that has the maximum average value, and return this value.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/maximum-average-subarray-i/" target="_blank">leetcode.com/problems/maximum-average-subarray-i</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums = [1,12,-5,-6,50,3], k = 4</code></div>
+    <div class="io-card"><div class="label">Output</div><code>12.75000</code> (window [12,-5,-6,50])</div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums = [5], k = 1</code></div>
+    <div class="io-card"><div class="label">Output</div><code>5.00000</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Window size is fixed at <code>k</code>, so there's no expand/shrink decision to make — just maintain a running sum. When the window slides by one, add the new right element and subtract the element that fell off the left. Track the max sum seen, divide by <code>k</code> at the end.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🐢 Brute Force — Recompute Every Window's Sum</summary>
+    <div class="inner">
+      <p>For every starting index <code>i</code>, sum up the next <code>k</code> elements from scratch, then compare averages. Recomputing the sum every time wastes work that a sliding sum avoids entirely.</p>
+      <pre><code class="language-java">class Solution {
+    public double findMaxAverage(int[] nums, int k) {
+        int n = nums.length;
+        long maxSum = Long.MIN_VALUE;
+
+        for (int i = 0; i + k <= n; i++) {
+            long sum = 0;
+            for (int j = i; j < i + k; j++)
+                sum += nums[j];
+            maxSum = Math.max(maxSum, sum);
+        }
+
+        return (double) maxSum / k;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N*K)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Fixed-Size Sliding Window Sum</summary>
+    <div class="inner">
+      <p class="step-label">Step A — first window, indices 0..3</p>
+      <div class="array-viz">
+        <div class="cell a win">1<span class="ptr">L=0</span></div>
+        <div class="cell win">12</div>
+        <div class="cell win">-5</div>
+        <div class="cell b win">-6<span class="ptr">R=3</span></div>
+        <div class="cell">50</div>
+        <div class="cell">3</div>
+      </div>
+      <p class="step-label">sum = 1+12-5-6 = 2, avg = 0.50</p>
+
+      <p class="step-label">Step B — slide by one, indices 1..4 → best average found</p>
+      <div class="array-viz">
+        <div class="cell">1</div>
+        <div class="cell a win">12<span class="ptr">L=1</span></div>
+        <div class="cell win">-5</div>
+        <div class="cell win">-6</div>
+        <div class="cell b win">50<span class="ptr">R=4</span></div>
+        <div class="cell">3</div>
+      </div>
+      <p class="step-label">sum = 12-5-6+50 = 51, avg = 12.75 ← max</p>
+
+      <pre><code class="language-java">class Solution {
+    public double findMaxAverage(int[] nums, int k) {
+        long sum = 0;
+        for (int i = 0; i < k; i++)
+            sum += nums[i];
+
+        long maxSum = sum;
+
+        for (int right = k; right < nums.length; right++) {
+            sum += nums[right] - nums[right - k];   // add new, drop old
+            maxSum = Math.max(maxSum, sum);
+        }
+
+        return (double) maxSum / k;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q2">
+  <h2>Q2. Maximum Number of Vowels in a Substring of Given Length <span class="badge medium">Medium</span> <span class="badge company">LC 1456</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">இதே Q1 fixed window logic தான், sum-க்கு பதிலா vowel count-ஐ track பண்றோம் — window-ல புது சேரும் character vowel-ஆ இருந்தா count++, window-ல இருந்து போற character vowel-ஆ இருந்தா count--.</div>
+  </details>
+  <p class="statement">Given a string <code>s</code> and an integer <code>k</code>, return the maximum number of vowel letters (<code>a,e,i,o,u</code>) in any substring of <code>s</code> with length <code>k</code>.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/maximum-number-of-vowels-in-a-substring-of-given-length/" target="_blank">leetcode.com/problems/maximum-number-of-vowels-in-a-substring-of-given-length</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>s = "abciiidef", k = 3</code></div>
+    <div class="io-card"><div class="label">Output</div><code>3</code> (substring "iii")</div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>s = "aeiou", k = 2</code></div>
+    <div class="io-card"><div class="label">Output</div><code>2</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Same fixed-size window trick as the previous problem. Put the first <code>k</code> characters' vowel count in a running counter, then as the window slides, check if the incoming char is a vowel (count++) and if the outgoing char was a vowel (count--).</div>
+  </details>
+
+  <details class="brute">
+    <summary>🐢 Brute Force — Count Vowels In Every k-Length Substring</summary>
+    <div class="inner">
+      <p>For each starting index, scan the next <code>k</code> characters and count vowels directly.</p>
+      <pre><code class="language-java">class Solution {
+    public int maxVowels(String s, int k) {
+        int n = s.length();
+        int best = 0;
+
+        for (int i = 0; i + k <= n; i++) {
+            int count = 0;
+            for (int j = i; j < i + k; j++)
+                if (isVowel(s.charAt(j))) count++;
+            best = Math.max(best, count);
+        }
+        return best;
+    }
+
+    private boolean isVowel(char c) {
+        return c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u';
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N*K)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Fixed-Size Sliding Window Vowel Count</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public int maxVowels(String s, int k) {
+        int count = 0;
+        for (int i = 0; i < k; i++)
+            if (isVowel(s.charAt(i))) count++;
+
+        int best = count;
+
+        for (int right = k; right < s.length(); right++) {
+            if (isVowel(s.charAt(right))) count++;
+            if (isVowel(s.charAt(right - k))) count--;
+            best = Math.max(best, count);
+        }
+        return best;
+    }
+
+    private boolean isVowel(char c) {
+        return c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u';
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q3">
+  <h2>Q3. Longest Subarray of 1's After Deleting One Element <span class="badge medium">Medium</span> <span class="badge company">LC 1493</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">"ஒரு element delete பண்ணலாம்"ன்னா அது "window-ல at most 1 zero இருக்கணும்"ன்னு மாறிடும். Zero இரண்டு தாண்டினா left-ஐ shrink பண்ணு. கடைசில கிடைக்குற max window length-ல இருந்து 1 கழிச்சா தான் answer — ஏன்னா நீ எப்பவுமே ஒரு element compulsory-ஆ delete பண்ணனும்.</div>
+  </details>
+  <p class="statement">Given a binary array <code>nums</code>, you must delete exactly one element. Return the size of the longest non-empty subarray containing only 1's in the resulting array.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/longest-subarray-of-1s-after-deleting-one-element/" target="_blank">leetcode.com/problems/longest-subarray-of-1s-after-deleting-one-element</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums = [1,1,0,1,1,1,0,1,1]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>5</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums = [0,1,1,1,0,1,1,0,1]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>4</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Transformation: "delete exactly one element, want longest run of 1's" → "find the longest window containing at most one 0" — because whichever single element you delete from that window (the 0 if there is one, else any 1), the rest are all 1's. Whatever max window length you find, the actual answer is <code>maxLen - 1</code> since one element from that window always has to be removed.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🐢 Brute Force — Try Deleting Each Index</summary>
+    <div class="inner">
+      <p>For every index, delete it, then scan the resulting array for the longest run of 1's. Works but redoes the "longest run" scan N times.</p>
+      <pre><code class="language-java">class Solution {
+    public int longestSubarray(int[] nums) {
+        int n = nums.length;
+        int best = 0;
+
+        for (int skip = 0; skip < n; skip++) {
+            int run = 0, localBest = 0;
+            for (int i = 0; i < n; i++) {
+                if (i == skip) continue;
+                run = (nums[i] == 1) ? run + 1 : 0;
+                localBest = Math.max(localBest, run);
+            }
+            best = Math.max(best, localBest);
+        }
+        return best;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N^2)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Sliding Window, Budget = 1 Zero</summary>
+    <div class="inner">
+      <p class="step-label">nums = [1,1,0,1,1,1,0,1,1] — Step A: right just hit index 6, a SECOND zero enters the window (invalid, budget exceeded)</p>
+      <div class="array-viz">
+        <div class="cell a win">1<span class="ptr">L=0</span></div>
+        <div class="cell win">1</div>
+        <div class="cell win">0</div>
+        <div class="cell win">1</div>
+        <div class="cell win">1</div>
+        <div class="cell win">1</div>
+        <div class="cell b win">0<span class="ptr">R=6</span></div>
+        <div class="cell">1</div>
+        <div class="cell">1</div>
+      </div>
+      <p class="step-label">Step B: shrink left until only 1 zero remains — left drags from 0 to 3, eating the zero at index 2</p>
+      <div class="array-viz">
+        <div class="cell">1</div>
+        <div class="cell">1</div>
+        <div class="cell">0</div>
+        <div class="cell a win">1<span class="ptr">L=3</span></div>
+        <div class="cell win">1</div>
+        <div class="cell win">1</div>
+        <div class="cell b win">0<span class="ptr">R=6</span></div>
+        <div class="cell">1</div>
+        <div class="cell">1</div>
+      </div>
+      <p class="step-label">Window keeps expanding to right=8 → maxLen=6 (indices 3..8), answer = maxLen - 1 = 5 ✔</p>
+
+      <pre><code class="language-java">class Solution {
+    public int longestSubarray(int[] nums) {
+        int left = 0, zeros = 0, maxLen = 0;
+
+        for (int right = 0; right < nums.length; right++) {
+            if (nums[right] == 0)
+                zeros++;
+
+            while (zeros > 1) {
+                if (nums[left] == 0)
+                    zeros--;
+                left++;
+            }
+
+            maxLen = Math.max(maxLen, right - left + 1);
+        }
+
+        // one element from the max window is always removed
+        return maxLen - 1;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q4">
+  <h2>Q4. Minimum Size Subarray Sum <span class="badge medium">Medium</span> <span class="badge company">LC 209</span> ⭐</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Right-ஐ expand பண்ணிக்கிட்டே sum add பண்ணு. Sum target-ஐ எட்டினதும் அல்லது தாண்டினதும், இன்னும் நல்லா ஆகுமான்னு பாக்காம, left-ஐ கூடுன அளவு shrink பண்ணு — ஒவ்வொரு valid window-லயும் min length track பண்ணு. Fixed size இல்ல, condition satisfy ஆகுற வரைக்கும் shrink பண்றது தான் இங்க கை.</div>
+  </details>
+  <p class="statement">Given an array of positive integers <code>nums</code> and a positive integer <code>target</code>, return the minimal length of a contiguous subarray whose sum is greater than or equal to <code>target</code>. If no such subarray exists, return 0.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/minimum-size-subarray-sum/" target="_blank">leetcode.com/problems/minimum-size-subarray-sum</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>target = 7, nums = [2,3,1,2,4,3]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>2</code> (subarray [4,3])</div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>target = 11, nums = [1,1,1,1,1,1,1,1]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>0</code> (sum never reaches 11)</div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">This is the "shrink to minimum valid size" flavor: expand <code>right</code>, add to a running sum. The moment <code>sum >= target</code>, that window is valid — instead of moving on, keep shrinking <code>left</code> (subtracting from sum) and recording the length every step, until the window becomes invalid again. This squeezes out the smallest valid window around every <code>right</code>.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🐢 Brute Force — Check Every Subarray</summary>
+    <div class="inner">
+      <p>For every starting index <code>i</code>, extend <code>j</code> forward accumulating sum until it hits target, record the length, then move to the next <code>i</code>. Restarting the sum for every <code>i</code> is the wasted work.</p>
+      <pre><code class="language-java">class Solution {
+    public int minSubArrayLen(int target, int[] nums) {
+        int n = nums.length;
+        int minLen = Integer.MAX_VALUE;
+
+        for (int i = 0; i < n; i++) {
+            int sum = 0;
+            for (int j = i; j < n; j++) {
+                sum += nums[j];
+                if (sum >= target) {
+                    minLen = Math.min(minLen, j - i + 1);
+                    break;
+                }
+            }
+        }
+        return minLen == Integer.MAX_VALUE ? 0 : minLen;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N^2)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Sliding Window, Shrink While Valid</summary>
+    <div class="inner">
+      <p class="step-label">target = 7, nums = [2,3,1,2,4,3] — Step A: right = 3, sum = 2+3+1+2 = 8 ≥ 7 → window valid, length 4</p>
+      <div class="array-viz">
+        <div class="cell a win">2<span class="ptr">L=0</span></div>
+        <div class="cell win">3</div>
+        <div class="cell win">1</div>
+        <div class="cell b win">2<span class="ptr">R=3</span></div>
+        <div class="cell">4</div>
+        <div class="cell">3</div>
+      </div>
+      <p class="step-label">Keep shrinking left as sum keeps clearing target... Step B: final minimal window, left has moved all the way to index 4</p>
+      <div class="array-viz">
+        <div class="cell">2</div>
+        <div class="cell">3</div>
+        <div class="cell">1</div>
+        <div class="cell">2</div>
+        <div class="cell a win">4<span class="ptr">L=4</span></div>
+        <div class="cell b win">3<span class="ptr">R=5</span></div>
+      </div>
+      <p class="step-label">sum = 4+3 = 7 ≥ 7 → window length 2 ← minimum found, answer = 2 ✔</p>
+
+      <pre><code class="language-java">class Solution {
+    public int minSubArrayLen(int target, int[] nums) {
+        int left = 0, sum = 0, minLen = Integer.MAX_VALUE;
+
+        for (int right = 0; right < nums.length; right++) {
+            sum += nums[right];
+
+            while (sum >= target) {
+                minLen = Math.min(minLen, right - left + 1);
+                sum -= nums[left++];
+            }
+        }
+        return minLen == Integer.MAX_VALUE ? 0 : minLen;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q5">
+  <h2>Q5. Substring with Concatenation of All Words <span class="badge hard">Hard</span> <span class="badge company">LC 30</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Words எல்லாம் ஒரே length-தான், அதனால total window length = wordLen × numWords fixed. ஆனா character level-ல இல்லாம word level-ல chunk பண்ணி பாரு — ஒவ்வொரு wordLen offset (0 to wordLen-1)-க்கும் தனியா ஒரு sliding window run பண்ணி, word frequency map compare பண்ணனும்.</div>
+  </details>
+  <p class="statement">Given a string <code>s</code> and an array of strings <code>words</code> (all of the same length), return all starting indices of substrings in <code>s</code> that are a concatenation of each word in <code>words</code> exactly once, in any order, with no intervening characters.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/substring-with-concatenation-of-all-words/" target="_blank">leetcode.com/problems/substring-with-concatenation-of-all-words</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>s = "barfoothefoobarman", words = ["foo","bar"]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[0,9]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>s = "wordgoodgoodgoodbestword", words = ["word","good","best","word"]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">All words share the same length <code>wordLen</code>, so any valid match has fixed total length <code>wordLen * words.length</code>. Instead of sliding one character at a time, slide one <b>word</b> at a time. Since a match could start at any character offset mod <code>wordLen</code>, run <code>wordLen</code> separate sliding-window passes, one for each starting offset, each maintaining a word-frequency map like a mini Minimum-Window-Substring at word granularity.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🐢 Brute Force — Check Every Starting Index Directly</summary>
+    <div class="inner">
+      <p>For every index <code>i</code>, cut out the next <code>windowLen</code> characters, split into <code>wordLen</code>-sized chunks, build a frequency map of those chunks, and compare it against the target word-frequency map.</p>
+      <pre><code class="language-java">class Solution {
+    public List<Integer> findSubstring(String s, String[] words) {
+        List<Integer> result = new ArrayList<>();
+        int wordLen = words[0].length();
+        int numWords = words.length;
+        int windowLen = wordLen * numWords;
+        int n = s.length();
+
+        Map<String, Integer> target = new HashMap<>();
+        for (String w : words) target.merge(w, 1, Integer::sum);
+
+        for (int i = 0; i + windowLen <= n; i++) {
+            Map<String, Integer> seen = new HashMap<>();
+            int j = 0;
+            for (; j < numWords; j++) {
+                String w = s.substring(i + j * wordLen, i + (j + 1) * wordLen);
+                if (!target.containsKey(w)) break;
+                seen.merge(w, 1, Integer::sum);
+                if (seen.get(w) > target.get(w)) break;
+            }
+            if (j == numWords) result.add(i);
+        }
+        return result;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N * numWords)</b></span>
+        <span>Space: <b>O(numWords)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Word-Level Sliding Window Per Offset</summary>
+    <div class="inner">
+      <p>Run the sliding window <code>wordLen</code> times, once per starting offset <code>i = 0 .. wordLen-1</code>, hopping in <code>wordLen</code>-sized steps. Maintain a window word-count map; if a word not in <code>words</code> appears, reset the window entirely from just past it. If a word's count exceeds what's needed, shrink from the left one word at a time until it's valid again. When the window holds exactly <code>numWords</code> matched words, record the left index as an answer and slide one word further.</p>
+      <pre><code class="language-java">class Solution {
+    public List<Integer> findSubstring(String s, String[] words) {
+        List<Integer> result = new ArrayList<>();
+        if (s == null || s.isEmpty() || words == null || words.length == 0) return result;
+
+        int wordLen = words[0].length();
+        int numWords = words.length;
+        int windowLen = wordLen * numWords;
+        int n = s.length();
+        if (n < windowLen) return result;
+
+        Map<String, Integer> wordCount = new HashMap<>();
+        for (String w : words) wordCount.merge(w, 1, Integer::sum);
+
+        for (int i = 0; i < wordLen; i++) {
+            int left = i, count = 0;
+            Map<String, Integer> window = new HashMap<>();
+
+            for (int right = i; right + wordLen <= n; right += wordLen) {
+                String w = s.substring(right, right + wordLen);
+
+                if (wordCount.containsKey(w)) {
+                    window.merge(w, 1, Integer::sum);
+                    count++;
+
+                    while (window.get(w) > wordCount.get(w)) {
+                        String leftWord = s.substring(left, left + wordLen);
+                        window.merge(leftWord, -1, Integer::sum);
+                        count--;
+                        left += wordLen;
+                    }
+
+                    if (count == numWords) {
+                        result.add(left);
+                        String leftWord = s.substring(left, left + wordLen);
+                        window.merge(leftWord, -1, Integer::sum);
+                        count--;
+                        left += wordLen;
+                    }
+                } else {
+                    window.clear();
+                    count = 0;
+                    left = right + wordLen;
+                }
+            }
+        }
+        return result;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N * wordLen)</b></span>
+        <span>Space: <b>O(numWords)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q6">
+  <h2>Q6. Minimum Window Substring <span class="badge hard">Hard</span> <span class="badge company">LC 76</span> ⭐</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">t-ல உள்ள எல்லா characters-உம் (duplicates உட்பட) window-ல cover ஆகும் வரைக்கும் right-ஐ expand பண்ணு. Cover ஆனதும், இன்னும் சின்னதா ஆகுமான்னு பாக்க left-ஐ shrink பண்ணு — shrink பண்ணும்போதே required character ஒண்ணு குறையும் தருணத்துல stop பண்ணு. இதுவரைக்கும் பாத்த எல்லா valid window-லயும் சின்னது தான் answer.</div>
+  </details>
+  <p class="statement">Given two strings <code>s</code> and <code>t</code>, return the minimum window substring of <code>s</code> such that every character in <code>t</code> (including duplicates) is included in the window. If there is no such substring, return the empty string <code>""</code>.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/minimum-window-substring/" target="_blank">leetcode.com/problems/minimum-window-substring</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>s = "ADOBECODEBANC", t = "ABC"</code></div>
+    <div class="io-card"><div class="label">Output</div><code>"BANC"</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>s = "a", t = "a"</code></div>
+    <div class="io-card"><div class="label">Output</div><code>"a"</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Keep a frequency map of what's <b>needed</b> from <code>t</code>, and a frequency map of what's currently in the <b>window</b>. Track how many distinct characters currently have their needed count fully satisfied (<code>formed</code>). Expand <code>right</code> until <code>formed == required</code> (all of <code>t</code> is covered), then shrink <code>left</code> greedily — recording the window length each time before shrinking — until covering breaks, then resume expanding.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🐢 Brute Force — Check Every Substring</summary>
+    <div class="inner">
+      <p>For every pair <code>(i, j)</code>, build a frequency map of <code>s[i..j]</code> and check whether it covers <code>t</code>'s frequency map. Extremely wasteful since nothing is reused between substrings.</p>
+      <pre><code class="language-java">class Solution {
+    public String minWindow(String s, String t) {
+        int n = s.length();
+        String best = "";
+
+        Map<Character, Integer> need = new HashMap<>();
+        for (char c : t.toCharArray()) need.merge(c, 1, Integer::sum);
+
+        for (int i = 0; i < n; i++) {
+            Map<Character, Integer> have = new HashMap<>();
+            for (int j = i; j < n; j++) {
+                have.merge(s.charAt(j), 1, Integer::sum);
+
+                if (covers(have, need)) {
+                    if (best.isEmpty() || (j - i + 1) < best.length())
+                        best = s.substring(i, j + 1);
+                    break;
+                }
+            }
+        }
+        return best;
+    }
+
+    private boolean covers(Map<Character, Integer> have, Map<Character, Integer> need) {
+        for (Map.Entry<Character, Integer> e : need.entrySet())
+            if (have.getOrDefault(e.getKey(), 0) < e.getValue()) return false;
+        return true;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N^2)</b></span>
+        <span>Space: <b>O(|charset|)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Two-Pointer + Frequency Map (formed/required)</summary>
+    <div class="inner">
+      <p class="step-label">s = "ADOBECODEBANC", t = "ABC" — Step A: right = 5, window "ADOBEC" first covers A, B, C all → candidate answer (len 6)</p>
+      <div class="array-viz">
+        <div class="cell a win">A<span class="ptr">L=0</span></div>
+        <div class="cell win">D</div>
+        <div class="cell win">O</div>
+        <div class="cell win">B</div>
+        <div class="cell win">E</div>
+        <div class="cell b win">C<span class="ptr">R=5</span></div>
+        <div class="cell">O</div>
+        <div class="cell">D</div>
+        <div class="cell">E</div>
+        <div class="cell">B</div>
+        <div class="cell">A</div>
+        <div class="cell">N</div>
+        <div class="cell">C</div>
+      </div>
+      <p class="step-label">Search continues, expanding/shrinking further... Step B: smaller valid window found near the end</p>
+      <div class="array-viz">
+        <div class="cell">A</div>
+        <div class="cell">D</div>
+        <div class="cell">O</div>
+        <div class="cell">B</div>
+        <div class="cell">E</div>
+        <div class="cell">C</div>
+        <div class="cell">O</div>
+        <div class="cell">D</div>
+        <div class="cell">E</div>
+        <div class="cell a win">B<span class="ptr">L=9</span></div>
+        <div class="cell win">A</div>
+        <div class="cell win">N</div>
+        <div class="cell b win">C<span class="ptr">R=12</span></div>
+      </div>
+      <p class="step-label">window "BANC" (len 4) ≺ "ADOBEC" (len 6) → new minimum, no smaller window exists after this → answer = "BANC" ✔</p>
+
+      <pre><code class="language-java">class Solution {
+    public String minWindow(String s, String t) {
+        if (s.isEmpty() || t.isEmpty()) return "";
+
+        Map<Character, Integer> need = new HashMap<>();
+        for (char c : t.toCharArray()) need.merge(c, 1, Integer::sum);
+
+        int required = need.size();
+        int formed = 0;
+        Map<Character, Integer> window = new HashMap<>();
+
+        int left = 0;
+        int bestLen = Integer.MAX_VALUE, bestLeft = 0;
+
+        for (int right = 0; right < s.length(); right++) {
+            char c = s.charAt(right);
+            window.merge(c, 1, Integer::sum);
+
+            if (need.containsKey(c) && window.get(c).intValue() == need.get(c).intValue())
+                formed++;
+
+            // window fully covers t -> try to shrink it as much as possible
+            while (formed == required) {
+                if (right - left + 1 < bestLen) {
+                    bestLen = right - left + 1;
+                    bestLeft = left;
+                }
+
+                char leftChar = s.charAt(left);
+                window.put(leftChar, window.get(leftChar) - 1);
+                if (need.containsKey(leftChar) && window.get(leftChar) < need.get(leftChar))
+                    formed--;
+
+                left++;
+            }
+        }
+
+        return bestLen == Integer.MAX_VALUE ? "" : s.substring(bestLeft, bestLeft + bestLen);
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(|s| + |t|)</b></span>
+        <span>Space: <b>O(|s| + |t|)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer>DSA Interview Notes · Sliding Window pattern (Part 2) · Java solutions · LeetCode 75 / Top Interview 150 gap-fill</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matrix — Part 2 | DSA Interview Notes</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.6;
+  }
+  header{
+    padding:32px 24px 20px; border-bottom:1px solid var(--card-border);
+    background:linear-gradient(180deg,#ffffff,#f6f7fb);
+  }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{
+    max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card);
+    border:1px solid var(--card-border); border-radius:10px;
+  }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{
+    background:var(--card); border:1px solid var(--card-border); border-radius:12px;
+    padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px;
+    box-shadow:0 1px 2px rgba(20,20,40,.04);
+  }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+  .matrix-viz{display:inline-block; border-collapse:collapse; margin:10px 0;}
+  .matrix-viz td{width:34px; height:34px; text-align:center; border:1px solid var(--card-border); background:#f7f8fc; font-size:13px;}
+  .matrix-viz td.hl{background:rgba(52,84,209,.10); color:var(--accent); font-weight:700;}
+  .matrix-viz td.wall{background:rgba(198,40,40,.10); color:var(--hard); font-weight:700;}
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🔢 Matrix — Part 2</h1>
+  <p class="sub">Java solutions · Brute Force → Optimal · TC/SC · continuing from Matrix.html with more Top Interview 150 Matrix problems</p>
+  <details class="tamil">
+    <summary>💬 இந்த Part 2-ல என்ன இருக்கு? (Tamil-ல)</summary>
+    <div class="inner">Matrix.html-ல basic traversal, sum, transpose மாதிரி easy problems பார்த்தோம். இந்த Part 2-ல Top Interview 150 list-ல இருக்குற இன்னும் 5 medium level matrix problems பார்க்கப்போறோம் — Valid Sudoku, Spiral Matrix, Rotate Image, Set Matrix Zeroes, Game of Life. இதுல in-place mutation, boundary traversal, marker flags மாதிரி புது tricks கத்துக்கலாம்.</div>
+  </details>
+</header>
+
+<section class="recognize">
+  <h2>🔍 Pattern Radar — How Do You Know It's This Kind of Matrix Problem?</h2>
+  <p>Part 1 was mostly "loop and accumulate." Part 2 is where matrix problems get sneaky — the trick is almost never a new algorithm, it's realizing you can reuse the <b>matrix itself</b> as your extra memory, or that you can shrink the problem <b>layer by layer</b> instead of cell by cell.</p>
+  <ul class="signals">
+    <li><span class="tag">Signal</span> <b>"modify in-place" / "O(1) extra space" / "without using extra memory"</b> — the interviewer is telling you not to allocate a second matrix. Look for a spare row, column, or a couple of unused bits you can repurpose as flags (Q4 Set Matrix Zeroes, Q5 Game of Life).</li>
+    <li><span class="tag">Signal</span> <b>"spiral order" / "boundary" / "outer layer to inner layer"</b> — this is layer-by-layer traversal. Maintain four shrinking pointers — <code>top, bottom, left, right</code> — and peel one ring off the matrix per pass instead of tracking a visited array (Q2 Spiral Matrix).</li>
+    <li><span class="tag">Signal</span> <b>"rotate the matrix 90°" / "in-place image rotation"</b> — don't build a rotated copy. <code>transpose (mat[i][j] ↔ mat[j][i])</code> followed by <code>reverse each row</code> gives a clockwise rotation with zero extra matrix (Q3 Rotate Image).</li>
+    <li><span class="tag">Signal</span> <b>"first row / first column as markers"</b> — a classic O(1)-space trick: instead of allocating a boolean array the size of the row/column count, sacrifice the matrix's own first row and first column to remember which rows/cols need zeroing (Q4).</li>
+    <li><span class="tag">Signal</span> <b>"each cell depends on its 8 neighbors" / "next state" / cellular automaton</b> — you need the <i>original</i> value of every neighbor while you're overwriting cells, so encode "old state + new state" into one integer (extra bits) instead of copying the whole board (Q5 Game of Life).</li>
+    <li><span class="tag">Signal</span> <b>"rows, columns, and sub-boxes must be unique" / Sudoku-style constraints</b> — three overlapping constraints (row, column, block) on the same cell — a single pass with a <code>HashSet</code> keyed per constraint type beats three separate scans (Q1 Valid Sudoku).</li>
+    <li><span class="tag">Gotcha</span> Whenever you use the matrix itself as scratch space (markers, bit-encoding), always finish with a cleanup pass that restores the matrix to valid output values before returning — the "encoded" middle state should never leak out.</li>
+  </ul>
+</section>
+
+<nav class="toc">
+  <h2>Problems in this part</h2>
+  <ol>
+    <li><a href="#q1">Valid Sudoku — LC 36</a></li>
+    <li><a href="#q2">Spiral Matrix — LC 54</a></li>
+    <li><a href="#q3">Rotate Image — LC 48</a></li>
+    <li><a href="#q4">Set Matrix Zeroes — LC 73</a></li>
+    <li><a href="#q5">Game of Life — LC 289</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section class="problem" id="q1">
+  <h2>Q1. Valid Sudoku <span class="badge medium">Medium</span> <span class="badge company">LC 36</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">ஒவ்வொரு row, column, 3x3 box-லயும் HashSet வெச்சு duplicate number இருக்கானு check பண்ணா போதும், அதுவே Valid Sudoku logic. Same number ஒரே row-ல, ஒரே column-ல, அல்லது ஒரே box-ல ரெண்டு தடவை வந்தா அது invalid.</div>
+  </details>
+  <p class="statement">Determine if a 9×9 Sudoku board is valid. Only the filled cells need to be validated according to these rules: each row must contain digits 1-9 without repetition, each column must contain digits 1-9 without repetition, and each of the nine 3×3 sub-boxes must contain digits 1-9 without repetition. Empty cells are represented by <code>'.'</code> and can be ignored — you're only checking whether the filled digits so far are valid, not whether the board is solvable.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/valid-sudoku/" target="_blank">leetcode.com/problems/valid-sudoku</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>board has "8" at (0,0) and "8" at (2,2) — both inside the top-left 3x3 box</code></div>
+    <div class="io-card"><div class="label">Output</div><code>false</code> (duplicate 8 inside the same box)</div>
+  </div>
+
+  <p class="step-label">Top-left 3×3 box has two 8's → invalid. Highlighted cells (0,0) and (2,2) both hold "8" inside the same box.</p>
+  <table class="matrix-viz">
+    <tr><td class="hl">8</td><td>3</td><td>&nbsp;</td><td>&nbsp;</td><td>7</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+    <tr><td>6</td><td>&nbsp;</td><td>&nbsp;</td><td>1</td><td>9</td><td>5</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+    <tr><td>&nbsp;</td><td>9</td><td class="hl">8</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>6</td><td>&nbsp;</td></tr>
+    <tr><td>8</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>6</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>3</td></tr>
+    <tr><td>4</td><td>&nbsp;</td><td>&nbsp;</td><td>8</td><td>&nbsp;</td><td>3</td><td>&nbsp;</td><td>&nbsp;</td><td>1</td></tr>
+    <tr><td>7</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>2</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>6</td></tr>
+    <tr><td>&nbsp;</td><td>6</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>2</td><td>8</td><td>&nbsp;</td></tr>
+    <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>4</td><td>1</td><td>9</td><td>&nbsp;</td><td>&nbsp;</td><td>5</td></tr>
+    <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>8</td><td>&nbsp;</td><td>&nbsp;</td><td>7</td><td>9</td></tr>
+  </table>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Every filled cell participates in exactly three constraints at once: its row <code>i</code>, its column <code>j</code>, and its box <code>(i/3, j/3)</code>. You don't need three separate passes — build three composite keys per cell (e.g. <code>"r" + i + val</code>, <code>"c" + j + val</code>, <code>"b" + (i/3) + "-" + (j/3) + val</code>) and drop them all into one <code>HashSet</code> in a single scan. If any key already exists, it's a duplicate.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Three Separate Nested-Loop Scans</summary>
+    <div class="inner">
+      <p class="step-label">Check every pair of cells within each row, then each column, then each 3×3 box separately.</p>
+      <pre><code class="language-java">class Solution {
+    public boolean isValidSudoku(char[][] board) {
+        int n = 9;
+
+        // check every row: compare every pair of filled cells in the row
+        for (int i = 0; i < n; i++) {
+            for (int j1 = 0; j1 < n; j1++) {
+                if (board[i][j1] == '.') continue;
+                for (int j2 = j1 + 1; j2 < n; j2++) {
+                    if (board[i][j1] == board[i][j2]) return false;
+                }
+            }
+        }
+
+        // check every column: compare every pair of filled cells in the column
+        for (int j = 0; j < n; j++) {
+            for (int i1 = 0; i1 < n; i1++) {
+                if (board[i1][j] == '.') continue;
+                for (int i2 = i1 + 1; i2 < n; i2++) {
+                    if (board[i1][j] == board[i2][j]) return false;
+                }
+            }
+        }
+
+        // check every 3x3 box: compare every pair of filled cells in the box
+        for (int boxRow = 0; boxRow < 3; boxRow++) {
+            for (int boxCol = 0; boxCol < 3; boxCol++) {
+                for (int a = 0; a < 9; a++) {
+                    int r1 = boxRow * 3 + a / 3;
+                    int c1 = boxCol * 3 + a % 3;
+                    if (board[r1][c1] == '.') continue;
+                    for (int b = a + 1; b < 9; b++) {
+                        int r2 = boxRow * 3 + b / 3;
+                        int c2 = boxCol * 3 + b % 3;
+                        if (board[r1][c1] == board[r2][c2]) return false;
+                    }
+                }
+            }
+        }
+        return true;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N³)</b> for the fixed 9×9 board (three passes, each comparing every pair within a 9-cell group)</span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Single Pass, One HashSet with Composite Keys</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public boolean isValidSudoku(char[][] board) {
+        Set&lt;String&gt; seen = new HashSet&lt;&gt;();
+
+        for (int i = 0; i < 9; i++) {
+            for (int j = 0; j < 9; j++) {
+                char val = board[i][j];
+                if (val == '.') continue;
+
+                String rowKey = "r" + i + val;
+                String colKey = "c" + j + val;
+                String boxKey = "b" + (i / 3) + "-" + (j / 3) + val;
+
+                if (!seen.add(rowKey) || !seen.add(colKey) || !seen.add(boxKey)) {
+                    return false;   // duplicate found in row, column, or box
+                }
+            }
+        }
+        return true;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N²)</b> — one pass over all 81 cells</span>
+        <span>Space: <b>O(N²)</b> for the HashSet (bounded, ~243 entries max)</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q2">
+  <h2>Q2. Spiral Matrix <span class="badge medium">Medium</span> <span class="badge company">LC 54</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">top, bottom, left, right nu four pointers வெச்சு boundary-ஐ ஒவ்வொரு round-உம் shrink பண்ணிண்டே spiral order-ல elements-ஐ collect பண்ணுறது தான் இந்த trick. முதல்ல top row வலதுக்கு போவோம், அப்புறம் right column கீழ போவோம், அப்புறம் bottom row இடதுக்கு போவோம், அப்புறம் left column மேல போவோம் — இப்படி ஒவ்வொரு layer-ஆ shrink பண்ணிண்டே போவோம்.</div>
+  </details>
+  <p class="statement">Given an <code>m x n</code> matrix, return all elements of the matrix in spiral order (starting top-left, going right, then down, then left, then up, spiraling inward).</p>
+  <a class="lc-link" href="https://leetcode.com/problems/spiral-matrix/" target="_blank">leetcode.com/problems/spiral-matrix</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>matrix = [[1,2,3,4],[5,6,7,8],[9,10,11,12]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[1,2,3,4,8,12,11,10,9,5,6,7]</code></div>
+  </div>
+
+  <p class="step-label">Starting grid — 3 rows × 4 columns</p>
+  <table class="matrix-viz">
+    <tr><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+    <tr><td>5</td><td>6</td><td>7</td><td>8</td></tr>
+    <tr><td>9</td><td>10</td><td>11</td><td>12</td></tr>
+  </table>
+
+  <p class="step-label">Dry Run — four pointers shrink the boundary after each side is fully walked</p>
+  <table class="dry-run">
+    <tr><th>Step</th><th>Direction</th><th>Boundary before</th><th>Elements added</th></tr>
+    <tr><td>1</td><td>→ top row</td><td>top=0,bottom=2,left=0,right=3</td><td class="hl">1,2,3,4</td></tr>
+    <tr><td>2</td><td>↓ right col</td><td>top=1,bottom=2,left=0,right=3</td><td class="hl">8,12</td></tr>
+    <tr><td>3</td><td>← bottom row</td><td>top=1,bottom=2,left=0,right=2</td><td class="hl">11,10,9</td></tr>
+    <tr><td>4</td><td>↑ left col</td><td>top=1,bottom=1,left=0,right=2</td><td class="hl">5</td></tr>
+    <tr><td>5</td><td>→ top row</td><td>top=1,bottom=1,left=1,right=2</td><td class="hl">6,7</td></tr>
+  </table>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Keep four pointers: <code>top, bottom, left, right</code>. In each round: walk the top row left→right then <code>top++</code>; walk the right column top→bottom then <code>right--</code>; if <code>top &lt;= bottom</code> still holds, walk the bottom row right→left then <code>bottom--</code>; if <code>left &lt;= right</code> still holds, walk the left column bottom→top then <code>left++</code>. Repeat while <code>top &lt;= bottom &amp;&amp; left &lt;= right</code>. The two inner <code>if</code> guards are what prevent double-counting a row/column when the matrix isn't square.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Simulate with a Visited Matrix</summary>
+    <div class="inner">
+      <p class="step-label">Walk in the current direction; when the next cell is out of bounds or already visited, turn clockwise.</p>
+      <pre><code class="language-java">class Solution {
+    public List&lt;Integer&gt; spiralOrder(int[][] matrix) {
+        int rows = matrix.length, cols = matrix[0].length;
+        List&lt;Integer&gt; result = new ArrayList&lt;&gt;();
+        boolean[][] visited = new boolean[rows][cols];
+
+        int[] dr = {0, 1, 0, -1};   // right, down, left, up
+        int[] dc = {1, 0, -1, 0};
+        int r = 0, c = 0, dir = 0;
+
+        for (int i = 0; i < rows * cols; i++) {
+            result.add(matrix[r][c]);
+            visited[r][c] = true;
+
+            int nr = r + dr[dir], nc = c + dc[dir];
+            if (nr < 0 || nr >= rows || nc < 0 || nc >= cols || visited[nr][nc]) {
+                dir = (dir + 1) % 4;              // turn clockwise
+                nr = r + dr[dir];
+                nc = c + dc[dir];
+            }
+            r = nr;
+            c = nc;
+        }
+        return result;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(rows × cols)</b></span>
+        <span>Space: <b>O(rows × cols)</b> for the visited matrix (extra, beyond the output)</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Four Shrinking Boundary Pointers</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public List&lt;Integer&gt; spiralOrder(int[][] matrix) {
+        List&lt;Integer&gt; result = new ArrayList&lt;&gt;();
+        int top = 0, bottom = matrix.length - 1;
+        int left = 0, right = matrix[0].length - 1;
+
+        while (top <= bottom && left <= right) {
+            for (int j = left; j <= right; j++) result.add(matrix[top][j]);
+            top++;
+
+            for (int i = top; i <= bottom; i++) result.add(matrix[i][right]);
+            right--;
+
+            if (top <= bottom) {
+                for (int j = right; j >= left; j--) result.add(matrix[bottom][j]);
+                bottom--;
+            }
+
+            if (left <= right) {
+                for (int i = bottom; i >= top; i--) result.add(matrix[i][left]);
+                left++;
+            }
+        }
+        return result;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(rows × cols)</b> — every cell visited exactly once</span>
+        <span>Space: <b>O(1)</b> extra (no visited matrix; output list doesn't count)</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q3">
+  <h2>Q3. Rotate Image <span class="badge medium">Medium</span> <span class="badge company">LC 48</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Extra matrix இல்லாம in-place-ஆ rotate பண்ணணும்னா, முதல்ல matrix-ஐ transpose பண்ணி (row-column swap பண்ணி, mat[i][j] and mat[j][i]-ஐ exchange பண்ணி), அப்புறம் ஒவ்வொரு row-யும் reverse பண்ணிடு — அவ்வளவு தான், 90 degree clockwise rotate ஆயிடும்.</div>
+  </details>
+  <p class="statement">You are given an <code>n x n</code> 2D matrix representing an image. Rotate the image by 90 degrees clockwise, <b>in-place</b> — you have to modify the input matrix directly, without allocating another matrix.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/rotate-image/" target="_blank">leetcode.com/problems/rotate-image</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>matrix = [[1,2,3],[4,5,6],[7,8,9]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[[7,4,1],[8,5,2],[9,6,3]]</code></div>
+  </div>
+
+  <p class="step-label">Step 1 — Original matrix</p>
+  <table class="matrix-viz">
+    <tr><td class="hl">1</td><td>2</td><td>3</td></tr>
+    <tr><td>4</td><td>5</td><td>6</td></tr>
+    <tr><td>7</td><td>8</td><td>9</td></tr>
+  </table>
+
+  <p class="step-label">Step 2 — After transpose (mat[i][j] ↔ mat[j][i])</p>
+  <table class="matrix-viz">
+    <tr><td class="hl">1</td><td>4</td><td>7</td></tr>
+    <tr><td>2</td><td>5</td><td>8</td></tr>
+    <tr><td>3</td><td>6</td><td>9</td></tr>
+  </table>
+
+  <p class="step-label">Step 3 — After reversing each row → final 90° clockwise rotation</p>
+  <table class="matrix-viz">
+    <tr><td>7</td><td>4</td><td class="hl">1</td></tr>
+    <tr><td>8</td><td>5</td><td>2</td></tr>
+    <tr><td>9</td><td>6</td><td>3</td></tr>
+  </table>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">A 90° clockwise rotation is mathematically <code>transpose</code> followed by <code>reverse each row</code>. Transpose only swap the upper triangle with the lower triangle (<code>j</code> starting from <code>i+1</code>) so you don't swap each pair twice. Then a simple two-pointer reversal on each row finishes the job — no second matrix needed.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Build a Rotated Copy, Then Copy Back</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public void rotate(int[][] matrix) {
+        int n = matrix.length;
+        int[][] copy = new int[n][n];
+
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                copy[j][n - 1 - i] = matrix[i][j];   // rotated position
+            }
+        }
+
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                matrix[i][j] = copy[i][j];           // copy back into original
+            }
+        }
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N²)</b></span>
+        <span>Space: <b>O(N²)</b> for the copy matrix</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Transpose, Then Reverse Each Row (In-Place)</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public void rotate(int[][] matrix) {
+        int n = matrix.length;
+
+        // 1. transpose: swap across the main diagonal
+        for (int i = 0; i < n; i++) {
+            for (int j = i + 1; j < n; j++) {
+                int temp = matrix[i][j];
+                matrix[i][j] = matrix[j][i];
+                matrix[j][i] = temp;
+            }
+        }
+
+        // 2. reverse every row
+        for (int i = 0; i < n; i++) {
+            int left = 0, right = n - 1;
+            while (left < right) {
+                int temp = matrix[i][left];
+                matrix[i][left] = matrix[i][right];
+                matrix[i][right] = temp;
+                left++;
+                right--;
+            }
+        }
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N²)</b> — transpose is O(N²/2), row reversal is O(N²/2)</span>
+        <span>Space: <b>O(1)</b> — fully in-place</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q4">
+  <h2>Q4. Set Matrix Zeroes <span class="badge medium">Medium</span> <span class="badge company">LC 73</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Extra space use பண்ணாம O(1)-ல பண்ணணும்னா, matrix-ஓட முதல் row and முதல் column-ஐயே marker flags-ஆ use பண்ணிக்கோ. Zero இருக்குற cell கண்டா, அந்த row-ஓட first column position-லயும், அந்த column-ஓட first row position-லயும் mark பண்ணிடு — அப்புறம் அந்த markers வெச்சே அசல் matrix-ஐ zero பண்ணிடலாம்.</div>
+  </details>
+  <p class="statement">Given an <code>m x n</code> integer matrix, if an element is 0, set its entire row and column to 0's. You must do it <b>in-place</b>, ideally with <code>O(1)</code> extra space (excluding the input matrix itself).</p>
+  <a class="lc-link" href="https://leetcode.com/problems/set-matrix-zeroes/" target="_blank">leetcode.com/problems/set-matrix-zeroes</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>matrix = [[1,1,1],[1,0,1],[1,1,1]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[[1,0,1],[0,0,0],[1,0,1]]</code></div>
+  </div>
+
+  <p class="step-label">Original — a single 0 at (1,1)</p>
+  <table class="matrix-viz">
+    <tr><td>1</td><td>1</td><td>1</td></tr>
+    <tr><td>1</td><td class="wall">0</td><td>1</td></tr>
+    <tr><td>1</td><td>1</td><td>1</td></tr>
+  </table>
+
+  <p class="step-label">After marking pass — matrix[1][0] and matrix[0][1] flagged as "this row/col needs zeroing"</p>
+  <table class="matrix-viz">
+    <tr><td>1</td><td class="hl">0</td><td>1</td></tr>
+    <tr><td class="hl">0</td><td class="wall">0</td><td>1</td></tr>
+    <tr><td>1</td><td>1</td><td>1</td></tr>
+  </table>
+
+  <p class="step-label">Final — after the zeroing pass reads the markers</p>
+  <table class="matrix-viz">
+    <tr><td>1</td><td class="wall">0</td><td>1</td></tr>
+    <tr><td class="wall">0</td><td class="wall">0</td><td class="wall">0</td></tr>
+    <tr><td>1</td><td class="wall">0</td><td>1</td></tr>
+  </table>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">You need to remember which rows/columns had a zero without a separate <code>boolean[]</code> array — so store that memory inside the matrix's own first row and first column. Since <code>matrix[0][0]</code> is shared by both the first row and first column, track whether the first column originally had a zero with one separate boolean variable, then fix up column 0 last.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Extra Boolean Arrays for Rows/Cols</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public void setZeroes(int[][] matrix) {
+        int rows = matrix.length, cols = matrix[0].length;
+        boolean[] zeroRows = new boolean[rows];
+        boolean[] zeroCols = new boolean[cols];
+
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                if (matrix[i][j] == 0) {
+                    zeroRows[i] = true;
+                    zeroCols[j] = true;
+                }
+            }
+        }
+
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                if (zeroRows[i] || zeroCols[j]) {
+                    matrix[i][j] = 0;
+                }
+            }
+        }
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(M × N)</b></span>
+        <span>Space: <b>O(M + N)</b> for the two boolean arrays</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — First Row / Column as Markers, O(1) Space</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public void setZeroes(int[][] matrix) {
+        int rows = matrix.length, cols = matrix[0].length;
+        boolean firstColHasZero = false;
+
+        // pass 1: use row 0 and column 0 as marker flags
+        for (int i = 0; i < rows; i++) {
+            if (matrix[i][0] == 0) firstColHasZero = true;
+            for (int j = 1; j < cols; j++) {
+                if (matrix[i][j] == 0) {
+                    matrix[i][0] = 0;   // mark this row
+                    matrix[0][j] = 0;   // mark this column
+                }
+            }
+        }
+
+        // pass 2: zero out cells based on markers, bottom-up so row 0 is read last
+        for (int i = rows - 1; i >= 0; i--) {
+            for (int j = 1; j < cols; j++) {
+                if (matrix[i][0] == 0 || matrix[0][j] == 0) {
+                    matrix[i][j] = 0;
+                }
+            }
+            if (firstColHasZero) matrix[i][0] = 0;
+        }
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(M × N)</b></span>
+        <span>Space: <b>O(1)</b> — only the matrix itself and one boolean flag</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q5">
+  <h2>Q5. Game of Life <span class="badge medium">Medium</span> <span class="badge company">LC 289</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">ஒவ்வொரு cell-க்கும் அதோட 8 neighbors-ல எத்தனை live இருக்குனு count பண்ணி Conway rules apply பண்ணணும். ஆனா in-place-ஆ update பண்ணும்போது original value மாறாம இருக்கணும் — அதுக்காக 2, 3 மாதிரி extra states encode பண்ணி வெச்சு (old state bit + new state bit), கடைசில எல்லா cell-ஐயும் %2 பண்ணி clean பண்ணிடுவோம்.</div>
+  </details>
+  <p class="statement">According to Conway's Game of Life: given an <code>m x n</code> board where each cell is either 1 (live) or 0 (dead), compute the next state of every cell simultaneously, <b>in-place</b>. A live cell with 2 or 3 live neighbors survives; a live cell with fewer than 2 or more than 3 live neighbors dies; a dead cell with exactly 3 live neighbors becomes alive.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/game-of-life/" target="_blank">leetcode.com/problems/game-of-life</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>board = [[0,1,0],[0,0,1],[1,1,1],[0,0,0]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[[0,0,0],[1,0,1],[0,1,1],[0,1,0]]</code></div>
+  </div>
+
+  <p class="step-label">Before — live cells (1) highlighted</p>
+  <table class="matrix-viz">
+    <tr><td>0</td><td class="hl">1</td><td>0</td></tr>
+    <tr><td>0</td><td>0</td><td class="hl">1</td></tr>
+    <tr><td class="hl">1</td><td class="hl">1</td><td class="hl">1</td></tr>
+    <tr><td>0</td><td>0</td><td>0</td></tr>
+  </table>
+
+  <p class="step-label">After — next generation, live cells highlighted</p>
+  <table class="matrix-viz">
+    <tr><td>0</td><td>0</td><td>0</td></tr>
+    <tr><td class="hl">1</td><td>0</td><td class="hl">1</td></tr>
+    <tr><td>0</td><td class="hl">1</td><td class="hl">1</td></tr>
+    <tr><td>0</td><td class="hl">1</td><td>0</td></tr>
+  </table>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">The tricky part: while you're computing cell (i,j)'s next state, some of its neighbors above/left may have <i>already</i> been overwritten with their next state. Fix this by encoding both states into one integer: <code>0</code> = dead→dead, <code>1</code> = live→live, <code>2</code> = live→dead, <code>3</code> = dead→live. A cell counts as "originally live" if its current value is <code>1</code> or <code>2</code> (value <code>&amp; 1 == 1</code>). After computing every cell's transition, do one final pass and <code>%2</code> every cell to collapse it back to 0/1.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Copy the Board First</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public void gameOfLife(int[][] board) {
+        int rows = board.length, cols = board[0].length;
+        int[][] copy = new int[rows][cols];
+        for (int i = 0; i < rows; i++) {
+            copy[i] = board[i].clone();
+        }
+
+        int[] dr = {-1, -1, -1, 0, 0, 1, 1, 1};
+        int[] dc = {-1, 0, 1, -1, 1, -1, 0, 1};
+
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                int liveNeighbors = 0;
+                for (int k = 0; k < 8; k++) {
+                    int ni = i + dr[k], nj = j + dc[k];
+                    if (ni >= 0 && ni < rows && nj >= 0 && nj < cols && copy[ni][nj] == 1) {
+                        liveNeighbors++;
+                    }
+                }
+                if (copy[i][j] == 1 && (liveNeighbors < 2 || liveNeighbors > 3)) {
+                    board[i][j] = 0;   // dies
+                } else if (copy[i][j] == 0 && liveNeighbors == 3) {
+                    board[i][j] = 1;   // becomes alive
+                }
+                // else: board[i][j] already matches copy[i][j], no change needed
+            }
+        }
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(M × N)</b></span>
+        <span>Space: <b>O(M × N)</b> for the copy of the original board</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — In-Place with Extra-State Bit Encoding</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public void gameOfLife(int[][] board) {
+        int rows = board.length, cols = board[0].length;
+        int[] dr = {-1, -1, -1, 0, 0, 1, 1, 1};
+        int[] dc = {-1, 0, 1, -1, 1, -1, 0, 1};
+
+        // pass 1: encode transitions using extra states 2 and 3
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                int liveNeighbors = 0;
+                for (int k = 0; k < 8; k++) {
+                    int ni = i + dr[k], nj = j + dc[k];
+                    if (ni >= 0 && ni < rows && nj >= 0 && nj < cols &&
+                        (board[ni][nj] == 1 || board[ni][nj] == 2)) {   // originally live
+                        liveNeighbors++;
+                    }
+                }
+                if (board[i][j] == 1 && (liveNeighbors < 2 || liveNeighbors > 3)) {
+                    board[i][j] = 2;   // live -> dead
+                } else if (board[i][j] == 0 && liveNeighbors == 3) {
+                    board[i][j] = 3;   // dead -> live
+                }
+            }
+        }
+
+        // pass 2: collapse encoded states back to 0/1
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                board[i][j] %= 2;
+            }
+        }
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(M × N)</b></span>
+        <span>Space: <b>O(1)</b> — no extra board copy, only encoded states in the same cells</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer>DSA Interview Notes · Matrix pattern · Part 2 · Java solutions · Top Interview 150</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

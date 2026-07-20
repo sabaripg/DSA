@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linked Lists — DSA Interview Notes</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header{ padding:32px 24px 20px; border-bottom:1px solid var(--card-border); background:linear-gradient(180deg,#ffffff,#f6f7fb); }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{ max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card); border:1px solid var(--card-border); border-radius:10px; }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{ background:var(--card); border:1px solid var(--card-border); border-radius:12px; padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px; box-shadow:0 1px 2px rgba(20,20,40,.04); }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+
+  .list-viz{display:flex; align-items:center; gap:4px; margin:12px 0; flex-wrap:wrap;}
+  .list-viz .node{display:flex; border:1px solid var(--card-border); border-radius:6px; overflow:hidden;}
+  .list-viz .node .val{padding:8px 12px; background:#f7f8fc; font-size:13px;}
+  .list-viz .node .nptr{padding:8px 10px; background:#eef0f7; color:var(--muted); font-size:11px; border-left:1px solid var(--card-border);}
+  .list-viz .node.hl .val{background:rgba(52,84,209,.14); color:var(--accent); font-weight:700;}
+  .list-viz .arrow{color:var(--muted); font-size:16px; padding:0 2px;}
+  .list-viz .null{padding:8px 12px; border:1px dashed var(--card-border); border-radius:6px; color:var(--muted); font-size:12px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🔗 Linked Lists — DSA Interview Notes</h1>
+  <p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Company tags</p>
+  <details class="tamil">
+    <summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
+    <div class="inner">Linked list-ல ஒவ்வொரு node-உம் தன் value-ஓட next node-ஓட address-ஐயும் வெச்சிருக்கும், ஆனா elements memory-ல array மாதிரி தொடர்ச்சியா இருக்காது. அதனால index வெச்சு நேரா குதிக்க முடியாது — head-ல இருந்து next, next-ன்னு ஒவ்வொரு node-ஆவும் walk பண்ணி தான் போகணும்.</div>
+  </details>
+</header>
+
+<section class="recognize">
+  <h2>🔍 Pattern Radar — How Do You Know It's a Linked List Problem?</h2>
+  <p>Recognizing this pattern is honestly the easy part — the second the problem says "you can't jump to index i" and starts throwing around words like <b>next</b>, <b>pointer</b>, <b>cycle</b>, or <b>reverse</b>, your brain should go straight to Linked List mode. Almost every one of these problems ends up being solved by exactly one of two tricks: <b>two pointers moving at different speeds</b>, or <b>pointer surgery</b>.</p>
+  <ul class="signals">
+    <li><span class="tag">Reverse</span> "reverse the list / reverse from left to right / reverse every K nodes" → <b>pointer surgery</b> — walk <code>prev, curr, next</code> forward, flipping <code>curr.next</code> as you go.</li>
+    <li><span class="tag">Cycle</span> "does the list loop back on itself / detect a cycle" → <b>fast &amp; slow pointers</b> (Floyd's / tortoise-hare) — if fast ever laps and equals slow, there's a loop.</li>
+    <li><span class="tag">Middle</span> "find the middle node" → <b>fast &amp; slow pointers</b> again — fast moves 2 steps for every 1 step of slow, so when fast runs out, slow is in the middle.</li>
+    <li><span class="tag">Kth from End</span> "Kth node from the end / Nth node from tail" → <b>two pointers with a gap of K</b> — give one pointer a K-step head start, then move both together.</li>
+    <li><span class="tag">Traversal</span> "print / count / search the list" → nothing fancy, just a <code>temp</code> pointer walking node by node until it hits <code>null</code> — the "no random access" tell in its purest form.</li>
+    <li>The classic giveaway: if you can't jump to index <code>i</code> directly and have to walk node by node, and the problem talks about pointers, <code>next</code>, cycles, or reversal — that's Linked List territory, every time.</li>
+  </ul>
+</section>
+
+<nav class="toc">
+  <h2>Problems in this pattern</h2>
+  <ol>
+    <li><a href="#q1">Traversal — Printing a Linked List</a></li>
+    <li><a href="#q2">Length of a Linked List</a></li>
+    <li><a href="#q3">Search in a Linked List</a></li>
+    <li><a href="#q4">Kth Node from the Beginning</a></li>
+    <li><a href="#q5">Kth Node from the End</a></li>
+    <li><a href="#q6">Middle of the Linked List — LC 876</a></li>
+    <li><a href="#q7">Linked List Cycle — LC 141</a></li>
+    <li><a href="#q8">Reverse Linked List — LC 206</a></li>
+    <li><a href="#q9">Reverse Linked List II — LC 92</a></li>
+    <li><a href="#q10">Reverse Nodes in K-Group — LC 25</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section class="problem" id="q1">
+  <h2>Q1. Traversal — Printing a Linked List <span class="badge easy">Easy</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">head-ல இருந்து ஒரு temp pointer வெச்சு, next next-ன்னு போய் ஒவ்வொரு node-ஓட value-ஐயும் print பண்ணிடு. head-ஐயே move பண்ணிட்டா, list முழுக்க lose ஆயிடும் — அதனால தான் temp use பண்றோம்.</div>
+  </details>
+  <p class="statement">Given the head of a singly linked list, traverse it and print every node's value.</p>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>head: 1 -> 2 -> 3 -> 4 -> 5 -> null</code></div>
+    <div class="io-card"><div class="label">Output</div><code>1 2 3 4 5</code></div>
+  </div>
+
+  <div class="list-viz">
+    <div class="node"><span class="val">1</span></div>
+    <span class="arrow">→</span>
+    <div class="node"><span class="val">2</span></div>
+    <span class="arrow">→</span>
+    <div class="node hl"><span class="val">3</span><span class="nptr">temp</span></div>
+    <span class="arrow">→</span>
+    <div class="node"><span class="val">4</span></div>
+    <span class="arrow">→</span>
+    <div class="node"><span class="val">5</span></div>
+    <span class="arrow">→</span>
+    <div class="null">null</div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Loop condition matters: <code>while (temp != null)</code> visits every node including the last one. <code>while (temp.next != null)</code> stops one node early — a classic off-by-one that silently drops the tail. Also, never move <code>head</code> itself while traversing — walk a separate <code>temp</code> pointer so the caller keeps the original list.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Solution</summary>
+    <div class="inner">
+      <pre><code class="language-java">class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int val) { this.val = val; }
+}
+
+class LinkedListBasics {
+    static void printList(ListNode head) {
+        ListNode temp = head;              // dummy pointer - don't move head itself
+        while (temp != null) {
+            System.out.print(temp.val + " ");
+            temp = temp.next;
+        }
+    }
+
+    public static void main(String[] args) {
+        ListNode head = new ListNode(1);
+        head.next = new ListNode(2);
+        head.next.next = new ListNode(3);
+        head.next.next.next = new ListNode(4);
+        head.next.next.next.next = new ListNode(5);
+
+        printList(head);   // 1 2 3 4 5
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q2">
+  <h2>Q2. Length of a Linked List <span class="badge easy">Easy</span> <span class="badge company">Amazon</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Head-ல இருந்து temp pointer வெச்சு null வர வர ஒவ்வொரு step-லயும் count++ பண்ணா, length கிடைக்கும். Recursive-ஆவும் பண்ணலாம் — each call, "1 + rest of the list"-ன்னு நினைச்சிகோ.</div>
+  </details>
+  <p class="statement">Given the head of a singly linked list, return the number of nodes in it.</p>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>head: 1 -> 2 -> 3 -> 4 -> 5 -> null</code></div>
+    <div class="io-card"><div class="label">Output</div><code>5</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Don't mutate the original <code>head</code> pointer while counting — walk with a separate <code>temp</code> pointer instead so the caller's list stays intact. Recursive version: length of a list = <code>1 + length(head.next)</code>, base case <code>head == null → 0</code>.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Single Pass (with a recursive bonus)</summary>
+    <div class="inner">
+      <pre><code class="language-java">class ListLength {
+    // Iterative
+    static int lengthIterative(ListNode head) {
+        ListNode temp = head;
+        int length = 0;
+        while (temp != null) {
+            length++;
+            temp = temp.next;
+        }
+        return length;
+    }
+
+    // Recursive variant (classic HW extension)
+    static int lengthRecursive(ListNode head) {
+        if (head == null) return 0;
+        return 1 + lengthRecursive(head.next);
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b> iterative / <b>O(N)</b> recursive (call stack)</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q3">
+  <h2>Q3. Search in a Linked List <span class="badge easy">Easy</span> <span class="badge company">Adobe</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Single pass-ல ஒவ்வொரு node-ஓட value-ஐயும் key-ஓட compare பண்ணு. Match கிடைச்சா true, முடிவு வரைக்கும் கிடைக்கலைன்னா false.</div>
+  </details>
+  <p class="statement">Given the head of a linked list and an integer <code>key</code>, return <code>true</code> if <code>key</code> exists in the list, else <code>false</code>.</p>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>head: 1 -> 2 -> 3 -> 4 -> 5 -> null, key = 2</code></div>
+    <div class="io-card"><div class="label">Output</div><code>true</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>head: 1 -> 2 -> 3 -> 4 -> 5 -> null, key = 7</code></div>
+    <div class="io-card"><div class="label">Output</div><code>false</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Best case <b>O(1)</b> if the key is at the head, worst case <b>O(N)</b> if it's the last node or absent. No shortcuts here — you must walk node by node, there's no binary search on a linked list.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Single Pass</summary>
+    <div class="inner">
+      <pre><code class="language-java">class SearchInList {
+    static boolean search(ListNode head, int key) {
+        ListNode temp = head;
+        while (temp != null) {
+            if (temp.val == key) return true;
+            temp = temp.next;
+        }
+        return false;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: Best <b>O(1)</b>, Worst <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q4">
+  <h2>Q4. Kth Node from the Beginning <span class="badge easy">Easy</span> <span class="badge company">Microsoft</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Count வெச்சு traverse பண்ணு, count K-ஐ hit பண்ணும்போது அந்த node-ஓட value-ஐ return பண்ணிடு. Simple counting walk தான்.</div>
+  </details>
+  <p class="statement">Given the head of a linked list and an integer <code>K</code> (1-indexed), print the Kth node from the beginning. Constraints: <code>1 &lt;= K &lt;= N</code>.</p>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>head: 10 -> 20 -> 30 -> 40 -> 50 -> null, K = 2</code></div>
+    <div class="io-card"><div class="label">Output</div><code>20</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>K = 4</code></div>
+    <div class="io-card"><div class="label">Output</div><code>40</code></div>
+  </div>
+
+  <div class="list-viz">
+    <div class="node"><span class="val">10</span></div>
+    <span class="arrow">→</span>
+    <div class="node hl"><span class="val">20</span><span class="nptr">K=2</span></div>
+    <span class="arrow">→</span>
+    <div class="node"><span class="val">30</span></div>
+    <span class="arrow">→</span>
+    <div class="node"><span class="val">40</span></div>
+    <span class="arrow">→</span>
+    <div class="node"><span class="val">50</span></div>
+    <span class="arrow">→</span>
+    <div class="null">null</div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">K is 1-indexed. Increment <code>count</code> before comparing, so <code>count == 1</code> correctly matches the head node.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Single Pass</summary>
+    <div class="inner">
+      <pre><code class="language-java">class KthFromStart {
+    static int kthNode(ListNode head, int k) {
+        ListNode temp = head;
+        int count = 0;
+
+        while (temp != null) {
+            count++;
+            if (count == k) return temp.val;
+            temp = temp.next;
+        }
+        return -1;   // k > length of list
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(K)</b>, 1 &lt;= K &lt;= N</span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q5">
+  <h2>Q5. Kth Node from the End <span class="badge medium">Medium</span> <span class="badge company">Google, Cisco, Adobe, Paypal, Flipkart</span> ⭐ VVI</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Fast pointer-ஐ முதல்ல K steps முன்னாடி அனுப்பு. அப்புறம் slow, fast ரெண்டையும் same speed-ல move பண்ணு — fast, list முடிஞ்சு null-ஆ ஆகும்போது slow, exact-ஆ Kth node from end-ல இருக்கும்.</div>
+  </details>
+  <p class="statement">Given the head of a linked list and an integer <code>K</code>, find the value of the Kth node from the end (1-indexed). Constraints: <code>1 &lt;= K &lt;= N</code>.</p>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>head: 10 -> 20 -> 30 -> 40 -> 50 -> null, K = 1</code></div>
+    <div class="io-card"><div class="label">Output</div><code>50</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>K = 4</code></div>
+    <div class="io-card"><div class="label">Output</div><code>20</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Two approaches: (1) "Good developer" — compute length, then walk <code>len - K</code> steps from the head. That's two full passes. (2) "Great developer" — give a <code>fast</code> pointer a K-node head start, then move <code>slow</code> and <code>fast</code> together, one step at a time. When <code>fast</code> hits <code>null</code>, <code>slow</code> is on the answer — one pass, O(1) space.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Length, Then Second Traversal</summary>
+    <div class="inner">
+      <pre><code class="language-java">class KthFromEndBrute {
+    static int kthFromEnd(ListNode head, int k) {
+        int len = 0;
+        for (ListNode t = head; t != null; t = t.next) len++;   // pass 1: length
+
+        ListNode temp = head;
+        for (int i = 0; i < len - k; i++) temp = temp.next;      // pass 2: walk to (len-k+1)th node
+        return temp.val;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N) + O(N-K+1) ≈ O(2N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Fast/Slow with a K-Gap, Single Pass</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — head = 10→20→30→40→50→null, K = 2</p>
+      <table class="dry-run">
+        <tr><th>step</th><th>slow</th><th>fast</th></tr>
+        <tr><td>init (fast given K=2 head start)</td><td>10</td><td>30</td></tr>
+        <tr><td>iter 1</td><td>20</td><td>40</td></tr>
+        <tr><td>iter 2</td><td>30</td><td>50</td></tr>
+        <tr><td>iter 3</td><td class="hl">40 (answer)</td><td>null — STOP</td></tr>
+      </table>
+      <div class="list-viz">
+        <div class="node"><span class="val">10</span></div>
+        <span class="arrow">→</span>
+        <div class="node"><span class="val">20</span></div>
+        <span class="arrow">→</span>
+        <div class="node"><span class="val">30</span></div>
+        <span class="arrow">→</span>
+        <div class="node hl"><span class="val">40</span><span class="nptr">slow</span></div>
+        <span class="arrow">→</span>
+        <div class="node"><span class="val">50</span></div>
+        <span class="arrow">→</span>
+        <div class="null">null ← fast</div>
+      </div>
+      <pre><code class="language-java">class KthFromEndOptimal {
+    static int kthFromEnd(ListNode head, int k) {
+        ListNode slow = head, fast = head;
+
+        for (int i = 0; i < k; i++)        // give fast a k-node head start
+            fast = fast.next;
+
+        while (fast != null) {
+            slow = slow.next;
+            fast = fast.next;
+        }
+        return slow.val;                    // slow now sits on the kth node from the end
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q6">
+  <h2>Q6. Middle of the Linked List <span class="badge easy">Easy</span> <span class="badge company">Adobe, Paypal · LC 876</span> ⭐ VVI</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Fast pointer 2x speed-ல ஓடும், slow 1x speed-ல ஓடும். Fast list முடிவுக்கு போன உடனே slow நடுவுல இருக்கும் — அதுதான் middle node.</div>
+  </details>
+  <p class="statement">Given the head of a singly linked list, return the middle node. If there are two middle nodes, return the second middle node.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/middle-of-the-linked-list/description/" target="_blank">leetcode.com/problems/middle-of-the-linked-list</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>head = [1,2,3,4,5]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[3,4,5]</code> (node 3 is the middle)</div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>head = [1,2,3,4,5,6]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[4,5,6]</code> (two middles: 3 and 4 — return the 2nd)</div>
+  </div>
+
+  <div class="list-viz">
+    <div class="node"><span class="val">1</span></div>
+    <span class="arrow">→</span>
+    <div class="node"><span class="val">2</span></div>
+    <span class="arrow">→</span>
+    <div class="node hl"><span class="val">3</span><span class="nptr">middle</span></div>
+    <span class="arrow">→</span>
+    <div class="node"><span class="val">4</span></div>
+    <span class="arrow">→</span>
+    <div class="node"><span class="val">5</span></div>
+    <span class="arrow">→</span>
+    <div class="null">null</div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner"><code>fast</code> moves 2 steps for every 1 step <code>slow</code> takes. When <code>fast</code> can't move 2 more steps (it hits <code>null</code> or the second-to-last node), <code>slow</code> is sitting on the (second) middle.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Length, Then Walk to N/2</summary>
+    <div class="inner">
+      <pre><code class="language-java">class MiddleBrute {
+    static ListNode middleNode(ListNode head) {
+        int len = 0;
+        for (ListNode t = head; t != null; t = t.next) len++;
+
+        ListNode temp = head;
+        for (int i = 0; i < len / 2; i++) temp = temp.next;   // walk to len/2 -> 2nd middle for even n
+        return temp;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N) + O(N/2) ≈ O(1.5N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Fast/Slow Pointers, Single Pass</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public ListNode middleNode(ListNode head) {
+        if (head == null || head.next == null) return head;
+
+        ListNode slow = head, fast = head;
+        while (fast != null && fast.next != null) {
+            slow = slow.next;          // moves at speed x
+            fast = fast.next.next;     // moves at speed 2x
+        }
+        return slow;                    // fast finishes the race -> slow is at the (2nd) middle
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N/2) → O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q7">
+  <h2>Q7. Linked List Cycle <span class="badge easy">Easy</span> <span class="badge company">LC 141</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Fast slow ரெண்டும் ஒரு cycle-ல ஓடும்போது, fast எப்போவாவது slow-ஐ catch பண்ணிடும் (lap பண்ணிடும்). அப்படி meet ஆனா cycle இருக்குன்னு அர்த்தம். இல்லைன்னா fast, null-ல போய் முடிஞ்சிடும்.</div>
+  </details>
+  <p class="statement">Given the head of a linked list, determine if it has a cycle — some node can be reached again by repeatedly following <code>next</code>.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/linked-list-cycle/description/" target="_blank">leetcode.com/problems/linked-list-cycle</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>head = [3,2,0,-4], pos = 1</code></div>
+    <div class="io-card"><div class="label">Output</div><code>true</code> (tail connects back to index 1)</div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>head = [1], pos = -1</code></div>
+    <div class="io-card"><div class="label">Output</div><code>false</code></div>
+  </div>
+
+  <div class="list-viz">
+    <div class="node"><span class="val">1</span></div>
+    <span class="arrow">→</span>
+    <div class="node hl"><span class="val">2</span></div>
+    <span class="arrow">→</span>
+    <div class="node"><span class="val">3</span></div>
+    <span class="arrow">→</span>
+    <div class="node"><span class="val">4</span></div>
+    <span class="arrow">→</span>
+    <div class="null">↺ back to node 2 (cycle)</div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">You need to detect if the <b>same node object</b> (not the same value!) is visited twice — multiple nodes can hold identical values without a cycle. A <code>HashSet&lt;ListNode&gt;</code> of visited references works but costs O(N) space; fast/slow pointers solve it in O(1) space.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — HashSet of Visited Nodes</summary>
+    <div class="inner">
+      <pre><code class="language-java">public class Solution {
+    public boolean hasCycle(ListNode head) {
+        if (head == null) return false;
+
+        Set<ListNode> visited = new HashSet<>();
+        ListNode temp = head;
+        while (temp != null) {
+            if (visited.contains(temp)) return true;   // seen this exact node before
+            visited.add(temp);
+            temp = temp.next;
+        }
+        return false;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Floyd's Cycle Detection (Fast/Slow)</summary>
+    <div class="inner">
+      <pre><code class="language-java">public class Solution {
+    public boolean hasCycle(ListNode head) {
+        if (head == null) return false;
+
+        ListNode slow = head, fast = head;
+        while (fast.next != null && fast.next.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+            if (slow == fast) return true;   // fast lapped slow -> cycle
+        }
+        return false;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q8">
+  <h2>Q8. Reverse Linked List <span class="badge easy">Easy</span> <span class="badge company">LC 206</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">ஒவ்வொரு node-ஓட next pointer-ஐயும் reverse பண்ணிடு — prev, curr, next மூணு pointers வெச்சு, curr.next = prev-ன்னு flip பண்ணிட்டே முன்னாடி போ.</div>
+  </details>
+  <p class="statement">Given the head of a singly linked list, reverse the list and return the new head.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/reverse-linked-list/description/" target="_blank">leetcode.com/problems/reverse-linked-list</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>head = [1,2,3,4,5]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[5,4,3,2,1]</code></div>
+  </div>
+
+  <p class="step-label">Before</p>
+  <div class="list-viz">
+    <div class="node"><span class="val">1</span></div>
+    <span class="arrow">→</span>
+    <div class="node"><span class="val">2</span></div>
+    <span class="arrow">→</span>
+    <div class="node"><span class="val">3</span></div>
+    <span class="arrow">→</span>
+    <div class="null">null</div>
+  </div>
+  <p class="step-label">After — reverseList([1,2,3])</p>
+  <div class="list-viz">
+    <div class="node hl"><span class="val">3</span></div>
+    <span class="arrow">→</span>
+    <div class="node"><span class="val">2</span></div>
+    <span class="arrow">→</span>
+    <div class="node"><span class="val">1</span></div>
+    <span class="arrow">→</span>
+    <div class="null">null</div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Classic 3-pointer dance: save <code>curr.next</code> before you overwrite it, flip <code>curr.next</code> to point backward at <code>prev</code>, then shift both <code>prev</code> and <code>curr</code> forward by one.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Stack-Based Reversal</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public ListNode reverseList(ListNode head) {
+        Deque<ListNode> stack = new ArrayDeque<>();
+        for (ListNode curr = head; curr != null; curr = curr.next)
+            stack.push(curr);                 // push nodes, not just values
+
+        ListNode dummy = new ListNode(-1);
+        ListNode curr = dummy;
+        while (!stack.isEmpty()) {
+            curr.next = stack.pop();
+            curr = curr.next;
+        }
+        curr.next = null;                     // old head is now the tail
+        return dummy.next;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Three Pointers, In-Place (with a recursive bonus)</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public ListNode reverseList(ListNode head) {
+        ListNode prev = null, curr = head;
+
+        while (curr != null) {
+            ListNode next = curr.next;   // save before overwriting
+            curr.next = prev;            // reverse the link
+            prev = curr;
+            curr = next;
+        }
+        return prev;                     // new head
+    }
+}
+
+// Bonus: recursive variant (classic follow-up / HW)
+class SolutionRecursive {
+    public ListNode reverseList(ListNode head) {
+        if (head == null || head.next == null) return head;
+
+        ListNode newHead = reverseList(head.next);
+        head.next.next = head;   // point the next node back at current
+        head.next = null;
+        return newHead;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b> iterative / <b>O(N)</b> recursive (call stack)</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q9">
+  <h2>Q9. Reverse Linked List II <span class="badge medium">Medium</span> <span class="badge company">LC 92</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">left node-க்கு முன்னாடி வர prev-ஐ நகர்த்திடு. அப்புறம் அந்த window (left to right)-க்குள்ள மட்டும் head-insertion trick வெச்சு ஒவ்வொரு node-ஐயும் front-க்கு தள்ளிக்கிட்டே reverse பண்ணு.</div>
+  </details>
+  <p class="statement">Given the head of a singly linked list and two integers <code>left</code> and <code>right</code> (<code>left &lt;= right</code>), reverse the nodes from position <code>left</code> to <code>right</code>, and return the modified list.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/reverse-linked-list-ii/description/" target="_blank">leetcode.com/problems/reverse-linked-list-ii</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>head = [1,2,3,4,5], left = 2, right = 4</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[1,4,3,2,5]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>head = [5], left = 1, right = 1</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[5]</code></div>
+  </div>
+
+  <p class="step-label">Before</p>
+  <div class="list-viz">
+    <div class="node"><span class="val">1</span></div>
+    <span class="arrow">→</span>
+    <div class="node"><span class="val">2</span></div>
+    <span class="arrow">→</span>
+    <div class="node"><span class="val">3</span></div>
+    <span class="arrow">→</span>
+    <div class="node"><span class="val">4</span></div>
+    <span class="arrow">→</span>
+    <div class="node"><span class="val">5</span></div>
+    <span class="arrow">→</span>
+    <div class="null">null</div>
+  </div>
+  <p class="step-label">After — reverseBetween(head, 2, 4)</p>
+  <div class="list-viz">
+    <div class="node"><span class="val">1</span></div>
+    <span class="arrow">→</span>
+    <div class="node hl"><span class="val">4</span></div>
+    <span class="arrow">→</span>
+    <div class="node hl"><span class="val">3</span></div>
+    <span class="arrow">→</span>
+    <div class="node hl"><span class="val">2</span></div>
+    <span class="arrow">→</span>
+    <div class="node"><span class="val">5</span></div>
+    <span class="arrow">→</span>
+    <div class="null">null</div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Use a dummy node before <code>head</code> so "reversing near the front" (<code>left == 1</code>) doesn't need special-casing. Walk <code>prev</code> to just before position <code>left</code>, then repeatedly pull the node right after <code>curr</code> to the front of the window — <code>right - left</code> times.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Dummy Node + Head-Insertion Reversal in a Window</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public ListNode reverseBetween(ListNode head, int left, int right) {
+        if (left == right) return head;
+
+        ListNode dummy = new ListNode(-1);
+        dummy.next = head;
+        ListNode prev = dummy, curr = head;
+
+        for (int i = 0; i < left - 1; i++) {       // walk prev to node just before `left`
+            prev = prev.next;
+            curr = curr.next;
+        }
+
+        for (int i = 0; i < right - left; i++) {   // head-insertion reversal inside [left, right]
+            ListNode moved = curr.next;
+            curr.next = moved.next;
+            moved.next = prev.next;
+            prev.next = moved;
+        }
+
+        return dummy.next;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(right)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q10">
+  <h2>Q10. Reverse Nodes in K-Group <span class="badge hard">Hard</span> <span class="badge company">LC 25</span> ⭐ VVI</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">முதல்ல K nodes இருக்கான்னு check பண்ணு. இருந்தா அந்த K-ஐ reverse பண்ணி, மீதி list-ஐ recursive-ஆ கூப்பிட்டு அதோட tail-ஐ இதோட attach பண்ணு. K-க்கு குறைவா nodes இருந்தா, அப்படியே விட்டுடு.</div>
+  </details>
+  <p class="statement">Given the head of a linked list, reverse the nodes <code>k</code> at a time and return the modified list. If the number of nodes is not a multiple of <code>k</code>, the left-out nodes at the end stay as they are. Node values must not be changed — only the nodes.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/reverse-nodes-in-k-group/description/" target="_blank">leetcode.com/problems/reverse-nodes-in-k-group</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>head = [1,2,3,4,5], k = 2</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[2,1,4,3,5]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>head = [1,2,3,4,5], k = 3</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[3,2,1,4,5]</code></div>
+  </div>
+
+  <p class="step-label">Before — k = 2</p>
+  <div class="list-viz">
+    <div class="node"><span class="val">1</span></div>
+    <span class="arrow">→</span>
+    <div class="node"><span class="val">2</span></div>
+    <span class="arrow">→</span>
+    <div class="node"><span class="val">3</span></div>
+    <span class="arrow">→</span>
+    <div class="node"><span class="val">4</span></div>
+    <span class="arrow">→</span>
+    <div class="node"><span class="val">5</span></div>
+    <span class="arrow">→</span>
+    <div class="null">null</div>
+  </div>
+  <p class="step-label">After — [1,2] and [3,4] each reversed, [5] left alone (fewer than k nodes remain)</p>
+  <div class="list-viz">
+    <div class="node hl"><span class="val">2</span></div>
+    <span class="arrow">→</span>
+    <div class="node hl"><span class="val">1</span></div>
+    <span class="arrow">→</span>
+    <div class="node hl"><span class="val">4</span></div>
+    <span class="arrow">→</span>
+    <div class="node hl"><span class="val">3</span></div>
+    <span class="arrow">→</span>
+    <div class="node"><span class="val">5</span></div>
+    <span class="arrow">→</span>
+    <div class="null">null</div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">First check whether at least <code>k</code> nodes remain ahead of you — if not, leave that tail segment untouched and return as-is. If yes, reverse this group of <code>k</code> using the same 3-pointer technique from Q8, recursively handle the rest of the list first, then stitch the reversed group's tail onto the (already reversed) rest.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Recursive, Reverse K at a Time</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public ListNode reverseKGroup(ListNode head, int k) {
+        if (head == null) return head;
+
+        ListNode curr = head;
+        int count = 0;
+        while (curr != null && count < k) {   // check if a full group of k exists
+            curr = curr.next;
+            count++;
+        }
+
+        if (count == k) {
+            curr = reverseKGroup(curr, k);     // recursively reverse everything after this group
+
+            // now reverse this group of k nodes, tail-linking into the already-reversed rest
+            while (count-- > 0) {
+                ListNode temp = head.next;
+                head.next = curr;
+                curr = head;
+                head = temp;
+            }
+            head = curr;
+        }
+        // if count < k, fewer than k nodes remain -> leave them untouched, return as-is
+        return head;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(N/K)</b> recursion stack</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer>DSA Interview Notes · Linked Lists pattern · Java solutions · Source: Tutort Academy DSA batch notes</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

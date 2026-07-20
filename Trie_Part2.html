@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trie — Part 2 | DSA Interview Notes</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header{ padding:32px 24px 20px; border-bottom:1px solid var(--card-border); background:linear-gradient(180deg,#ffffff,#f6f7fb); }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{ max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card); border:1px solid var(--card-border); border-radius:10px; }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{ background:var(--card); border:1px solid var(--card-border); border-radius:12px; padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px; box-shadow:0 1px 2px rgba(20,20,40,.04); }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+
+  .trie-viz{display:flex; flex-direction:column; gap:4px; margin:12px 0; font-family:monospace; font-size:13px;}
+  .trie-viz .trow{display:flex; align-items:center; gap:6px;}
+  .trie-viz .tnode{padding:4px 10px; border:1px solid var(--card-border); border-radius:6px; background:#f7f8fc;}
+  .trie-viz .tnode.end{border-color:var(--accent); color:var(--accent); font-weight:700; background:rgba(52,84,209,.10);}
+  .trie-viz .indent{color:var(--muted); padding-left:12px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌴 Trie — Part 2 | DSA Interview Notes</h1>
+  <p class="sub">Two more Top Interview 150 Trie problems, continuing from Trie.html · Java solutions · Brute Force → Optimal · TC/SC</p>
+  <details class="tamil">
+    <summary>💬 இந்த part-ல என்ன இருக்கு? (Tamil-ல)</summary>
+    <div class="inner">Part 1-ல basic Trie insert/search/prefix பாத்தோம். இந்த Part 2-ல rendu advanced twist பாக்கப்போறோம் — ஒண்ணு wildcard character ('.') support பண்ண DFS-ஐ trie-ஓட சேர்க்குறது, இன்னொண்ணு trie-ஐயும் grid backtracking-ஐயும் சேர்த்து board-ல words தேடுறது.</div>
+  </details>
+</header>
+
+<section class="recognize">
+  <h2>🔍 Pattern Radar — Trie + DFS Combos</h2>
+  <p>Both problems here go one step beyond a plain Trie walk: the Trie only gets you to "does this path exist," and a second search technique (DFS branching, or grid backtracking) sits on top of it to actually answer the question.</p>
+  <ul class="signals">
+    <li><span class="tag">Wildcard / regex-lite matching</span> A single character in the query — usually <b>"."</b> — is allowed to match <b>any</b> letter. A plain Trie walk breaks here because there's no one fixed child to follow at that position; you need <b>DFS that branches into every child</b> when the wildcard is hit, then continues the walk down each branch (Add and Search Word).</li>
+    <li><span class="tag">"." matches any character"</span> This exact phrasing in a problem statement is the signal that <code>search</code> can no longer be a simple <code>O(L)</code> loop — it has to become a recursive function with a branching factor at wildcard positions.</li>
+    <li><span class="tag">Trie + grid DFS/backtracking</span> When you're searching a 2D board for words from a dictionary, doing one full board DFS per word is wasteful — build a <b>single Trie of all target words first</b>, then do <b>one</b> board traversal, following Trie children to prune paths that can't possibly complete any word (Word Search II).</li>
+    <li><span class="tag">Prune early instead of re-scanning</span> The core win of combining Trie with backtracking: the moment the current path isn't a prefix of anything in the Trie, stop recursing down that branch immediately — no need to check it against every word individually.</li>
+    <li><span class="tag">Multiple target words against one large search space</span> One dictionary/word-list, one board/one long string to search — that ratio (many small patterns vs. one big haystack) is exactly when building the Trie once pays off.</li>
+  </ul>
+  <p>Mental model to keep: a plain Trie answers "does this exact path exist," but once the query itself has <b>choice points</b> (wildcards) or the traversal happens over a <b>separate structure</b> (a grid), the Trie becomes a pruning oracle that a DFS/backtracking routine consults at every step, not the thing doing the walking by itself.</p>
+</section>
+
+<nav class="toc">
+  <h2>Problems in this pattern</h2>
+  <ol>
+    <li><a href="#q1">Design Add and Search Words Data Structure — LC 211</a></li>
+    <li><a href="#q2">Word Search II — LC 212</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section class="problem" id="q1">
+  <h2>Q1. Design Add and Search Words Data Structure <span class="badge medium">Medium</span> <span class="badge company">LC 211</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">WordDictionary-ல ஒரு trie வெச்சிருப்போம், addWord சாதாரண trie insert மாதிரி தான். Ana search-ல pattern-ல '.' வந்தா, அந்த position-ல இருக்குற எல்லா children-ஐயும் DFS பண்ணி பாக்கணும் — exact character-ஆ இருந்தா ஒரே path போதும், wildcard வந்தா branch பண்ணி எல்லா possibility-யும் try பண்றோம்.</div>
+  </details>
+  <p class="statement">Design a data structure that supports adding new words and searching for a string against previously added words. Implement <code>addWord(word)</code>, which adds <code>word</code> to the data structure, and <code>search(word)</code>, which returns <code>true</code> if there is any string in the data structure that matches <code>word</code>. In the search query, <code>word</code> may contain the dot character <code>.</code> where <code>.</code> can match <b>any one</b> letter.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/design-add-and-search-words-data-structure/" target="_blank">leetcode.com/problems/design-add-and-search-words-data-structure</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Operations</div><code>addWord("bad") → addWord("dad") → addWord("mad") → search("pad") → search("bad") → search(".ad") → search("b..")</code></div>
+    <div class="io-card"><div class="label">Output</div><code>—, —, —, false, true, true, true</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Operations</div><code>addWord("a") → search(".") → search("a") → search("aa")</code></div>
+    <div class="io-card"><div class="label">Output</div><code>—, true, true, false</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Reuse the same TrieNode / <code>isEnd</code> idea from Implement Trie, but <code>search</code> can't just walk a single path anymore. Write it recursively: <code>dfs(word, index, node)</code> — if the current character is a normal letter, follow the one matching child; if it's <code>'.'</code>, loop over <b>every</b> entry in <code>node.children</code> and recurse into each one, returning true the instant any branch succeeds. Base case: if <code>index == word.length()</code>, the answer is whatever <code>node.isEnd</code> says.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Store Words in a List, Compare Character-by-Character</summary>
+    <div class="inner">
+      <p>No tree — just keep every added word in a list. For <code>search</code>, compare the query against every stored word of the same length, treating <code>'.'</code> as an automatic match at that position. Correct, but every query re-scans the whole word list.</p>
+      <pre><code class="language-java">class WordDictionaryBrute {
+    private final List&lt;String&gt; words = new ArrayList&lt;&gt;();
+
+    public void addWord(String word) {
+        words.add(word);
+    }
+
+    public boolean search(String word) {
+        for (String stored : words) {
+            if (matches(stored, word)) return true;
+        }
+        return false;
+    }
+
+    private boolean matches(String stored, String pattern) {
+        if (stored.length() != pattern.length()) return false;
+        for (int i = 0; i &lt; stored.length(); i++) {
+            char p = pattern.charAt(i);
+            if (p != '.' && p != stored.charAt(i)) return false;
+        }
+        return true;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>addWord O(1)</b> amortized, <b>search O(N·L)</b> — N words stored, L = word length</span>
+        <span>Space: <b>O(N·L)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Trie + DFS That Branches at Every Wildcard</summary>
+    <div class="inner">
+      <p class="step-label">Trie shape after addWord("bad"), addWord("dad"), addWord("mad") — end-of-word nodes highlighted</p>
+      <div class="trie-viz">
+        <div class="trow"><span class="tnode">root</span></div>
+        <div class="trow"><span class="indent">↳</span><span class="tnode">b</span></div>
+        <div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="tnode">a</span></div>
+        <div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="tnode end">d — isEnd ("bad")</span></div>
+        <div class="trow"><span class="indent">↳</span><span class="tnode">d</span></div>
+        <div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="tnode">a</span></div>
+        <div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="tnode end">d — isEnd ("dad")</span></div>
+        <div class="trow"><span class="indent">↳</span><span class="tnode">m</span></div>
+        <div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="tnode">a</span></div>
+        <div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="tnode end">d — isEnd ("mad")</span></div>
+      </div>
+      <p class="step-label">Dry Run — search(".ad") against the trie above</p>
+      <table class="dry-run">
+        <tr><th>idx</th><th>char</th><th>action at root/node</th></tr>
+        <tr><td>0</td><td>.</td><td class="hl">wildcard → branch into ALL of root's children: b, d, m</td></tr>
+        <tr><td>1 (via b)</td><td>a</td><td class="hl">exact match → follow b.children['a']</td></tr>
+        <tr><td>2 (via b→a)</td><td>d</td><td class="hl">exact match → follow a.children['d'], idx == length, isEnd == true → return true</td></tr>
+      </table>
+      <pre><code class="language-java">class TrieNode {
+    Map&lt;Character, TrieNode&gt; children = new HashMap&lt;&gt;();
+    boolean isEnd = false;
+}
+
+class WordDictionary {
+    private final TrieNode root = new TrieNode();
+
+    public void addWord(String word) {
+        TrieNode node = root;
+        for (char c : word.toCharArray()) {
+            node = node.children.computeIfAbsent(c, k -> new TrieNode());
+        }
+        node.isEnd = true;
+    }
+
+    public boolean search(String word) {
+        return dfs(word, 0, root);
+    }
+
+    private boolean dfs(String word, int idx, TrieNode node) {
+        if (node == null) return false;
+        if (idx == word.length()) return node.isEnd;
+
+        char c = word.charAt(idx);
+        if (c == '.') {
+            // wildcard: try every child branch at this position
+            for (TrieNode child : node.children.values()) {
+                if (dfs(word, idx + 1, child)) return true;
+            }
+            return false;
+        }
+        // exact letter: only one possible path to follow
+        return dfs(word, idx + 1, node.children.get(c));
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>addWord O(L)</b>. <b>search</b>: O(L) if no dots, worst case (all dots) <b>O(26^L)</b> branching — bounded in practice by however many nodes actually exist in the trie</span>
+        <span>Space: <b>O(total characters inserted)</b> for the trie, plus <b>O(L)</b> recursion stack per search</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q2">
+  <h2>Q2. Word Search II <span class="badge hard">Hard</span> <span class="badge company">LC 212</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Words list-ஐ ஒரு trie-ஆ build பண்ணிடுவோம், அப்புறம் board-ல ஒவ்வொரு cell-ஐயும் start point ஆ வெச்சு DFS/backtrack பண்றோம் — trie-ல அந்த character path இல்லைன்னா அங்கயே prune பண்ணிடுவோம், இல்லாட்டா ஒவ்வொரு word-க்கும் தனித்தனியா separate board search பண்ண வேண்டியிருக்கும்.</div>
+  </details>
+  <p class="statement">Given an <code>m x n</code> board of characters and a list of strings <code>words</code>, return all words on the board. Each word must be constructed from letters of sequentially adjacent cells (horizontally or vertically neighboring), and the same cell may not be used more than once in a single word.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/word-search-ii/" target="_blank">leetcode.com/problems/word-search-ii</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>board = [["o","a","a","n"],["e","t","a","e"],["i","h","k","r"],["i","f","l","v"]], words = ["oath","pea","eat","rain"]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>["eat","oath"]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>board = [["a","b"],["c","d"]], words = ["abcb"]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Build <b>one</b> Trie from ALL target words up front — this is the trick that turns "search the whole board once per word" into "search the whole board once, period." Store the complete word string at its terminal Trie node so you don't have to rebuild it from the DFS path later. During the board DFS, only recurse into a neighbor if <code>node.children</code> contains that neighbor's character — that <code>containsKey</code> check is the pruning that makes this fast. Mark visited cells by temporarily overwriting them (e.g. to <code>'#'</code>) and restore them when backtracking, exactly like classic Word Search.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Run an Independent Word Search Per Word</summary>
+    <div class="inner">
+      <p>Loop over every word individually and run a full classic "Word Search I" DFS/backtrack for it — trying every cell as a start point. No Trie, no sharing of work between words that share a common prefix (e.g. "eat" and "eating" would each re-walk the same first three letters from scratch).</p>
+      <pre><code class="language-java">class SolutionBrute {
+    public List&lt;String&gt; findWords(char[][] board, String[] words) {
+        List&lt;String&gt; result = new ArrayList&lt;&gt;();
+        for (String word : words) {
+            if (existsInBoard(board, word)) result.add(word);
+        }
+        return result;
+    }
+
+    private boolean existsInBoard(char[][] board, String word) {
+        int rows = board.length, cols = board[0].length;
+        for (int r = 0; r &lt; rows; r++) {
+            for (int c = 0; c &lt; cols; c++) {
+                if (dfs(board, r, c, word, 0)) return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean dfs(char[][] board, int r, int c, String word, int idx) {
+        if (idx == word.length()) return true;
+        if (r &lt; 0 || r &gt;= board.length || c &lt; 0 || c &gt;= board[0].length) return false;
+        if (board[r][c] != word.charAt(idx)) return false;
+
+        char temp = board[r][c];
+        board[r][c] = '#';   // mark visited
+        boolean found = dfs(board, r + 1, c, word, idx + 1) ||
+                         dfs(board, r - 1, c, word, idx + 1) ||
+                         dfs(board, r, c + 1, word, idx + 1) ||
+                         dfs(board, r, c - 1, word, idx + 1);
+        board[r][c] = temp;  // backtrack
+        return found;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N · rows · cols · 4^L)</b> — N words, each doing a fresh full-board DFS, L = avg word length</span>
+        <span>Space: <b>O(L)</b> recursion stack per search (board mutated in place)</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Build One Trie of All Words, Single Board DFS With Pruning</summary>
+    <div class="inner">
+      <p class="step-label">Trie (partial) after inserting "oath", "pea", "eat", "rain" — terminal nodes store the full word</p>
+      <div class="trie-viz">
+        <div class="trow"><span class="tnode">root</span></div>
+        <div class="trow"><span class="indent">↳</span><span class="tnode">o</span></div>
+        <div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="tnode">a</span></div>
+        <div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="tnode">t</span></div>
+        <div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="tnode end">h — word = "oath"</span></div>
+        <div class="trow"><span class="indent">↳</span><span class="tnode">p</span></div>
+        <div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="tnode">e</span></div>
+        <div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="tnode end">a — word = "pea"</span></div>
+        <div class="trow"><span class="indent">↳</span><span class="tnode">e</span></div>
+        <div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="tnode">a</span></div>
+        <div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="tnode end">t — word = "eat"</span></div>
+        <div class="trow"><span class="indent">↳</span><span class="tnode">r</span></div>
+        <div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="tnode">a</span></div>
+        <div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="tnode">i</span></div>
+        <div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="tnode end">n — word = "rain"</span></div>
+      </div>
+      <p class="step-label">Dry Run — DFS starting at board[1][1] = 't' is skipped early; DFS starting at board[0][0] = 'o' finds "oath"</p>
+      <table class="dry-run">
+        <tr><th>cell</th><th>char</th><th>trie check</th><th>action</th></tr>
+        <tr><td>(0,0)</td><td>o</td><td>root.children has 'o'</td><td class="hl">descend into 'o' node, mark cell visited</td></tr>
+        <tr><td>(1,0)</td><td>a</td><td>o.children has 'a'</td><td class="hl">descend into 'a' node</td></tr>
+        <tr><td>(1,1)</td><td>t</td><td>a.children has 't'</td><td class="hl">descend into 't' node</td></tr>
+        <tr><td>(0,1)</td><td>a</td><td>t.children has no 'a'</td><td class="hl">prune — return immediately, no further recursion this way</td></tr>
+        <tr><td>(1,2)</td><td>a</td><td>t.children has no 'a' (need 'h')</td><td class="hl">prune this branch too</td></tr>
+        <tr><td>(2,1)</td><td>h</td><td>t.children has 'h', node.word = "oath"</td><td class="hl">add "oath" to result, clear word to avoid duplicates</td></tr>
+      </table>
+      <pre><code class="language-java">class TrieNode {
+    Map&lt;Character, TrieNode&gt; children = new HashMap&lt;&gt;();
+    String word = null;   // set at the terminal node; avoids rebuilding the string from the DFS path
+}
+
+class Solution {
+    public List&lt;String&gt; findWords(char[][] board, String[] words) {
+        TrieNode root = new TrieNode();
+        for (String word : words) {
+            TrieNode node = root;
+            for (char c : word.toCharArray()) {
+                node = node.children.computeIfAbsent(c, k -> new TrieNode());
+            }
+            node.word = word;
+        }
+
+        List&lt;String&gt; result = new ArrayList&lt;&gt;();
+        int rows = board.length, cols = board[0].length;
+        for (int r = 0; r &lt; rows; r++) {
+            for (int c = 0; c &lt; cols; c++) {
+                dfs(board, r, c, root, result);
+            }
+        }
+        return result;
+    }
+
+    private void dfs(char[][] board, int r, int c, TrieNode node, List&lt;String&gt; result) {
+        if (r &lt; 0 || r &gt;= board.length || c &lt; 0 || c &gt;= board[0].length) return;
+        char ch = board[r][c];
+        if (ch == '#' || !node.children.containsKey(ch)) return;   // prune: dead cell or dead trie branch
+
+        TrieNode next = node.children.get(ch);
+        if (next.word != null) {
+            result.add(next.word);
+            next.word = null;   // avoid re-adding the same word via a different path
+        }
+
+        board[r][c] = '#';      // mark visited so we don't reuse this cell in the same word
+        dfs(board, r + 1, c, next, result);
+        dfs(board, r - 1, c, next, result);
+        dfs(board, r, c + 1, next, result);
+        dfs(board, r, c - 1, next, result);
+        board[r][c] = ch;       // backtrack — restore for other starting paths
+
+        if (next.children.isEmpty()) {
+            node.children.remove(ch);   // optional: prune exhausted leaf so future DFS skips it
+        }
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(sum of word lengths)</b> to build the trie, then <b>O(rows·cols·4·3^(L-1))</b> for the single board DFS — L = max word length, branching factor drops to 3 after the first step since we never revisit the cell we came from</span>
+        <span>Space: <b>O(total characters across all words)</b> for the trie, plus <b>O(L)</b> recursion stack</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer>DSA Interview Notes · Trie pattern · Part 2 · Java solutions · Top Interview 150</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

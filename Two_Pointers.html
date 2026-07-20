@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Two Pointers — DSA Interview Notes</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.6;
+  }
+  header{
+    padding:32px 24px 20px; border-bottom:1px solid var(--card-border);
+    background:linear-gradient(180deg,#ffffff,#f6f7fb);
+  }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{
+    max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card);
+    border:1px solid var(--card-border); border-radius:10px;
+  }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{
+    background:var(--card); border:1px solid var(--card-border); border-radius:12px;
+    padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px;
+    box-shadow:0 1px 2px rgba(20,20,40,.04);
+  }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>👉👈 Two Pointers — DSA Interview Notes</h1>
+  <p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Company tags</p>
+  <details class="tamil">
+    <summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
+    <div class="inner">Array-ஓட ரெண்டு end-ல இருந்தும் ஒரே நேரத்துல ரெண்டு pointers நகர்த்திண்டே வரோம். Array sort பண்ணிருந்தா, ஒரே loop-ல, எதையும் recompute பண்ணாம O(N) time-ல solve பண்ணிடலாம்.</div>
+  </details>
+</header>
+
+<section class="recognize">
+  <h2>🔍 Pattern Radar — How Do You Know It's a Two Pointers Problem?</h2>
+  <p>The vibe check: you've got two indices crawling toward each other (or one chasing another) instead of a nested loop re-scanning stuff you already looked at. It's basically how you turn "check every pair" into "check smart pairs" — and it usually needs a sorted array to actually work.</p>
+  <ul class="signals">
+    <li><span class="tag">Signal</span> <b>"find a pair that sums to target"</b> on a sorted (or sortable) array — left pointer at 0, right pointer at n-1, walk them inward based on whether the current sum is too small or too big. That's Q1's sort+two-pointer pass.</li>
+    <li><span class="tag">Signal</span> <b>brute force is checking every (i, j) pair → O(N²)</b> — that's your cue to ask "can I sort this?" If yes, two pointers collapses it to O(N log N) total. Q1's brute force with nested loops is the textbook smell.</li>
+    <li><span class="tag">Signal</span> <b>"return original indices"</b> — the moment sorting would scramble the answer you need, two pointers on the sorted copy stops being viable and you reach for a HashMap instead. Q1's LeetCode variant is exactly this trap.</li>
+    <li><span class="tag">Signal</span> <b>one pointer built from the one before it, no re-scan</b> — "prefixSum[i] = prefixSum[i-1] + arr[i]" is two adjacent pointers (i-1 and i) riding together through the array instead of recomputing a sum from scratch each time. That's Q2.</li>
+    <li><span class="tag">Signal</span> <b>"equilibrium index" / "pivot point" / balance-the-two-sides</b> — one pointer sweeps left to right while a running total tracks "everything not yet visited," letting you compare left-sum vs right-sum in a single O(N) pass instead of two nested sums per index. That's Q3.</li>
+    <li><span class="tag">Signal</span> <b>"in O(1) extra space"</b> next to any of the above — a strong nudge that the intended answer is index-walking, not building an auxiliary array or hashmap.</li>
+    <li><span class="tag">Signal</span> <b>pointers only ever move toward each other and never backtrack</b> — classic two pointers. If instead you have ONE window that both expands (right pointer) and shrinks (left pointer) based on a condition — that's sliding window, a close cousin, not what's happening here.</li>
+  </ul>
+</section>
+
+<nav class="toc">
+  <h2>Problems in this pattern</h2>
+  <ol>
+    <li><a href="#q1">Two Sum — Pair with Target Sum — LC 1</a></li>
+    <li><a href="#q2">Build a Prefix Sum Array</a></li>
+    <li><a href="#q3">Equilibrium Index in an Array — Microsoft</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section class="problem" id="q1">
+  <h2>Q1. Two Sum — Pair with Target Sum <span class="badge easy">Easy</span> <span class="badge company">LC 1</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Array-ஐ sort பண்ணிட்டு, ஒரு pointer-ஐ start-ல, ஒரு pointer-ஐ end-ல வெச்சு நகர்த்தறோம். sum target-ஐ விட குறைவா இருந்தா left pointer-ஐ முன்னாடி நகர்த்து, அதிகமா இருந்தா right pointer-ஐ பின்னாடி நகர்த்து — இப்படியே answer கிடைக்கிற வரைக்கும் தொடர்ந்து பண்ணு.</div>
+  </details>
+  <p class="statement">Two closely related flavours show up in the notes. (1) Given an array and a target, find <b>all pairs</b> whose sum equals the target — solved by sorting and walking two pointers inward. (2) LeetCode's classic <b>Two Sum</b>: given an unsorted array with exactly one valid pair, return the <b>original indices</b> (not values) of the two numbers that add up to target — you may not reuse the same element twice.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/two-sum/" target="_blank">leetcode.com/problems/two-sum</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input (find all pairs)</div><code>arr = [1,2,3,4,5,6], target = 6</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[1,5], [2,4]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input (LC indices)</div><code>nums = [2,7,11,15], target = 9</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[0,1]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums = [3,2,4], target = 6</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[1,2]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input (duplicates)</div><code>nums = [3,3], target = 6</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[0,1]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Three angles from the notes: (1) two nested loops — check every pair, O(N²). (2) sort the array, then walk two pointers <code>l</code> (start) and <code>r</code> (end) inward — O(N log N), but sorting scrambles original indices. (3) a HashMap of <code>value → index</code>: for each element check whether <code>target - element</code> was already seen — O(N) and preserves indices, which is exactly what LeetCode's variant needs.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Two Nested Loops</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int countPairs(int[] arr, int target) {
+    int count = 0;
+    for (int i = 0; i < arr.length; i++) {          // a
+        for (int j = i + 1; j < arr.length; j++) {  // b
+            if (arr[i] + arr[j] == target)
+                count++;
+        }
+    }
+    return count;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N²)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Sort + Two Pointers (also: HashMap for the LC index variant)</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — sorted arr = [1, 2, 3, 4, 5], target = 6</p>
+      <div class="array-viz">
+        <div class="cell a">1<span class="ptr">l</span></div>
+        <div class="cell">2</div>
+        <div class="cell">3</div>
+        <div class="cell">4</div>
+        <div class="cell b">5<span class="ptr">r</span></div>
+      </div>
+      <p class="step-label">arr[l]+arr[r] = 1+5 = 6 == target → record pair (1,5), l++, r--</p>
+      <div class="array-viz">
+        <div class="cell">1</div>
+        <div class="cell a">2<span class="ptr">l</span></div>
+        <div class="cell">3</div>
+        <div class="cell b">4<span class="ptr">r</span></div>
+        <div class="cell">5</div>
+      </div>
+      <p class="step-label">arr[l]+arr[r] = 2+4 = 6 == target → record pair (2,4), l++, r-- → l==r, stop</p>
+      <table class="dry-run">
+        <tr><th>l</th><th>r</th><th>arr[l]+arr[r]</th><th>vs target</th><th>action</th></tr>
+        <tr><td>0</td><td>4</td><td>1+5=6</td><td>== 6</td><td class="hl">pair found, l++, r--</td></tr>
+        <tr><td>1</td><td>3</td><td>2+4=6</td><td>== 6</td><td class="hl">pair found, l++, r--</td></tr>
+        <tr><td>2</td><td>2</td><td>—</td><td>l&lt;r false</td><td>stop</td></tr>
+      </table>
+      <pre><code class="language-java">// (1) Find ALL pairs summing to target — sort + two pointers.
+// NOTE: sorts a copy, so pairs come back by VALUE, not original index.
+class TwoSumPairs {
+    public static List<int[]> findPairs(int[] arr, int target) {
+        int[] sorted = arr.clone();
+        Arrays.sort(sorted);
+
+        List<int[]> pairs = new ArrayList<>();
+        int l = 0, r = sorted.length - 1;
+
+        while (l < r) {
+            int sum = sorted[l] + sorted[r];
+            if (sum == target) {
+                pairs.add(new int[]{ sorted[l], sorted[r] });
+                l++;
+                r--;
+            } else if (sum < target) {
+                l++;   // curr_sum < target -> need a bigger sum, move left pointer right
+            } else {
+                r--;   // curr_sum > target -> need a smaller sum, move right pointer left
+            }
+        }
+        return pairs;
+    }
+}
+
+// (2) LeetCode variant — MUST return original indices, so sorting is not an
+// option here. HashMap trades the O(1) space of the two-pointer walk for
+// O(N) space, but runs in a single O(N) pass with indices intact.
+class Solution {
+    public int[] twoSum(int[] nums, int target) {
+        Map<Integer, Integer> seen = new HashMap<>(); // value -> index
+        for (int i = 0; i < nums.length; i++) {
+            int need = target - nums[i];
+            if (seen.containsKey(need))
+                return new int[]{ seen.get(need), i };
+
+            seen.put(nums[i], i);
+        }
+        return new int[0]; // problem guarantees exactly one valid answer
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Sort+Two Pointer — Time: <b>O(N log N)</b></span>
+        <span>Sort+Two Pointer — Space: <b>O(1)</b></span>
+        <span>HashMap — Time: <b>O(N)</b></span>
+        <span>HashMap — Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q2">
+  <h2>Q2. Build a Prefix Sum Array <span class="badge easy">Easy</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">ஒவ்வொரு index-க்கும் sum-ஐ மறுபடியும் முழுசா கணக்கு போடாம, முந்தின prefixSum-கூட current element-ஐ மட்டும் add பண்ணிட்டா, next prefixSum சட்டுன்னு கிடைச்சிடும்.</div>
+  </details>
+  <p class="statement">Given an array, build a Prefix Sum (a.k.a. Running Sum / Cumulative Sum) array of the same size <code>n</code>, where <code>prefixSum[i]</code> holds the sum of all elements from index <code>0</code> to <code>i</code> inclusive. This becomes the building block for range-sum and equilibrium-index style problems.</p>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>arr = [10, 20, 10, 5, 15]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>prefixSum = [10, 30, 40, 45, 60]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Don't recompute the sum from scratch for every <code>i</code> — notice the recurrence <code>prefixSum[i] = prefixSum[i-1] + arr[i]</code> (same "trigger alert" shape as <code>fact(N) = N * fact(N-1)</code>). <code>prefixSum[0] = arr[0]</code> is the base case.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Recompute Sum for Every Index</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int[] prefixSumBrute(int[] arr) {
+    int n = arr.length;
+    int[] prefixSum = new int[n];
+
+    for (int i = 0; i < n; i++) {
+        int sum = 0;
+        for (int j = 0; j <= i; j++)   // recomputed every time
+            sum += arr[j];
+        prefixSum[i] = sum;
+    }
+    return prefixSum;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N²)</b></span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Reuse the Previous Prefix Sum</summary>
+    <div class="inner">
+      <p class="step-label">Visual — prefixSum[i] = prefixSum[i-1] + arr[i], two adjacent pointers walking together</p>
+      <div class="array-viz">
+        <div class="cell a">10<span class="ptr">i-1</span></div>
+        <div class="cell b">20<span class="ptr">i</span></div>
+        <div class="cell">10</div>
+        <div class="cell">5</div>
+        <div class="cell">15</div>
+      </div>
+      <p class="step-label">prefixSum[0]=10, prefixSum[1] = prefixSum[0] + arr[1] = 10 + 20 = 30</p>
+      <div class="array-viz">
+        <div class="cell">10</div>
+        <div class="cell a">20<span class="ptr">i-1</span></div>
+        <div class="cell b">10<span class="ptr">i</span></div>
+        <div class="cell">5</div>
+        <div class="cell">15</div>
+      </div>
+      <p class="step-label">prefixSum[1]=30, prefixSum[2] = prefixSum[1] + arr[2] = 30 + 10 = 40</p>
+      <pre><code class="language-java">static int[] prefixSum(int[] arr) {
+    int n = arr.length;
+    int[] prefixSum = new int[n];
+    prefixSum[0] = arr[0];                       // base case
+
+    for (int i = 1; i < n; i++)
+        prefixSum[i] = prefixSum[i - 1] + arr[i]; // sum till (i-1) + arr[i]
+
+    return prefixSum;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q3">
+  <h2>Q3. Equilibrium Index in an Array <span class="badge medium">Medium</span> <span class="badge company">Microsoft</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">முதல்ல முழு array-ஓட totalSum-ஐ ஒரு தடவை மட்டும் கணக்கு போடு. அப்புறம் ஒவ்வொரு index-லயும் அதைல் இருந்து arr[i]-ஐ கழிச்சிண்டே போனா, rightSum தானா கிடைச்சிடும். leftSum, rightSum ரெண்டும் சமமா இருக்குற index தான் நம்ம equilibrium index.</div>
+  </details>
+  <p class="statement">Find an index <code>i</code> such that the sum of elements to its left equals the sum of elements to its right — i.e. <code>sum(arr[0..i-1]) == sum(arr[i+1..n-1])</code>. The value at index <code>i</code> itself has no effect on the check. Return <code>-1</code> if no such index exists.</p>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>arr = [-7, 1, 5, 2, -4, 3, 0]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>3</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input (even-size array)</div><code>arr = [6, 10, 3, 3]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>1</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input (n == 1)</div><code>arr = [10]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>0</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input (n == 0)</div><code>arr = []</code></div>
+    <div class="io-card"><div class="label">Output</div><code>-1</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Edge cases to call out in an interview: an all-zero array can have <b>multiple</b> equilibrium indices; <code>n == 1</code> → answer is <code>0</code>; <code>n == 0</code> → answer is <code>-1</code>; even-size arrays can absolutely have an equilibrium index too. For the optimal approach, compute <code>totalSum</code> once, then walk left to right subtracting <code>arr[i]</code> out of it as you go — that running "remaining" total <i>is</i> the right sum, no re-scan needed.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Recompute Left/Right Sum for Every Index</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int equilibriumIndexBrute(int[] arr) {
+    int n = arr.length;
+
+    for (int i = 0; i < n; i++) {
+        int leftSum = 0;
+        for (int j = 0; j < i; j++)
+            leftSum += arr[j];
+
+        int rightSum = 0;
+        for (int j = i + 1; j < n; j++)
+            rightSum += arr[j];
+
+        if (leftSum == rightSum)
+            return i;
+    }
+    return -1;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N²)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Prefix/Total Sum, Single Pass</summary>
+    <div class="inner">
+      <p class="step-label">Visual — arr = [-7, 1, 5, 2, -4, 3, 0], left block (a) vs right block (b) around pivot i=3</p>
+      <div class="array-viz">
+        <div class="cell a">-7</div>
+        <div class="cell a">1</div>
+        <div class="cell a">5</div>
+        <div class="cell">2<span class="ptr">i=3</span></div>
+        <div class="cell b">-4</div>
+        <div class="cell b">3</div>
+        <div class="cell b">0</div>
+      </div>
+      <p class="step-label">leftSum(-7+1+5=-1) == rightSum(-4+3+0=-1) → equilibrium index = 3</p>
+      <div class="array-viz">
+        <div class="cell a">6</div>
+        <div class="cell">10<span class="ptr">i=1</span></div>
+        <div class="cell b">3</div>
+        <div class="cell b">3</div>
+      </div>
+      <p class="step-label">leftSum(6) == rightSum(3+3=6) → equilibrium index = 1 (even-size array too)</p>
+      <pre><code class="language-java">static int equilibriumIndex(int[] arr) {
+    int n = arr.length;
+    if (n == 0) return -1;   // edge case: empty array
+    if (n == 1) return 0;    // edge case: single element, both sides sum to 0
+
+    int totalSum = 0;
+    for (int val : arr)
+        totalSum += val;
+
+    int leftSum = 0;
+    for (int i = 0; i < n; i++) {
+        totalSum -= arr[i];        // totalSum now IS the right sum for index i
+        if (leftSum == totalSum)
+            return i;
+        leftSum += arr[i];
+    }
+    return -1;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer>DSA Interview Notes · Two Pointers pattern · Java solutions · Source: Tutort Academy DSA batch notes</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

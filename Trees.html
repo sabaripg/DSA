@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trees — DSA Interview Notes</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header{ padding:32px 24px 20px; border-bottom:1px solid var(--card-border); background:linear-gradient(180deg,#ffffff,#f6f7fb); }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{ max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card); border:1px solid var(--card-border); border-radius:10px; }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{ background:var(--card); border:1px solid var(--card-border); border-radius:12px; padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px; box-shadow:0 1px 2px rgba(20,20,40,.04); }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+
+  .tree-viz, .tree-viz ul, .tree-viz li{ list-style:none; margin:0; padding:0; position:relative; }
+  .tree-viz{ margin:16px 0; text-align:center; }
+  .tree-viz, .tree-viz ul{ display:table; }
+  .tree-viz ul{ width:100%; }
+  .tree-viz li{ display:table-cell; padding:20px 8px 0 8px; vertical-align:top; }
+  .tree-viz li:before{ outline:1px solid var(--card-border); content:""; left:0; position:absolute; right:0; top:0; }
+  .tree-viz li:first-child:before{ left:50%; }
+  .tree-viz li:last-child:before{ right:50%; }
+  .tree-viz li:only-child:before{ display:none; }
+  .tree-viz li:only-child{ padding-top:0; }
+  .tree-viz ul:before{ outline:1px solid var(--card-border); content:""; height:20px; left:50%; position:absolute; top:-20px; }
+  .tree-viz .node{ border:1px solid var(--card-border); display:inline-block; padding:6px 12px; position:relative; border-radius:50%; background:#f7f8fc; font-size:13px; min-width:16px; }
+  .tree-viz .node.hl{ background:rgba(52,84,209,.14); border-color:var(--accent); color:var(--accent); font-weight:700; }
+  .tree-viz .node.null{ background:transparent; border:1px dashed var(--card-border); color:var(--muted); font-size:11px; border-radius:6px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌳 Trees — DSA Interview Notes</h1>
+  <p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Company tags</p>
+  <details class="tamil">
+    <summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
+    <div class="inner">Tree-na ஒரு root node-ல இருந்து start ஆகி, அதுக்கு கீழ left, right-ன்னு ரெண்டு subtree-ஆ branch ஆகும் — ஒவ்வொரு subtree-உம் அதே pattern-ஐ recursively follow பண்ணும். அதனால tree problems எல்லாம் பெரும்பாலும் ஒரு simple recursive function-ஐ left, right-க்கு call பண்ணி solve ஆயிடும்.</div>
+  </details>
+</header>
+
+<section class="recognize">
+  <h2>🔍 Pattern Radar — How Do You Know It's a Tree Problem?</h2>
+  <p>Root, left, right, recursion — if the problem statement is basically begging you to define a helper function that calls itself on left and right subtrees, you're in tree territory. The moment you see "binary tree" or "BST" in the prompt, your brain should auto-draft a recursive skeleton before you even think about loops.</p>
+  <ul class="signals">
+    <li><span class="tag">Structure</span><b>"binary tree" / "root" / "left subtree, right subtree"</b> → define a helper that recurses on <code>root.left</code> and <code>root.right</code> and combines the results. Divide and conquer, tree style.</li>
+    <li><span class="tag">Height</span><b>"height", "depth", "balanced"</b> → recursive height comparison; compute <code>1 + max(leftHeight, rightHeight)</code> and compare subtree heights along the way.</li>
+    <li><span class="tag">Level</span><b>"level order", "level by level", "zigzag"</b> → BFS with a <code>Queue</code>, process one level at a time using a <code>queue.size()</code> snapshot.</li>
+    <li><span class="tag">Path</span><b>"path from root to leaf", "path sum", "sum along a path"</b> → DFS carrying a running sum/path downward, deciding at the leaf (or at every node, for "any path" variants).</li>
+    <li><span class="tag">Compare</span><b>"mirror", "symmetric"</b> → recursively compare <code>left.left</code> with <code>right.right</code>, and <code>left.right</code> with <code>right.left</code>.</li>
+    <li><span class="tag">Compare</span><b>"identical", "same tree"</b> → recursively compare <code>val</code>, then <code>left</code> vs <code>left</code> and <code>right</code> vs <code>right</code>.</li>
+    <li><span class="tag">Ancestor</span><b>"lowest common ancestor", "common ancestor of two nodes"</b> → recurse into both subtrees, return the node itself the instant both targets show up on different sides (bottom-up).</li>
+    <li><span class="tag">BST</span><b>"binary search tree" + "search" / "insert" / "kth smallest" / "closest value"</b> → don't scan the whole tree, lean on <code>left &lt; root &lt; right</code> to throw away half the tree at every step, just like binary search.</li>
+  </ul>
+  <p>Quick gut-check: if the problem cares about <b>DEPTH / root-to-leaf paths</b>, think recursion (DFS). If it cares about <b>LEVELS / breadth</b>, think queue (BFS).</p>
+</section>
+
+<nav class="toc">
+  <h2>Problems in this pattern</h2>
+  <ol>
+    <li><a href="#q1">Binary Tree Traversals — Inorder, Preorder, Postorder &amp; Level Order</a></li>
+    <li><a href="#q2">Maximum Depth (Height) of a Binary Tree — LC 104</a></li>
+    <li><a href="#q3">Minimum Depth of a Binary Tree — LC 111</a></li>
+    <li><a href="#q4">Balanced Binary Tree — LC 110</a></li>
+    <li><a href="#q5">Check if Two Binary Trees are Identical</a></li>
+    <li><a href="#q6">Check if Two Binary Trees are Mirror Images</a></li>
+    <li><a href="#q7">Symmetric Tree — LC 101</a></li>
+    <li><a href="#q8">Sum of Nodes, Left-Spine Sum &amp; Right-Spine Sum</a></li>
+    <li><a href="#q9">Path Sum III — LC 437</a></li>
+    <li><a href="#q10">Lowest Common Ancestor of a Binary Tree — LC 236</a></li>
+    <li><a href="#q11">Binary Tree Zigzag Level Order Traversal — LC 103</a></li>
+    <li><a href="#q12">Search in a Binary Search Tree — LC 700</a></li>
+    <li><a href="#q13">Find the Smallest Element in a BST</a></li>
+    <li><a href="#q14">Kth Smallest Element in a BST — LC 230</a></li>
+    <li><a href="#q15">Minimum Absolute Difference in a BST — LC 530</a></li>
+    <li><a href="#q16">Find All Pairs with a Given Sum in a BST</a></li>
+    <li><a href="#q17">Largest Value in a BST ≤ K</a></li>
+    <li><a href="#q18">Range Sum of BST — LC 938</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section class="problem" id="q1">
+  <h2>Q1. Binary Tree Traversals — Inorder, Preorder, Postorder &amp; Level Order <span class="badge easy">Easy</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">DFS traversals-ல Root எப்போ visit பண்றோம்ன்னு தான் difference — Left-Root-Right (Inorder), Root-Left-Right (Preorder), Left-Right-Root (Postorder). Level Order மட்டும் வேற — Queue வெச்சு BFS-ஆ ஒவ்வொரு level-ஆ படிக்கணும்.</div>
+  </details>
+  <p class="statement">Given the root of a binary tree, print its nodes using the four classic traversal orders: Inorder (Left → Root → Right), Preorder (Root → Left → Right), Postorder (Left → Right → Root), and Level Order (BFS, level by level).</p>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>tree = [1,2,3,4,5]</code> (2 is 1's left, 3 is 1's right, 4/5 are 2's children)</div>
+    <div class="io-card"><div class="label">Output</div><code>Inorder: [4,2,5,1,3]</code></div>
+  </div>
+
+  <div class="tree-viz">
+    <ul>
+      <li><span class="node">1</span>
+        <ul>
+          <li><span class="node">2</span>
+            <ul>
+              <li><span class="node">4</span></li>
+              <li><span class="node">5</span></li>
+            </ul>
+          </li>
+          <li><span class="node">3</span></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+
+  <table class="dry-run">
+    <tr><th>Traversal</th><th>Rule</th><th>Resulting Order</th></tr>
+    <tr><td>Inorder</td><td>Left → Root → Right</td><td class="hl">4, 2, 5, 1, 3</td></tr>
+    <tr><td>Preorder</td><td>Root → Left → Right</td><td class="hl">1, 2, 4, 5, 3</td></tr>
+    <tr><td>Postorder</td><td>Left → Right → Root</td><td class="hl">4, 5, 2, 3, 1</td></tr>
+    <tr><td>Level Order (BFS)</td><td>Queue, level by level</td><td class="hl">1, 2, 3, 4, 5</td></tr>
+  </table>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Three DFS orders differ only in <b>where</b> you visit the root relative to the two recursive calls. Level order is not DFS at all — it needs a <code>Queue</code>: push root, then repeatedly pop a node, record it, and push its non-null children.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Solution</summary>
+    <div class="inner">
+      <pre><code class="language-java">class TreeNode {
+    int val;
+    TreeNode left, right;
+    TreeNode(int val) { this.val = val; }
+}
+
+class Traversals {
+    static void inorder(TreeNode root, List&lt;Integer&gt; out) {
+        if (root == null) return;
+        inorder(root.left, out);      // Left
+        out.add(root.val);            // Root
+        inorder(root.right, out);     // Right
+    }
+
+    static void preorder(TreeNode root, List&lt;Integer&gt; out) {
+        if (root == null) return;
+        out.add(root.val);            // Root
+        preorder(root.left, out);     // Left
+        preorder(root.right, out);    // Right
+    }
+
+    static void postorder(TreeNode root, List&lt;Integer&gt; out) {
+        if (root == null) return;
+        postorder(root.left, out);    // Left
+        postorder(root.right, out);   // Right
+        out.add(root.val);            // Root
+    }
+
+    static List&lt;Integer&gt; levelOrder(TreeNode root) {
+        List&lt;Integer&gt; out = new ArrayList&lt;&gt;();
+        if (root == null) return out;
+
+        Queue&lt;TreeNode&gt; q = new LinkedList&lt;&gt;();
+        q.offer(root);
+        while (!q.isEmpty()) {
+            TreeNode node = q.poll();
+            out.add(node.val);
+            if (node.left != null)  q.offer(node.left);
+            if (node.right != null) q.offer(node.right);
+        }
+        return out;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b> — every node visited once</span>
+        <span>Space: <b>O(N)</b> — recursion stack (DFS) or queue (BFS), worst case a skewed tree</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q2">
+  <h2>Q2. Maximum Depth (Height) of a Binary Tree <span class="badge easy">Easy</span> <span class="badge company">Amazon · LC 104</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Tree-க்கு ரெண்டே subtree தான் — Left, Right. Height-ஐ கண்டுபிடிக்க, ரெண்டு subtree-ஓட height-ஐயும் recursively கண்டுபிடிச்சு, எது periyaவா இருக்கோ அத எடுத்து, root-க்காக +1 பண்ணிடணும்.</div>
+  </details>
+  <p class="statement">Given the root of a binary tree, return its maximum depth — the number of nodes along the longest path from root down to the farthest leaf.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/maximum-depth-of-binary-tree/" target="_blank">leetcode.com/problems/maximum-depth-of-binary-tree</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>1(left:2, right:3(left:4(left:6), right:5))</code></div>
+    <div class="io-card"><div class="label">Output</div><code>4</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Edge case</div><code>empty tree</code></div>
+    <div class="io-card"><div class="label">Output</div><code>0</code></div>
+  </div>
+
+  <div class="tree-viz">
+    <ul>
+      <li><span class="node hl">1</span>
+        <ul>
+          <li><span class="node">2</span></li>
+          <li><span class="node">3</span>
+            <ul>
+              <li><span class="node">4</span>
+                <ul>
+                  <li><span class="node">6</span></li>
+                </ul>
+              </li>
+              <li><span class="node">5</span></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Formula: <code>height = 1 + max(height(root.left), height(root.right))</code>. Base case: <code>null</code> node has height 0.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Recursive Post-Order Style</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — height computed bottom-up</p>
+      <table class="dry-run">
+        <tr><th>Node</th><th>Computation</th><th>Height</th></tr>
+        <tr><td>6</td><td>1 + max(0,0)</td><td>1</td></tr>
+        <tr><td>4</td><td>1 + max(1,0)</td><td>2</td></tr>
+        <tr><td>2</td><td>1 + max(0,0)</td><td>1</td></tr>
+        <tr><td>3</td><td>1 + max(2,1)</td><td>3</td></tr>
+        <tr><td>1 (root)</td><td>1 + max(1,3)</td><td class="hl">4</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public int maxDepth(TreeNode root) {
+        if (root == null) return 0;
+
+        int leftHeight = maxDepth(root.left);
+        int rightHeight = maxDepth(root.right);
+
+        return 1 + Math.max(leftHeight, rightHeight);
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(H)</b> recursion stack — O(log N) balanced, O(N) skewed</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q3">
+  <h2>Q3. Minimum Depth of a Binary Tree <span class="badge easy">Easy</span> <span class="badge company">LC 111</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Min depth-க்கு நேரடியா <code>min(left, right)</code> எடுத்தா தப்பு வரும் — ஒரு side null-ஆ (0) இருந்தா, அது leaf இல்ல, அதனால அந்த side-ஐ skip பண்ணி மறு side-ஐ தான் எடுக்கணும்.</div>
+  </details>
+  <p class="statement">Given a binary tree, find its minimum depth — the number of nodes along the shortest path from root down to the <b>nearest leaf</b> (a leaf has no children).</p>
+  <a class="lc-link" href="https://leetcode.com/problems/minimum-depth-of-binary-tree/" target="_blank">leetcode.com/problems/minimum-depth-of-binary-tree</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>root = [3,9,20,null,null,15,7]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>2</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input (right-skewed)</div><code>root = [2,null,3,null,4,null,5,null,6]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>5</code> (only leaf is 6, and it's 5 nodes deep)</div>
+  </div>
+
+  <p class="step-label">The tricky case — a right-skewed chain. min(left, right) would wrongly return 0 at every node if you don't special-case the missing side:</p>
+  <div class="tree-viz">
+    <ul>
+      <li><span class="node">2</span>
+        <ul>
+          <li><span class="node null">null</span></li>
+          <li><span class="node">3</span>
+            <ul>
+              <li><span class="node null">null</span></li>
+              <li><span class="node">4</span>
+                <ul>
+                  <li><span class="node null">null</span></li>
+                  <li><span class="node">5</span>
+                    <ul>
+                      <li><span class="node null">null</span></li>
+                      <li><span class="node hl">6</span></li>
+                    </ul>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">If a node has only one child, that missing child returns height 0, but it is <b>not</b> a leaf — you must not let that 0 win the min(). Rule: if <code>min(leftHeight, rightHeight) == 0</code>, the answer for this node is <code>1 + max(leftHeight, rightHeight)</code> instead.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Recursive, Handles the Skewed Case</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public int minDepth(TreeNode root) {
+        if (root == null) return 0;
+
+        int leftHeight = minDepth(root.left);
+        int rightHeight = minDepth(root.right);
+
+        // one side missing (skewed) -&gt; that 0 doesn't count as a leaf
+        if (Math.min(leftHeight, rightHeight) == 0)
+            return 1 + Math.max(leftHeight, rightHeight);
+
+        return 1 + Math.min(leftHeight, rightHeight);
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(H)</b> recursion stack</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q4">
+  <h2>Q4. Balanced Binary Tree <span class="badge easy">Easy</span> <span class="badge company">LC 110</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">ஒவ்வொரு node-லயும் left, right subtree height-ஓட difference 1-க்கு மேல இருந்தா, tree balanced இல்ல. Height calculate பண்றப்போவே இந்த check-ஐயும் ஒரே pass-ல பண்ணிடலாம்.</div>
+  </details>
+  <p class="statement">Given a binary tree, determine if it is height-balanced — for every node, the height difference between its left and right subtrees is at most 1.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/balanced-binary-tree/" target="_blank">leetcode.com/problems/balanced-binary-tree</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>[1,2,2,3,3,null,null,4,4]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>false</code></div>
+  </div>
+
+  <div class="tree-viz">
+    <ul>
+      <li><span class="node">1</span>
+        <ul>
+          <li><span class="node hl">2</span>
+            <ul>
+              <li><span class="node">3</span>
+                <ul>
+                  <li><span class="node">4</span></li>
+                  <li><span class="node">4</span></li>
+                </ul>
+              </li>
+              <li><span class="node">3</span></li>
+            </ul>
+          </li>
+          <li><span class="node hl">2</span></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+  <p class="step-label">At the root: left subtree height = 3 (via the highlighted 2), right subtree height = 1 (the other highlighted 2). |3 − 1| = 2 &gt; 1 → not balanced.</p>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Don't compute height and check balance in two separate passes (that's O(N²) in the worst case). Do it in <b>one</b> post-order pass: compute height bottom-up, and flip a flag to <code>false</code> the moment any node violates <code>|leftHeight − rightHeight| &gt; 1</code>.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Single Pass, Height + Balance Together</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    private boolean result = true;
+
+    public boolean isBalanced(TreeNode root) {
+        maxHeight(root);
+        return result;
+    }
+
+    private int maxHeight(TreeNode root) {
+        if (!result) return 0;      // already found imbalance, stop doing work
+        if (root == null) return 0;
+
+        int leftHeight = maxHeight(root.left);
+        int rightHeight = maxHeight(root.right);
+
+        if (Math.abs(leftHeight - rightHeight) > 1)
+            result = false;
+
+        return 1 + Math.max(leftHeight, rightHeight);
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(H)</b> recursion stack</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q5">
+  <h2>Q5. Check if Two Binary Trees are Identical <span class="badge easy">Easy</span> <span class="badge company">Adobe</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">ரெண்டு trees-உம் identical-ஆ இருக்கணும்ன்னா, root value ஒண்ணா இருக்கணும், அப்புறம் ரெண்டு trees-ஓட left subtree-உம் ஒண்ணா, right subtree-உம் ஒண்ணா இருக்கணும் — recursively.</div>
+  </details>
+  <p class="statement">Given two binary trees, check if they are identical — same structure and same node values at every position.</p>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Tree A</div><code>1(left:2, right:3(left:4))</code></div>
+    <div class="io-card"><div class="label">Tree B</div><code>1(left:2, right:3(left:4))</code></div>
+    <div class="io-card"><div class="label">Output</div><code>true</code></div>
+  </div>
+
+  <div class="tree-viz">
+    <ul>
+      <li><span class="node">1</span>
+        <ul>
+          <li><span class="node">2</span></li>
+          <li><span class="node">3</span>
+            <ul>
+              <li><span class="node">4</span></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+  <p class="step-label">Both trees have this exact shape and values → identical.</p>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Three conditions, all must hold: same root value, left of A ≡ left of B, right of A ≡ right of B. Edge cases: both null → true; only one null → false.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Inorder Traversal + Compare Lists</summary>
+    <div class="inner">
+      <p>Do any DFS traversal (say inorder) on both trees and compare the resulting lists. Works, but doesn't catch structural differences that happen to produce the same sequence (e.g. a node with only a right child vs. only a left child can collide), so this needs care or a second traversal to be fully safe. The direct recursive comparison below is simpler and airtight.</p>
+      <div class="complexity">
+        <span>Time: <b>O(M+N)</b></span>
+        <span>Space: <b>O(M+N)</b> — recursion + two output arrays</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Direct Recursive Comparison</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public boolean areIdentical(TreeNode root1, TreeNode root2) {
+        // Both empty - identical
+        if (root1 == null && root2 == null) return true;
+
+        // Only one is empty - not identical
+        if (root1 == null || root2 == null) return false;
+
+        // Both non-empty - check value + both subtrees
+        return (root1.val == root2.val)
+            && areIdentical(root1.left, root2.left)
+            && areIdentical(root1.right, root2.right);
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(min(M,N))</b> — short-circuits as soon as a mismatch is found</span>
+        <span>Space: <b>O(H)</b> recursion stack</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q6">
+  <h2>Q6. Check if Two Binary Trees are Mirror Images <span class="badge medium">Medium</span> <span class="badge company">Microsoft</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Mirror-ஆ இருக்கணும்ன்னா, root value ஒண்ணா இருக்கணும், ஆனா subtrees cross ஆ compare பண்ணணும் — Tree A-ஓட left, Tree B-ஓட right-ஓட ஒத்துப்போகணும், Tree A-ஓட right, Tree B-ஓட left-ஓட ஒத்துப்போகணும்.</div>
+  </details>
+  <p class="statement">Given two binary trees, check if they are mirror images of each other.</p>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Tree A</div><code>1(left:2, right:3(left:4))</code></div>
+    <div class="io-card"><div class="label">Tree B</div><code>1(left:3(left:4), right:2)</code></div>
+    <div class="io-card"><div class="label">Output</div><code>true</code></div>
+  </div>
+
+  <div class="io-block">
+    <div class="io-card"><div class="label">Tree A (viz)</div>
+      <div class="tree-viz">
+        <ul>
+          <li><span class="node">1</span>
+            <ul>
+              <li><span class="node hl">2</span></li>
+              <li><span class="node">3</span>
+                <ul><li><span class="node">4</span></li></ul>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="io-card"><div class="label">Tree B (viz)</div>
+      <div class="tree-viz">
+        <ul>
+          <li><span class="node">1</span>
+            <ul>
+              <li><span class="node">3</span>
+                <ul><li><span class="node">4</span></li></ul>
+              </li>
+              <li><span class="node hl">2</span></li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Same three-condition template as identical trees, but swap which side you compare: <code>areMirror(root1.left, root2.right)</code> and <code>areMirror(root1.right, root2.left)</code>.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Inorder Traversal + Reverse Check</summary>
+    <div class="inner">
+      <p>Take inorder of Tree A and inorder of Tree B. If Tree A is a mirror of Tree B, then Tree A's inorder should be the exact reverse of Tree B's inorder.</p>
+      <div class="io-block">
+        <div class="io-card"><div class="label">InOrder(A)</div><code>[2, 1, 3, 4]</code></div>
+        <div class="io-card"><div class="label">InOrder(B)</div><code>[4, 3, 1, 2]</code></div>
+      </div>
+      <p>InOrder(A) reversed = <code>[4, 3, 1, 2]</code> = InOrder(B) → mirror confirmed. (Caveat: same collision risk as the identical-trees brute force — safe here but not airtight for all tree shapes.)</p>
+      <div class="complexity">
+        <span>Time: <b>O(M+N)</b></span>
+        <span>Space: <b>O(M+N)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Direct Recursive Cross-Comparison</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public boolean areMirror(TreeNode root1, TreeNode root2) {
+        // Both empty - mirror
+        if (root1 == null && root2 == null) return true;
+
+        // Only one empty - not mirror
+        if (root1 == null || root2 == null) return false;
+
+        // Both non-empty - value must match, and subtrees cross-compare
+        return (root1.val == root2.val)
+            && areMirror(root1.left, root2.right)
+            && areMirror(root1.right, root2.left);
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(M+N)</b></span>
+        <span>Space: <b>O(H)</b> recursion stack</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q7">
+  <h2>Q7. Symmetric Tree <span class="badge easy">Easy</span> <span class="badge company">Microsoft · LC 101</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Symmetric tree-ன்னா, tree தன்னோட centre-ஐ வெச்சு mirror ஆகணும் — அதாவது root.left, root.right ரெண்டும் ஒண்ணுக்கொண்ணு mirror-ஆ இருக்கணும். Q6-ல பண்ணின areMirror logic-ஐயே இங்க reuse பண்ணிடலாம்.</div>
+  </details>
+  <p class="statement">Given the root of a binary tree, check whether it is a mirror of itself (symmetric around its center).</p>
+  <a class="lc-link" href="https://leetcode.com/problems/symmetric-tree/" target="_blank">leetcode.com/problems/symmetric-tree</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>[1,2,2,3,4,4,3]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>true</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>[1,2,2,null,3,null,3]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>false</code></div>
+  </div>
+
+  <div class="tree-viz">
+    <ul>
+      <li><span class="node hl">1</span>
+        <ul>
+          <li><span class="node">2</span>
+            <ul>
+              <li><span class="node">3</span></li>
+              <li><span class="node">4</span></li>
+            </ul>
+          </li>
+          <li><span class="node">2</span>
+            <ul>
+              <li><span class="node">4</span></li>
+              <li><span class="node">3</span></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+  <p class="step-label">left.left(3) mirrors right.right(3), left.right(4) mirrors right.left(4) → symmetric.</p>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">This is exactly Q6's "are two trees mirrors" check, just called on <code>root.left</code> and <code>root.right</code> of the <b>same</b> tree. Follow-up asks for an iterative version too — see the Brute tab for a queue-based approach.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Iterative — Queue of Pairs</summary>
+    <div class="inner">
+      <p>Push <code>(left, right)</code> pairs into a queue instead of recursing. Pop two at a time, compare, then push their cross-children back in.</p>
+      <pre><code class="language-java">class Solution {
+    public boolean isSymmetric(TreeNode root) {
+        if (root == null) return true;
+
+        Deque&lt;TreeNode&gt; queue = new ArrayDeque&lt;&gt;();
+        queue.offer(root.left);
+        queue.offer(root.right);
+
+        while (!queue.isEmpty()) {
+            TreeNode a = queue.poll();
+            TreeNode b = queue.poll();
+
+            if (a == null && b == null) continue;
+            if (a == null || b == null || a.val != b.val) return false;
+
+            queue.offer(a.left);  queue.offer(b.right);
+            queue.offer(a.right); queue.offer(b.left);
+        }
+        return true;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(N)</b> — queue can hold a full level's worth of nodes</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Recursive</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public boolean isSymmetric(TreeNode root) {
+        if (root == null) return true;
+        return areMirror(root.left, root.right);
+    }
+
+    private boolean areMirror(TreeNode a, TreeNode b) {
+        if (a == null && b == null) return true;
+        if (a == null || b == null) return false;
+
+        return (a.val == b.val)
+            && areMirror(a.left, b.right)
+            && areMirror(a.right, b.left);
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(H)</b> recursion stack — typically less than the iterative O(N)</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q8">
+  <h2>Q8. Sum of Nodes, Left-Spine Sum &amp; Right-Spine Sum <span class="badge easy">Easy</span> <span class="badge company">Adobe</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Full tree sum-ஐ கண்டுபிடிக்க root + leftSubtreeSum + rightSubtreeSum. ஆனா leftSum/rightSum-ன்னா full subtree இல்ல — root.left-ஐ மட்டும் தொடர்ந்து follow பண்ணுற "spine"-ஓட sum தான்.</div>
+  </details>
+  <p class="statement">(a) Find the sum of all nodes in a binary tree. (b) Find <code>leftSum</code> = sum of the node and everything reached by repeatedly following <code>.left</code> only (the left spine). (c) Same idea for <code>rightSum</code> following <code>.right</code> only.</p>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>1(left:2(left:4, right:5), right:3)</code></div>
+    <div class="io-card"><div class="label">Total Sum</div><code>15</code></div>
+    <div class="io-card"><div class="label">leftSum</div><code>7</code> (1+2+4)</div>
+    <div class="io-card"><div class="label">rightSum</div><code>4</code> (1+3)</div>
+  </div>
+
+  <div class="tree-viz">
+    <ul>
+      <li><span class="node hl">1</span>
+        <ul>
+          <li><span class="node hl">2</span>
+            <ul>
+              <li><span class="node hl">4</span></li>
+              <li><span class="node">5</span></li>
+            </ul>
+          </li>
+          <li><span class="node">3</span></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+  <p class="step-label">Highlighted 1 → 2 → 4 is the left spine (leftSum = 7). The right spine is just 1 → 3 (rightSum = 4).</p>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Total sum recurses on <b>both</b> children. <code>leftSum</code>/<code>rightSum</code> recurse on only <b>one</b> side — so their runtime depends entirely on tree shape: O(log N) for a complete tree, O(N) worst case (a skewed tree leaning the same direction you're following), O(1) best case (skewed the opposite way).</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Solution</summary>
+    <div class="inner">
+      <pre><code class="language-java">class TreeSums {
+    static int sumOfTree(TreeNode root) {
+        if (root == null) return 0;
+        return root.val + sumOfTree(root.left) + sumOfTree(root.right);
+    }
+
+    // sum along the LEFT spine only (root, root.left, root.left.left, ...)
+    static int leftSum(TreeNode root) {
+        if (root == null) return 0;
+        return root.val + leftSum(root.left);
+    }
+
+    // sum along the RIGHT spine only (root, root.right, root.right.right, ...)
+    static int rightSum(TreeNode root) {
+        if (root == null) return 0;
+        return root.val + rightSum(root.right);
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>sumOfTree — Time: <b>O(N)</b>, Space: <b>O(H)</b></span>
+        <span>leftSum/rightSum — Time: <b>O(H) for that spine</b> (O(1) best, O(N) worst)</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q9">
+  <h2>Q9. Path Sum III <span class="badge medium">Medium</span> <span class="badge company">LC 437</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Path எங்க வேணும்னாலும் start ஆகலாம், எங்க வேணும்னாலும் end ஆகலாம் — ஆனா கீழ நோக்கி தான் போகணும். ஒவ்வொரு node-ஐயும் "root-to-here" prefix sum-ஆ store பண்ணி வெச்சா, target hit ஆற paths-ஐ O(N)-லயே கண்டுபிடிச்சிடலாம்.</div>
+  </details>
+  <p class="statement">Given the root of a binary tree and an integer <code>targetSum</code>, return the number of paths where the sum of node values along the path equals <code>targetSum</code>. The path doesn't need to start at the root or end at a leaf, but it must travel strictly downward (parent → child).</p>
+  <a class="lc-link" href="https://leetcode.com/problems/path-sum-iii/" target="_blank">leetcode.com/problems/path-sum-iii</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>root = [10,5,-3,3,2,null,11,3,-2,null,1], targetSum = 8</code></div>
+    <div class="io-card"><div class="label">Output</div><code>3</code></div>
+  </div>
+
+  <div class="tree-viz">
+    <ul>
+      <li><span class="node">10</span>
+        <ul>
+          <li><span class="node">5</span>
+            <ul>
+              <li><span class="node">3</span>
+                <ul>
+                  <li><span class="node">3</span></li>
+                  <li><span class="node">-2</span></li>
+                </ul>
+              </li>
+              <li><span class="node">2</span>
+                <ul>
+                  <li><span class="node null">null</span></li>
+                  <li><span class="node">1</span></li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+          <li><span class="node">-3</span>
+            <ul>
+              <li><span class="node null">null</span></li>
+              <li><span class="node">11</span></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+  <p class="step-label">3 paths sum to 8: [5,3], [5,2,1], [-3,11].</p>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Naive: from every single node, DFS downward and count how many paths starting there hit the target — that's O(N) starting points × O(N) DFS = O(N²) worst case. Better: track a running <code>prefixSum</code> from the root and use a hashmap the same way you'd solve "subarray sum equals K" — <code>count += freq[currSum − targetSum]</code>.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Try Every Node as a Path Start (matches the class code)</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public int pathSum(TreeNode root, int targetSum) {
+        if (root == null) return 0;
+
+        // paths starting AT root, plus try every other node as a start too
+        return dfs(root, targetSum)
+             + pathSum(root.left, targetSum)
+             + pathSum(root.right, targetSum);
+    }
+
+    private int dfs(TreeNode root, int sum) {
+        if (root == null) return 0;
+
+        return (sum == root.val ? 1 : 0)
+             + dfs(root.left, sum - root.val)
+             + dfs(root.right, sum - root.val);
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N²)</b> worst case (skewed tree), O(N log N) average for balanced trees</span>
+        <span>Space: <b>O(H)</b> recursion stack</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Prefix Sum + HashMap</summary>
+    <div class="inner">
+      <p class="step-label">Prefix sum written into each node (root-to-node running total):</p>
+      <div class="tree-viz">
+        <ul>
+          <li><span class="node">10 <br>(1)</span>
+            <ul>
+              <li><span class="node">5 <br>(3)</span>
+                <ul>
+                  <li><span class="node">4 <br>(7)</span></li>
+                  <li><span class="node">5 <br>(8)</span></li>
+                </ul>
+              </li>
+              <li><span class="node">3 <br>(4)</span>
+                <ul>
+                  <li><span class="node">6 <br>(10)</span></li>
+                  <li><span class="node">7 <br>(11)</span></li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+      <p>Advantage: at any node, just look up whether <code>currSum − targetSum</code> has appeared before — that count tells you how many valid downward paths end here.</p>
+      <pre><code class="language-java">class Solution {
+    public int pathSum(TreeNode root, int targetSum) {
+        Map&lt;Long, Integer&gt; prefixCount = new HashMap&lt;&gt;();
+        prefixCount.put(0L, 1);          // empty prefix, handles a path starting at the root
+        return dfs(root, 0L, targetSum, prefixCount);
+    }
+
+    private int dfs(TreeNode node, long currSum, int targetSum, Map&lt;Long, Integer&gt; prefixCount) {
+        if (node == null) return 0;
+
+        currSum += node.val;
+        int count = prefixCount.getOrDefault(currSum - targetSum, 0);
+
+        prefixCount.merge(currSum, 1, Integer::sum);
+
+        count += dfs(node.left, currSum, targetSum, prefixCount)
+               + dfs(node.right, currSum, targetSum, prefixCount);
+
+        prefixCount.merge(currSum, -1, Integer::sum);   // backtrack - remove this node's contribution
+        return count;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(N)</b> — hashmap + recursion stack</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q10">
+  <h2>Q10. Lowest Common Ancestor of a Binary Tree <span class="badge medium">Medium</span> <span class="badge company">LC 236</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Left, right ரெண்டு subtree-லயும் target nodes கிடைச்சா, current root தான் LCA. ஒரே side-ல மட்டும் கிடைச்சா, அந்த side-ஓட answer-ஐ மேலே pass பண்ணிடணும் — bottom-up recursion.</div>
+  </details>
+  <p class="statement">Given a binary tree, find the lowest common ancestor (LCA) of two given nodes <code>p</code> and <code>q</code> — the lowest node that has both as descendants (a node can be a descendant of itself).</p>
+  <a class="lc-link" href="https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/" target="_blank">leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>root = 1(2(4,5),3(6,7)), p = 4, q = 5</code></div>
+    <div class="io-card"><div class="label">Output</div><code>2</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>p = 4, q = 6</code></div>
+    <div class="io-card"><div class="label">Output</div><code>1</code> (different subtrees → root)</div>
+  </div>
+
+  <div class="tree-viz">
+    <ul>
+      <li><span class="node">1</span>
+        <ul>
+          <li><span class="node hl">2</span>
+            <ul>
+              <li><span class="node">4</span></li>
+              <li><span class="node">5</span></li>
+            </ul>
+          </li>
+          <li><span class="node">3</span>
+            <ul>
+              <li><span class="node">6</span></li>
+              <li><span class="node">7</span></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+  <p class="step-label">LCA(4, 5) = 2 — highlighted.</p>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Recurse into left and right. If a node <b>is</b> p or q, return it immediately. If both the left and right recursive calls come back non-null, the current node is the LCA (p and q are in different subtrees). Otherwise, bubble up whichever side is non-null.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Root-to-Node Paths</summary>
+    <div class="inner">
+      <p>Find the path from root to <code>p</code> and the path from root to <code>q</code> as two lists, then walk both lists together — the last node where they still match is the LCA.</p>
+      <pre><code class="language-java">class SolutionBrute {
+    private boolean findPath(TreeNode root, TreeNode target, List&lt;TreeNode&gt; path) {
+        if (root == null) return false;
+        path.add(root);
+        if (root == target) return true;
+        if (findPath(root.left, target, path) || findPath(root.right, target, path))
+            return true;
+        path.remove(path.size() - 1);   // backtrack, this node isn't on the path
+        return false;
+    }
+
+    public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+        List&lt;TreeNode&gt; pathP = new ArrayList&lt;&gt;(), pathQ = new ArrayList&lt;&gt;();
+        findPath(root, p, pathP);
+        findPath(root, q, pathQ);
+
+        TreeNode lca = null;
+        for (int i = 0; i < pathP.size() && i < pathQ.size(); i++) {
+            if (pathP.get(i) != pathQ.get(i)) break;
+            lca = pathP.get(i);
+        }
+        return lca;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b> — two traversals</span>
+        <span>Space: <b>O(N)</b> — two path arrays</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Single Traversal, Bottom-Up</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+        if (root == null || root == p || root == q) return root;
+
+        TreeNode left  = lowestCommonAncestor(root.left, p, q);
+        TreeNode right = lowestCommonAncestor(root.right, p, q);
+
+        // p and q found in different subtrees -&gt; this node is the LCA
+        if (left != null && right != null) return root;
+
+        // otherwise bubble up whichever side actually found something
+        return left != null ? left : right;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b> — single traversal</span>
+        <span>Space: <b>O(H)</b> recursion stack</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q11">
+  <h2>Q11. Binary Tree Zigzag Level Order Traversal <span class="badge medium">Medium</span> <span class="badge company">LC 103</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Normal Level Order Traversal (BFS) தான் base — ஒவ்வொரு level-உம் collect பண்ணிட்டு, odd level-ல மட்டும் அந்த level-ஐ reverse பண்ணிடு. Minimal change, big result.</div>
+  </details>
+  <p class="statement">Given the root of a binary tree, return the zigzag level order traversal of its nodes' values — left to right, then right to left for the next level, alternating.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/binary-tree-zigzag-level-order-traversal/" target="_blank">leetcode.com/problems/binary-tree-zigzag-level-order-traversal</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>root = [3,9,20,null,null,15,7]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[[3],[20,9],[15,7]]</code></div>
+  </div>
+
+  <div class="tree-viz">
+    <ul>
+      <li><span class="node hl">3</span>
+        <ul>
+          <li><span class="node hl">9</span></li>
+          <li><span class="node hl">20</span>
+            <ul>
+              <li><span class="node hl">15</span></li>
+              <li><span class="node hl">7</span></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+
+  <table class="dry-run">
+    <tr><th>Level</th><th>Raw BFS Order (L→R)</th><th>Direction</th><th>Final Row</th></tr>
+    <tr><td>0</td><td>[3]</td><td>L→R</td><td class="hl">[3]</td></tr>
+    <tr><td>1</td><td>[9, 20]</td><td>R→L</td><td class="hl">[20, 9]</td></tr>
+    <tr><td>2</td><td>[15, 7]</td><td>L→R</td><td class="hl">[15, 7]</td></tr>
+  </table>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Do plain BFS, one level at a time using a <code>queue.size()</code> snapshot. Keep a boolean/level-counter — reverse the level's list whenever the level index is odd. Removing that one reversal step turns this straight back into plain level order traversal.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — BFS with a Direction Flag</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public List&lt;List&lt;Integer&gt;&gt; zigzagLevelOrder(TreeNode root) {
+        List&lt;List&lt;Integer&gt;&gt; result = new ArrayList&lt;&gt;();
+        if (root == null) return result;
+
+        Queue&lt;TreeNode&gt; queue = new LinkedList&lt;&gt;();
+        queue.offer(root);
+        boolean leftToRight = true;
+
+        while (!queue.isEmpty()) {
+            int size = queue.size();
+            List&lt;Integer&gt; level = new ArrayList&lt;&gt;();
+
+            for (int i = 0; i &lt; size; i++) {
+                TreeNode node = queue.poll();
+                level.add(node.val);
+
+                if (node.left != null)  queue.offer(node.left);
+                if (node.right != null) queue.offer(node.right);
+            }
+
+            if (!leftToRight) Collections.reverse(level);
+            result.add(level);
+            leftToRight = !leftToRight;
+        }
+        return result;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(N)</b> — queue holds up to one full level</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q12">
+  <h2>Q12. Search in a Binary Search Tree <span class="badge easy">Easy</span> <span class="badge company">LC 700</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">BST-ல எல்லா nodes-உம் check பண்ண தேவையே இல்ல — value கம்மியா இருந்தா left-க்கு போ, அதிகமா இருந்தா right-க்கு போ. Binary Search மாதிரி தான், ஆனா sorted array-க்கு பதிலா tree structure-ல.</div>
+  </details>
+  <p class="statement">Given the root of a BST and an integer <code>val</code>, find the node whose value equals <code>val</code> and return the subtree rooted there. If it doesn't exist, return <code>null</code>.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/search-in-a-binary-search-tree/" target="_blank">leetcode.com/problems/search-in-a-binary-search-tree</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>root = [4,2,7,1,3], val = 2</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[2,1,3]</code></div>
+  </div>
+
+  <div class="tree-viz">
+    <ul>
+      <li><span class="node">4</span>
+        <ul>
+          <li><span class="node hl">2</span>
+            <ul>
+              <li><span class="node">1</span></li>
+              <li><span class="node">3</span></li>
+            </ul>
+          </li>
+          <li><span class="node">7</span></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">At every node, compare <code>val</code> against <code>root.val</code>: equal → found; smaller → go left; larger → go right. No need to ever look at the other subtree — that's the whole point of the BST property.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Iterative, BST-Guided</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public TreeNode searchBST(TreeNode root, int val) {
+        while (root != null && root.val != val) {
+            root = (val < root.val) ? root.left : root.right;
+        }
+        return root;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(H)</b> — O(log N) balanced, O(N) worst case (skewed)</span>
+        <span>Space: <b>O(1)</b> iterative (a recursive version would be O(H) stack)</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q13">
+  <h2>Q13. Find the Smallest Element in a BST <span class="badge easy">Easy</span> <span class="badge company">Microsoft</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">BST property-ன்படி Left &lt; Root &lt; Right. அதனால smallest element எப்பவும் leftmost node-ல தான் இருக்கும் — root-ல இருந்து left, left, left-ன்னு போனா போதும்.</div>
+  </details>
+  <p class="statement">Given the root of a BST, find its smallest (minimum) value.</p>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>root = 20(8(4,12(10,14)), 22)</code></div>
+    <div class="io-card"><div class="label">Output</div><code>4</code></div>
+  </div>
+
+  <div class="tree-viz">
+    <ul>
+      <li><span class="node">20</span>
+        <ul>
+          <li><span class="node">8</span>
+            <ul>
+              <li><span class="node hl">4</span></li>
+              <li><span class="node">12</span>
+                <ul>
+                  <li><span class="node">10</span></li>
+                  <li><span class="node">14</span></li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+          <li><span class="node">22</span></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">The smallest element is always the leftmost node — keep walking <code>.left</code> until it's <code>null</code>. This only works because of the BST ordering property; a plain binary tree has no such shortcut.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — If It Were a Plain Binary Tree</summary>
+    <div class="inner">
+      <p>Without the BST guarantee, you'd have to visit every node and track the minimum:</p>
+      <pre><code class="language-java">static int minValueBT(TreeNode root) {
+    if (root == null) throw new IllegalArgumentException("Empty tree");
+
+    int min = root.val;
+    if (root.left != null)  min = Math.min(min, minValueBT(root.left));
+    if (root.right != null) min = Math.min(min, minValueBT(root.right));
+    return min;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b> — must visit every node</span>
+        <span>Space: <b>O(H)</b> recursion stack</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Walk Left, BST Property</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int minValue(TreeNode root) {
+    if (root == null) throw new IllegalArgumentException("Empty tree");
+
+    TreeNode curr = root;
+    while (curr.left != null)
+        curr = curr.left;
+
+    return curr.val;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(H)</b> — O(1) best case, O(N) worst case (left-skewed)</span>
+        <span>Space: <b>O(1)</b> iterative</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q14">
+  <h2>Q14. Kth Smallest Element in a BST <span class="badge medium">Medium</span> <span class="badge company">Paypal · LC 230</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Inorder Traversal of BST எப்பவும் Sorted Array தான் தரும். அதனால Inorder-ல ஒரு counter வெச்சு, count K ஆனா உடனே stop பண்ணி அந்த node-ஐ return பண்ணிடலாம் — முழு array store பண்ண தேவையே இல்ல.</div>
+  </details>
+  <p class="statement">Given the root of a BST and an integer <code>k</code>, return the <code>k</code>th smallest value (1-indexed) among all node values.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/kth-smallest-element-in-a-bst/" target="_blank">leetcode.com/problems/kth-smallest-element-in-a-bst</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>root = 20(8(4,12(10,14)), 22), k = 3</code></div>
+    <div class="io-card"><div class="label">Output</div><code>10</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>k = 5</code></div>
+    <div class="io-card"><div class="label">Output</div><code>14</code></div>
+  </div>
+
+  <div class="tree-viz">
+    <ul>
+      <li><span class="node">20</span>
+        <ul>
+          <li><span class="node">8</span>
+            <ul>
+              <li><span class="node">4</span></li>
+              <li><span class="node">12</span>
+                <ul>
+                  <li><span class="node hl">10</span></li>
+                  <li><span class="node">14</span></li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+          <li><span class="node">22</span></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+  <p class="step-label">Inorder = [4, 8, 10, 12, 14, 20, 22] → 3rd smallest is 10, 5th smallest is 14.</p>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Inorder traversal of a BST visits nodes in sorted order for free. You don't need to store the whole sorted array — just keep a counter during the inorder walk and stop the instant it reaches <code>k</code>.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Min-Heap</summary>
+    <div class="inner">
+      <pre><code class="language-java">class SolutionBrute {
+    public int kthSmallest(TreeNode root, int k) {
+        PriorityQueue&lt;Integer&gt; minHeap = new PriorityQueue&lt;&gt;();
+        collect(root, minHeap);
+
+        int val = -1;
+        for (int i = 0; i &lt; k; i++) val = minHeap.poll();
+        return val;
+    }
+
+    private void collect(TreeNode root, PriorityQueue&lt;Integer&gt; heap) {
+        if (root == null) return;
+        heap.offer(root.val);
+        collect(root.left, heap);
+        collect(root.right, heap);
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N log N)</b></span>
+        <span>Space: <b>O(N)</b> — heap holds every node</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Inorder Traversal, Early Stop</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    private int count = 0;
+    private int result = -1;
+
+    public int kthSmallest(TreeNode root, int k) {
+        traverse(root, k);
+        return result;
+    }
+
+    private void traverse(TreeNode root, int k) {
+        if (root == null || count &gt;= k) return;
+
+        traverse(root.left, k);        // Inorder: left first
+        count++;
+
+        if (count == k) {
+            result = root.val;
+            return;
+        }
+        traverse(root.right, k);       // then right
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(H + K)</b></span>
+        <span>Space: <b>O(H)</b> recursion stack</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q15">
+  <h2>Q15. Minimum Absolute Difference in a BST <span class="badge easy">Easy</span> <span class="badge company">LC 530</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Inorder Traversal BST-ஐ Sorted Array-ஆ மாத்திடும். Sorted array-ல minimum difference எப்பவும் adjacent values-க்கு நடுவுல தான் வரும் — அதனால Inorder-ல போற வழியே prev value-ஐ track பண்ணி difference எடுத்தா போதும்.</div>
+  </details>
+  <p class="statement">Given the root of a BST, return the minimum absolute difference between the values of any two different nodes.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/minimum-absolute-difference-in-bst/" target="_blank">leetcode.com/problems/minimum-absolute-difference-in-bst</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>root = [4,2,6,1,3]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>1</code></div>
+  </div>
+
+  <div class="tree-viz">
+    <ul>
+      <li><span class="node">4</span>
+        <ul>
+          <li><span class="node">2</span>
+            <ul>
+              <li><span class="node">1</span></li>
+              <li><span class="node">3</span></li>
+            </ul>
+          </li>
+          <li><span class="node">6</span></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+  <p class="step-label">Inorder = [1, 2, 3, 4, 6] → smallest gap between neighbours is 1 (e.g. 1&amp;2, 2&amp;3, or 3&amp;4).</p>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Since a BST has no duplicates, the minimum difference always sits between two <b>adjacent</b> values in the sorted (inorder) order — you never need to compare far-apart values. Track just one <code>prev</code> value as you walk inorder.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Inorder Traversal, Track Previous Value</summary>
+    <div class="inner">
+      <p>The original class notes tracked "previous value" with a sentinel <code>int curr_diff = -1</code>, which actually broke on trees containing the value <code>0</code> (a real edge case the class dry-ran: <code>[0,null,2236,1277,2776,519]</code> gave the wrong answer 540 instead of 519). Using a nullable <code>Integer prevVal</code> instead of a magic number fixes it cleanly:</p>
+      <pre><code class="language-java">class Solution {
+    private int minDiff = Integer.MAX_VALUE;
+    private Integer prevVal = null;   // null means "no previous node yet" - handles val == 0 safely
+
+    public int getMinimumDifference(TreeNode root) {
+        inorder(root);
+        return minDiff;
+    }
+
+    private void inorder(TreeNode root) {
+        if (root == null) return;
+
+        inorder(root.left);
+
+        if (prevVal != null)
+            minDiff = Math.min(minDiff, root.val - prevVal);
+        prevVal = root.val;
+
+        inorder(root.right);
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(H)</b> recursion stack</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q16">
+  <h2>Q16. Find All Pairs with a Given Sum in a BST <span class="badge medium">Medium</span> <span class="badge company">Adobe</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Inorder Traversal பண்ணா BST ஒரு Sorted Array-ஆ மாறிடும். அப்புறம் இது "Two Sum in a Sorted Array" problem தான் — two pointers வெச்சு start, end-ல இருந்து நடுவுக்கு நகர்த்தினா pairs கிடைச்சிடும்.</div>
+  </details>
+  <p class="statement">Given the root of a BST and a target sum, find all pairs of nodes whose values add up to the target.</p>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>root = 15(10(8,12), 20(16,24)), target = 28</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[[8,20], [12,16]]</code></div>
+  </div>
+
+  <div class="tree-viz">
+    <ul>
+      <li><span class="node">15</span>
+        <ul>
+          <li><span class="node">10</span>
+            <ul>
+              <li><span class="node hl">8</span></li>
+              <li><span class="node hl">12</span></li>
+            </ul>
+          </li>
+          <li><span class="node">20</span>
+            <ul>
+              <li><span class="node hl">16</span></li>
+              <li><span class="node hl">24</span></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Three general ways to solve "pairs with given sum": nested loops O(N²), sort + two pointers O(N log N), or hashing O(N). Here the array is already sorted for free (inorder of a BST) — so two pointers wins outright at O(N), no separate sort needed.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Collect Values, Check Every Pair</summary>
+    <div class="inner">
+      <pre><code class="language-java">class SolutionBrute {
+    private List&lt;Integer&gt; values = new ArrayList&lt;&gt;();
+
+    public List&lt;int[]&gt; findPairs(TreeNode root, int target) {
+        collect(root);
+
+        List&lt;int[]&gt; result = new ArrayList&lt;&gt;();
+        for (int i = 0; i &lt; values.size(); i++)
+            for (int j = i + 1; j &lt; values.size(); j++)
+                if (values.get(i) + values.get(j) == target)
+                    result.add(new int[]{ values.get(i), values.get(j) });
+
+        return result;
+    }
+
+    private void collect(TreeNode root) {
+        if (root == null) return;
+        collect(root.left);
+        values.add(root.val);
+        collect(root.right);
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N²)</b></span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Inorder to Sorted List, Then Two Pointers</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public List&lt;int[]&gt; findPairs(TreeNode root, int target) {
+        List&lt;Integer&gt; sorted = new ArrayList&lt;&gt;();
+        inorder(root, sorted);
+
+        List&lt;int[]&gt; result = new ArrayList&lt;&gt;();
+        int lo = 0, hi = sorted.size() - 1;
+
+        while (lo &lt; hi) {
+            int sum = sorted.get(lo) + sorted.get(hi);
+            if (sum == target) {
+                result.add(new int[]{ sorted.get(lo), sorted.get(hi) });
+                lo++; hi--;
+            } else if (sum &lt; target) {
+                lo++;
+            } else {
+                hi--;
+            }
+        }
+        return result;
+    }
+
+    private void inorder(TreeNode root, List&lt;Integer&gt; out) {
+        if (root == null) return;
+        inorder(root.left, out);
+        out.add(root.val);
+        inorder(root.right, out);
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b> — O(N) inorder + O(N) two-pointer scan</span>
+        <span>Space: <b>O(N)</b> — storing the inorder list</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q17">
+  <h2>Q17. Largest Value in a BST ≤ K <span class="badge medium">Medium</span> <span class="badge company">Cisco</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">root.val K-ஐ விட கம்மியா இருந்தா, அது ஒரு candidate — ஆனா right subtree-ல இன்னும் பெரிய, ஆனா K-ஐ தாண்டாத ஒண்ணு இருக்குமோன்னு பாக்கணும். root.val K-ஐ விட ஜாஸ்தியா இருந்தா, left-க்கு தான் போகணும்.</div>
+  </details>
+  <p class="statement">Given the root of a BST and an integer <code>K</code>, find the largest value in the tree that is less than or equal to <code>K</code>.</p>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>root = 5(2(1,3), 12(9,21(19,25))), K = 21</code></div>
+    <div class="io-card"><div class="label">Output</div><code>21</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">K = 24</div><code>Output: 21</code></div>
+    <div class="io-card"><div class="label">K = 4</div><code>Output: 3</code></div>
+  </div>
+
+  <div class="tree-viz">
+    <ul>
+      <li><span class="node">5</span>
+        <ul>
+          <li><span class="node">2</span>
+            <ul>
+              <li><span class="node">1</span></li>
+              <li><span class="node hl">3</span></li>
+            </ul>
+          </li>
+          <li><span class="node">12</span>
+            <ul>
+              <li><span class="node">9</span></li>
+              <li><span class="node">21</span>
+                <ul>
+                  <li><span class="node">19</span></li>
+                  <li><span class="node">25</span></li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+  <p class="step-label">Highlighted for K = 4 → answer is 3 (walk: 5 &gt; 4 go left, 2 &lt; 4 candidate=2 go right, 3 &lt; 4 candidate=3 go right, hit null → answer 3).</p>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Don't scan the full inorder list — walk down using the BST property directly, like binary search. If <code>curr.val &lt;= K</code>, it's a valid candidate, but a larger valid one might still be in the right subtree, so remember it and go right. If <code>curr.val &gt; K</code>, it's no good, go left.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Inorder Traversal, Linear Scan</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int largestLessOrEqualBrute(TreeNode root, int k) {
+    List&lt;Integer&gt; sorted = new ArrayList&lt;&gt;();
+    inorder(root, sorted);
+
+    int result = -1;
+    for (int val : sorted) {
+        if (val &lt;= k) result = val;
+        else break;
+    }
+    return result;
+}
+
+static void inorder(TreeNode root, List&lt;Integer&gt; out) {
+    if (root == null) return;
+    inorder(root.left, out);
+    out.add(root.val);
+    inorder(root.right, out);
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b> — always visits every node</span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Walk Down Using the BST Property (Skip Subtrees)</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public int largestLessOrEqual(TreeNode root, int k) {
+        int result = -1;
+        TreeNode curr = root;
+
+        while (curr != null) {
+            if (curr.val == k) return curr.val;
+
+            if (curr.val &lt; k) {
+                result = curr.val;   // valid candidate, but look right for something bigger (still &lt;= k)
+                curr = curr.right;
+            } else {
+                curr = curr.left;    // curr.val &gt; k, this whole side and node are no good
+            }
+        }
+        return result;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(H)</b> — O(log N) balanced, O(N) worst case (skewed), no need to touch unrelated subtrees</span>
+        <span>Space: <b>O(1)</b> iterative</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q18">
+  <h2>Q18. Range Sum of BST <span class="badge easy">Easy</span> <span class="badge company">LC 938</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">root.val, [low, high] range-க்கு கீழ இருந்தா, left subtree-ல எதுவும் range-க்குள் வராது — அதனால அந்த side skip பண்ணிடலாம். Same logic right side-க்கும். இது தான் BST property-ஐ use பண்ணி unnecessary subtrees-ஐ prune பண்றது.</div>
+  </details>
+  <p class="statement">Given the root of a BST and two integers <code>low</code> and <code>high</code>, return the sum of values of all nodes with a value in the inclusive range <code>[low, high]</code>.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/range-sum-of-bst/" target="_blank">leetcode.com/problems/range-sum-of-bst</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>root = [10,5,15,3,7,null,18], low = 7, high = 15</code></div>
+    <div class="io-card"><div class="label">Output</div><code>32</code> (7 + 10 + 15)</div>
+  </div>
+
+  <div class="tree-viz">
+    <ul>
+      <li><span class="node hl">10</span>
+        <ul>
+          <li><span class="node">5</span>
+            <ul>
+              <li><span class="node">3</span></li>
+              <li><span class="node hl">7</span></li>
+            </ul>
+          </li>
+          <li><span class="node hl">15</span>
+            <ul>
+              <li><span class="node null">null</span></li>
+              <li><span class="node">18</span></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">If <code>root.val &lt; low</code>, the entire left subtree is even smaller — skip it entirely and only recurse right. If <code>root.val &gt; high</code>, the entire right subtree is even bigger — skip it and only recurse left. This pruning is what makes the BST version faster than a plain binary tree scan.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Always Recurse Both Sides</summary>
+    <div class="inner">
+      <p>Works for any binary tree (ignores the BST ordering entirely), but always visits every node even when whole subtrees are clearly out of range:</p>
+      <pre><code class="language-java">class SolutionBrute {
+    public int rangeSumBST(TreeNode root, int low, int high) {
+        if (root == null) return 0;
+
+        return (root.val &gt;= low && root.val &lt;= high ? root.val : 0)
+             + rangeSumBST(root.left, low, high)
+             + rangeSumBST(root.right, low, high);
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b> always — visits every node regardless of range</span>
+        <span>Space: <b>O(H)</b> recursion stack</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Prune Using the BST Property</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public int rangeSumBST(TreeNode root, int low, int high) {
+        if (root == null) return 0;
+
+        int sum = (root.val &gt;= low && root.val &lt;= high) ? root.val : 0;
+
+        if (root.val &gt; low)  sum += rangeSumBST(root.left, low, high);
+        if (root.val &lt; high) sum += rangeSumBST(root.right, low, high);
+
+        return sum;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(H + K)</b> average (K = nodes in range), O(N) worst case (skewed tree)</span>
+        <span>Space: <b>O(H)</b> recursion stack</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer>DSA Interview Notes · Trees pattern · Java solutions · Source: Tutort Academy DSA batch notes</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

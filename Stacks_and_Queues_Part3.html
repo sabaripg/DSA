@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stacks &amp; Queues — Part 3 | DSA Interview Notes</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.6;
+  }
+  header{
+    padding:32px 24px 20px; border-bottom:1px solid var(--card-border);
+    background:linear-gradient(180deg,#ffffff,#f6f7fb);
+  }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{
+    max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card);
+    border:1px solid var(--card-border); border-radius:10px;
+  }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{
+    background:var(--card); border:1px solid var(--card-border); border-radius:12px;
+    padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px;
+    box-shadow:0 1px 2px rgba(20,20,40,.04);
+  }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+  .stack-viz{display:flex; flex-direction:column-reverse; gap:4px; width:70px; margin:10px 0;}
+  .stack-viz .cell{height:32px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:13px; color:var(--accent2);}
+  .stack-viz .cell.top{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .stack-row{display:flex; gap:28px; flex-wrap:wrap; align-items:flex-end;}
+  .stack-row .stack-group{text-align:center;}
+
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📚 Stacks &amp; Queues — Part 3 <span style="font-size:16px;color:var(--muted);font-weight:400;">(More Top Interview 150)</span></h1>
+  <p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Continues from <code>Stacks_and_Queues.html</code> and <code>Stacks_and_Queues_Part2.html</code></p>
+  <details class="tamil">
+    <summary>💬 Part 3-ல என்ன இருக்கு? (Tamil-ல)</summary>
+    <div class="inner">Part 1, Part 2-ல stack basics, monotonic stack, string-building எல்லாம் பார்த்தாச்சு. இப்போ Top Interview 150 list-ல இருந்து இன்னும் மூணு classic stack problems பாக்கலாம் — file path-ஐ clean பண்ணுறது (Simplify Path), postfix expression-ஐ evaluate பண்றது (Reverse Polish Notation), அப்புறம் brackets + sign எல்லாம் handle பண்ணி full calculator build பண்றது (Basic Calculator). மூணுமே "stack-ஐ scratch pad-ஆ வெச்சு state track பண்றது" இன்னு ஒரே idea-தான், but interview-ல வெவ்வேற flavor-ல கேப்பாங்க, கவனமா பாருங்க!</div>
+  </details>
+</header>
+
+<section class="recognize">
+  <h2>🔍 Pattern Radar — Spotting These Stack Problems</h2>
+  <p>All three problems here use a stack as a "memory of what came before" — but the thing being remembered changes: path segments, operands, or a running result-and-sign pair. Once you notice you need to undo/resolve something in the exact reverse order it was built up, reach for a stack.</p>
+  <ul class="signals">
+    <li><span class="tag">Signal</span> <b>"simplify/normalize a Unix-style path"</b> — split on <code>/</code> and push each real directory name onto a stack; <code>..</code> pops the last one (go up a level), <code>.</code> and empty segments (from <code>//</code>) are just skipped.</li>
+    <li><span class="tag">Signal</span> <b>"Reverse Polish Notation" / "postfix expression"</b> — operands always appear before the operator that uses them, so a stack fits perfectly: push numbers, and the instant you see an operator pop the last two, apply it, push the result back.</li>
+    <li><span class="tag">Signal</span> <b>"evaluate this expression string" with parentheses and +/-</b> — every <code>(</code> is a checkpoint: you need to remember the outer scope's running result and sign before diving into a nested sub-expression, so push <code>(result, sign)</code> and pop-and-combine on the matching <code>)</code>.</li>
+    <li><span class="tag">Signal</span> <b>"tokens" / "directory stack" / "canonical form"</b> — anytime a sequence of instructions needs to collapse to a canonical form where later "undo"-like tokens cancel out earlier ones, that's stack territory, not a queue.</li>
+    <li><span class="tag">Signal</span> <b>nested structure inside a single string (brackets, parens)</b> — whenever depth/nesting is involved, ask "what do I need to remember about the level I'm about to leave?" — that's exactly what you push before descending and pop when you resurface.</li>
+  </ul>
+  <p style="margin-top:12px;">TL;DR — if the problem is really "process this sequence, but every so often I need to go back to exactly where I was before the last special token," it's a stack problem.</p>
+</section>
+
+<div class="io-card" style="max-width:900px;margin:16px auto 0;">
+  These three problems round out the Top Interview 150 stack set with real-world parsing flavors: <b>token-based path normalization</b> (Simplify Path), <b>postfix expression evaluation</b> (Evaluate Reverse Polish Notation), and <b>full expression parsing with nested scope</b> (Basic Calculator) — all three lean on a stack to remember state across the input.
+</div>
+
+<nav class="toc">
+  <h2>Problems in this pattern (Part 3)</h2>
+  <ol>
+    <li><a href="#q1">Simplify Path — LC 71</a></li>
+    <li><a href="#q2">Evaluate Reverse Polish Notation — LC 150</a></li>
+    <li><a href="#q3">Basic Calculator — LC 224</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section class="problem" id="q1">
+  <h2>Q1. Simplify Path <span class="badge medium">Medium</span> <span class="badge company">LC 71</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Path-ஐ <code>/</code> வெச்சு split பண்ணி, ஒவ்வொரு token-ஐயும் ஒரு stack-ல வெச்சு process பண்றது தான் trick. <code>..</code> வந்தா stack-ல இருந்து ஒரு level மேல போகணும் (pop), <code>.</code> இருந்தா skip பண்ணு, empty ஆ இருந்தா (multiple <code>//</code> வந்தா) அதையும் skip பண்ணு. கடைசில stack bottom-ல இருந்து top வரைக்கும் <code>/</code> போட்டு join பண்ணா, அதுவே simplified path.</div>
+  </details>
+  <p class="statement">You are given an absolute path for a Unix-style file system, which always begins with a slash <code>/</code>. Convert it to the simplified <b>canonical path</b>. The rules: any consecutive slashes are treated as one slash; a single period <code>.</code> refers to the current directory (skip it); a double period <code>..</code> refers to the directory up a level (pop the last real directory, if any); any extra <code>..</code> at the root level are no-ops. The canonical path should have no trailing slash (unless it's the root <code>/</code>) and no <code>.</code> or <code>..</code> segments.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/simplify-path/" target="_blank">leetcode.com/problems/simplify-path</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>path = "/home/"</code></div>
+    <div class="io-card"><div class="label">Output</div><code>"/home"</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>path = "/a/./b/../../c/"</code></div>
+    <div class="io-card"><div class="label">Output</div><code>"/c"</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Split the string on <code>/</code> — this automatically collapses runs of consecutive slashes into empty tokens you can skip. Walk the tokens left to right pushing real directory names onto a stack; on <code>..</code> pop if the stack isn't empty; on <code>.</code> or an empty token, do nothing. The final answer is <code>/</code> + the stack contents joined by <code>/</code>, bottom to top.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Mark-and-Sweep Over the Token Array</summary>
+    <div class="inner">
+      <pre><code class="language-java">static String simplifyPathBrute(String path) {
+    String[] tokens = path.split("/");
+    boolean[] removed = new boolean[tokens.length];
+    for (int i = 0; i &lt; tokens.length; i++) {
+        if (tokens[i].isEmpty() || tokens[i].equals(".")) removed[i] = true;
+    }
+
+    boolean changed = true;
+    while (changed) {                                   // keep sweeping until no ".." resolves
+        changed = false;
+        for (int i = 0; i &lt; tokens.length; i++) {
+            if (removed[i] || !tokens[i].equals("..")) continue;
+            removed[i] = true;                             // the ".." itself is consumed
+            for (int j = i - 1; j &gt;= 0; j--) {              // walk backward for nearest alive segment
+                if (!removed[j] && !tokens[j].equals("..")) {
+                    removed[j] = true;
+                    break;
+                }
+            }
+            changed = true;
+            break;                                           // restart the sweep after each resolution
+        }
+    }
+
+    StringBuilder sb = new StringBuilder();
+    for (int i = 0; i &lt; tokens.length; i++) {
+        if (!removed[i]) sb.append('/').append(tokens[i]);
+    }
+    return sb.length() == 0 ? "/" : sb.toString();
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N&sup2;)</b> worst case (repeated full sweeps to resolve each <code>..</code>)</span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Deque as a Stack of Directory Names</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — path = "/a/b/c/../d" → tokens = ["", "a", "b", "c", "..", "d"]</p>
+      <table class="dry-run">
+        <tr><th>token</th><th>action</th><th>stack after (bottom→top)</th></tr>
+        <tr><td>""</td><td>skip (empty)</td><td>—</td></tr>
+        <tr><td>a</td><td>push</td><td>a</td></tr>
+        <tr><td>b</td><td>push</td><td>a, b</td></tr>
+        <tr><td>c</td><td>push</td><td>a, b, c</td></tr>
+        <tr><td>..</td><td class="hl">pop</td><td>a, b</td></tr>
+        <tr><td>d</td><td>push</td><td class="hl">a, b, d</td></tr>
+      </table>
+      <p class="step-label">Final stack (bottom → top) → "/a/b/d"</p>
+      <div class="stack-viz">
+        <div class="cell">a</div>
+        <div class="cell">b</div>
+        <div class="cell top">d</div>
+      </div>
+      <pre><code class="language-java">class Solution {
+    public String simplifyPath(String path) {
+        Deque&lt;String&gt; stack = new ArrayDeque&lt;&gt;();
+
+        for (String token : path.split("/")) {
+            if (token.isEmpty() || token.equals(".")) {
+                continue;                                   // skip empty segments & "current dir"
+            } else if (token.equals("..")) {
+                if (!stack.isEmpty()) stack.pollLast();       // go up one level, if possible
+            } else {
+                stack.offerLast(token);                        // valid directory name, push to back
+            }
+        }
+
+        StringBuilder sb = new StringBuilder();
+        for (String dir : stack) {                            // ArrayDeque iterates head→tail = insertion order
+            sb.append('/').append(dir);
+        }
+        return sb.length() == 0 ? "/" : sb.toString();
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b> (single pass over tokens)</span>
+        <span>Space: <b>O(N)</b> (stack + output)</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q2">
+  <h2>Q2. Evaluate Reverse Polish Notation <span class="badge medium">Medium</span> <span class="badge company">LC 150</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Postfix notation-ல operator எப்பவும் அதோட operands-க்கு அப்புறம்தான் வரும். அதனால எண் வந்ததும் push பண்ணிக்கிட்டே இரு, operator வந்ததும் stack-ல இருந்து கடைசி ரெண்டு எண்ணை pop பண்ணி, operation apply பண்ணி, result-ஐ திரும்ப push பண்ணு. கடைசில stack-ல ஒரே ஒரு எண்தான் மிச்சம் இருக்கும் — அதுவே answer.</div>
+  </details>
+  <p class="statement">You are given an array of strings <code>tokens</code> representing an arithmetic expression in Reverse Polish Notation (postfix). Evaluate the expression and return its integer value. Valid operators are <code>+</code>, <code>-</code>, <code>*</code>, and <code>/</code> — division between two integers always truncates toward zero. The input is guaranteed to be a valid RPN expression.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/evaluate-reverse-polish-notation/" target="_blank">leetcode.com/problems/evaluate-reverse-polish-notation</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>tokens = ["2","1","+","3","*"]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>9</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>tokens = ["4","13","5","/","+"]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>6</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Push every number token straight onto a stack. Whenever you see an operator, pop <b>twice</b> — the first pop is the right operand (<code>b</code>), the second pop is the left operand (<code>a</code>) — compute <code>a op b</code>, and push the result back so it can feed into a later operator.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Repeatedly Scan for the First Operator, Collapse In Place</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int evalRPNBrute(String[] tokens) {
+    List&lt;String&gt; list = new ArrayList&lt;&gt;(Arrays.asList(tokens));
+
+    while (list.size() &gt; 1) {
+        for (int i = 0; i &lt; list.size(); i++) {
+            String t = list.get(i);
+            if (isOperator(t)) {                          // first operator = innermost expression
+                int b = Integer.parseInt(list.get(i - 1));
+                int a = Integer.parseInt(list.get(i - 2));
+                int res = apply(a, b, t);
+                list.set(i - 2, String.valueOf(res));       // replace operands+operator with result
+                list.remove(i);
+                list.remove(i - 1);
+                break;                                        // restart scan from the front
+            }
+        }
+    }
+    return Integer.parseInt(list.get(0));
+}
+
+private static boolean isOperator(String t) {
+    return t.equals("+") || t.equals("-") || t.equals("*") || t.equals("/");
+}
+
+private static int apply(int a, int b, String op) {
+    switch (op) {
+        case "+": return a + b;
+        case "-": return a - b;
+        case "*": return a * b;
+        default:  return a / b;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N&sup2;)</b> (rescans the list from the front after every collapse)</span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Single Operand Stack, One Pass</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — tokens = ["2","1","+","3","*"]</p>
+      <table class="dry-run">
+        <tr><th>token</th><th>action</th><th>stack after</th></tr>
+        <tr><td>2</td><td>push</td><td>2</td></tr>
+        <tr><td>1</td><td>push</td><td>2, 1</td></tr>
+        <tr><td>+</td><td class="hl">pop 1, pop 2 → push 2+1=3</td><td>3</td></tr>
+        <tr><td>3</td><td>push</td><td>3, 3</td></tr>
+        <tr><td>*</td><td class="hl">pop 3, pop 3 → push 3*3=9</td><td class="hl">9</td></tr>
+      </table>
+      <p class="step-label">Final stack — the one value left is the answer</p>
+      <div class="stack-viz">
+        <div class="cell top">9</div>
+      </div>
+      <pre><code class="language-java">class Solution {
+    public int evalRPN(String[] tokens) {
+        Deque&lt;Integer&gt; stack = new ArrayDeque&lt;&gt;();
+
+        for (String token : tokens) {
+            switch (token) {
+                case "+": {
+                    int b = stack.pop(), a = stack.pop();
+                    stack.push(a + b);
+                    break;
+                }
+                case "-": {
+                    int b = stack.pop(), a = stack.pop();
+                    stack.push(a - b);
+                    break;
+                }
+                case "*": {
+                    int b = stack.pop(), a = stack.pop();
+                    stack.push(a * b);
+                    break;
+                }
+                case "/": {
+                    int b = stack.pop(), a = stack.pop();
+                    stack.push(a / b);                          // truncates toward zero in Java
+                    break;
+                }
+                default:
+                    stack.push(Integer.parseInt(token));          // operand
+            }
+        }
+        return stack.pop();
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b> (each token pushed/popped once)</span>
+        <span>Space: <b>O(N)</b> (stack, worst case all operands before any operator)</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q3">
+  <h2>Q3. Basic Calculator <span class="badge hard">Hard</span> <span class="badge company">⭐ Classic · LC 224</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Number build பண்ணிக்கிட்டே இரு, <code>+</code> அல்லது <code>-</code> வந்ததும் அதை running result-ஓட add பண்ணு, sign-ஐ update பண்ணு. <code>(</code> வந்ததும் இப்போ இருக்குற result-உம் sign-உம் stack-ல push பண்ணிட்டு reset பண்ணு — புது sub-expression start ஆகுது. <code>)</code> வந்ததும் andha sub-expression முடிஞ்சிச்சு-ன்னு அர்த்தம், அதை stack-ல இருந்து pop பண்ணின sign-ஓட multiply பண்ணி, pop பண்ணின outer result-ஓட add பண்ணிடு.</div>
+  </details>
+  <p class="statement">Given a string <code>s</code> representing a valid mathematical expression, implement a basic calculator to evaluate it and return the result. The expression may contain digits, <code>+</code>, <code>-</code>, parentheses <code>(</code> <code>)</code>, and spaces. You may <b>not</b> use any built-in function that evaluates strings as expressions (like <code>eval()</code>).</p>
+  <a class="lc-link" href="https://leetcode.com/problems/basic-calculator/" target="_blank">leetcode.com/problems/basic-calculator</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>s = "1 + 1"</code></div>
+    <div class="io-card"><div class="label">Output</div><code>2</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>s = "(1+(4+5+2)-3)"</code></div>
+    <div class="io-card"><div class="label">Output</div><code>9</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Track a running <code>result</code>, the <code>sign</code> that applies to the next number (<code>+1</code>/<code>-1</code>), and the <code>number</code> currently being built. Every <code>(</code> is a checkpoint — push <code>result</code> and <code>sign</code> onto a stack, then reset both so the sub-expression starts clean. Every <code>)</code> closes a checkpoint — fold the sub-expression's result into it: pop the sign and multiply, then pop the outer result and add.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Recursive Descent Parsing</summary>
+    <div class="inner">
+      <pre><code class="language-java">class SolutionRecursive {
+    private int i = 0;
+    private String s;
+
+    public int calculate(String s) {
+        this.s = s;
+        return evaluate();
+    }
+
+    private int evaluate() {                                // parses until ')' or end of string
+        int result = 0;
+        int sign = 1;
+        while (i &lt; s.length() && s.charAt(i) != ')') {
+            char c = s.charAt(i);
+            if (c == ' ') {
+                i++;
+            } else if (c == '+') {
+                sign = 1; i++;
+            } else if (c == '-') {
+                sign = -1; i++;
+            } else if (c == '(') {
+                i++;                              // skip '('
+                result += sign * evaluate();        // recurse into the nested sub-expression
+                i++;                                 // skip matching ')'
+            } else {
+                int num = 0;
+                while (i &lt; s.length() && Character.isDigit(s.charAt(i))) {
+                    num = num * 10 + (s.charAt(i++) - '0');
+                }
+                result += sign * num;
+            }
+        }
+        return result;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b> (same asymptotic cost as the stack version, extra call-stack frames)</span>
+        <span>Space: <b>O(N)</b> (recursion depth = parenthesis nesting depth)</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Iterative, One Stack for (result, sign) Pairs</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — s = "2-(5-6)"</p>
+      <table class="dry-run">
+        <tr><th>char</th><th>action</th><th>number</th><th>sign</th><th>result</th></tr>
+        <tr><td>2</td><td>build number</td><td>2</td><td>1</td><td>0</td></tr>
+        <tr><td>-</td><td>flush: result += 1*2; sign=-1</td><td>0</td><td>-1</td><td>2</td></tr>
+        <tr><td>(</td><td class="hl">push result(2), push sign(-1); reset</td><td>0</td><td>1</td><td>0</td></tr>
+        <tr><td>5</td><td>build number</td><td>5</td><td>1</td><td>0</td></tr>
+        <tr><td>-</td><td>flush: result += 1*5; sign=-1</td><td>0</td><td>-1</td><td>5</td></tr>
+        <tr><td>6</td><td>build number</td><td>6</td><td>-1</td><td>5</td></tr>
+        <tr><td>)</td><td class="hl">flush(5-6=-1); pop sign(-1)→*-1=1; pop outer(2)→+2=3</td><td>0</td><td>-1</td><td class="hl">3</td></tr>
+      </table>
+      <p class="step-label">Stack at the moment "(" is processed — checkpoint saved</p>
+      <div class="stack-viz">
+        <div class="cell">res:2</div>
+        <div class="cell top">sign:-1</div>
+      </div>
+      <pre><code class="language-java">class Solution {
+    public int calculate(String s) {
+        Deque&lt;Integer&gt; stack = new ArrayDeque&lt;&gt;();
+        int result = 0;
+        int number = 0;
+        int sign = 1;                               // +1 or -1, applies to the next number
+
+        for (char c : s.toCharArray()) {
+            if (Character.isDigit(c)) {
+                number = number * 10 + (c - '0');
+            } else if (c == '+') {
+                result += sign * number;
+                number = 0;
+                sign = 1;
+            } else if (c == '-') {
+                result += sign * number;
+                number = 0;
+                sign = -1;
+            } else if (c == '(') {
+                stack.push(result);                   // save running result...
+                stack.push(sign);                       // ...and the sign for this whole group
+                result = 0;
+                sign = 1;
+            } else if (c == ')') {
+                result += sign * number;                 // flush the last number in this group
+                number = 0;
+                result *= stack.pop();                    // apply the group's sign
+                result += stack.pop();                     // add onto the outer result
+            }
+            // space characters fall through and are ignored
+        }
+        result += sign * number;                          // flush any trailing number
+        return result;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b> (single pass over the string)</span>
+        <span>Space: <b>O(N)</b> worst case (stack depth = parenthesis nesting depth)</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer>DSA Interview Notes · Stacks &amp; Queues pattern (Part 3) · Java solutions · Top Interview 150</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

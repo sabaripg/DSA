@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sliding Window — DSA Interview Notes</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header{ padding:32px 24px 20px; border-bottom:1px solid var(--card-border); background:linear-gradient(180deg,#ffffff,#f6f7fb); }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{ max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card); border:1px solid var(--card-border); border-radius:10px; }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{ background:var(--card); border:1px solid var(--card-border); border-radius:12px; padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px; box-shadow:0 1px 2px rgba(20,20,40,.04); }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+
+  .array-viz .cell.win{background:rgba(52,84,209,.14); border-color:var(--accent);}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🪟 Sliding Window — DSA Interview Notes</h1>
+  <p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Company tags</p>
+  <details class="tamil">
+    <summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
+    <div class="inner">Array/string-ஐ full-ஆ மறுபடியும் மறுபடியும் scan பண்றதுக்கு பதிலா, ஒரு window-ஐ (range of values) வெச்சிக்கிட்டு, அத right side-ல expand பண்ணி, condition break ஆனா left side-ல shrink பண்ணி நகர்த்திகிட்டே போவோம் — ஒரே pass-ல answer வந்துடும்.</div>
+  </details>
+</header>
+
+<section class="recognize">
+  <h2>🔍 Pattern Radar — How Do You Know It's a Sliding Window Problem?</h2>
+  <p>The second you see "contiguous" + "longest/shortest/max/min" in the same sentence, your brain should go "sliding window." It's basically a smarter, lazier version of brute force — instead of recomputing the whole subarray sum/count from scratch every time, you just slide the boundary and update by ±1.</p>
+  <ul class="signals">
+    <li><span class="tag">Signal</span> <b>"contiguous subarray / substring"</b> — the answer must be a chunk of consecutive elements, not any random subset. That rules out most DP-on-subsets thinking.</li>
+    <li><span class="tag">Signal</span> <b>"maximum / minimum / longest / shortest ... length"</b> paired with contiguity — you're optimizing a window's size or content, exactly what sliding window is built for.</li>
+    <li><span class="tag">Signal</span> <b>"at most K" / "flip at most K" / "at most K distinct"</b> — a budget you can violate and fix. Expand right always, and only shrink left when the budget goes negative (Max Consecutive Ones II &amp; III live here).</li>
+    <li><span class="tag">Signal</span> <b>a running count/sum that updates by ±1 as elements enter/leave</b> — no need to rescan the window every step, just track a counter incrementally.</li>
+    <li><span class="tag">Signal</span> <b>brute force is "for every i, for every j ≥ i" over subarrays (O(N²))</b> — if that's your naive approach and the window only grows/shrinks monotonically, sliding window collapses it to O(N).</li>
+    <li>Not the same thing: if the subarray/substring does <b>NOT</b> need to be contiguous, it's not sliding window — that's usually DP or two pointers on a sorted structure instead. (Two pointers is really a subset of sliding window's toolkit — sliding window is the superset, since its window size can vary while two-pointer setups are typically fixed-role pointers on sorted data.)</li>
+  </ul>
+</section>
+
+<nav class="toc">
+  <h2>Problems in this pattern</h2>
+  <ol>
+    <li><a href="#q1">Max Consecutive Ones I — LC 485</a></li>
+    <li><a href="#q2">Max Consecutive Ones II — LC 487</a></li>
+    <li><a href="#q3">Max Consecutive Ones III — LC 1004</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section class="problem" id="q1">
+  <h2>Q1. Max Consecutive Ones I <span class="badge easy">Easy</span> <span class="badge company">LC 485</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Streak-ஐ track பண்ணிக்கிட்டே போ. 1 கிடைச்சா streak++, 0 கிடைச்சா streak-ஐ 0-க்கு reset பண்ணிடு. இதுவரைக்கும் பாத்த max streak-தான் answer.</div>
+  </details>
+  <p class="statement">Given a binary array <code>nums</code>, return the maximum number of consecutive 1s in the array.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/max-consecutive-ones/" target="_blank">leetcode.com/problems/max-consecutive-ones</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums = [1,1,0,1,1,1]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>3</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums = [1,0,1,1,0,1]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>2</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Transformation: "maximum number of consecutive 1s" → "length of the largest subarray of 1s." Keep a running streak counter; a single <code>0</code> always kills the streak, so just reset it to 0 and keep taking the max — no left pointer / shrinking needed here.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Single Pass Streak Counter</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — nums = [1, 1, 0, 1, 1, 1]</p>
+      <table class="dry-run">
+        <tr><th>i</th><th>value</th><th>ans</th><th>res (max so far)</th></tr>
+        <tr><td>0</td><td>1</td><td>1</td><td class="hl">1</td></tr>
+        <tr><td>1</td><td>1</td><td>2</td><td class="hl">2</td></tr>
+        <tr><td>2</td><td>0</td><td class="hl">0 (reset)</td><td>2</td></tr>
+        <tr><td>3</td><td>1</td><td>1</td><td>2</td></tr>
+        <tr><td>4</td><td>1</td><td>2</td><td>2</td></tr>
+        <tr><td>5</td><td>1</td><td>3</td><td class="hl">3</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public int findMaxConsecutiveOnes(int[] nums) {
+        int ans = 0;
+        int res = Integer.MIN_VALUE;
+
+        for (int val : nums)
+            res = Math.max(res, ans = (val == 0) ? 0 : ans + 1);
+
+        return res;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q2">
+  <h2>Q2. Max Consecutive Ones II <span class="badge medium">Medium</span> <span class="badge company">Google</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">1 zero-ஐ flip பண்ணலாம்ன்னா, அது "at most 1 zero இருக்குற longest subarray கண்டுபிடி"ன்னு மாறிடும். Right pointer-ஐ எப்பவும் expand பண்ணு, zero count 1-ஐ தாண்டினா left pointer-ஐ move பண்ணி shrink பண்ணு.</div>
+  </details>
+  <p class="statement">Given a binary array <code>nums</code>, return the maximum number of consecutive 1s in the array if you can flip at most one 0.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/max-consecutive-ones-ii/" target="_blank">leetcode.com/problems/max-consecutive-ones-ii</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums = [1,0,1,1,0]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>4</code> (flip index 0 or index 4)</div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums = [1,0,1,1,0,1]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>4</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Transformation: "flip at most one 0" → "find the longest subarray with AT MOST 1 zero in it." Give yourself a budget <code>k = 1</code>. Expand <code>right</code> every step; whenever a <code>0</code> pushes the budget below zero, shrink from <code>left</code> until the budget is back to ≥ 0. The window never actually shrinks in length overall — it just slides.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Sliding Window, Budget = 1 Zero</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public int findMaxConsecutiveOnes(int[] nums) {
+        int left = 0, right;
+        int k = 1;   // budget: at most 1 zero allowed in the window
+
+        // right always moves forward -> expanding
+        for (right = 0; right < nums.length; right++) {
+            if (nums[right] == 0)
+                k--;
+
+            // budget exceeded -> shrink from the left
+            if (k < 0 && nums[left++] == 0)
+                k++;
+        }
+
+        // right - left = length of the longest window with at most 1 zero
+        return right - left;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q3">
+  <h2>Q3. Max Consecutive Ones III <span class="badge medium">Medium</span> <span class="badge company">Google</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">இதே Q2 logic தான், ஆனா budget 1 இல்ல, k. Right pointer expand பண்ணிக்கிட்டே இரு, zero count k-ஐ தாண்டினா left pointer-ஐ move பண்ணு. Window size எப்பவுமே reduce ஆகாது, position மட்டும் slide ஆகும்.</div>
+  </details>
+  <p class="statement">Given a binary array <code>nums</code> and an integer <code>k</code>, return the maximum number of consecutive 1s in the array if you can flip at most <code>k</code> 0's. This is the general case: Q1 is <code>k = 0</code>, Q2 is <code>k = 1</code>, and this problem is any <code>k</code>.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/max-consecutive-ones-iii/" target="_blank">leetcode.com/problems/max-consecutive-ones-iii</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums = [1,1,1,0,0,0,1,1,1,1,0], k = 2</code></div>
+    <div class="io-card"><div class="label">Output</div><code>6</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums = [0,0,1,1,0,0,1,1,1,0,1,1,0,0,0,1,1,1,1], k = 3</code></div>
+    <div class="io-card"><div class="label">Output</div><code>10</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Transformation: "flip at most k 0's" → "find the longest subarray with AT MOST k zeroes." Sliding window terminology: <code>i...j</code> is the window, <code>j++</code> expands it, <code>i++</code> shrinks it. Rule: if zero-count ≤ k, keep expanding <code>j</code>; if zero-count &gt; k, shrink <code>i</code> until it's back within budget.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Sliding Window, Budget = K Zeroes</summary>
+    <div class="inner">
+      <p class="step-label">Window states — nums = [1,1,1,0,0,0,1,1,1,1,0], k = 2 (index shown under each cell)</p>
+
+      <p class="step-label">Step A — expanding: right has just reached index 4, budget still holds (2 zeroes seen, k=0 left, no shrink yet)</p>
+      <div class="array-viz">
+        <div class="cell a win">1<span class="ptr">L=0</span></div>
+        <div class="cell win">1</div>
+        <div class="cell win">1</div>
+        <div class="cell win">0</div>
+        <div class="cell b win">0<span class="ptr">R=4</span></div>
+        <div class="cell">0</div>
+        <div class="cell">1</div>
+        <div class="cell">1</div>
+        <div class="cell">1</div>
+        <div class="cell">1</div>
+        <div class="cell">0</div>
+      </div>
+
+      <p class="step-label">Step B — shrinking: right has reached index 8; budget was blown at index 5, so left got dragged from 0 up to 4 (each step it ate a zero out of the window until the budget balanced again)</p>
+      <div class="array-viz">
+        <div class="cell">1</div>
+        <div class="cell">1</div>
+        <div class="cell">1</div>
+        <div class="cell">0</div>
+        <div class="cell a win">0<span class="ptr">L=4</span></div>
+        <div class="cell win">0</div>
+        <div class="cell win">1</div>
+        <div class="cell win">1</div>
+        <div class="cell b win">1<span class="ptr">R=8</span></div>
+        <div class="cell">1</div>
+        <div class="cell">0</div>
+      </div>
+
+      <p class="step-label">Loop ends at right=11 (past last index), left=5 → answer = right − left = 11 − 5 = 6 ✔</p>
+
+      <pre><code class="language-java">class Solution {
+    // left, right: two ends of the window
+    // right++  -> window EXPANDS
+    // left++   -> window SHRINKS
+    public int longestOnes(int[] nums, int k) {
+        int left = 0, right;
+
+        // right always moves forward -> expanding
+        for (right = 0; right < nums.length; right++) {
+            if (nums[right] == 0)
+                k--;                         // used up one flip
+
+            // budget exceeded (more zeroes than k) -> shrink from the left
+            if (k < 0 && nums[left++] == 0)
+                k++;                         // got a flip back
+        }
+
+        // length of the longest subarray with at most k zeroes
+        return right - left;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer>DSA Interview Notes · Sliding Window pattern · Java solutions · Source: Tutort Academy DSA batch notes</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>
