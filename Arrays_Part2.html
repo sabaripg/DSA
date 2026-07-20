@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arrays — Part 2 — DSA Interview Notes</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.6;
+  }
+  header{
+    padding:32px 24px 20px; border-bottom:1px solid var(--card-border);
+    background:linear-gradient(180deg,#ffffff,#f6f7fb);
+  }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{
+    max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card);
+    border:1px solid var(--card-border); border-radius:10px;
+  }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{
+    background:var(--card); border:1px solid var(--card-border); border-radius:12px;
+    padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px;
+    box-shadow:0 1px 2px rgba(20,20,40,.04);
+  }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell.win{border-color:var(--accent2); color:var(--accent2); box-shadow:0 0 0 1px var(--accent2) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📦 Arrays — Part 2 <span style="font-size:16px; color:var(--muted); font-weight:400;">(More from Top Interview 150)</span></h1>
+  <p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Company tags · Continues from <code>Arrays.html</code></p>
+  <details class="tamil">
+    <summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
+    <div class="inner">Part 1-ல basic traversal, XOR trick, Kadane's எல்லாம் பாத்தோம் இல்ல — Part 2-ல அதே array fundamentals-ஐ வெச்சு, real interview-ல அடிக்கடி கேக்கிற classic problems: greedy decisions (Jump Game, Gas Station மாதிரி), prefix/suffix product tricks (Product of Array Except Self), இன்னும் in-place editing (Remove Duplicates, Merge Sorted Array) — இது konjam trickier ஆனா, same array logic தான் base-ல இருக்கு.</div>
+  </details>
+  <div class="io-card" style="max-width:900px;margin:16px auto 0;">
+    Part 1 (<code>Arrays.html</code>) covered the core single-pass/XOR/Kadane's patterns. Part 2 adds the classic LeetCode 75 / Top Interview 150 array problems: greedy decisions (Jump Game, Gas Station, Candy), prefix/suffix accumulation (Product of Array Except Self), and in-place array editing (Remove Duplicates, Merge Sorted Array).
+  </div>
+</header>
+
+<nav class="toc">
+  <h2>Problems in this pattern (Part 2)</h2>
+  <ol>
+    <li><a href="#q1">Merge Sorted Array — LC 88</a></li>
+    <li><a href="#q2">Remove Element — LC 27</a></li>
+    <li><a href="#q3">Remove Duplicates from Sorted Array — LC 26</a></li>
+    <li><a href="#q4">Remove Duplicates from Sorted Array II — LC 80</a></li>
+    <li><a href="#q5">Best Time to Buy and Sell Stock — LC 121</a></li>
+    <li><a href="#q6">Best Time to Buy and Sell Stock II — LC 122</a></li>
+    <li><a href="#q7">Jump Game — LC 55</a></li>
+    <li><a href="#q8">Jump Game II — LC 45</a></li>
+    <li><a href="#q9">H-Index — LC 274</a></li>
+    <li><a href="#q10">Insert Delete GetRandom O(1) — LC 380</a></li>
+    <li><a href="#q11">Product of Array Except Self — LC 238</a></li>
+    <li><a href="#q12">Gas Station — LC 134</a></li>
+    <li><a href="#q13">Candy — LC 135</a></li>
+    <li><a href="#q14">Trapping Rain Water — LC 42</a></li>
+    <li><a href="#q15">Roman to Integer — LC 13</a></li>
+    <li><a href="#q16">Integer to Roman — LC 12</a></li>
+    <li><a href="#q17">Length of Last Word — LC 58</a></li>
+    <li><a href="#q18">Longest Common Prefix — LC 14</a></li>
+    <li><a href="#q19">Reverse Words in a String — LC 151</a></li>
+    <li><a href="#q20">Zigzag Conversion — LC 6</a></li>
+    <li><a href="#q21">Text Justification — LC 68</a></li>
+    <li><a href="#q22">Maximum Sum Circular Subarray — LC 918</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section class="problem" id="q1">
+  <h2>Q1. Merge Sorted Array <span class="badge easy">Easy</span> <span class="badge company">LC 88</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">nums1-ல கடைசி <code>n</code> slots empty-ஆ இருக்கும், அதுக்குள்ள nums2 fit ஆகணும். Front-ல இருந்து merge பண்ணா overwrite பண்ணிடுவோம் — அதனால <b>back-ல இருந்து</b> மூணு pointers வெச்சு fill பண்ணனும்.</div>
+  </details>
+  <p class="statement">You are given two sorted integer arrays <code>nums1</code> and <code>nums2</code>. <code>nums1</code> has length <code>m + n</code>, where the first <code>m</code> elements are the actual values and the last <code>n</code> are <code>0</code> placeholders. Merge <code>nums2</code> into <code>nums1</code> in place so the result is one sorted array.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/merge-sorted-array/" target="_blank">leetcode.com/problems/merge-sorted-array</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums1=[1,2,3,0,0,0], m=3, nums2=[2,5,6], n=3</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[1,2,2,3,5,6]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums1=[1], m=1, nums2=[], n=0</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[1]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Merging from the front needs shifting (expensive). Merge from the <b>back</b> instead — place the larger of <code>nums1[i]</code>/<code>nums2[j]</code> at the last free slot <code>k</code>, and walk all three pointers leftward.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Copy + Merge into Extra Array</summary>
+    <div class="inner">
+      <pre><code class="language-java">static void mergeBrute(int[] nums1, int m, int[] nums2, int n) {
+    int[] merged = new int[m + n];
+    int i = 0, j = 0, k = 0;
+
+    while (i < m && j < n)
+        merged[k++] = (nums1[i] <= nums2[j]) ? nums1[i++] : nums2[j++];
+    while (i < m) merged[k++] = nums1[i++];
+    while (j < n) merged[k++] = nums2[j++];
+
+    System.arraycopy(merged, 0, nums1, 0, m + n);
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(M+N)</b></span>
+        <span>Space: <b>O(M+N)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Three Pointers, Merge from the Back</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — nums1=[1,2,3,0,0,0], nums2=[2,5,6]</p>
+      <table class="dry-run">
+        <tr><th>i</th><th>j</th><th>k</th><th>compare</th><th>nums1 after</th></tr>
+        <tr><td>2</td><td>2</td><td>5</td><td>nums1[2]=3 vs nums2[2]=6 → 6 wins</td><td class="hl">[1,2,3,0,0,6]</td></tr>
+        <tr><td>2</td><td>1</td><td>4</td><td>nums1[2]=3 vs nums2[1]=5 → 5 wins</td><td class="hl">[1,2,3,0,5,6]</td></tr>
+        <tr><td>2</td><td>0</td><td>3</td><td>nums1[2]=3 vs nums2[0]=2 → 3 wins</td><td class="hl">[1,2,3,3,5,6]</td></tr>
+        <tr><td>1</td><td>0</td><td>2</td><td>nums1[1]=2 vs nums2[0]=2 → tie, nums1 wins</td><td class="hl">[1,2,2,3,5,6]</td></tr>
+        <tr><td>0</td><td>-1</td><td>1</td><td>j&lt;0 → stop</td><td>[1,2,2,3,5,6] ✔</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public void merge(int[] nums1, int m, int[] nums2, int n) {
+        int i = m - 1, j = n - 1, k = m + n - 1;
+
+        while (j >= 0) {
+            if (i >= 0 && nums1[i] > nums2[j]) {
+                nums1[k--] = nums1[i--];
+            } else {
+                nums1[k--] = nums2[j--];
+            }
+        }
+        // if j < 0 first, remaining nums1[0..i] is already in place
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(M+N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q2">
+  <h2>Q2. Remove Element <span class="badge easy">Easy</span> <span class="badge company">LC 27</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner"><code>val</code>-க்கு equal இல்லாத elements-ஐ மட்டும் front-ல ஒரு <code>k</code> pointer வெச்சு தள்ளிக்கிட்டே போனா, மீதி வேணாத values தானா தள்ளி போயிடும்.</div>
+  </details>
+  <p class="statement">Given an array <code>nums</code> and a value <code>val</code>, remove all occurrences of <code>val</code> in place and return the new length <code>k</code>. The first <code>k</code> elements of <code>nums</code> should hold the result.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/remove-element/" target="_blank">leetcode.com/problems/remove-element</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums=[3,2,2,3], val=3</code></div>
+    <div class="io-card"><div class="label">Output</div><code>k=2, nums=[2,2,_,_]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums=[0,1,2,2,3,0,4,2], val=2</code></div>
+    <div class="io-card"><div class="label">Output</div><code>k=5, nums=[0,1,4,0,3,_,_,_]</code> (order can vary)</div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Slow/fast two pointers: <code>k</code> marks where the next "keep" element goes, <code>i</code> scans everything. Only write when <code>nums[i] != val</code>. (If removals are rare, an alternative is swapping matches with the last element and shrinking the array — fewer writes but changes order more.)</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Two Pointers, Overwrite In-Place</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public int removeElement(int[] nums, int val) {
+        int k = 0;
+        for (int i = 0; i < nums.length; i++) {
+            if (nums[i] != val) {
+                nums[k++] = nums[i];
+            }
+        }
+        return k;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q3">
+  <h2>Q3. Remove Duplicates from Sorted Array <span class="badge easy">Easy</span> <span class="badge company">LC 26</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Array sorted-ஆ இருக்குற படியால, duplicates எப்போவும் adjacent-ஆ தான் இருக்கும். <code>k</code> pointer வெச்சு, previous kept value-ஓட வித்தியாசம் இருந்தா மட்டும் புது value-ஐ front-ல write பண்ணு.</div>
+  </details>
+  <p class="statement">Given a <b>sorted</b> array <code>nums</code>, remove duplicates in place so each unique element appears once, and return the count <code>k</code> of unique elements.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/remove-duplicates-from-sorted-array/" target="_blank">leetcode.com/problems/remove-duplicates-from-sorted-array</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums=[1,1,2]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>k=2, nums=[1,2,_]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums=[0,0,1,1,1,2,2,3,3,4]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>k=5, nums=[0,1,2,3,4,...]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Because it's sorted, just compare each element to the <b>last kept</b> element (<code>nums[k-1]</code>), not to <code>nums[i-1]</code> — those aren't the same once you start compacting.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Two Pointers, In-Place</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public int removeDuplicates(int[] nums) {
+        int k = 1;
+        for (int i = 1; i < nums.length; i++) {
+            if (nums[i] != nums[k - 1]) {
+                nums[k++] = nums[i];
+            }
+        }
+        return k;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q4">
+  <h2>Q4. Remove Duplicates from Sorted Array II <span class="badge medium">Medium</span> <span class="badge company">LC 80</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Q3 logic-ஐயே ஒரு step extend பண்ணு — இப்போ each value 2 தடவை வரைக்கும் allow. அதனால current value-ஐ, 2 positions முன்னாடி kept value-ஓட compare பண்ணு.</div>
+  </details>
+  <p class="statement">Given a <b>sorted</b> array <code>nums</code>, remove duplicates in place so each unique element appears <b>at most twice</b>, and return the new length <code>k</code>.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/remove-duplicates-from-sorted-array-ii/" target="_blank">leetcode.com/problems/remove-duplicates-from-sorted-array-ii</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums=[1,1,1,2,2,3]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>k=5, nums=[1,1,2,2,3,_]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums=[0,0,1,1,1,1,2,3,3]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>k=7, nums=[0,0,1,1,2,3,3,...]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Keep a write pointer <code>k</code>. A value is safe to keep whenever <code>k &lt; 2</code> (first two slots are always free) or it differs from <code>nums[k-2]</code> — that guarantees at most 2 copies survive.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Two Pointers, Compare with nums[k-2]</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — nums = [1, 1, 1, 2, 2, 3]</p>
+      <table class="dry-run">
+        <tr><th>num</th><th>k before</th><th>condition</th><th>action</th><th>k after</th></tr>
+        <tr><td>1</td><td>0</td><td>k&lt;2</td><td>keep</td><td class="hl">1</td></tr>
+        <tr><td>1</td><td>1</td><td>k&lt;2</td><td>keep</td><td class="hl">2</td></tr>
+        <tr><td>1</td><td>2</td><td>nums[0]=1 == 1</td><td>skip</td><td>2</td></tr>
+        <tr><td>2</td><td>2</td><td>nums[0]=1 != 2</td><td>keep</td><td class="hl">3</td></tr>
+        <tr><td>2</td><td>3</td><td>nums[1]=1 != 2</td><td>keep</td><td class="hl">4</td></tr>
+        <tr><td>3</td><td>4</td><td>nums[2]=1 != 3</td><td>keep</td><td class="hl">5</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public int removeDuplicates(int[] nums) {
+        int k = 0;
+        for (int num : nums) {
+            if (k < 2 || num != nums[k - 2]) {
+                nums[k++] = num;
+            }
+        }
+        return k;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q5">
+  <h2>Q5. Best Time to Buy and Sell Stock <span class="badge easy">Easy</span> <span class="badge company">LC 121</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">இதுவரைக்கும் பாத்த மிக குறைந்த price-ஐ track பண்ணு. இன்னைக்கு விக்கறதுனா, "இன்னைக்கு price − இதுவரைக்கும் மிக குறைந்த price"-ஐ profit-ஆ compare பண்ணு.</div>
+  </details>
+  <p class="statement">Given an array <code>prices</code> where <code>prices[i]</code> is the stock price on day <code>i</code>, find the maximum profit from <b>one</b> buy + one sell (buy before sell). Return 0 if no profit is possible.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/" target="_blank">leetcode.com/problems/best-time-to-buy-and-sell-stock</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>[7,1,5,3,6,4]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>5</code> (buy at 1, sell at 6)</div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>[7,6,4,3,1]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>0</code> (prices only fall)</div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Single pass: track <code>minPrice</code> seen so far. At every day, the best possible profit if you sold today is <code>price - minPrice</code> — keep the max of that.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Try Every Buy/Sell Pair</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int maxProfitBrute(int[] prices) {
+    int maxProfit = 0;
+    for (int i = 0; i < prices.length; i++)
+        for (int j = i + 1; j < prices.length; j++)
+            maxProfit = Math.max(maxProfit, prices[j] - prices[i]);
+    return maxProfit;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N²)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Track Running Minimum, Single Pass</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public int maxProfit(int[] prices) {
+        int minPrice = Integer.MAX_VALUE;
+        int maxProfit = 0;
+
+        for (int price : prices) {
+            minPrice = Math.min(minPrice, price);
+            maxProfit = Math.max(maxProfit, price - minPrice);
+        }
+        return maxProfit;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q6">
+  <h2>Q6. Best Time to Buy and Sell Stock II <span class="badge medium">Medium</span> <span class="badge company">LC 122</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">இப்போ multiple transactions allow பண்றாங்க. அதனால ஒவ்வொரு நாளும் நேத்தைக்கு விட price ஏறினா, அந்த diff-ஐ மட்டும் profit-ல சேர்த்துகிட்டே போ — அவ்வளவு தான்.</div>
+  </details>
+  <p class="statement">Same as Q5, but you may complete <b>as many transactions as you like</b> (buy and sell multiple times), as long as you sell before buying again. Find the maximum profit.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock-ii/" target="_blank">leetcode.com/problems/best-time-to-buy-and-sell-stock-ii</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>[7,1,5,3,6,4]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>7</code> (buy@1 sell@5, buy@3 sell@6)</div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>[1,2,3,4,5]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>4</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">You don't need to actually track buy/sell days — the total profit of "buy every local dip, sell every local peak" equals the sum of every positive day-to-day price increase.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Sum of Positive Consecutive Diffs</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public int maxProfit(int[] prices) {
+        int profit = 0;
+        for (int i = 1; i < prices.length; i++) {
+            if (prices[i] > prices[i - 1]) {
+                profit += prices[i] - prices[i - 1];
+            }
+        }
+        return profit;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q7">
+  <h2>Q7. Jump Game <span class="badge medium">Medium</span> <span class="badge company">LC 55</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">ஒவ்வொரு index-லயும் இதுவரைக்கும் எவ்வளவு தூரம் <b>reach</b> பண்ண முடியும்-ன்னு track பண்ணு. Current index-ஐ விட reach குறைவா இருந்தா, அந்த index-ஐ அடையவே முடியாது — false.</div>
+  </details>
+  <p class="statement">Given an array <code>nums</code> where <code>nums[i]</code> is the max jump length from index <code>i</code>, determine if you can reach the last index starting from index 0.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/jump-game/" target="_blank">leetcode.com/problems/jump-game</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>[2,3,1,1,4]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>true</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>[3,2,1,0,4]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>false</code> (stuck at index 3, its 0 can't clear the gap)</div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Greedy: maintain <code>reach</code> = farthest index reachable so far. While scanning left to right, if <code>i &gt; reach</code> at any point, index <code>i</code> is unreachable → return false immediately.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — DP, "Can I Reach Index i From Any Earlier Reachable j?"</summary>
+    <div class="inner">
+      <pre><code class="language-java">static boolean canJumpBrute(int[] nums) {
+    int n = nums.length;
+    boolean[] canReach = new boolean[n];
+    canReach[0] = true;
+
+    for (int i = 1; i < n; i++) {
+        for (int j = 0; j < i; j++) {
+            if (canReach[j] && j + nums[j] >= i) {
+                canReach[i] = true;
+                break;
+            }
+        }
+    }
+    return canReach[n - 1];
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N²)</b></span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Greedy Farthest Reach, Single Pass</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — nums = [2, 3, 1, 1, 4]</p>
+      <table class="dry-run">
+        <tr><th>i</th><th>nums[i]</th><th>i &gt; reach?</th><th>reach after</th></tr>
+        <tr><td>0</td><td>2</td><td>0&gt;0 no</td><td class="hl">2</td></tr>
+        <tr><td>1</td><td>3</td><td>1&gt;2 no</td><td class="hl">4</td></tr>
+        <tr><td>2</td><td>1</td><td>2&gt;4 no</td><td>4</td></tr>
+        <tr><td>3</td><td>1</td><td>3&gt;4 no</td><td>4</td></tr>
+        <tr><td>4</td><td>4</td><td>4&gt;4 no</td><td>8 → true ✔</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public boolean canJump(int[] nums) {
+        int reach = 0;
+        for (int i = 0; i < nums.length; i++) {
+            if (i > reach) return false;         // can't even get to index i
+            reach = Math.max(reach, i + nums[i]);
+        }
+        return true;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q8">
+  <h2>Q8. Jump Game II <span class="badge medium">Medium</span> <span class="badge company">LC 45</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">BFS level-order மாதிரி நினை: current jump-ல எவ்வளவு தூரம் போக முடியுமோ (<code>currentEnd</code>) அதுவரைக்கும் ஒரு "level". அந்த level முடிஞ்சதும் jumps++ பண்ணி, அடுத்த level-ஐ <code>farthest</code>-ஆ வெச்சுக்கோ.</div>
+  </details>
+  <p class="statement">Same setup as Q7, but the array is guaranteed reachable — return the <b>minimum number of jumps</b> to reach the last index.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/jump-game-ii/" target="_blank">leetcode.com/problems/jump-game-ii</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>[2,3,1,1,4]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>2</code> (jump 1→index1, then to index4)</div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>[2,3,0,1,4]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>2</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Think in "levels" like BFS: <code>currentEnd</code> is how far the current jump count can reach; <code>farthest</code> is the best reach if you spend one more jump. When <code>i</code> hits <code>currentEnd</code>, you're forced to take another jump.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — DP, Min Jumps to Reach Each Index</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int jumpBrute(int[] nums) {
+    int n = nums.length;
+    int[] dp = new int[n];
+    Arrays.fill(dp, Integer.MAX_VALUE);
+    dp[0] = 0;
+
+    for (int i = 1; i < n; i++) {
+        for (int j = 0; j < i; j++) {
+            if (dp[j] != Integer.MAX_VALUE && j + nums[j] >= i) {
+                dp[i] = Math.min(dp[i], dp[j] + 1);
+            }
+        }
+    }
+    return dp[n - 1];
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N²)</b></span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Greedy BFS-Style Level Counting</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — nums = [2, 3, 1, 1, 4]</p>
+      <table class="dry-run">
+        <tr><th>i</th><th>nums[i]</th><th>farthest</th><th>i == currentEnd?</th><th>jumps</th><th>currentEnd</th></tr>
+        <tr><td>0</td><td>2</td><td>2</td><td>yes</td><td class="hl">1</td><td class="hl">2</td></tr>
+        <tr><td>1</td><td>3</td><td>4</td><td>no</td><td>1</td><td>2</td></tr>
+        <tr><td>2</td><td>1</td><td>4</td><td>yes</td><td class="hl">2</td><td class="hl">4</td></tr>
+        <tr><td>3</td><td>1</td><td>4</td><td>no</td><td>2</td><td>4</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public int jump(int[] nums) {
+        int jumps = 0, currentEnd = 0, farthest = 0;
+
+        for (int i = 0; i < nums.length - 1; i++) {
+            farthest = Math.max(farthest, i + nums[i]);
+            if (i == currentEnd) {
+                jumps++;
+                currentEnd = farthest;
+            }
+        }
+        return jumps;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q9">
+  <h2>Q9. H-Index <span class="badge medium">Medium</span> <span class="badge company">LC 274</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">H-index-ன்னா, "h" papers-க்கு குறைந்தபட்சம் "h" citations வீதம் கிடைச்சிருக்கணும். Citations-ஐ bucket-ல count பண்ணி, periya value-ல இருந்து கீழ்நோக்கி cumulative sum பாத்தா, h கிடைச்சிடும் — sort பண்ண வேண்டாம்.</div>
+  </details>
+  <p class="statement">Given <code>citations[]</code> where <code>citations[i]</code> is the number of citations for the researcher's <code>i</code>-th paper, return the researcher's <b>h-index</b> — the max <code>h</code> such that <code>h</code> papers have at least <code>h</code> citations each.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/h-index/" target="_blank">leetcode.com/problems/h-index</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>citations=[3,0,6,1,5]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>3</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>citations=[1,3,1]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>1</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Sorting descending and scanning for the crossover point works but costs O(N log N). A citation count can never help beyond <code>h = n</code> (total papers), so you can bucket every citation into <code>min(c, n)</code> and avoid sorting entirely.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Sort Descending, Find Crossover</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int hIndexBrute(int[] citations) {
+    int n = citations.length;
+    Integer[] sorted = Arrays.stream(citations).boxed().toArray(Integer[]::new);
+    Arrays.sort(sorted, Collections.reverseOrder());
+
+    int h = 0;
+    for (int i = 0; i < n; i++) {
+        if (sorted[i] >= i + 1) h = i + 1;
+        else break;
+    }
+    return h;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N log N)</b></span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Counting Sort / Bucket, No Sorting Needed</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — citations = [3, 0, 6, 1, 5], n = 5, buckets index 0..5</p>
+      <table class="dry-run">
+        <tr><th>h</th><th>bucket[h]</th><th>cumulative total</th><th>total &gt;= h?</th></tr>
+        <tr><td>5</td><td>2</td><td>2</td><td>no</td></tr>
+        <tr><td>4</td><td>0</td><td>2</td><td>no</td></tr>
+        <tr><td>3</td><td>1</td><td class="hl">3</td><td class="hl">yes → return 3</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public int hIndex(int[] citations) {
+        int n = citations.length;
+        int[] buckets = new int[n + 1];
+
+        for (int c : citations)
+            buckets[Math.min(c, n)]++;   // citations beyond n are as good as n
+
+        int total = 0;
+        for (int h = n; h >= 0; h--) {
+            total += buckets[h];
+            if (total >= h) return h;
+        }
+        return 0;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q10">
+  <h2>Q10. Insert Delete GetRandom O(1) <span class="badge medium">Medium</span> <span class="badge company">LC 380</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">HashMap-ல value → index வெச்சிருந்தா O(1)-ல insert/lookup பண்ணலாம். ArrayList-ல values வெச்சு getRandom பண்ணலாம். Remove பண்றப்போ mid-ல இருந்து நீக்கினா shift ஆகும், அதனால நீக்கணும்ன்ற element-ஐ <b>கடைசி element-ஓட swap</b> பண்ணிட்டு, கடைசியை pop பண்ணிடு.</div>
+  </details>
+  <p class="statement">Design a data structure that supports <code>insert(val)</code>, <code>remove(val)</code>, and <code>getRandom()</code> — each in average O(1) time. <code>getRandom()</code> should return a random element with equal probability.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/insert-delete-getrandom-o1/" target="_blank">leetcode.com/problems/insert-delete-getrandom-o1</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Calls</div><code>insert(1)→true, remove(2)→false, insert(2)→true, getRandom()→1 or 2, remove(1)→true, insert(2)→false, getRandom()→2</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">You need array-like O(1) random access <b>and</b> hashmap-like O(1) existence/index lookup at the same time — use both together, kept in sync. The tricky part is <code>remove</code>: deleting from the middle of an ArrayList is O(N) unless you swap-with-last first.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — ArrayList + HashMap&lt;value, index&gt;, Swap-with-Last Removal</summary>
+    <div class="inner">
+      <pre><code class="language-java">class RandomizedSet {
+    private final Map<Integer, Integer> indexOf = new HashMap<>();
+    private final List<Integer> values = new ArrayList<>();
+    private final Random rand = new Random();
+
+    public boolean insert(int val) {
+        if (indexOf.containsKey(val)) return false;
+        indexOf.put(val, values.size());
+        values.add(val);
+        return true;
+    }
+
+    public boolean remove(int val) {
+        if (!indexOf.containsKey(val)) return false;
+
+        int idx = indexOf.get(val);
+        int lastVal = values.get(values.size() - 1);
+
+        // move the last element into the slot being vacated
+        values.set(idx, lastVal);
+        indexOf.put(lastVal, idx);
+
+        values.remove(values.size() - 1);   // O(1) — removing the tail
+        indexOf.remove(val);
+        return true;
+    }
+
+    public int getRandom() {
+        return values.get(rand.nextInt(values.size()));
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(1)</b> average for all three ops</span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q11">
+  <h2>Q11. Product of Array Except Self <span class="badge medium">Medium</span> <span class="badge company">LC 238</span> ⭐ VVI</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Division use பண்ண கூடாதுன்னு rule. அதனால ஒவ்வொரு index-க்கும், அதுக்கு <b>இடதுபக்கம் இருக்குற எல்லாவற்றின் product</b> (prefix) × <b>வலதுபக்கம் இருக்குற எல்லாவற்றின் product</b> (suffix) தான் answer. ரெண்டு pass போதும்.</div>
+  </details>
+  <p class="statement">Given an array <code>nums</code>, return an array <code>res</code> where <code>res[i]</code> is the product of all elements except <code>nums[i]</code>. Must run in O(N) and <b>cannot use division</b>.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/product-of-array-except-self/" target="_blank">leetcode.com/problems/product-of-array-except-self</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>[1,2,3,4]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[24,12,8,6]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>[-1,1,0,-3,3]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[0,0,9,0,0]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner"><code>res[i] = (product of everything left of i) × (product of everything right of i)</code>. Build the left-product array in one left-to-right pass, then fold in the right-product on a second right-to-left pass using a single running variable — no second array needed.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Division (breaks the "no division" rule + zero handling is messy)</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int[] productExceptSelfDivision(int[] nums) {
+    int n = nums.length;
+    int product = 1, zeroCount = 0;
+
+    for (int num : nums) {
+        if (num == 0) zeroCount++;
+        else product *= num;
+    }
+
+    int[] res = new int[n];
+    for (int i = 0; i < n; i++) {
+        if (zeroCount > 1) res[i] = 0;
+        else if (zeroCount == 1) res[i] = (nums[i] == 0) ? product : 0;
+        else res[i] = product / nums[i];
+    }
+    return res;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b> extra (excluding output) — but violates the constraint and needs fragile zero-case logic</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Prefix Product Then Fold In Suffix Product</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — nums = [1, 2, 3, 4]</p>
+      <table class="dry-run">
+        <tr><th>i</th><th>nums[i]</th><th>after prefix pass</th><th>suffix (before mult)</th><th>res[i] final</th></tr>
+        <tr><td>0</td><td>1</td><td>1</td><td>24</td><td class="hl">24</td></tr>
+        <tr><td>1</td><td>2</td><td>1</td><td>12</td><td class="hl">12</td></tr>
+        <tr><td>2</td><td>3</td><td>2</td><td>4</td><td class="hl">8</td></tr>
+        <tr><td>3</td><td>4</td><td>6</td><td>1</td><td class="hl">6</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public int[] productExceptSelf(int[] nums) {
+        int n = nums.length;
+        int[] res = new int[n];
+
+        res[0] = 1;
+        for (int i = 1; i < n; i++)
+            res[i] = res[i - 1] * nums[i - 1];   // res[i] = product of everything left of i
+
+        int suffix = 1;
+        for (int i = n - 1; i >= 0; i--) {
+            res[i] *= suffix;                     // fold in product of everything right of i
+            suffix *= nums[i];
+        }
+        return res;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b> extra (excluding output array)</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q12">
+  <h2>Q12. Gas Station <span class="badge medium">Medium</span> <span class="badge company">LC 134</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">ஏதோ ஒரு station-ல tank negative ஆயிடுச்சுன்னா, அந்த station வரைக்கும் எந்த starting point-ஐ try பண்ணினாலும் use இல்ல — அடுத்த station-ஐ புது candidate-ஆ வெச்சுக்கோ. Total gas ≥ total cost-ஆ இருந்தா, ஒரு valid start கண்டிப்பா இருக்கும்.</div>
+  </details>
+  <p class="statement">There are <code>n</code> gas stations in a circle. <code>gas[i]</code> is fuel available at station <code>i</code>, <code>cost[i]</code> is fuel needed to travel to the next station. Return the starting station index if you can complete the circuit once, else <code>-1</code> (the answer is guaranteed unique if it exists).</p>
+  <a class="lc-link" href="https://leetcode.com/problems/gas-station/" target="_blank">leetcode.com/problems/gas-station</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>gas=[1,2,3,4,5], cost=[3,4,5,1,2]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>3</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>gas=[2,3,4], cost=[3,4,3]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>-1</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">If total gas &lt; total cost, no solution exists at all. Otherwise, whenever your running tank drops below 0 starting from some candidate, that candidate (and every station up to the failure point) is disqualified — the next station becomes the new candidate.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Try Every Starting Station</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int canCompleteCircuitBrute(int[] gas, int[] cost) {
+    int n = gas.length;
+    for (int start = 0; start < n; start++) {
+        int tank = 0;
+        boolean ok = true;
+        for (int i = 0; i < n; i++) {
+            int idx = (start + i) % n;
+            tank += gas[idx] - cost[idx];
+            if (tank < 0) { ok = false; break; }
+        }
+        if (ok) return start;
+    }
+    return -1;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N²)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Greedy Single Pass</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — gas=[1,2,3,4,5], cost=[3,4,5,1,2], diff=gas-cost=[-2,-2,-2,3,3]</p>
+      <table class="dry-run">
+        <tr><th>i</th><th>diff</th><th>totalTank</th><th>currTank</th><th>reset?</th></tr>
+        <tr><td>0</td><td>-2</td><td>-2</td><td>-2</td><td class="hl">yes → start=1</td></tr>
+        <tr><td>1</td><td>-2</td><td>-4</td><td>-2</td><td class="hl">yes → start=2</td></tr>
+        <tr><td>2</td><td>-2</td><td>-6</td><td>-2</td><td class="hl">yes → start=3</td></tr>
+        <tr><td>3</td><td>3</td><td>-3</td><td>3</td><td>no</td></tr>
+        <tr><td>4</td><td>3</td><td>0</td><td>6</td><td>no</td></tr>
+      </table>
+      <p class="step-label">totalTank = 0 ≥ 0 → answer = start = 3 ✔</p>
+      <pre><code class="language-java">class Solution {
+    public int canCompleteCircuit(int[] gas, int[] cost) {
+        int totalTank = 0, currTank = 0, start = 0;
+
+        for (int i = 0; i < gas.length; i++) {
+            int diff = gas[i] - cost[i];
+            totalTank += diff;
+            currTank += diff;
+
+            if (currTank < 0) {
+                start = i + 1;   // stations 0..i are all disqualified
+                currTank = 0;
+            }
+        }
+        return totalTank >= 0 ? start : -1;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q13">
+  <h2>Q13. Candy <span class="badge hard">Hard</span> <span class="badge company">LC 135</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">ரெண்டு pass போதும்: இடதுல இருந்து வலது போய், rating ஏறினா முந்தையதை விட ஒரு candy extra கொடு. அப்புறம் வலதுல இருந்து இடது போய், அதே rule apply பண்ணு, ஆனா ரெண்டு passக்கும் max எடு.</div>
+  </details>
+  <p class="statement"><code>n</code> children stand in a line, each with a rating. Every child gets at least 1 candy, and any child with a higher rating than a neighbour must get more candies than that neighbour. Return the minimum total candies needed.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/candy/" target="_blank">leetcode.com/problems/candy</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>ratings=[1,0,2]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>5</code> (candies = [2,1,2])</div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>ratings=[1,2,2]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>4</code> (candies = [1,2,1] — third child ties, no bonus needed)</div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">You can't satisfy both left-neighbour and right-neighbour constraints in a single direction pass. Do it in two: left→right handles "greater than left neighbour," right→left handles "greater than right neighbour" — take the max at each index.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Two-Pass Greedy</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — ratings = [1, 0, 2]</p>
+      <table class="dry-run">
+        <tr><th>index</th><th>rating</th><th>after L→R pass</th><th>after R→L pass</th></tr>
+        <tr><td>0</td><td>1</td><td>1</td><td class="hl">2</td></tr>
+        <tr><td>1</td><td>0</td><td>1</td><td>1</td></tr>
+        <tr><td>2</td><td>2</td><td class="hl">2</td><td class="hl">2</td></tr>
+      </table>
+      <p class="step-label">total = 2 + 1 + 2 = 5 ✔</p>
+      <pre><code class="language-java">class Solution {
+    public int candy(int[] ratings) {
+        int n = ratings.length;
+        int[] candies = new int[n];
+        Arrays.fill(candies, 1);
+
+        // left -> right: fix "greater than left neighbour"
+        for (int i = 1; i < n; i++)
+            if (ratings[i] > ratings[i - 1])
+                candies[i] = candies[i - 1] + 1;
+
+        // right -> left: fix "greater than right neighbour"
+        for (int i = n - 2; i >= 0; i--)
+            if (ratings[i] > ratings[i + 1])
+                candies[i] = Math.max(candies[i], candies[i + 1] + 1);
+
+        int total = 0;
+        for (int c : candies) total += c;
+        return total;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q14">
+  <h2>Q14. Trapping Rain Water <span class="badge hard">Hard</span> <span class="badge company">LC 42</span> ⭐ VVI</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">ஒவ்வொரு index-லயும் trap ஆகுற water, <code>min(leftMax, rightMax) - height[i]</code>. இடது, வலது-ல இருந்து ரெண்டு pointers நகர்த்தி, எது குறைவோ அந்த பக்கத்தை move பண்ணினா, ஒரே pass-ல முடிச்சிடலாம்.</div>
+  </details>
+  <p class="statement">Given <code>n</code> non-negative integers representing an elevation map where the width of each bar is 1, compute how much water it can trap after raining.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/trapping-rain-water/" target="_blank">leetcode.com/problems/trapping-rain-water</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>[0,1,0,2,1,0,1,3,2,1,2,1]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>6</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>[4,2,0,3,2,5]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>9</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Water trapped at index <code>i</code> = <code>min(leftMax[i], rightMax[i]) - height[i]</code>. You don't need full leftMax/rightMax arrays — a two-pointer approach with running <code>leftMax</code>/<code>rightMax</code> gets you there in one pass, because whichever side has the smaller max is the one that's "decided."</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — For Each Index, Scan Both Directions</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int trapBrute(int[] height) {
+    int n = height.length;
+    int total = 0;
+
+    for (int i = 0; i < n; i++) {
+        int leftMax = 0, rightMax = 0;
+        for (int l = 0; l <= i; l++) leftMax = Math.max(leftMax, height[l]);
+        for (int r = i; r < n; r++) rightMax = Math.max(rightMax, height[r]);
+        total += Math.min(leftMax, rightMax) - height[i];
+    }
+    return total;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N²)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Two Pointers, O(1) Space</summary>
+    <div class="inner">
+      <p class="step-label">Starting position — left/right pointers at the two ends</p>
+      <div class="array-viz">
+        <div class="cell a">0<span class="ptr">left</span></div>
+        <div class="cell">1</div>
+        <div class="cell">0</div>
+        <div class="cell">2</div>
+        <div class="cell">1</div>
+        <div class="cell">0</div>
+        <div class="cell">1</div>
+        <div class="cell">3</div>
+        <div class="cell">2</div>
+        <div class="cell">1</div>
+        <div class="cell">2</div>
+        <div class="cell b">1<span class="ptr">right</span></div>
+      </div>
+      <p class="step-label">Whichever side has the smaller max is "settled" — move that pointer inward and add water there</p>
+      <pre><code class="language-java">class Solution {
+    public int trap(int[] height) {
+        int left = 0, right = height.length - 1;
+        int leftMax = 0, rightMax = 0;
+        int total = 0;
+
+        while (left < right) {
+            if (height[left] <= height[right]) {
+                leftMax = Math.max(leftMax, height[left]);
+                total += leftMax - height[left];
+                left++;
+            } else {
+                rightMax = Math.max(rightMax, height[right]);
+                total += rightMax - height[right];
+                right--;
+            }
+        }
+        return total;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q15">
+  <h2>Q15. Roman to Integer <span class="badge easy">Easy</span> <span class="badge company">LC 13</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Left-to-right scan பண்ணும்போது, current symbol-ஓட value, அடுத்த symbol-ஐ விட குறைவா இருந்தா (like IV) அத subtract பண்ணு, இல்லைன்னா add பண்ணு.</div>
+  </details>
+  <p class="statement">Convert a Roman numeral string to an integer. Symbols: I=1, V=5, X=10, L=50, C=100, D=500, M=1000, with subtractive notation like IV=4, IX=9.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/roman-to-integer/" target="_blank">leetcode.com/problems/roman-to-integer</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>"LVIII"</code></div>
+    <div class="io-card"><div class="label">Output</div><code>58</code> (L=50, V=5, III=3)</div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>"MCMXCIV"</code></div>
+    <div class="io-card"><div class="label">Output</div><code>1994</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Map each character to its value. Compare <code>value[i]</code> with <code>value[i+1]</code>: if smaller, it's a subtractive pair, so subtract instead of add.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Single Pass with Lookahead</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public int romanToInt(String s) {
+        Map<Character, Integer> val = Map.of(
+            'I', 1, 'V', 5, 'X', 10, 'L', 50,
+            'C', 100, 'D', 500, 'M', 1000
+        );
+
+        int total = 0;
+        for (int i = 0; i < s.length(); i++) {
+            int curr = val.get(s.charAt(i));
+            if (i + 1 < s.length() && curr < val.get(s.charAt(i + 1))) {
+                total -= curr;
+            } else {
+                total += curr;
+            }
+        }
+        return total;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q16">
+  <h2>Q16. Integer to Roman <span class="badge medium">Medium</span> <span class="badge company">LC 12</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Periya value symbols-ஐ முதல்ல try பண்ணு (greedy). 1000, 900, 500, 400... இப்படி order-ல வெச்சு, number-ல இருந்து எவ்வளவு தடவை subtract பண்ண முடியுமோ அவ்வளவு தடவை அந்த symbol-ஐ append பண்ணு.</div>
+  </details>
+  <p class="statement">Convert an integer (1 to 3999) to a Roman numeral.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/integer-to-roman/" target="_blank">leetcode.com/problems/integer-to-roman</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>58</code></div>
+    <div class="io-card"><div class="label">Output</div><code>"LVIII"</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>1994</code></div>
+    <div class="io-card"><div class="label">Output</div><code>"MCMXCIV"</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Pre-list every value/symbol pair, including the subtractive ones (900→CM, 400→CD, 90→XC, 40→XL, 9→IX, 4→IV), sorted largest first. Greedily subtract the biggest one that still fits, as many times as possible.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Greedy, Largest Value First</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public String intToRoman(int num) {
+        int[] values =  {1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1};
+        String[] symbols = {"M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"};
+
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < values.length && num > 0; i++) {
+            while (num >= values[i]) {
+                sb.append(symbols[i]);
+                num -= values[i];
+            }
+        }
+        return sb.toString();
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(1)</b> (bounded by fixed symbol table, ≤ 3999)</span>
+        <span>Space: <b>O(1)</b> extra (excluding output)</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q17">
+  <h2>Q17. Length of Last Word <span class="badge easy">Easy</span> <span class="badge company">LC 58</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">String-ஓட கடைசியில் இருந்து trailing spaces-ஐ skip பண்ணு. அப்புறம் letters வர வர count பண்ணிகிட்டே போ, அடுத்த space வந்ததும் stop.</div>
+  </details>
+  <p class="statement">Given a string <code>s</code> of words separated by spaces, return the length of the last word (a maximal substring of non-space characters).</p>
+  <a class="lc-link" href="https://leetcode.com/problems/length-of-last-word/" target="_blank">leetcode.com/problems/length-of-last-word</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>"Hello World"</code></div>
+    <div class="io-card"><div class="label">Output</div><code>5</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>"   fly me   to   the moon  "</code></div>
+    <div class="io-card"><div class="label">Output</div><code>4</code> ("moon")</div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Walk from the end of the string. First skip any trailing spaces, then count characters until you hit a space (or the start of the string).</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Scan From the End</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public int lengthOfLastWord(String s) {
+        int i = s.length() - 1;
+        while (i >= 0 && s.charAt(i) == ' ') i--;   // skip trailing spaces
+
+        int len = 0;
+        while (i >= 0 && s.charAt(i) != ' ') {
+            len++;
+            i--;
+        }
+        return len;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q18">
+  <h2>Q18. Longest Common Prefix <span class="badge easy">Easy</span> <span class="badge company">LC 14</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">முதல் string-ஐ candidate prefix-ஆ எடுத்துக்கோ. மீதி ஒவ்வொரு string-உடனும் compare பண்ணி, match ஆகாத வரைக்கும் prefix-ஐ கடைசியில் இருந்து குறைச்சுக்கிட்டே போ.</div>
+  </details>
+  <p class="statement">Given an array of strings, find the longest common prefix. Return <code>""</code> if there is none.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/longest-common-prefix/" target="_blank">leetcode.com/problems/longest-common-prefix</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>["flower","flow","flight"]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>"fl"</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>["dog","racecar","car"]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>""</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Start with <code>prefix = strs[0]</code>. For every other string, shrink <code>prefix</code> from the right (drop last char) until that string <code>startsWith(prefix)</code>. If prefix ever becomes empty, return early.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Horizontal Scanning, Shrink the Prefix</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public String longestCommonPrefix(String[] strs) {
+        if (strs == null || strs.length == 0) return "";
+
+        String prefix = strs[0];
+        for (int i = 1; i < strs.length; i++) {
+            while (!strs[i].startsWith(prefix)) {
+                prefix = prefix.substring(0, prefix.length() - 1);
+                if (prefix.isEmpty()) return "";
+            }
+        }
+        return prefix;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N × M)</b> — N strings, M = length of the shortest string</span>
+        <span>Space: <b>O(1)</b> extra (excluding output)</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q19">
+  <h2>Q19. Reverse Words in a String <span class="badge medium">Medium</span> <span class="badge company">LC 151</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Leading/trailing spaces trim பண்ணி, extra spaces எல்லாம் clean பண்ணி words-ஆ split பண்ணு. அப்புறம் அந்த words list-ஐ reverse order-ல ஒரு single space வெச்சு join பண்ணிடு.</div>
+  </details>
+  <p class="statement">Given an input string <code>s</code>, reverse the order of the words. Words are separated by whitespace; the output should have a single space between words with no leading/trailing spaces.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/reverse-words-in-a-string/" target="_blank">leetcode.com/problems/reverse-words-in-a-string</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>"the sky is blue"</code></div>
+    <div class="io-card"><div class="label">Output</div><code>"blue is sky the"</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>"  hello   world  "</code></div>
+    <div class="io-card"><div class="label">Output</div><code>"world hello"</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner"><code>String.trim()</code> handles leading/trailing whitespace, and <code>split("\\s+")</code> collapses any run of internal spaces into single delimiters — then just walk the resulting word array back to front.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Trim, Split on Whitespace, Rebuild Reversed</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public String reverseWords(String s) {
+        String[] words = s.trim().split("\\s+");
+        StringBuilder sb = new StringBuilder();
+
+        for (int i = words.length - 1; i >= 0; i--) {
+            sb.append(words[i]);
+            if (i != 0) sb.append(" ");
+        }
+        return sb.toString();
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q20">
+  <h2>Q20. Zigzag Conversion <span class="badge medium">Medium</span> <span class="badge company">LC 6</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">ஒவ்வொரு row-க்கும் ஒரு StringBuilder வெச்சு, character-ஐ current row-ல append பண்ணு. Top row அல்லது bottom row வந்ததும் direction flip பண்ணு (down↔up) — கடைசியில எல்லா rows-ஐயும் join பண்ணிடு.</div>
+  </details>
+  <p class="statement">Write string <code>s</code> in a zigzag pattern across <code>numRows</code>, then read it row by row and return the result.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/zigzag-conversion/" target="_blank">leetcode.com/problems/zigzag-conversion</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>s="PAYPALISHIRING", numRows=3</code></div>
+    <div class="io-card"><div class="label">Output</div><code>"PAHNAPLSIIGYIR"</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>s="PAYPALISHIRING", numRows=4</code></div>
+    <div class="io-card"><div class="label">Output</div><code>"PINALSIGYAHRPI"</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">You don't need to build an actual 2D grid. Keep one <code>StringBuilder</code> per row, track <code>curRow</code> and a <code>goingDown</code> flag, and flip direction whenever you hit row 0 or row <code>numRows-1</code>.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Simulate Row Assignment, Single Pass</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — s="PAYPAL...", numRows=3 (rows 0,1,2)</p>
+      <table class="dry-run">
+        <tr><th>char</th><th>curRow</th><th>flip? (row 0 or numRows-1)</th><th>goingDown after</th></tr>
+        <tr><td>P</td><td>0</td><td>yes</td><td class="hl">true</td></tr>
+        <tr><td>A</td><td>1</td><td>no</td><td>true</td></tr>
+        <tr><td>Y</td><td>2</td><td>yes</td><td class="hl">false</td></tr>
+        <tr><td>P</td><td>1</td><td>no</td><td>false</td></tr>
+        <tr><td>A</td><td>0</td><td>yes</td><td class="hl">true</td></tr>
+        <tr><td>L</td><td>1</td><td>no</td><td>true</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public String convert(String s, int numRows) {
+        if (numRows == 1) return s;
+
+        StringBuilder[] rows = new StringBuilder[Math.min(numRows, s.length())];
+        for (int i = 0; i < rows.length; i++) rows[i] = new StringBuilder();
+
+        int curRow = 0;
+        boolean goingDown = false;
+
+        for (char c : s.toCharArray()) {
+            rows[curRow].append(c);
+            if (curRow == 0 || curRow == numRows - 1) goingDown = !goingDown;
+            curRow += goingDown ? 1 : -1;
+        }
+
+        StringBuilder result = new StringBuilder();
+        for (StringBuilder row : rows) result.append(row);
+        return result.toString();
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q21">
+  <h2>Q21. Text Justification <span class="badge hard">Hard</span> <span class="badge company">LC 68</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Greedy-ஆ ஒரு line-ல எவ்வளவு words fit ஆகுமோ அவ்வளவு நிரப்பு (maxWidth தாண்டாம). அப்புறம் மீதி இருக்குற spaces-ஐ gaps-க்கு இடையே equal-ஆ split பண்ணு, evenly பிரியல-ன்னா extra spaces-ஐ left gaps-க்கு முதல்ல கொடு. கடைசி line மட்டும் left-justify, single spaces.</div>
+  </details>
+  <p class="statement">Given an array of <code>words</code> and a width <code>maxWidth</code>, format the text so each line has exactly <code>maxWidth</code> characters and is fully (left and right) justified. Pack as many words as possible per line; distribute extra spaces as evenly as possible between words (left gaps get more if uneven). The last line is left-justified with single spaces, padded with trailing spaces.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/text-justification/" target="_blank">leetcode.com/problems/text-justification</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>words=["This","is","an","example","of","text","justification."], maxWidth=16</code></div>
+    <div class="io-card"><div class="label">Output</div><code>["This    is    an","example  of text","justification.  "]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Two phases per line: (1) greedily pull words until the next one wouldn't fit with at least one space between each; (2) distribute <code>maxWidth - totalWordLen</code> spaces across <code>gaps = wordCount - 1</code> slots — <code>totalSpaces / gaps</code> each, with the first <code>totalSpaces % gaps</code> gaps getting one extra. Special-case: last line, or a line with a single word, is left-justified with single spaces and trailing padding.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Greedy Line Packing + Space Distribution</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public List<String> fullJustify(String[] words, int maxWidth) {
+        List<String> result = new ArrayList<>();
+        int i = 0, n = words.length;
+
+        while (i < n) {
+            int j = i, lineLen = 0;
+            // pack words while they still fit with >=1 space between each
+            while (j < n && lineLen + words[j].length() + (j - i) <= maxWidth) {
+                lineLen += words[j].length();
+                j++;
+            }
+
+            StringBuilder line = new StringBuilder();
+            int wordCount = j - i;
+            int totalSpaces = maxWidth - lineLen;
+
+            if (wordCount == 1 || j == n) {
+                // single-word line or last line: left-justify, single spaces
+                for (int k = i; k < j; k++) {
+                    line.append(words[k]);
+                    if (k != j - 1) line.append(" ");
+                }
+                while (line.length() < maxWidth) line.append(" ");
+            } else {
+                int gaps = wordCount - 1;
+                int spacePerGap = totalSpaces / gaps;
+                int extra = totalSpaces % gaps;
+
+                for (int k = i; k < j - 1; k++) {
+                    line.append(words[k]);
+                    int spaces = spacePerGap + (k - i < extra ? 1 : 0);
+                    for (int s = 0; s < spaces; s++) line.append(" ");
+                }
+                line.append(words[j - 1]);
+            }
+
+            result.add(line.toString());
+            i = j;
+        }
+        return result;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b> — N = total characters across all words</span>
+        <span>Space: <b>O(1)</b> extra (excluding output)</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q22">
+  <h2>Q22. Maximum Sum Circular Subarray <span class="badge medium">Medium</span> <span class="badge company">LC 918</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Arrays.html Q9-ல பாத்த Kadane's-ஐ இப்போ ரெண்டு direction-ல run பண்ணனும். Normal Kadane's-ல <code>maxSum</code> கிடைக்கும் (non-wraparound case). Wraparound case-க்கு, <code>total - minSubarraySum</code> எடுத்தா, "நடுவுல இருக்குற worst part-ஐ தள்ளிடு"-ன்ற logic வேலை செய்யும். எல்லாம் negative-ஆ இருந்தா, maxSum-ஐயே return பண்ணு.</div>
+  </details>
+  <p class="statement">Given a <b>circular</b> integer array <code>nums</code> (the end connects back to the start), return the maximum possible sum of a non-empty contiguous subarray, which may wrap around.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/maximum-sum-circular-subarray/" target="_blank">leetcode.com/problems/maximum-sum-circular-subarray</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>[5,-3,5]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>10</code> (wraps: 5 + 5 = 10, skipping -3)</div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>[-3,-2,-3]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>-2</code> (all negative — can't take the whole array, must pick the least-bad single element)</div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Two cases: (1) the best subarray doesn't wrap → plain Kadane's max. (2) it wraps around the end → equivalent to <code>total sum - (minimum subarray sum)</code>, because removing the worst contiguous chunk from the middle leaves the wraparound portions. Watch the edge case where every element is negative — <code>total - minSum</code> would incorrectly return 0 (empty array), so fall back to plain Kadane's max in that case.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Kadane's Twice (Max Subarray + Min Subarray)</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — nums = [5, -3, 5]</p>
+      <table class="dry-run">
+        <tr><th>num</th><th>curMax</th><th>maxSum</th><th>curMin</th><th>minSum</th></tr>
+        <tr><td>5</td><td>5</td><td>5</td><td>5</td><td>5</td></tr>
+        <tr><td>-3</td><td>2</td><td>5</td><td>-3</td><td>-3</td></tr>
+        <tr><td>5</td><td class="hl">7</td><td class="hl">7</td><td>2</td><td>-3</td></tr>
+      </table>
+      <p class="step-label">total = 7, minSum = -3 → total - minSum = 10; maxSum = 7 → answer = max(7, 10) = 10 ✔</p>
+      <pre><code class="language-java">class Solution {
+    public int maxSubarraySumCircular(int[] nums) {
+        int total = 0;
+        int maxSum = nums[0], curMax = 0;
+        int minSum = nums[0], curMin = 0;
+
+        for (int num : nums) {
+            curMax = Math.max(curMax + num, num);
+            maxSum = Math.max(maxSum, curMax);
+
+            curMin = Math.min(curMin + num, num);
+            minSum = Math.min(minSum, curMin);
+
+            total += num;
+        }
+
+        if (maxSum < 0) return maxSum;           // all elements negative — no valid wraparound pick
+        return Math.max(maxSum, total - minSum);  // best of: non-wrap Kadane's vs wraparound
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer>DSA Interview Notes · Arrays pattern (Part 2) · Java solutions · LeetCode 75 / Top Interview 150 gap-fill</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

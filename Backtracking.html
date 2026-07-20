@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Backtracking — DSA Interview Notes</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header{ padding:32px 24px 20px; border-bottom:1px solid var(--card-border); background:linear-gradient(180deg,#ffffff,#f6f7fb); }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{ max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card); border:1px solid var(--card-border); border-radius:10px; }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{ background:var(--card); border:1px solid var(--card-border); border-radius:12px; padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px; box-shadow:0 1px 2px rgba(20,20,40,.04); }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+
+  .tree-viz, .tree-viz ul, .tree-viz li{ list-style:none; margin:0; padding:0; position:relative; }
+  .tree-viz{ margin:16px 0; text-align:center; }
+  .tree-viz, .tree-viz ul{ display:table; }
+  .tree-viz ul{ width:100%; }
+  .tree-viz li{ display:table-cell; padding:20px 8px 0 8px; vertical-align:top; }
+  .tree-viz li:before{ outline:1px solid var(--card-border); content:""; left:0; position:absolute; right:0; top:0; }
+  .tree-viz li:first-child:before{ left:50%; }
+  .tree-viz li:last-child:before{ right:50%; }
+  .tree-viz li:only-child:before{ display:none; }
+  .tree-viz li:only-child{ padding-top:0; }
+  .tree-viz ul:before{ outline:1px solid var(--card-border); content:""; height:20px; left:50%; position:absolute; top:-20px; }
+  .tree-viz .node{ border:1px solid var(--card-border); display:inline-block; padding:6px 10px; position:relative; border-radius:6px; background:#f7f8fc; font-size:12px; min-width:16px; }
+  .tree-viz .node.hl{ background:rgba(52,84,209,.14); border-color:var(--accent); color:var(--accent); font-weight:700; }
+  .tree-viz .node.dead{ background:#fdecea; border-color:var(--hard); color:var(--hard); text-decoration:line-through; font-size:11px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌲 Backtracking — DSA Interview Notes</h1>
+  <p class="sub">Java solutions · Brute Force → Optimal (Pruned) · TC/SC · Company tags</p>
+  <details class="tamil">
+    <summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
+    <div class="inner">Backtracking-ன்னா simple-a சொன்னா: ஒரு choice-ஐ try பண்ணு, அது வேலை செய்யுமான்னு பார்க்க அதுக்கு மேல recurse பண்ணி deep-a போ, இல்லைன்னா அந்த choice-ஐ revert பண்ணி (backtrack) next choice-ஐ try பண்ணு — exactly ஒரு maze-ல walk பண்ணி dead-end வந்தா back வந்து வேற வழியா போற மாதிரி தான்.</div>
+  </details>
+</header>
+
+<section class="recognize">
+  <h2>🔍 Pattern Radar — How Do You Know It's a Backtracking Problem?</h2>
+  <p>If the question is asking you to <b>"find all ways"</b> or <b>"check if something's even possible"</b> by trying out combinations of choices — and brute force alone means generating a mountain of junk you'd have to filter later — you're in backtracking territory. The whole game is building a solution one decision at a time, validating as you go, and instantly walking back the moment a choice turns out wrong.</p>
+  <ul class="signals">
+    <li><span class="tag">All possible ways</span> The phrase <b>"generate all subsets / combinations / permutations / paths"</b> is the #1 giveaway — you're not after one answer or a count, you need every valid one, enumerated.</li>
+    <li><span class="tag">Yes/No exhaustive check</span> "Check if it's possible", "can you place N queens", "does a path exist" — binary output, but there's no clever formula shortcut; you actually have to try combinations of choices until one works or every one fails.</li>
+    <li><span class="tag">Choose → Explore → Un-choose</span> The moment a problem's natural solution talks in "include/exclude", "select/skip", or "place a piece, then remove it" language, that's the backtracking recursion skeleton showing through.</li>
+    <li><span class="tag">Constraint satisfaction</span> N-Queens and Sudoku-style problems: place something, immediately check if it breaks a rule (row/column/diagonal), and only recurse deeper if it's still valid — invalid placements never even get explored further.</li>
+    <li><span class="tag">Grid + "mark, then unmark"</span> Word Search, Rat in a Maze, Path with Maximum Gold — walk a grid in 2 or 4 directions, temporarily mark the current cell so a path can't revisit it, then restore it on the way back out so other paths can still use it.</li>
+    <li><span class="tag">Prune, don't just recurse</span> Plain brute-force recursion explores every branch and only checks validity at the leaves. Backtracking kills a branch the instant it's provably dead (sorted candidates jump past the target, a queen placement already conflicts) — that early exit IS what separates "backtracking" from "recursion that happens to try everything."</li>
+  </ul>
+  <p>The template is always the same, at every step, for every choice available: <b>(1) make the choice, (2) recurse into the next step, (3) undo the choice before trying the next one.</b> That three-step dance IS backtracking.</p>
+</section>
+
+<nav class="toc">
+  <h2>Problems in this pattern</h2>
+  <ol>
+    <li><a href="#q1">Subset Sum — Can You Reach the Target? (Dr. CooCoo's Hens)</a></li>
+    <li><a href="#q2">Combination Sum — LC 39</a></li>
+    <li><a href="#q3">Subsets (Power Set)</a></li>
+    <li><a href="#q4">Rat in a Maze — All Paths</a></li>
+    <li><a href="#q5">N-Queens — LC 51</a></li>
+    <li><a href="#q6">Word Search — LC 79</a></li>
+    <li><a href="#q7">Path with Maximum Gold — LC 1219</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section class="problem" id="q1">
+  <h2>Q1. Subset Sum — Can You Reach the Target? (Dr. CooCoo's Hens) <span class="badge medium">Medium</span> <span class="badge company">Amazon · Google · Cisco · Apple</span> ⭐ VVI</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Ovvoru number-க்கும் ரெண்டு choice — either அந்த number-ஐ combination-ல எடு (include) இல்ல விட்டுரு (exclude). Include பண்ணா target குறையும், exclude பண்ணா அப்படியே இருக்கும் — target 0 ஆனா done, negative ஆனா அந்த branch dead.</div>
+  </details>
+  <p class="statement">Dr. CooCoo has a pack of hens, each laying some number of eggs, represented as an array. Given a goal, determine whether there is a subset of hens whose egg counts sum exactly to the goal. Each hen's count can be used at most once (this is the "include or exclude" flavor of backtracking, not the unlimited-reuse flavor).</p>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>eggs = [2, 4, 8], goal = 14</code></div>
+    <div class="io-card"><div class="label">Output</div><code>true</code> (2 + 4 + 8 = 14)</div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>eggs = [10, 2, 1, 5], goal = 9</code></div>
+    <div class="io-card"><div class="label">Output</div><code>false</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>eggs = [10, 2, 1, 5], goal = 20</code></div>
+    <div class="io-card"><div class="label">Output</div><code>false</code> (max possible sum is 18)</div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">This is "Work With Choices," not "work with states" (that's DP's job). At index <code>idx</code> with remaining <code>target</code>: base cases are <code>target == 0</code> → found it (return true), <code>target &lt; 0</code> → overshot, dead branch (return false), <code>idx &gt;= n</code> → ran out of hens (return false). Otherwise try both: <b>include</b> — <code>solve(idx+1, target - eggs[idx])</code>, and <b>exclude</b> — <code>solve(idx+1, target)</code>. Combine with OR — if either path finds a way, the answer is true.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Enumerate Every Subset by Bitmask</summary>
+    <div class="inner">
+      <pre><code class="language-java">static boolean canReachBrute(int[] eggs, int goal) {
+    int n = eggs.length;
+    for (int mask = 0; mask < (1 << n); mask++) {   // every possible subset
+        int sum = 0;
+        for (int i = 0; i < n; i++)
+            if ((mask & (1 << i)) != 0) sum += eggs[i];
+        if (sum == goal) return true;
+    }
+    return false;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(2^N · N)</b> — every mask, every bit checked</span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Include/Exclude Backtracking (Prune Dead Branches Early)</summary>
+    <div class="inner">
+      <p class="step-label">Decision tree — eggs = [2, 4, 8], goal = 14 (only one leaf reaches 0)</p>
+      <div class="tree-viz">
+        <ul>
+          <li><div class="node">target = 14</div>
+            <ul>
+              <li><div class="node">+2 → 12</div>
+                <ul>
+                  <li><div class="node">+4 → 8</div>
+                    <ul>
+                      <li><div class="node hl">+8 → 0 ✔</div></li>
+                      <li><div class="node dead">skip 8 → 8</div></li>
+                    </ul>
+                  </li>
+                  <li><div class="node dead">skip 4 → 12</div>
+                    <ul>
+                      <li><div class="node dead">+8 → 4</div></li>
+                      <li><div class="node dead">skip 8 → 12</div></li>
+                    </ul>
+                  </li>
+                </ul>
+              </li>
+              <li><div class="node dead">skip 2 → 14</div>
+                <ul>
+                  <li><div class="node dead">+4 → 10</div>
+                    <ul>
+                      <li><div class="node dead">+8 → 2</div></li>
+                      <li><div class="node dead">skip 8 → 10</div></li>
+                    </ul>
+                  </li>
+                  <li><div class="node dead">skip 4 → 14</div>
+                    <ul>
+                      <li><div class="node dead">+8 → 6</div></li>
+                      <li><div class="node dead">skip 8 → 14</div></li>
+                    </ul>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+      <pre><code class="language-java">class Solution {
+    public boolean met(int[] eggs, int goal) {
+        return helper(eggs, 0, goal);
+    }
+
+    private boolean helper(int[] eggs, int idx, int target) {
+        if (target == 0) return true;            // combination found
+        if (target < 0) return false;             // overshot — dead branch
+        if (idx >= eggs.length) return false;     // ran out of hens
+
+        boolean include = helper(eggs, idx + 1, target - eggs[idx]);   // choose
+        boolean exclude = helper(eggs, idx + 1, target);               // don't choose
+        return include || exclude;                // either path succeeding is enough
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(2^N)</b></span>
+        <span>Space: <b>O(N)</b> — recursion stack</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q2">
+  <h2>Q2. Combination Sum <span class="badge medium">Medium</span> <span class="badge company">Facebook · LC 39</span> ⭐ VVI</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Sorted array-ல left to right போய், ஒவ்வொரு number-ஐயும் எத்தனை தடவை வேணும்னாலும் reuse பண்ணி try பண்ணலாம். Remaining target-ஐ விட periya number வந்தா, அந்த branch-ஐ முழுசா skip பண்ணிடு — sorted-ஆ இருக்கிறதால அடுத்தவையும் periyaவா தான் இருக்கும்.</div>
+  </details>
+  <p class="statement">Given an array of distinct positive integers <code>candidates</code> and a target integer <code>target</code>, return all unique combinations of <code>candidates</code> where the chosen numbers sum to <code>target</code>. The same number may be chosen an unlimited number of times.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/combination-sum/" target="_blank">leetcode.com/problems/combination-sum</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>candidates = [2,3,6,7], target = 7</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[[2,2,3],[7]]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>candidates = [2,3,5], target = 8</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[[2,2,2,2],[2,3,3],[3,5]]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Sort <code>candidates</code> first — this buys you two things: combinations come out in ascending order automatically, and you can <b>prune the loop the moment a candidate exceeds the remaining target</b> (everything after it is even bigger, sorted). Recurse with the <b>same start index</b> (not <code>i+1</code>) on the "include" branch since reuse is unlimited — but move to <code>i+1</code> on "skip." (GFG's duplicate-candidates variant of this same problem sorts too, then skips <code>candidates[i] == candidates[i-1]</code> at the same recursion depth so you don't emit the same combination twice.)</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — No Sort, No Early Break</summary>
+    <div class="inner">
+      <pre><code class="language-java">private void backtrackBrute(int[] candidates, int remaining, int start,
+                             List<Integer> path, List<List<Integer>> ans) {
+    if (remaining == 0) { ans.add(new ArrayList<>(path)); return; }
+    if (remaining < 0) return;
+
+    for (int i = start; i < candidates.length; i++) {   // no break — visits every
+        path.add(candidates[i]);                         // candidate even when it
+        backtrackBrute(candidates, remaining - candidates[i], i, path, ans);  // can't possibly fit
+        path.remove(path.size() - 1);
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(2^T)</b> but with wasted calls into guaranteed-dead branches</span>
+        <span>Space: <b>O(T / min(candidates))</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Sort + Prune the Moment a Candidate Overshoots</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public List<List<Integer>> combinationSum(int[] candidates, int target) {
+        List<List<Integer>> ans = new ArrayList<>();
+        Arrays.sort(candidates);                 // enables early-break pruning + ascending output
+        backtrack(candidates, target, 0, new ArrayList<>(), ans);
+        return ans;
+    }
+
+    private void backtrack(int[] candidates, int remaining, int start,
+                            List<Integer> path, List<List<Integer>> ans) {
+        if (remaining == 0) {
+            ans.add(new ArrayList<>(path));      // found a valid combination
+            return;
+        }
+        for (int i = start; i < candidates.length; i++) {
+            if (candidates[i] > remaining) break;    // sorted -> rest are bigger too, prune!
+            path.add(candidates[i]);                  // choose
+            backtrack(candidates, remaining - candidates[i], i, path, ans);  // explore (i, not i+1: reuse allowed)
+            path.remove(path.size() - 1);             // un-choose
+        }
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(2^T)</b> — T = target, branching bounded by how many times candidates fit</span>
+        <span>Space: <b>O(T / min(candidates))</b> recursion depth</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q3">
+  <h2>Q3. Subsets (Power Set) <span class="badge medium">Medium</span> <span class="badge company">GFG</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Ovvoru element-க்கும் ரெண்டு decision — விடு (exclude) அல்லது எடு (include). Array முடியும் வரைக்கும் இதை recurse பண்ணா, ஒவ்வொரு base case-லயும் ஒரு valid subset கிடைக்கும். N elements-க்கு 2^N subsets வரும் — இந்த tree-ல ஒவ்வொரு leaf-உம் ஒரு answer தான்.</div>
+  </details>
+  <p class="statement">Given an integer array <code>A</code>, return all possible subsets (the power set), with no duplicate subsets. Each subset should be in non-descending order, and the list of subsets itself sorted in ascending order.</p>
+  <a class="lc-link" href="https://www.geeksforgeeks.org/problems/subsets-1613027340/1" target="_blank">geeksforgeeks.org/problems/subsets</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>A = [1, 2, 3]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[[],[1],[1,2],[1,2,3],[1,3],[2],[2,3],[3]]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Sort <code>A</code> first — moving left to right through a sorted array always produces sorted subsets "for free." At index <code>i</code>: recurse <b>excluding</b> <code>A[i]</code> first, then push <code>A[i]</code> onto the path, recurse <b>including</b> it, then pop it back off (undo). Base case <code>i == A.length</code> — the current path is one complete subset, record it. Unlike Combination Sum, there's no target to prune against — every leaf of this tree is a valid answer.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Include/Exclude at Every Index</summary>
+    <div class="inner">
+      <p class="step-label">Decision tree — A = [1, 2, 3] (every leaf is a valid subset)</p>
+      <div class="tree-viz">
+        <ul>
+          <li><div class="node">start</div>
+            <ul>
+              <li><div class="node">skip 1</div>
+                <ul>
+                  <li><div class="node">skip 2</div>
+                    <ul>
+                      <li><div class="node hl">[ ]</div></li>
+                      <li><div class="node hl">[3]</div></li>
+                    </ul>
+                  </li>
+                  <li><div class="node">take 2</div>
+                    <ul>
+                      <li><div class="node hl">[2]</div></li>
+                      <li><div class="node hl">[2,3]</div></li>
+                    </ul>
+                  </li>
+                </ul>
+              </li>
+              <li><div class="node">take 1</div>
+                <ul>
+                  <li><div class="node">skip 2</div>
+                    <ul>
+                      <li><div class="node hl">[1]</div></li>
+                      <li><div class="node hl">[1,3]</div></li>
+                    </ul>
+                  </li>
+                  <li><div class="node">take 2</div>
+                    <ul>
+                      <li><div class="node hl">[1,2]</div></li>
+                      <li><div class="node hl">[1,2,3]</div></li>
+                    </ul>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+      <pre><code class="language-java">class Solution {
+    public List<List<Integer>> subsets(int[] A) {
+        List<List<Integer>> ans = new ArrayList<>();
+        List<Integer> path = new ArrayList<>();
+        Arrays.sort(A);                     // guarantees ascending subsets
+        backtrack(0, A, path, ans);
+        return ans;
+    }
+
+    private void backtrack(int i, int[] A, List<Integer> path, List<List<Integer>> ans) {
+        if (i == A.length) {
+            ans.add(new ArrayList<>(path));  // one complete subset
+            return;
+        }
+        backtrack(i + 1, A, path, ans);      // exclude A[i]
+
+        path.add(A[i]);
+        backtrack(i + 1, A, path, ans);      // include A[i]
+        path.remove(path.size() - 1);        // backtrack
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(2^N · N)</b> — 2^N subsets, O(N) to copy each</span>
+        <span>Space: <b>O(N)</b> recursion + output</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q4">
+  <h2>Q4. Rat in a Maze — All Paths <span class="badge medium">Medium</span> <span class="badge company">GFG · HackerRank</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Ovvoru cell-லேயும் நாலு direction try பண்ணு (D, L, R, U order-ல), போற வழியில் அந்த cell-ஐ visited-ஆ mark பண்ணு, dead end வந்தா அந்த cell-ஐ திரும்ப unmark பண்ணி (backtrack) வேற direction try பண்ணு.</div>
+  </details>
+  <p class="statement">Given an <code>n x n</code> binary matrix <code>mat</code> where <code>1</code> is an open cell and <code>0</code> is blocked, find all paths from the source <code>(0,0)</code> to the destination <code>(n-1,n-1)</code>, moving Down, Left, Right, or Up, never revisiting a cell within the same path. Return the paths as strings of moves, sorted lexicographically. (The class notes also cover variants: fixed vs. varying source/destination, 4 vs. 8 directions, and jumping exactly K steps at a time — same core backtracking, different move-generation rules.)</p>
+  <a class="lc-link" href="https://www.geeksforgeeks.org/problems/rat-in-a-maze-problem/1" target="_blank">geeksforgeeks.org/problems/rat-in-a-maze-problem</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>mat = [[1,0,0,0],[1,1,0,1],[1,1,0,0],[0,1,1,1]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>["DDRDRR","DRDDRR"]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>mat = [[1,0],[1,1]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>["DR"]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Neat trick: try the moves in the order <b>D, L, R, U</b> — that's alphabetical order, so the output list comes out lexicographically sorted with zero extra sorting step. At each cell: mark it visited (block reuse), try all 4 directions recursively, then unmark it on the way back out (backtrack) so a different path can still pass through that cell. Base case: reaching <code>(n-1, n-1)</code> records the path so far.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Simpler Variant — Does Any Path Exist? (Boolean)</summary>
+    <div class="inner">
+      <p>Before "find all paths," the class first tackled the easier question: is the destination even reachable? Same choose/explore/un-choose skeleton, just short-circuits on the first success instead of collecting every path.</p>
+      <pre><code class="language-java">static boolean hasPath(int[][] mat, int i, int j, int n) {
+    if (i < 0 || j < 0 || i == n || j == n || mat[i][j] == 0) return false;
+    if (i == n - 1 && j == n - 1) return true;
+
+    mat[i][j] = 0;                              // mark visited
+    boolean found = hasPath(mat, i + 1, j, n)   // down
+                  || hasPath(mat, i, j - 1, n)  // left
+                  || hasPath(mat, i, j + 1, n)  // right
+                  || hasPath(mat, i - 1, j, n); // up
+    mat[i][j] = 1;                              // backtrack: unmark
+
+    return found;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(4^(N·N))</b> worst case</span>
+        <span>Space: <b>O(N·N)</b> recursion depth</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Collect All Paths, D-L-R-U Order</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public List<String> findPath(int[][] mat) {
+        List<String> ans = new ArrayList<>();
+        int n = mat.length;
+        if (mat[0][0] == 0 || mat[n - 1][n - 1] == 0) return ans;
+        backtrack(0, 0, mat, n, new StringBuilder(), ans);
+        return ans;                    // D < L < R < U alphabetically -> already sorted
+    }
+
+    private void backtrack(int i, int j, int[][] mat, int n, StringBuilder path, List<String> ans) {
+        if (i < 0 || j < 0 || i == n || j == n || mat[i][j] == 0) return;
+
+        if (i == n - 1 && j == n - 1) {
+            ans.add(path.toString());
+            return;
+        }
+
+        mat[i][j] = 0;                 // choose: mark this cell visited
+
+        path.append('D'); backtrack(i + 1, j, mat, n, path, ans); path.deleteCharAt(path.length() - 1);
+        path.append('L'); backtrack(i, j - 1, mat, n, path, ans); path.deleteCharAt(path.length() - 1);
+        path.append('R'); backtrack(i, j + 1, mat, n, path, ans); path.deleteCharAt(path.length() - 1);
+        path.append('U'); backtrack(i - 1, j, mat, n, path, ans); path.deleteCharAt(path.length() - 1);
+
+        mat[i][j] = 1;                 // un-choose: unmark before returning
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(4^(N·N))</b> worst case</span>
+        <span>Space: <b>O(N·N)</b> recursion depth + path string</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q5">
+  <h2>Q5. N-Queens <span class="badge hard">Hard</span> <span class="badge company">LC 51</span> ⭐ VVI</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Ovvoru row-லேயும் ஒரு queen வெச்சு, அது safe-ஆ இருக்கான்னு (அதே column இல்ல diagonal-ல வேற queen இல்லைன்னு) check பண்ணு. Safe-ஆ இருந்தா next row-க்கு போ, இல்லைன்னா அந்த queen-ஐ remove பண்ணி (backtrack) next column try பண்ணு.</div>
+  </details>
+  <p class="statement">Given an integer <code>n</code>, place <code>n</code> queens on an <code>n x n</code> chessboard so that no two queens attack each other (no shared row, column, or diagonal), and return all distinct valid board configurations.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/n-queens/" target="_blank">leetcode.com/problems/n-queens</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>n = 4</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[[".Q..","...Q","Q...","..Q."],["..Q.","Q...","...Q",".Q.."]]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>n = 1</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[["Q"]]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Place exactly one queen per row — that instantly rules out row conflicts for free, so you only need to check column and both diagonals against queens already placed in rows above. For each row, try every column; if it's safe, place the queen and recurse to the next row; either way (success or failure), remove the queen before trying the next column — that's the un-choose step.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Place Anywhere, Validate Only at the End</summary>
+    <div class="inner">
+      <pre><code class="language-java">// Places queens in ANY empty cell (not one-per-row), checks validity only once all N are placed
+private void bruteBacktrack(char[][] board, int queensPlaced, int n, List<List<String>> ans) {
+    if (queensPlaced == n) {
+        if (isValidBoard(board, n)) ans.add(build(board));
+        return;
+    }
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n; j++)
+            if (board[i][j] == '.') {
+                board[i][j] = 'Q';
+                bruteBacktrack(board, queensPlaced + 1, n, ans);
+                board[i][j] = '.';
+            }
+}
+
+private boolean isValidBoard(char[][] board, int n) {
+    List<int[]> queens = new ArrayList<>();
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n; j++)
+            if (board[i][j] == 'Q') queens.add(new int[]{i, j});
+    for (int a = 0; a < queens.size(); a++)
+        for (int b = a + 1; b < queens.size(); b++) {
+            int[] q1 = queens.get(a), q2 = queens.get(b);
+            if (q1[0] == q2[0] || q1[1] == q2[1]
+                || Math.abs(q1[0] - q2[0]) == Math.abs(q1[1] - q2[1]))
+                return false;             // same row/col/diagonal
+        }
+    return true;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(C(N², N))</b> — explores far more placements, validates only at leaves</span>
+        <span>Space: <b>O(N²)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — One Queen Per Row, Prune Before Recursing</summary>
+    <div class="inner">
+      <p class="step-label">Decision tree fragment — n = 4, following row0=col1 down to a valid answer [1,3,0,2]</p>
+      <div class="tree-viz">
+        <ul>
+          <li><div class="node">row 0</div>
+            <ul>
+              <li><div class="node">Q col 0</div></li>
+              <li><div class="node">Q col 1</div>
+                <ul>
+                  <li><div class="node dead">row1: col0 ✗</div></li>
+                  <li><div class="node dead">row1: col1 ✗</div></li>
+                  <li><div class="node dead">row1: col2 ✗</div></li>
+                  <li><div class="node">row1: col3</div>
+                    <ul>
+                      <li><div class="node">row2: col0</div>
+                        <ul>
+                          <li><div class="node dead">row3: col0 ✗</div></li>
+                          <li><div class="node dead">row3: col1 ✗</div></li>
+                          <li><div class="node hl">row3: col2 ✔</div></li>
+                          <li><div class="node dead">row3: col3 ✗</div></li>
+                        </ul>
+                      </li>
+                      <li><div class="node dead">row2: col1 ✗</div></li>
+                      <li><div class="node dead">row2: col2 ✗</div></li>
+                      <li><div class="node dead">row2: col3 ✗</div></li>
+                    </ul>
+                  </li>
+                </ul>
+              </li>
+              <li><div class="node">Q col 2</div></li>
+              <li><div class="node">Q col 3</div></li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+      <pre><code class="language-java">class Solution {
+    public List<List<String>> solveNQueens(int n) {
+        List<List<String>> ans = new ArrayList<>();
+        char[][] board = new char[n][n];
+        for (char[] row : board) Arrays.fill(row, '.');
+        backtrack(board, 0, n, ans);
+        return ans;
+    }
+
+    private void backtrack(char[][] board, int row, int n, List<List<String>> ans) {
+        if (row == n) {
+            ans.add(build(board));               // full valid board found
+            return;
+        }
+        for (int col = 0; col < n; col++) {
+            if (isSafe(board, row, col, n)) {
+                board[row][col] = 'Q';            // choose
+                backtrack(board, row + 1, n, ans);  // explore
+                board[row][col] = '.';            // un-choose
+            }
+        }
+    }
+
+    private boolean isSafe(char[][] board, int row, int col, int n) {
+        for (int i = row - 1; i >= 0; i--)                              // same column
+            if (board[i][col] == 'Q') return false;
+        for (int i = row - 1, j = col - 1; i >= 0 && j >= 0; i--, j--)   // upper-left diagonal
+            if (board[i][j] == 'Q') return false;
+        for (int i = row - 1, j = col + 1; i >= 0 && j < n; i--, j++)   // upper-right diagonal
+            if (board[i][j] == 'Q') return false;
+        return true;
+    }
+
+    private List<String> build(char[][] board) {
+        List<String> rows = new ArrayList<>();
+        for (char[] r : board) rows.add(new String(r));
+        return rows;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N!)</b> approx. — pruned search space</span>
+        <span>Space: <b>O(N²)</b> board + O(N) recursion</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q6">
+  <h2>Q6. Word Search <span class="badge medium">Medium</span> <span class="badge company">LC 79</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Word-ஓட first letter match ஆகுற ஒவ்வொரு cell-லேர்ந்தும் start பண்ணு, adjacent cells-ல next letter தேடு. Cell-ஐ visited mark பண்ணு (temporary '#'), path fail ஆனா அந்த mark-ஐ revert பண்ணி வேற path try பண்ணு.</div>
+  </details>
+  <p class="statement">Given an <code>m x n</code> grid of characters <code>board</code> and a string <code>word</code>, return <code>true</code> if <code>word</code> exists in the grid, formed by sequentially adjacent cells (horizontally or vertically neighboring), where the same cell may not be used more than once.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/word-search/" target="_blank">leetcode.com/problems/word-search</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>board = [[A,B,C,E],[S,F,C,S],[A,D,E,E]], word = "ABCCED"</code></div>
+    <div class="io-card"><div class="label">Output</div><code>true</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>same board, word = "ABCB"</code></div>
+    <div class="io-card"><div class="label">Output</div><code>false</code> (cell (0,1) would be reused)</div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Try starting the search from every cell that matches <code>word.charAt(0)</code>. From each start, DFS into all 4 neighbors, matching the next character each time. Before recursing, temporarily overwrite the current cell (e.g. with <code>'#'</code>) so the same path can't loop back onto it; after all 4 directions have been tried, restore the original character — that's the backtrack step, and it matters because a different starting cell's search still needs the original grid.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — DFS + Mark/Unmark Visited</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public boolean exist(char[][] board, String word) {
+        int n = board.length, m = board[0].length;
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < m; j++)
+                if (board[i][j] == word.charAt(0) && backtrack(board, i, j, 0, word))
+                    return true;
+        return false;
+    }
+
+    private boolean backtrack(char[][] board, int i, int j, int idx, String word) {
+        if (idx == word.length()) return true;    // matched every character
+        if (i < 0 || j < 0 || i == board.length || j == board[0].length
+            || board[i][j] != word.charAt(idx))
+            return false;
+
+        char temp = board[i][j];
+        board[i][j] = '#';                          // choose: mark visited
+
+        boolean found = backtrack(board, i + 1, j, idx + 1, word)
+                      || backtrack(board, i - 1, j, idx + 1, word)
+                      || backtrack(board, i, j + 1, idx + 1, word)
+                      || backtrack(board, i, j - 1, idx + 1, word);
+
+        board[i][j] = temp;                         // un-choose: restore original letter
+
+        return found;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N·M·4^L)</b> — L = word length</span>
+        <span>Space: <b>O(L)</b> recursion stack</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q7">
+  <h2>Q7. Path with Maximum Gold <span class="badge medium">Medium</span> <span class="badge company">LC 1219</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Gold இருக்குற ஒவ்வொரு cell-லேர்ந்தும் start பண்ணி, 4 directions-ல DFS பண்ணு. Current cell-ஐ visit பண்ணும்போது temporary-ஆ 0 ஆக்கிடு (revisit தடுக்க), backtrack பண்ணும்போது original gold value-ஐ திரும்ப வெச்சிடு அடுத்த starting point-க்காக.</div>
+  </details>
+  <p class="statement">In a gold mine <code>grid</code>, each cell has an amount of gold (0 means empty). You may start and stop collecting at any cell with gold, and can walk in 4 directions — but never step on a cell with 0 gold, and never revisit a cell. Return the maximum amount of gold you can collect.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/path-with-maximum-gold/" target="_blank">leetcode.com/problems/path-with-maximum-gold</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>grid = [[0,6,0],[5,8,7],[0,9,0]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>24</code> (5 → 8 → 7 → 9... best is 9→8→7=24)</div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>grid = [[1,0,7],[2,0,6],[3,4,5],[0,3,0],[9,0,20]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>28</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Try every non-zero cell as a starting point. From there, DFS in all 4 directions, but before recursing, <b>temporarily zero-out the current cell</b> — that's a clean 2-in-1 trick: it marks the cell visited AND automatically blocks re-entry (since the base case already stops on <code>grid[i][j] == 0</code>). After exploring all 4 directions, restore the original gold value before returning — otherwise other starting points' searches would see a corrupted grid.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — DFS from Every Gold Cell, Zero-Out-and-Restore</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public int getMaximumGold(int[][] grid) {
+        int n = grid.length, m = grid[0].length, ans = 0;
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < m; j++)
+                if (grid[i][j] != 0)
+                    ans = Math.max(ans, dfs(grid, i, j, n, m));
+        return ans;
+    }
+
+    private int dfs(int[][] grid, int i, int j, int n, int m) {
+        if (i < 0 || j < 0 || i == n || j == m || grid[i][j] == 0) return 0;
+
+        int gold = grid[i][j];
+        grid[i][j] = 0;                    // choose: mark visited by zeroing
+
+        int best = Math.max(
+            Math.max(dfs(grid, i + 1, j, n, m), dfs(grid, i - 1, j, n, m)),
+            Math.max(dfs(grid, i, j + 1, n, m), dfs(grid, i, j - 1, n, m))
+        );
+
+        grid[i][j] = gold;                 // un-choose: restore for other starting points
+
+        return gold + best;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N·M·4^K)</b> — K = number of gold cells (≤ 25 by constraints)</span>
+        <span>Space: <b>O(N·M)</b> recursion depth</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer>DSA Interview Notes · Backtracking pattern · Java solutions · Source: Tutort Academy DSA batch notes</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

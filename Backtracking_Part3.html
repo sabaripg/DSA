@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Backtracking — Part 3 | DSA Interview Notes</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header{ padding:32px 24px 20px; border-bottom:1px solid var(--card-border); background:linear-gradient(180deg,#ffffff,#f6f7fb); }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{ max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card); border:1px solid var(--card-border); border-radius:10px; }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{ background:var(--card); border:1px solid var(--card-border); border-radius:12px; padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px; box-shadow:0 1px 2px rgba(20,20,40,.04); }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+
+  .tree-viz, .tree-viz ul, .tree-viz li{ list-style:none; margin:0; padding:0; position:relative; }
+  .tree-viz{ margin:16px 0; text-align:center; }
+  .tree-viz, .tree-viz ul{ display:table; }
+  .tree-viz ul{ width:100%; }
+  .tree-viz li{ display:table-cell; padding:20px 8px 0 8px; vertical-align:top; }
+  .tree-viz li:before{ outline:1px solid var(--card-border); content:""; left:0; position:absolute; right:0; top:0; }
+  .tree-viz li:first-child:before{ left:50%; }
+  .tree-viz li:last-child:before{ right:50%; }
+  .tree-viz li:only-child:before{ display:none; }
+  .tree-viz li:only-child{ padding-top:0; }
+  .tree-viz ul:before{ outline:1px solid var(--card-border); content:""; height:20px; left:50%; position:absolute; top:-20px; }
+  .tree-viz .node{ border:1px solid var(--card-border); display:inline-block; padding:6px 10px; position:relative; border-radius:6px; background:#f7f8fc; font-size:12px; min-width:16px; }
+  .tree-viz .node.hl{ background:rgba(52,84,209,.14); border-color:var(--accent); color:var(--accent); font-weight:700; }
+  .tree-viz .node.dead{ background:#fdecea; border-color:var(--hard); color:var(--hard); text-decoration:line-through; font-size:11px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌲 Backtracking — Part 3 <span style="font-size:16px;color:var(--muted);font-weight:400;">(More Top Interview 150)</span></h1>
+  <p class="sub">Java solutions · Brute Force → Optimal (Pruned) · TC/SC · Continues from <code>Backtracking.html</code> (Part 1) and <code>Backtracking_Part2.html</code></p>
+  <details class="tamil">
+    <summary>💬 Part 3-ல என்ன புதுசா இருக்கு? (Tamil-ல)</summary>
+    <div class="inner">Part 1-ல subset sum, combination sum, subsets, maze, N-Queens, word search, gold mine பார்த்தோம். Part 2-ல phone keypad letter combinations and combination sum III பார்த்தோம். இப்போ LeetCode Top Interview 150 list-ல்ருந்து இன்னும் மூணு classic gaps fill பண்றோம் — fixed-size number combinations (LC 77), full permutations (LC 46), and balanced-parentheses generation (LC 22). இதே choose → explore → un-choose skeleton தான், ஆனா இந்த முறை pruning logic வேற வேற — remaining-count check, visited tracking via swap, and open/close balance constraints.</div>
+  </details>
+  <div class="io-card" style="max-width:900px;margin:16px auto 0;">Three more Top Interview 150 staples, all still the same choose-explore-unchoose recursion skeleton: pick a fixed number of items from a pool without repeats (Q1), rearrange every item into every possible order (Q2), and build balanced bracket sequences by treating open/close counts as live pruning constraints (Q3).</div>
+</header>
+
+<section class="recognize">
+  <h2>🔍 Pattern Radar — Spotting These Three Flavors</h2>
+  <p>All three problems below still start from the same backtracking skeleton — <b>choose, recurse, un-choose</b> — but each one leans on a slightly different pruning signal. Recognizing which flavor you're looking at tells you exactly what state to track in the recursion.</p>
+  <ul class="signals">
+    <li><span class="tag">Fixed-size pool pick, no repeats</span> "Choose k numbers from 1..n, no reuse" (LC 77) is the classic <b>start-index</b> pattern — walk a fixed pool left to right, never look backward, and prune the moment there aren't enough numbers left to reach size k.</li>
+    <li><span class="tag">Every possible order</span> "Generate all permutations" (LC 46) is different from combinations — order matters, so every element must eventually appear in every position. Track "used" either with a <b>visited array/set</b> or by <b>swapping in place</b> so the current prefix is always distinct.</li>
+    <li><span class="tag">Balanced-structure generation</span> "Generate all valid parentheses" (LC 22) replaces index-based pruning with <b>counter-based</b> pruning — track how many opens and closes you've placed so far, and only allow a move that keeps the structure completable (never let close count exceed open count).</li>
+    <li><span class="tag">No target sum, size stops the recursion</span> Unlike Combination Sum (Part 1) or Combination Sum III (Part 2), LC 77 doesn't have a numeric target to overshoot — the base case is purely <code>path.size() == k</code>, and pruning is about "enough candidates left," not "sum still fits."</li>
+    <li><span class="tag">In-place mutation instead of extra memory</span> Permutations via swap-in-place is a good reminder that "mark visited" doesn't always need a separate boolean array — mutating the input and undoing the mutation on the way back out is the same choose/un-choose idea, just applied directly to the array.</li>
+    <li><span class="tag">Two independent guard conditions</span> Generate Parentheses prunes with <b>two</b> separate checks at every node (<code>open &lt; n</code> and <code>close &lt; open</code>) instead of one — a good signal that whenever a problem has two competing resources to balance, you'll often see two guarded recursive calls side by side instead of a single loop.</li>
+  </ul>
+  <p>Same three-step dance as always: <b>(1) make the choice, (2) recurse into the next step, (3) undo the choice before trying the next one.</b> The only thing that changes across LC 77 / 46 / 22 is what "the choice" and "the guard" actually are.</p>
+</section>
+
+<nav class="toc">
+  <h2>Problems in this pattern (Part 3)</h2>
+  <ol>
+    <li><a href="#q1">Combinations — LC 77</a></li>
+    <li><a href="#q2">Permutations — LC 46</a></li>
+    <li><a href="#q3">Generate Parentheses — LC 22</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section class="problem" id="q1">
+  <h2>Q1. Combinations <span class="badge medium">Medium</span> <span class="badge company">Google · Amazon · LC 77</span> ⭐ classic</h2>
+  <details class="tamil">
+    <summary>💬 Combinations-ஐ எப்படி generate பண்றது-ன்னு பாப்போம் (Tamil-ல)</summary>
+    <div class="inner">1 to n வரைக்கும் உள்ள numbers-ல்ருந்து exactly k numbers தேர்ந்தெடுக்கணும், ஆனா order matter பண்ணாது — [1,2] and [2,1] ஒரே தான். Duplicate avoid பண்ண ஒரு start index வெச்சுக்கோ, அதுக்கு கீழ இருக்குற numbers-ஐ திரும்ப pick பண்ணாதே. path.size() == k ஆகிடும் போது ஒரு valid combination கிடைச்சுடும். Extra trick: இனி மீதி எத்தனை numbers தேவை-ன்னு கணக்கு போட்டு, போதுற numbers இல்லைன்னா அந்த branch-ஐயே skip பண்ணிடலாம் (pruning).</div>
+  </details>
+  <p class="statement">Given two integers <code>n</code> and <code>k</code>, return all possible combinations of <code>k</code> numbers chosen from the range <code>[1, n]</code>. You may return the answer in any order.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/combinations/" target="_blank">leetcode.com/problems/combinations</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>n = 4, k = 2</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[[1,2],[1,3],[1,4],[2,3],[2,4],[3,4]]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>n = 1, k = 1</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[[1]]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Loop candidates from a <code>start</code> index up to <code>n</code>, always moving forward (never revisit a smaller number) — that alone guarantees no duplicate combinations and no need to sort/dedupe afterward. Base case: <code>path.size() == k</code> means the path is a complete combination — record it and stop going deeper. For the optimal version, compute how many more numbers are still <b>needed</b> (<code>k - path.size()</code>) and stop the loop the moment there aren't enough numbers left between <code>i</code> and <code>n</code> to fill the remaining slots — that upper bound is <code>n - need + 1</code>.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Enumerate Every Subset (Include/Exclude), Filter by Size k</summary>
+    <div class="inner">
+      <p>Instead of reasoning about "start index" pruning up front, generate the full power set of <code>{1..n}</code> via plain include/exclude recursion, and only check <code>path.size() == k</code> once a leaf is reached. This explores all 2^n subsets regardless of size — far more work than necessary, since most subsets don't even have size k.</p>
+      <pre><code class="language-java">static List&lt;List&lt;Integer&gt;&gt; combineBrute(int n, int k) {
+    List&lt;List&lt;Integer&gt;&gt; ans = new ArrayList&lt;&gt;();
+    backtrack(1, n, k, new ArrayList&lt;&gt;(), ans);
+    return ans;
+}
+
+private static void backtrack(int idx, int n, int k, List&lt;Integer&gt; path, List&lt;List&lt;Integer&gt;&gt; ans) {
+    if (idx &gt; n) {
+        if (path.size() == k) ans.add(new ArrayList&lt;&gt;(path));   // only keep size-k subsets
+        return;
+    }
+    path.add(idx);                          // include idx
+    backtrack(idx + 1, n, k, path, ans);
+    path.remove(path.size() - 1);           // exclude idx
+    backtrack(idx + 1, n, k, path, ans);
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(2^N)</b> — every subset of {1..n} explored, size checked only at leaves</span>
+        <span>Space: <b>O(N)</b> recursion stack, excluding output</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Start-Index Backtracking + "Not Enough Numbers Left" Pruning</summary>
+    <div class="inner">
+      <p class="step-label">Decision tree — n = 4, k = 2 (loop stops early once too few numbers remain)</p>
+      <div class="tree-viz">
+        <ul>
+          <li><div class="node">start=1, need=2</div>
+            <ul>
+              <li><div class="node">i=1 → [1]</div>
+                <ul>
+                  <li><div class="node hl">i=2 → [1,2] ✔</div></li>
+                  <li><div class="node hl">i=3 → [1,3] ✔</div></li>
+                  <li><div class="node hl">i=4 → [1,4] ✔</div></li>
+                </ul>
+              </li>
+              <li><div class="node">i=2 → [2]</div>
+                <ul>
+                  <li><div class="node hl">i=3 → [2,3] ✔</div></li>
+                  <li><div class="node hl">i=4 → [2,4] ✔</div></li>
+                </ul>
+              </li>
+              <li><div class="node">i=3 → [3]</div>
+                <ul>
+                  <li><div class="node hl">i=4 → [3,4] ✔</div></li>
+                </ul>
+              </li>
+              <li><div class="node dead">i=4 → pruned (only 1 left, need 2)</div></li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+      <pre><code class="language-java">class Solution {
+    public List&lt;List&lt;Integer&gt;&gt; combine(int n, int k) {
+        List&lt;List&lt;Integer&gt;&gt; ans = new ArrayList&lt;&gt;();
+        backtrack(1, n, k, new ArrayList&lt;&gt;(), ans);
+        return ans;
+    }
+
+    private void backtrack(int start, int n, int k, List&lt;Integer&gt; path, List&lt;List&lt;Integer&gt;&gt; ans) {
+        if (path.size() == k) {
+            ans.add(new ArrayList&lt;&gt;(path));         // exactly k numbers chosen
+            return;
+        }
+        int need = k - path.size();
+        for (int i = start; i &lt;= n - need + 1; i++) {   // prune: not enough numbers left after i
+            path.add(i);                                  // choose
+            backtrack(i + 1, n, k, path, ans);              // explore
+            path.remove(path.size() - 1);                 // un-choose
+        }
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(C(N,K) · K)</b> — search space capped by the actual number of size-k combinations</span>
+        <span>Space: <b>O(K)</b> recursion depth, excluding output</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q2">
+  <h2>Q2. Permutations <span class="badge medium">Medium</span> <span class="badge company">Amazon · Microsoft · LC 46</span> ⭐ VVI</h2>
+  <details class="tamil">
+    <summary>💬 Permutations logic-ஐ Tamil-ல பாப்போம்</summary>
+    <div class="inner">இங்க order matter பண்ணும் — [1,2,3] and [3,2,1] ரெண்டும் வேற வேற permutations. ஒவ்வொரு position-க்கும் மீதி இருக்குற numbers-ல் ஒவ்வொன்றையும் try பண்ணணும். Visited array/set வெச்சு already use பண்ணின number-ஐ திரும்ப எடுக்காம இருக்கலாம், இல்லன்னா in-place swap பண்ணி (current index-ஓட எந்த element-ஐயும் swap பண்ணி) extra memory இல்லாம handle பண்ணலாம். path.size() == n ஆகிடும் போது ஒரு complete permutation கிடைச்சுடும்.</div>
+  </details>
+  <p class="statement">Given an array <code>nums</code> of distinct integers, return all the possible permutations. You can return the answer in any order.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/permutations/" target="_blank">leetcode.com/problems/permutations</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums = [1,2,3]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,2,1],[3,1,2]]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums = [0,1]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[[0,1],[1,0]]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums = [1]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[[1]]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">At each recursion depth <code>idx</code>, you're deciding which number goes in position <code>idx</code>. Two common ways to track "already used": (1) a boolean <code>visited[]</code> array or HashSet checked with an O(1) lookup, or (2) <b>swap-in-place</b> — swap the element at <code>idx</code> with each candidate from <code>idx</code> onward, recurse, then swap back to undo. Base case: <code>idx == nums.length</code> means the current array ordering is one full permutation — copy it into the answer. Watch out for a naive brute-force variant that checks "is this number already in the path" via <code>List.contains()</code> — that's an O(N) scan per candidate instead of O(1), which changes the overall complexity.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Track "Used" via O(N) <code>path.contains()</code> Scan</summary>
+    <div class="inner">
+      <p>Functionally identical recursion shape to the optimal version, but instead of an O(1) visited-array/swap check, it asks "is this number already in my path?" by linearly scanning the path list on every candidate — a classic beginner mistake that quietly adds an extra factor of N to the runtime.</p>
+      <pre><code class="language-java">static List&lt;List&lt;Integer&gt;&gt; permuteBrute(int[] nums) {
+    List&lt;List&lt;Integer&gt;&gt; ans = new ArrayList&lt;&gt;();
+    backtrack(nums, new ArrayList&lt;&gt;(), ans);
+    return ans;
+}
+
+private static void backtrack(int[] nums, List&lt;Integer&gt; path, List&lt;List&lt;Integer&gt;&gt; ans) {
+    if (path.size() == nums.length) {
+        ans.add(new ArrayList&lt;&gt;(path));
+        return;
+    }
+    for (int num : nums) {
+        if (path.contains(num)) continue;     // O(N) linear scan instead of O(1) lookup
+        path.add(num);                          // choose
+        backtrack(nums, path, ans);             // explore
+        path.remove(path.size() - 1);           // un-choose
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N² · N!)</b> — N! permutations, O(N) candidates per level times O(N) contains-scan each</span>
+        <span>Space: <b>O(N)</b> recursion stack, excluding output</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — In-Place Swap (No Extra Visited Array)</summary>
+    <div class="inner">
+      <p class="step-label">Decision tree fragment — nums = [1,2,3] (swap idx with every position from idx onward)</p>
+      <div class="tree-viz">
+        <ul>
+          <li><div class="node">idx=0 [1,2,3]</div>
+            <ul>
+              <li><div class="node">swap(0,0) → [1,2,3]</div>
+                <ul>
+                  <li><div class="node hl">swap(1,1) → [1,2,3] ✔</div></li>
+                  <li><div class="node hl">swap(1,2) → [1,3,2] ✔</div></li>
+                </ul>
+              </li>
+              <li><div class="node">swap(0,1) → [2,1,3]</div>
+                <ul>
+                  <li><div class="node hl">swap(1,1) → [2,1,3] ✔</div></li>
+                  <li><div class="node hl">swap(1,2) → [2,3,1] ✔</div></li>
+                </ul>
+              </li>
+              <li><div class="node">swap(0,2) → [3,2,1]</div>
+                <ul>
+                  <li><div class="node hl">swap(1,1) → [3,2,1] ✔</div></li>
+                  <li><div class="node hl">swap(1,2) → [3,1,2] ✔</div></li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+      <pre><code class="language-java">class Solution {
+    public List&lt;List&lt;Integer&gt;&gt; permute(int[] nums) {
+        List&lt;List&lt;Integer&gt;&gt; ans = new ArrayList&lt;&gt;();
+        backtrack(nums, 0, ans);
+        return ans;
+    }
+
+    private void backtrack(int[] nums, int idx, List&lt;List&lt;Integer&gt;&gt; ans) {
+        if (idx == nums.length) {
+            List&lt;Integer&gt; perm = new ArrayList&lt;&gt;();
+            for (int num : nums) perm.add(num);
+            ans.add(perm);                          // one complete permutation
+            return;
+        }
+        for (int i = idx; i &lt; nums.length; i++) {
+            swap(nums, idx, i);                     // choose: place nums[i] at position idx
+            backtrack(nums, idx + 1, ans);            // explore
+            swap(nums, idx, i);                     // un-choose: restore original order
+        }
+    }
+
+    private void swap(int[] nums, int i, int j) {
+        int tmp = nums[i]; nums[i] = nums[j]; nums[j] = tmp;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N · N!)</b> — N! permutations, O(N) to copy each into the answer</span>
+        <span>Space: <b>O(N)</b> recursion stack, no extra visited array needed (in-place swaps)</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q3">
+  <h2>Q3. Generate Parentheses <span class="badge medium">Medium</span> <span class="badge company">Facebook · Amazon · LC 22</span> ⭐ VVI</h2>
+  <details class="tamil">
+    <summary>💬 Balanced brackets generate பண்றது Tamil-ல</summary>
+    <div class="inner">n pairs of '(' and ')' வெச்சு valid (balanced) combinations எல்லாம் வேணும். Rule simple — '(' எப்பவும் add பண்ணலாம், open count n-ஐ தாண்டாத வரைக்கும். ')' add பண்ண, close count எப்பவும் open count-ஐ விட குறைவா இருக்கணும் (இல்லன்னா unbalanced ஆயிடும், like ')(' invalid). இந்த ரெண்டு conditions தான் pruning — invalid branch-க்கே போக மாட்டோம், அதனால brute force-ஐ விட நிறைய fast.</div>
+  </details>
+  <p class="statement">Given <code>n</code> pairs of parentheses, write a function to generate all combinations of well-formed (balanced) parentheses.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/generate-parentheses/" target="_blank">leetcode.com/problems/generate-parentheses</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>n = 3</code></div>
+    <div class="io-card"><div class="label">Output</div><code>["((()))","(()())","(())()","()(())","()()()"]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>n = 1</code></div>
+    <div class="io-card"><div class="label">Output</div><code>["()"]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Track two counters instead of an index: <code>open</code> (how many <code>'('</code> placed so far) and <code>close</code> (how many <code>')'</code> placed so far). At every step there are up to two choices: add <code>'('</code> if <code>open &lt; n</code>, and add <code>')'</code> only if <code>close &lt; open</code> (never let closing brackets outnumber opening ones — that's what keeps every generated string well-formed by construction, not by validation after the fact). Base case: <code>path.length() == 2*n</code> means both counters are maxed out and the string is complete.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Generate Every Length-2n String of '(' / ')', Validate After</summary>
+    <div class="inner">
+      <p>Build every possible sequence of <code>'('</code> and <code>')'</code> of length <code>2n</code> (like flipping a coin at each position), and only check whether it's balanced once the full string is built. No pruning during construction — invalid prefixes like <code>")))"</code> are still fully explored before being thrown away at the leaf.</p>
+      <pre><code class="language-java">static List&lt;String&gt; generateParenthesisBrute(int n) {
+    List&lt;String&gt; ans = new ArrayList&lt;&gt;();
+    char[] cur = new char[2 * n];
+    generate(cur, 0, ans);
+    return ans;
+}
+
+private static void generate(char[] cur, int pos, List&lt;String&gt; ans) {
+    if (pos == cur.length) {
+        if (isValid(cur)) ans.add(new String(cur));   // validated only at the leaf
+        return;
+    }
+    cur[pos] = '(';
+    generate(cur, pos + 1, ans);
+    cur[pos] = ')';
+    generate(cur, pos + 1, ans);
+}
+
+private static boolean isValid(char[] s) {
+    int balance = 0;
+    for (char c : s) {
+        balance += (c == '(') ? 1 : -1;
+        if (balance &lt; 0) return false;      // more closes than opens so far
+    }
+    return balance == 0;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(2^(2N) · N)</b> — every binary string of length 2N built, O(N) to validate each</span>
+        <span>Space: <b>O(N)</b> recursion stack, excluding output</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Open/Close Counters as Live Pruning Constraints</summary>
+    <div class="inner">
+      <p class="step-label">Decision tree — n = 2 (invalid branches are pruned before they're ever built)</p>
+      <div class="tree-viz">
+        <ul>
+          <li><div class="node">"" (open=0, close=0)</div>
+            <ul>
+              <li><div class="node">"(" (o=1, c=0)</div>
+                <ul>
+                  <li><div class="node">"((" (o=2, c=0)</div>
+                    <ul>
+                      <li><div class="node">"(()" (o=2, c=1)</div>
+                        <ul>
+                          <li><div class="node hl">"(())" ✔ (o=2, c=2)</div></li>
+                        </ul>
+                      </li>
+                    </ul>
+                  </li>
+                  <li><div class="node">"()" (o=1, c=1)</div>
+                    <ul>
+                      <li><div class="node">"()(" (o=2, c=1)</div>
+                        <ul>
+                          <li><div class="node hl">"()()" ✔ (o=2, c=2)</div></li>
+                        </ul>
+                      </li>
+                      <li><div class="node dead">")" blocked: close(1) not &lt; open(1)</div></li>
+                    </ul>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+      <pre><code class="language-java">class Solution {
+    public List&lt;String&gt; generateParenthesis(int n) {
+        List&lt;String&gt; ans = new ArrayList&lt;&gt;();
+        backtrack(new StringBuilder(), 0, 0, n, ans);
+        return ans;
+    }
+
+    private void backtrack(StringBuilder path, int open, int close, int n, List&lt;String&gt; ans) {
+        if (path.length() == 2 * n) {
+            ans.add(path.toString());              // both counters maxed -> complete + balanced
+            return;
+        }
+        if (open &lt; n) {
+            path.append('(');                       // choose: add an open bracket
+            backtrack(path, open + 1, close, n, ans); // explore
+            path.deleteCharAt(path.length() - 1);   // un-choose
+        }
+        if (close &lt; open) {
+            path.append(')');                       // choose: add a close bracket (only if it stays valid)
+            backtrack(path, open, close + 1, n, ans); // explore
+            path.deleteCharAt(path.length() - 1);   // un-choose
+        }
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(4^N / √N)</b> — bounded by the Nth Catalan number, the count of valid sequences</span>
+        <span>Space: <b>O(N)</b> recursion depth / path length, excluding output</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer>DSA Interview Notes · Backtracking pattern (Part 3) · Java solutions · Top Interview 150 gap-fill</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

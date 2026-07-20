@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arrays — DSA Interview Notes</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.6;
+  }
+  header{
+    padding:32px 24px 20px; border-bottom:1px solid var(--card-border);
+    background:linear-gradient(180deg,#ffffff,#f6f7fb);
+  }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{
+    max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card);
+    border:1px solid var(--card-border); border-radius:10px;
+  }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{
+    background:var(--card); border:1px solid var(--card-border); border-radius:12px;
+    padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px;
+    box-shadow:0 1px 2px rgba(20,20,40,.04);
+  }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📦 Arrays — DSA Interview Notes</h1>
+  <p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Company tags</p>
+  <details class="tamil">
+    <summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
+    <div class="inner">Array-ல elements எல்லாம் ஒண்ணு பின்னாடி ஒண்ணா memory-ல இருக்கும். அதனால எந்த element வேணும்னாலும் index வெச்சு directஆ, ஒரே shot-ல (O(1)) எடுத்துடலாம்.</div>
+  </details>
+</header>
+
+<section class="recognize">
+  <h2>🔍 Pattern Radar — How Do You Know It's an Array Problem?</h2>
+  <p>Arrays are the OG data structure — fixed, contiguous memory with O(1) index access, no pointer-chasing required. If a problem gives you a flat list of numbers and doesn't scream "resize me" or "link me," 90% of the fight is just picking the right traversal: one pass, two pointers, or a running/prefix value you update as you go.</p>
+  <ul class="signals">
+    <li><span class="tag">Signal</span> <b>"find max / min / kth largest"</b> — scream single-pass tracking variables, not sorting. Seed with <code>arr[0]</code> (or <code>MIN_VALUE</code>) and cascade-update as you scan — that's Q2, Q3, and Q13 in one family.</li>
+    <li><span class="tag">Signal</span> <b>"maximum sum subarray" / "contiguous sum"</b> — that phrasing is Kadane's algorithm calling your name. Reset the running sum to 0 whenever it dips negative, track the max separately (Q9).</li>
+    <li><span class="tag">Signal</span> <b>"every element appears twice except one"</b> — classic XOR trick territory. <code>A^A=0</code> means duplicates vanish and the odd one out survives the full-array XOR (Q10).</li>
+    <li><span class="tag">Signal</span> <b>"missing number in range [0,n]" / "duplicate value"</b> — think sum formula (<code>n(n+1)/2</code> minus actual sum) or an XOR variant if you're worried about overflow (Q11).</li>
+    <li><span class="tag">Signal</span> <b>"in-place" + "O(1) extra space"</b> — big hint to swap elements with two pointers crawling from both ends inward, instead of allocating a second array (Q4, Q5).</li>
+    <li><span class="tag">Signal</span> <b>local ordering rules like "nums[i] &lt;= nums[i+1] &gt;= nums[i+2]"</b> — that's a wiggle/zigzag pattern: compare neighbors and swap on violation in a single linear scan, no full sort needed (Q6).</li>
+    <li><span class="tag">Signal</span> <b>"encoded[i] = arr[i] XOR arr[i+1]"</b> or similar reconstruct-from-relation phrasing — walk left to right, undoing the operation one step at a time using the previous decoded value (Q12).</li>
+    <li>One gotcha to keep you honest: if the problem is really about a <b>contiguous window that grows/shrinks based on a condition</b> (sum ≤ k, at most k distinct chars, longest valid substring), that's sliding window wearing an array costume — not a plain array problem. Arrays are the storage; the pattern is the algorithm running on top.</li>
+  </ul>
+</section>
+
+<nav class="toc">
+  <h2>Problems in this pattern</h2>
+  <ol>
+    <li><a href="#q1">Traversal &amp; Sum of an Array</a></li>
+    <li><a href="#q2">Find Max and Min in a Single Pass</a></li>
+    <li><a href="#q3">Find the Two Largest Elements in a Single Pass</a></li>
+    <li><a href="#q4">Reverse an Array</a></li>
+    <li><a href="#q5">Reverse Vowels of a String — LC 345</a></li>
+    <li><a href="#q6">Wiggle Sort — LC 280 / LintCode 508</a></li>
+    <li><a href="#q7">Kids With the Greatest Number of Candies — LC 1431</a></li>
+    <li><a href="#q8">Decompress Run-Length Encoded List — LC 1313</a></li>
+    <li><a href="#q9">Maximum Subarray Sum (Kadane's Algorithm) — LC 53</a></li>
+    <li><a href="#q10">Single Number (XOR) — LC 136</a></li>
+    <li><a href="#q11">Missing Number — LC 268</a></li>
+    <li><a href="#q12">Decode XORed Array — LC 1720</a></li>
+    <li><a href="#q13">HW: Find 3 Max Elements in a Single Pass</a></li>
+    <li><a href="#q14">Rotate Array — LC 189</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section class="problem" id="q1">
+  <h2>Q1. Traversal &amp; Sum of an Array <span class="badge easy">Easy</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Loop வெச்சு array-ல இருக்குற ஒவ்வொரு numberஐயும் படிச்சு, அத எல்லாம் ஆட்ட கூட்டினா sum கிடைக்கும். Simple.</div>
+  </details>
+  <p class="statement">Print every element of an array, and separately compute the sum of all elements.</p>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>arr = [1, 2, 3, 4, 5]</code></div>
+    <div class="io-card"><div class="label">Output (print)</div><code>1 2 3 4 5</code></div>
+    <div class="io-card"><div class="label">Output (sum)</div><code>15</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Two ways to traverse: index-based <code>for(i=0;i&lt;n;i++)</code> or enhanced <code>for(val : arr)</code>. For sum, watch out for <b>integer overflow</b> — use <code>long</code> when values can be large.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Solution</summary>
+    <div class="inner">
+      <pre><code class="language-java">public class ArrayBasics {
+    // Method 1 - iterate over index
+    static void printArray(int[] arr) {
+        for (int i = 0; i < arr.length; i++)
+            System.out.print(arr[i] + " ");
+    }
+
+    // Method 2 - iterate over values
+    static void printArray2(int[] arr) {
+        for (int val : arr)
+            System.out.print(val + " ");
+    }
+
+    static long sumOfArray(int[] arr) {
+        long sum = 0;                 // use long to avoid overflow
+        for (int val : arr)
+            sum += val;                // sum += val is more efficient than sum = sum + val
+        return sum;
+    }
+
+    public static void main(String[] args) {
+        int[] arr = {1, 2, 3, 4, 5};
+        printArray(arr);
+        System.out.println();
+        System.out.println("Sum: " + sumOfArray(arr));
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q2">
+  <h2>Q2. Find Max and Min Element in a Single Pass <span class="badge easy">Easy</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Array-ஐ ஒரே தடவை scan பண்ணும்போதே, max, min ரெண்டையும் ஒரே loop-ல track பண்ணிடலாம். Separate-ஆ ரெண்டு loop தேவையே இல்ல.</div>
+  </details>
+  <p class="statement">Given an array, find the maximum and minimum elements using a single traversal.</p>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>arr = [10, -2, 30, 45, 56]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>Max: 56, Min: -2</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Don't run two separate loops. Keep <code>max</code> and <code>min</code> variables initialised to <code>arr[0]</code>, and update both inside the <b>same</b> loop.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Sort the Array</summary>
+    <div class="inner">
+      <pre><code class="language-java">static void maxAndMin(int[] arr) {
+    int[] copy = arr.clone();
+    Arrays.sort(copy);           // Java uses Tim Sort (Quick+Merge+Insertion hybrid)
+    int min = copy[0];
+    int max = copy[copy.length - 1];
+    System.out.println("Max: " + max + " Min: " + min);
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N log N)</b></span>
+        <span>Space: <b>O(1)</b> (O(N) if not sorting in place)</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Single Pass</summary>
+    <div class="inner">
+      <pre><code class="language-java">static void maxAndMin(int[] arr) {
+    int max = arr[0], min = arr[0];
+    for (int i = 1; i < arr.length; i++) {
+        if (arr[i] > max) max = arr[i];
+        if (arr[i] < min) min = arr[i];
+    }
+    System.out.println("Max: " + max + " Min: " + min);
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q3">
+  <h2>Q3. Find the Two Largest Elements in a Single Pass <span class="badge easy">Easy</span> <span class="badge company">Morgan Stanley</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Scan பண்ணிகிட்டே போகும்போது, ஒரு periya number கிடைச்சா அது புது first ஆகும், அதுக்கு முன்னாடி first-ஆ இருந்தது second-ஆ shift ஆயிடும்.</div>
+  </details>
+  <p class="statement">Find the largest (<code>first</code>) and second largest (<code>second</code>) element of an array in one pass.</p>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>[10, 12, 20, 4]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>first=20, second=12</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input (duplicate max)</div><code>[10, 20, 20, 4]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>first=20, second=20</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Edge case: array size &lt; 2 → invalid input. Rule while scanning: if <code>arr[i] &gt; first</code>, push <code>first</code> down into <code>second</code> before updating <code>first</code>. Else if <code>arr[i] &gt; second</code>, only update <code>second</code>.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Sort the Array</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int[] findTwoMaxBrute(int[] arr) {
+    if (arr.length < 2) throw new IllegalArgumentException("Invalid Input");
+    int[] copy = arr.clone();
+    Arrays.sort(copy);
+    int n = copy.length;
+    return new int[]{ copy[n - 1], copy[n - 2] };
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N log N)</b></span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Single Pass, Two Pointers</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — arr = [1, 2, 4, 3]</p>
+      <table class="dry-run">
+        <tr><th>i</th><th>value</th><th>condition</th><th>first</th><th>second</th></tr>
+        <tr><td>0</td><td>1</td><td>seed</td><td class="hl">1</td><td>MIN</td></tr>
+        <tr><td>1</td><td>2</td><td>2 &gt; first(1)</td><td class="hl">2</td><td class="hl">1</td></tr>
+        <tr><td>2</td><td>4</td><td>4 &gt; first(2)</td><td class="hl">4</td><td class="hl">2</td></tr>
+        <tr><td>3</td><td>3</td><td>second&lt;3&lt;first</td><td>4</td><td class="hl">3</td></tr>
+      </table>
+      <pre><code class="language-java">static int[] findTwoMaxOptimal(int[] arr) {
+    if (arr.length < 2) throw new IllegalArgumentException("Invalid Input");
+
+    int first = Integer.MIN_VALUE, second = Integer.MIN_VALUE;
+    for (int value : arr) {
+        if (value > first) {
+            second = first;
+            first = value;
+        } else if (value > second) {
+            second = value;
+        }
+    }
+    return new int[]{ first, second };
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q4">
+  <h2>Q4. Reverse an Array <span class="badge easy">Easy</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Start, end-ன்னு ரெண்டு pointers வெச்சு, ரெண்டையும் நடுவுக்கு நகர்த்திகிட்டே swap பண்ணினா, array easyஆ reverse ஆகிடும்.</div>
+  </details>
+  <p class="statement">Reverse an array in place, ideally in O(1) extra space.</p>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>[1, 2, 3, 4, 5]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[5, 4, 3, 2, 1]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Use two pointers <code>start = 0</code> and <code>end = n-1</code>. Swap and move both pointers toward the centre until <code>start &gt;= end</code>.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Extra Array</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int[] reverseExtra(int[] arr) {
+    int n = arr.length;
+    int[] result = new int[n];
+    for (int i = n - 1; i >= 0; i--)
+        result[n - 1 - i] = arr[i];
+    return result;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Two Pointers, In-Place</summary>
+    <div class="inner">
+      <p class="step-label">Visual — swap(arr[start], arr[end]), then move inward</p>
+      <div class="array-viz">
+        <div class="cell a">1<span class="ptr">start</span></div>
+        <div class="cell">2</div>
+        <div class="cell">3</div>
+        <div class="cell">4</div>
+        <div class="cell b">5<span class="ptr">end</span></div>
+      </div>
+      <p class="step-label">after swap(1,5) → [5 2 3 4 1], start++ , end--</p>
+      <div class="array-viz">
+        <div class="cell">5</div>
+        <div class="cell a">2<span class="ptr">start</span></div>
+        <div class="cell">3</div>
+        <div class="cell b">4<span class="ptr">end</span></div>
+        <div class="cell">1</div>
+      </div>
+      <p class="step-label">after swap(2,4) → [5 4 3 2 1] — start &gt;= end, done</p>
+      <pre><code class="language-java">static void reverseInPlace(int[] arr) {
+    int start = 0, end = arr.length - 1;
+    while (start < end) {
+        int temp = arr[start];
+        arr[start] = arr[end];
+        arr[end] = temp;
+        start++;
+        end--;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N/2) → O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q5">
+  <h2>Q5. Reverse Vowels of a String <span class="badge easy">Easy</span> <span class="badge company">LC 345</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">String-ல vowels எங்க எங்க இருக்குன்னு கண்டுபிடிச்சு, அந்த positions-ல மட்டும் அவங்களை swap பண்ணி reverse பண்ணிடுவோம். மத்த letters அப்படியே இருக்கும்.</div>
+  </details>
+  <p class="statement">Given a string <code>s</code>, reverse only the vowels ('a','e','i','o','u', both cases) and return it.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/reverse-vowels-of-a-string/" target="_blank">leetcode.com/problems/reverse-vowels-of-a-string</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>"hello"</code></div>
+    <div class="io-card"><div class="label">Output</div><code>"holle"</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>"leetcode"</code></div>
+    <div class="io-card"><div class="label">Output</div><code>"leotcede"</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Two pointers from both ends. Move <code>start</code>/<code>end</code> inward until each lands on a vowel, then swap and continue.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Two Pointers, In-Place</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    private boolean isVowel(char c) {
+        return "aeiouAEIOU".indexOf(c) != -1;
+    }
+
+    public String reverseVowels(String s) {
+        char[] arr = s.toCharArray();
+        int start = 0, end = arr.length - 1;
+
+        while (start < end) {
+            if (!isVowel(arr[start])) { start++; continue; }
+            if (!isVowel(arr[end]))   { end--;   continue; }
+
+            char temp = arr[start];
+            arr[start] = arr[end];
+            arr[end] = temp;
+            start++;
+            end--;
+        }
+        return new String(arr);
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(N)</b> (char array for the string)</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q6">
+  <h2>Q6. Wiggle Sort <span class="badge medium">Medium</span> <span class="badge company">Google, Microsoft, Amazon</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Odd index-ல இருக்குற number, பக்கத்துல இருக்குற number-ஐ விட periyaவா இருக்கணும். இல்லைன்னா swap பண்ணி adjust பண்ணிடுவோம்.</div>
+  </details>
+  <p class="statement">Reorder array <code>nums</code> in place such that <code>nums[0] &lt;= nums[1] &gt;= nums[2] &lt;= nums[3]...</code></p>
+  <a class="lc-link" href="https://leetcode.com/problems/wiggle-sort/" target="_blank">leetcode.com/problems/wiggle-sort</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>[3, 5, 2, 1, 6, 4]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[3, 5, 1, 6, 2, 4]</code> (multiple valid answers)</div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Pattern: element at an <b>odd</b> index should be a local peak. Compare each element with its neighbour — swap only when the odd/even rule is violated. No sorting required for the optimal solution.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Sort then Swap Pairs</summary>
+    <div class="inner">
+      <pre><code class="language-java">static void wiggleSortBrute(int[] nums) {
+    int n = nums.length;
+    if (n < 2) return;
+
+    Arrays.sort(nums);
+    for (int i = 1; i < n - 1; i += 2) {
+        int temp = nums[i];
+        nums[i] = nums[i + 1];
+        nums[i + 1] = temp;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N log N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Single Pass, No Sorting</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — [1, 2, 3, 4] → need EVEN &lt;= ODD &gt;= EVEN</p>
+      <table class="dry-run">
+        <tr><th>i</th><th>index type</th><th>check</th><th>action</th><th>array</th></tr>
+        <tr><td>0</td><td>even</td><td>1 &gt; 2? no</td><td>skip</td><td>[1 2 3 4]</td></tr>
+        <tr><td>1</td><td>odd</td><td>2 &lt; 3? yes</td><td class="hl">swap(1,2)</td><td>[1 3 2 4]</td></tr>
+        <tr><td>2</td><td>even</td><td>2 &gt; 4? no</td><td>skip</td><td>[1 3 2 4] ✔ wiggle</td></tr>
+      </table>
+      <pre><code class="language-java">static void wiggleSortOptimal(int[] nums) {
+    if (nums.length < 2) return;
+
+    for (int i = 0; i < nums.length - 1; i++) {
+        boolean shouldSwap = (i % 2 == 0)
+                ? nums[i] > nums[i + 1]   // even index: should be <=
+                : nums[i] < nums[i + 1];  // odd index: should be >=
+
+        if (shouldSwap) {
+            int temp = nums[i];
+            nums[i] = nums[i + 1];
+            nums[i + 1] = temp;
+        }
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q7">
+  <h2>Q7. Kids With the Greatest Number of Candies <span class="badge easy">Easy</span> <span class="badge company">LC 1431</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">முதல்ல யாருக்கு max candies இருக்குன்னு கண்டுபிடி. அப்புறம் ஒவ்வொரு kid-க்கும் extra candies add பண்ணா, அவங்க max-ஐ reach பண்றாங்களான்னு ஒவ்வொருத்தரையும் check பண்ணு.</div>
+  </details>
+  <p class="statement">Given <code>candies[]</code> and <code>extraCandies</code>, return a boolean array — <code>true</code> if giving that kid all extra candies makes them have the greatest count.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/kids-with-the-greatest-number-of-candies/" target="_blank">leetcode.com/problems/kids-with-the-greatest-number-of-candies</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>candies=[2,3,5,1,3], extra=3</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[true,true,true,false,true]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">You only need the overall <code>max</code> once — then a single pass checks <code>candies[i] + extraCandies &gt;= max</code> for every kid.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Find Max, Then One Pass</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public List<Boolean> kidsWithCandies(int[] candies, int extraCandies) {
+        int max = 0;
+        for (int c : candies) max = Math.max(c, max);
+
+        List<Boolean> ans = new ArrayList<>(candies.length);
+        for (int c : candies)
+            ans.add(c + extraCandies >= max);
+
+        return ans;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b> extra (excluding output)</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q8">
+  <h2>Q8. Decompress Run-Length Encoded List <span class="badge easy">Easy</span> <span class="badge company">Amazon · LC 1313</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">[freq, val]-ன்னு pairs-ஆ கொடுத்திருப்பாங்க. val-ஐ freq தடவை repeat பண்ணி, அத எல்லாம் join பண்ணி ஒரு புது list கட்டுறோம்.</div>
+  </details>
+  <p class="statement">Given pairs <code>[freq, val]</code>, decompress into a list where <code>val</code> is repeated <code>freq</code> times.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/decompress-run-length-encoded-list/" target="_blank">leetcode.com/problems/decompress-run-length-encoded-list</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums = [1,2,3,4]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[2,4,4,4]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Even index = frequency, odd index = value. Walk the array two-at-a-time (<code>i += 2</code>) and push <code>val</code>, <code>freq</code> times.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Single Pass, Pairwise</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public int[] decompressRLElist(int[] nums) {
+        int size = 0;
+        for (int i = 0; i < nums.length; i += 2)
+            size += nums[i];
+
+        int[] res = new int[size];
+        int idx = 0;
+        for (int i = 0; i < nums.length; i += 2) {
+            int freq = nums[i], val = nums[i + 1];
+            for (int j = 0; j < freq; j++)
+                res[idx++] = val;
+        }
+        return res;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N/2 × max(freq))</b></span>
+        <span>Space: <b>O(1)</b> extra (excluding output)</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q9">
+  <h2>Q9. Maximum Subarray Sum — Kadane's Algorithm <span class="badge medium">Medium</span> <span class="badge company">Microsoft, Goldman Sachs, DE Shaw, Cisco</span> ⭐ VVI</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">இப்போ வர சேர்த்த sum negative ஆயிடுச்சுன்னா, அத தூக்கி 0-ல இருந்து restart பண்ணிடு. Negative sum-ஐ carry பண்ணிட்டு போனா, future-க்கு எந்த use-உம் இல்ல.</div>
+  </details>
+  <p class="statement">Find the contiguous subarray with the largest sum, and return that sum.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/maximum-subarray/" target="_blank">leetcode.com/problems/maximum-subarray</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>[-2,1,-3,4,-1,2,1,-5,4]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>6</code> (subarray [4,-1,2,1])</div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>[5,4,-1,7,8]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>23</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Keep a running <code>currSum</code>. If it ever drops below 0, reset it to 0 — carrying a negative sum forward can only hurt future sums. Track the max seen so far separately.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Sum of Every Subarray</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int maxSubArrayBrute(int[] nums) {
+    int maxSum = Integer.MIN_VALUE;
+    for (int i = 0; i < nums.length; i++) {
+        int sum = 0;
+        for (int j = i; j < nums.length; j++) {
+            sum += nums[j];
+            maxSum = Math.max(maxSum, sum);
+        }
+    }
+    return maxSum;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N²)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Kadane's Algorithm</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — [5, 4, -1, 7, 8]</p>
+      <table class="dry-run">
+        <tr><th>i</th><th>value</th><th>currSum</th><th>maxSum</th></tr>
+        <tr><td>0</td><td>5</td><td>5</td><td class="hl">5</td></tr>
+        <tr><td>1</td><td>4</td><td>9</td><td class="hl">9</td></tr>
+        <tr><td>2</td><td>-1</td><td>8</td><td>9</td></tr>
+        <tr><td>3</td><td>7</td><td>15</td><td class="hl">15</td></tr>
+        <tr><td>4</td><td>8</td><td>23</td><td class="hl">23</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public int maxSubArray(int[] nums) {
+        int maxSum = Integer.MIN_VALUE;
+        int currSum = 0;
+
+        for (int num : nums) {
+            currSum += num;
+            maxSum = Math.max(currSum, maxSum);
+
+            if (currSum < 0)
+                currSum = 0;    // negative running sum is never useful going forward
+        }
+        return maxSum;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q10">
+  <h2>Q10. Single Number <span class="badge easy">Easy</span> <span class="badge company">LC 136</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">ஒரு number-ஐ, அதோட duplicate-ஓட XOR பண்ணா answer 0 தான் வரும். அதனால array முழுசையும் XOR பண்ணிட்டா, pairs எல்லாம் cancel ஆயிடும், single number மட்டும் மிச்சம் இருக்கும்.</div>
+  </details>
+  <p class="statement">Every element in the array appears twice except one. Find that single element in O(N) time and O(1) space.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/single-number/" target="_blank">leetcode.com/problems/single-number</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>[4,1,2,1,2]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>4</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">XOR properties: <code>A^A=0</code>, <code>A^0=A</code>, and XOR is commutative/associative. XOR-ing the whole array cancels out every duplicate, leaving only the single value.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — HashMap of Frequencies</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int singleNumberBrute(int[] nums) {
+    Map<Integer, Integer> freq = new HashMap<>();
+    for (int n : nums) freq.merge(n, 1, Integer::sum);
+
+    for (var entry : freq.entrySet())
+        if (entry.getValue() == 1) return entry.getKey();
+
+    throw new IllegalArgumentException("No single number found");
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — XOR</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public int singleNumber(int[] nums) {
+        int ans = 0;
+        for (int val : nums)
+            ans ^= val;      // duplicates cancel out (A^A=0), ans^0 = ans
+        return ans;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q11">
+  <h2>Q11. Missing Number <span class="badge easy">Easy</span> <span class="badge company">LC 268</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">0 முதல் N வரைக்கும் எல்லா numbers-உம் இருந்திருந்தா sum எவ்வளவு இருக்கணும்-ன்னு கணக்கு போடு. அதுல இருந்து, array-ல actual-ஆ இருக்குற sum-ஐ கழிச்சா, missing number கிடைச்சிடும்.</div>
+  </details>
+  <p class="statement">Array has <code>n</code> distinct numbers in range <code>[0, n]</code>. Find the one missing number.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/missing-number/" target="_blank">leetcode.com/problems/missing-number</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>[3,0,1]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>2</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Sum of <code>[0..N]</code> = <code>N*(N+1)/2</code>. Missing number = expected sum − actual sum. (An XOR variant also works and avoids overflow entirely.)</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Nested Loop</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int missingNumberBrute(int[] nums) {
+    int n = nums.length;
+    for (int i = 0; i <= n; i++) {
+        boolean found = false;
+        for (int num : nums)
+            if (num == i) { found = true; break; }
+        if (!found) return i;
+    }
+    return -1;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N²)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Sum Formula</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public int missingNumber(int[] nums) {
+        int n = nums.length;
+        int expectedSum = n * (n + 1) / 2;
+
+        int currSum = 0;
+        for (int num : nums) currSum += num;
+
+        return expectedSum - currSum;
+    }
+}
+
+// XOR variant - avoids any overflow risk entirely
+class SolutionXor {
+    public int missingNumber(int[] nums) {
+        int ans = 0;
+        for (int i = 0; i < nums.length; i++)
+            ans = ans ^ i ^ nums[i];
+        return ans ^ nums.length;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q12">
+  <h2>Q12. Decode XORed Array <span class="badge easy">Easy</span> <span class="badge company">LC 1720</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">XOR-ஐ reverse பண்ணவும் XOR தான் use பண்ணனும். அதனால முந்தின element theriஞ்சிருந்தா, encoded value-ஓட XOR பண்ணி அடுத்த element-ஐ கண்டுபிடிச்சிடலாம்.</div>
+  </details>
+  <p class="statement"><code>encoded[i] = arr[i] XOR arr[i+1]</code>. Given <code>encoded</code> and <code>arr[0] = first</code>, reconstruct the original array.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/decode-xored-array/" target="_blank">leetcode.com/problems/decode-xored-array</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>encoded=[1,2,3], first=1</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[1,0,2,1]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">If <code>c = a ^ b</code>, then <code>a = c ^ b</code>. So <code>arr[i+1] = encoded[i] ^ arr[i]</code> — build the array left to right, one XOR at a time.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Single Pass Reconstruction</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public int[] decode(int[] encoded, int first) {
+        int n = encoded.length;
+        int[] orig = new int[n + 1];
+        orig[0] = first;
+
+        for (int i = 0; i < n; i++)
+            orig[i + 1] = orig[i] ^ encoded[i];
+
+        return orig;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b> extra (excluding output)</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q13">
+  <h2>Q13 (HW). Find 3 Max Elements in a Single Pass <span class="badge medium">Medium</span> <span class="badge company">Goldman Sachs</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Q3-ல first, second-ஐ track பண்ணின logic-ஐயே இப்போ ஒரு level extend பண்ணி, first, second, third மூணையும் ஒரே pass-ல track பண்ணிடலாம்.</div>
+  </details>
+  <p class="statement">Extend Q3's idea — find the three largest elements of an array in a single pass.</p>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>[10, 20, 10, 20, 10]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>first=20, second=20, third=10</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Same cascading idea as Q3, one level deeper: <br>
+    (1) <code>value &gt; first</code> → all three shift down.<br>
+    (2) <code>second &lt; value &lt;= first</code> → second and third shift down.<br>
+    (3) <code>third &lt; value &lt;= second</code> → only third updates.<br>
+    (4) <code>value &lt;= third</code> → nothing changes.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Single Pass, Cascading Update</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int[] findThreeMax(int[] arr) {
+    if (arr.length < 3) throw new IllegalArgumentException("Invalid Input");
+
+    int first = Integer.MIN_VALUE, second = Integer.MIN_VALUE, third = Integer.MIN_VALUE;
+
+    for (int value : arr) {
+        if (value > first) {
+            third = second;
+            second = first;
+            first = value;
+        } else if (value > second) {
+            third = second;
+            second = value;
+        } else if (value > third) {
+            third = value;
+        }
+    }
+    return new int[]{ first, second, third };
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q14">
+  <h2>Q14. Rotate Array <span class="badge medium">Medium</span> <span class="badge company">LC 189</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Array full-ஆ ஒரு தடவை reverse பண்ணிட்டு, அப்புறம் first K elements-ஐ தனியா reverse பண்ணி, மீதி elements-ஐ தனியா reverse பண்ணினா, extra space இல்லாம rotate ஆயிடும்.</div>
+  </details>
+  <p class="statement">Given an integer array <code>nums</code>, rotate the array to the right by <code>k</code> steps, where <code>k</code> is non-negative.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/rotate-array/" target="_blank">leetcode.com/problems/rotate-array</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums = [1,2,3,4,5,6,7], k = 3</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[5,6,7,1,2,3,4]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums = [-1,-100,3,99], k = 2</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[3,99,-1,-100]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">First reduce <code>k = k % n</code> — rotating by <code>n</code> (or a multiple of it) lands back on the same array. Naive: build a new array where <code>arr[(i+k)%n] = nums[i]</code>. In-place trick: three reversals — reverse the whole array, then reverse the first <code>k</code> elements, then reverse the remaining <code>n-k</code> elements.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Extra Array</summary>
+    <div class="inner">
+      <pre><code class="language-java">static void rotateBrute(int[] nums, int k) {
+    int n = nums.length;
+    if (n == 0 || k <= 0) return;
+
+    k %= n;
+    int[] res = new int[n];
+    for (int i = 0; i < n; i++)
+        res[(i + k) % n] = nums[i];      // i lands at i+k (right shift)
+
+    System.arraycopy(res, 0, nums, 0, n);
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Reverse Thrice, In-Place</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — nums = [1,2,3,4,5,6,7], k = 3</p>
+      <table class="dry-run">
+        <tr><th>Step</th><th>Operation</th><th>Array</th></tr>
+        <tr><td>1</td><td>reverse(0, n-1)</td><td class="hl">[7,6,5,4,3,2,1]</td></tr>
+        <tr><td>2</td><td>reverse(0, k-1)</td><td class="hl">[5,6,7,4,3,2,1]</td></tr>
+        <tr><td>3</td><td>reverse(k, n-1)</td><td class="hl">[5,6,7,1,2,3,4]</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public void rotate(int[] nums, int k) {
+        int n = nums.length;
+        if (n == 0 || k <= 0) return;
+
+        k %= n;
+        reverse(nums, 0, n - 1);     // [7,6,5,4,3,2,1]
+        reverse(nums, 0, k - 1);     // [5,6,7,4,3,2,1]
+        reverse(nums, k, n - 1);     // [5,6,7,1,2,3,4]
+    }
+
+    private void reverse(int[] arr, int start, int end) {
+        while (start < end) {
+            int temp = arr[start];
+            arr[start] = arr[end];
+            arr[end] = temp;
+            start++;
+            end--;
+        }
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b> (O(N) + O(K) + O(N-K) → O(N))</span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer>DSA Interview Notes · Arrays pattern · Java solutions · Source: Tutort Academy DSA batch notes</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

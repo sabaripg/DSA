@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Backtracking — Part 2 — DSA Interview Notes</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header{ padding:32px 24px 20px; border-bottom:1px solid var(--card-border); background:linear-gradient(180deg,#ffffff,#f6f7fb); }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{ max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card); border:1px solid var(--card-border); border-radius:10px; }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{ background:var(--card); border:1px solid var(--card-border); border-radius:12px; padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px; box-shadow:0 1px 2px rgba(20,20,40,.04); }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+
+  .tree-viz, .tree-viz ul, .tree-viz li{ list-style:none; margin:0; padding:0; position:relative; }
+  .tree-viz{ margin:16px 0; text-align:center; }
+  .tree-viz, .tree-viz ul{ display:table; }
+  .tree-viz ul{ width:100%; }
+  .tree-viz li{ display:table-cell; padding:20px 8px 0 8px; vertical-align:top; }
+  .tree-viz li:before{ outline:1px solid var(--card-border); content:""; left:0; position:absolute; right:0; top:0; }
+  .tree-viz li:first-child:before{ left:50%; }
+  .tree-viz li:last-child:before{ right:50%; }
+  .tree-viz li:only-child:before{ display:none; }
+  .tree-viz li:only-child{ padding-top:0; }
+  .tree-viz ul:before{ outline:1px solid var(--card-border); content:""; height:20px; left:50%; position:absolute; top:-20px; }
+  .tree-viz .node{ border:1px solid var(--card-border); display:inline-block; padding:6px 10px; position:relative; border-radius:6px; background:#f7f8fc; font-size:12px; min-width:16px; }
+  .tree-viz .node.hl{ background:rgba(52,84,209,.14); border-color:var(--accent); color:var(--accent); font-weight:700; }
+  .tree-viz .node.dead{ background:#fdecea; border-color:var(--hard); color:var(--hard); text-decoration:line-through; font-size:11px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌲 Backtracking — Part 2 <span style="font-size:16px;color:var(--muted);font-weight:400;">(More from LeetCode 75)</span></h1>
+  <p class="sub">Java solutions · Brute Force → Optimal (Pruned) · TC/SC · Continues from <code>Backtracking.html</code></p>
+  <details class="tamil">
+    <summary>💬 இது என்ன, Part 1-ல இருந்து எப்படி வித்தியாசம்? (Tamil-ல)</summary>
+    <div class="inner">Part 1-ல subset sum, combination sum, subsets, maze, N-Queens, word search, gold mine எல்லாம் பார்த்தாச்சு. இப்போ LeetCode 75 / Top Interview 150 list-ஐ cross-check பண்ணும்போது ரெண்டு classic gaps தெரிஞ்சுச்சு — phone keypad letter combinations, and fixed-size number combinations summing to a target. அதே choose → explore → un-choose skeleton தான், ஆனா இந்த முறை choices ஒரு digit-to-letters mapping-ஆவும் இருக்கும், fixed-size (exactly k numbers) constraint-ஆவும் இருக்கும்.</div>
+  </details>
+  <div class="io-card" style="max-width:900px;margin:16px auto 0;">These two are still the same choose-explore-unchoose recursion skeleton from Part 1 — but this time the "choices" at each step come from a digit-to-letters keypad mapping (Q1) and from a fixed-size window of distinct 1–9 numbers that must land exactly on a target sum (Q2). Same template, different choice sets and stopping conditions.</div>
+</header>
+
+<nav class="toc">
+  <h2>Problems in this pattern (Part 2)</h2>
+  <ol>
+    <li><a href="#q1">Letter Combinations of a Phone Number — LC 17</a></li>
+    <li><a href="#q2">Combination Sum III — LC 216</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section class="problem" id="q1">
+  <h2>Q1. Letter Combinations of a Phone Number <span class="badge medium">Medium</span> <span class="badge company">Google · Amazon · Microsoft · LC 17</span> ⭐ classic</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Old phone keypad-ல ஒவ்வொரு digit-க்கும் (2-9) 3 அல்லது 4 letters mapped இருக்கும் (2 = abc, 7 = pqrs, etc). Ovvoru digit-க்கும், அதுக்கு mapped letters-ல ஒவ்வொன்றையும் try பண்ணு (choose), அடுத்த digit-க்கு recurse பண்ணு (explore), path-ல்ருந்து அந்த letter-ஐ நீக்கு (un-choose) அடுத்த letter try பண்ண. Base case: எல்லா digits-உம் தீர்ந்துடுச்சுன்னா, path ஒரு complete combination.</div>
+  </details>
+  <p class="statement">Given a string <code>digits</code> containing digits from <code>2</code>-<code>9</code> inclusive, return all possible letter combinations that the number could represent, using the standard telephone keypad mapping (2 → "abc", 3 → "def", ..., 9 → "wxyz"). Return the answer in any order. If <code>digits</code> is empty, return an empty list.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/letter-combinations-of-a-phone-number/" target="_blank">leetcode.com/problems/letter-combinations-of-a-phone-number</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>digits = "23"</code></div>
+    <div class="io-card"><div class="label">Output</div><code>["ad","ae","af","bd","be","bf","cd","ce","cf"]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>digits = "2"</code></div>
+    <div class="io-card"><div class="label">Output</div><code>["a","b","c"]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>digits = ""</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Build a lookup array/map for digit → letters (index 0 and 1 unused/empty since they have no letters). Recurse on <code>idx</code> = which digit position you're filling: base case <code>idx == digits.length()</code> means the path is a complete combination — record it. Otherwise loop over every letter mapped to <code>digits.charAt(idx)</code>: append the letter (choose), recurse to <code>idx+1</code> (explore), then delete the last character (un-choose) before trying the next letter. Handle the empty-string edge case explicitly — LeetCode expects <code>[]</code>, not <code>[""]</code>.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Iterative Cartesian-Product Expansion (No Recursion)</summary>
+    <div class="inner">
+      <p>Instead of recursing, build the answer level by level: start with one empty combination, and for every new digit, multiply the current list of combinations by every letter that digit maps to. Same total work, but it materializes every intermediate list in memory instead of building incrementally on one shared path (the backtracking way) — no early pruning is possible either way since every leaf here is valid.</p>
+      <pre><code class="language-java">static List<String> letterCombinationsBrute(String digits) {
+    if (digits == null || digits.length() == 0) return new ArrayList<>();
+    String[] map = {"", "", "abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"};
+
+    List<String> ans = new ArrayList<>();
+    ans.add("");                                      // seed with one empty combination
+
+    for (char d : digits.toCharArray()) {
+        String letters = map[d - '0'];
+        List<String> next = new ArrayList<>();
+        for (String combo : ans)                        // every combination built so far
+            for (char c : letters.toCharArray())         // times every letter of this digit
+                next.add(combo + c);
+        ans = next;                                       // grows to the full cartesian product
+    }
+    return ans;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(4^N · N)</b> — same asymptotic work as recursion</span>
+        <span>Space: <b>O(4^N · N)</b> — every intermediate level list is fully materialized</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Backtrack Over the Keypad Mapping</summary>
+    <div class="inner">
+      <p class="step-label">Decision tree — digits = "23" (every leaf is a valid combination, no pruning needed)</p>
+      <div class="tree-viz">
+        <ul>
+          <li><div class="node">digits = "23"</div>
+            <ul>
+              <li><div class="node">a (digit 2)</div>
+                <ul>
+                  <li><div class="node hl">ad</div></li>
+                  <li><div class="node hl">ae</div></li>
+                  <li><div class="node hl">af</div></li>
+                </ul>
+              </li>
+              <li><div class="node">b (digit 2)</div>
+                <ul>
+                  <li><div class="node hl">bd</div></li>
+                  <li><div class="node hl">be</div></li>
+                  <li><div class="node hl">bf</div></li>
+                </ul>
+              </li>
+              <li><div class="node">c (digit 2)</div>
+                <ul>
+                  <li><div class="node hl">cd</div></li>
+                  <li><div class="node hl">ce</div></li>
+                  <li><div class="node hl">cf</div></li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+      <pre><code class="language-java">class Solution {
+    private static final String[] MAP = {
+        "",     // 0 (unused)
+        "",     // 1 (unused)
+        "abc",  // 2
+        "def",  // 3
+        "ghi",  // 4
+        "jkl",  // 5
+        "mno",  // 6
+        "pqrs", // 7
+        "tuv",  // 8
+        "wxyz"  // 9
+    };
+
+    public List<String> letterCombinations(String digits) {
+        List<String> ans = new ArrayList<>();
+        if (digits == null || digits.length() == 0) return ans;   // LC expects [] not [""]
+        backtrack(digits, 0, new StringBuilder(), ans);
+        return ans;
+    }
+
+    private void backtrack(String digits, int idx, StringBuilder path, List<String> ans) {
+        if (idx == digits.length()) {
+            ans.add(path.toString());          // one complete combination
+            return;
+        }
+        String letters = MAP[digits.charAt(idx) - '0'];
+        for (int i = 0; i < letters.length(); i++) {
+            path.append(letters.charAt(i));               // choose
+            backtrack(digits, idx + 1, path, ans);         // explore next digit
+            path.deleteCharAt(path.length() - 1);          // un-choose
+        }
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(4^N · N)</b> — N digits, up to 4 letters each (7 and 9), N to build each String</span>
+        <span>Space: <b>O(N)</b> recursion stack/path, excluding output</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q2">
+  <h2>Q2. Combination Sum III <span class="badge medium">Medium</span> <span class="badge company">LC 216</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">1 முதல் 9 வரைக்கும் உள்ள numbers-ல்ருந்து exactly <code>k</code> distinct numbers தேர்ந்தெடுத்து, அவற்றோட sum <code>n</code>-ஆ இருக்கணும். Combination Sum (Part 1, Q2) மாதிரி தான் ஆனா ரெண்டு extra rules — ஒரு number-ஐ ஒரே தடவை தான் use பண்ண முடியும் (no reuse), and path-ஓட size exactly <code>k</code> ஆனதும் தான் answer check பண்ணனும்.</div>
+  </details>
+  <p class="statement">Find all valid combinations of exactly <code>k</code> numbers that sum up to <code>n</code> such that only numbers <code>1</code> through <code>9</code> are used, and each number is used at most once. Return the list of all possible valid combinations — the list must not contain the same combination twice, and combinations may be returned in any order.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/combination-sum-iii/" target="_blank">leetcode.com/problems/combination-sum-iii</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>k = 3, n = 7</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[[1,2,4]]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>k = 3, n = 9</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[[1,2,6],[1,3,5],[2,3,4]]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>k = 4, n = 1</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[]</code> (4 distinct positive numbers can't sum to 1)</div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Loop candidates from <code>1</code> to <code>9</code> in increasing order, tracking a <code>start</code> index so each number is only ever considered once per path (no reuse, unlike LC 39). At each step: if <code>path.size() == k</code>, check if <code>remaining == 0</code> — if so record it, either way stop going deeper. Otherwise try every candidate <code>i</code> from <code>start</code> to <code>9</code>: the moment <code>i > remaining</code>, <code>break</code> the loop (sorted 1-9, so everything after is even bigger — classic prune). Recurse with <code>i + 1</code> as the next start (not <code>i</code>, since reuse isn't allowed here).</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Try Every Size-k Subset of 1-9, Sum Only at the Leaf</summary>
+    <div class="inner">
+      <pre><code class="language-java">private void backtrackBrute(int start, int k, int n, List<Integer> path, List<List<Integer>> ans) {
+    if (path.size() == k) {
+        int sum = 0;
+        for (int num : path) sum += num;      // sum computed fresh at every leaf
+        if (sum == n) ans.add(new ArrayList<>(path));
+        return;
+    }
+    for (int i = start; i <= 9; i++) {          // no break — visits every remaining digit
+        path.add(i);                             // even when the running sum has already overshot n
+        backtrackBrute(i + 1, k, n, path, ans);
+        path.remove(path.size() - 1);
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(C(9,k) · k)</b> — every size-k subset explored, extra k to sum each leaf</span>
+        <span>Space: <b>O(k)</b> recursion depth</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Sorted 1-9 + Prune the Moment a Candidate Overshoots</summary>
+    <div class="inner">
+      <p class="step-label">Decision tree fragment — k = 3, n = 7 (only [1,2,4] sums exactly to 7)</p>
+      <div class="tree-viz">
+        <ul>
+          <li><div class="node">start=1, remain=7, count=0</div>
+            <ul>
+              <li><div class="node">i=1 → remain=6, count=1</div>
+                <ul>
+                  <li><div class="node">i=2 → remain=4, count=2</div>
+                    <ul>
+                      <li><div class="node dead">i=3 → remain=1, count=3 ✗</div></li>
+                      <li><div class="node hl">i=4 → remain=0, count=3 ✔ [1,2,4]</div></li>
+                      <li><div class="node dead">i=5 → prune (5&gt;4)</div></li>
+                    </ul>
+                  </li>
+                  <li><div class="node dead">i=3 → remain=3, count=2
+                    <br>(i=4 prunes: 4&gt;3)</div></li>
+                  <li><div class="node dead">i=4 → remain=2, count=2
+                    <br>(i=5 prunes: 5&gt;2)</div></li>
+                </ul>
+              </li>
+              <li><div class="node dead">i=2 → remain=5, count=1
+                <br>(no size-3 combo sums to 7)</div></li>
+              <li><div class="node dead">i=3 → remain=4, count=1
+                <br>(no size-3 combo sums to 7)</div></li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+      <pre><code class="language-java">class Solution {
+    public List<List<Integer>> combinationSum3(int k, int n) {
+        List<List<Integer>> ans = new ArrayList<>();
+        backtrack(1, k, n, new ArrayList<>(), ans);
+        return ans;
+    }
+
+    private void backtrack(int start, int k, int remaining, List<Integer> path, List<List<Integer>> ans) {
+        if (path.size() == k) {
+            if (remaining == 0) ans.add(new ArrayList<>(path));   // hit exactly k numbers AND sum n
+            return;
+        }
+        for (int i = start; i <= 9; i++) {
+            if (i > remaining) break;              // sorted 1..9 -> rest only bigger, prune!
+            path.add(i);                             // choose
+            backtrack(i + 1, k, remaining - i, path, ans);  // explore: i+1, no reuse allowed
+            path.remove(path.size() - 1);            // un-choose
+        }
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(C(9,k))</b> — search space capped by choosing k of only 9 possible digits</span>
+        <span>Space: <b>O(k)</b> recursion depth</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer>DSA Interview Notes · Backtracking pattern (Part 2) · Java solutions · LeetCode 75 / Top Interview 150 gap-fill</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

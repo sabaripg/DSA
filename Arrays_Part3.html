@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arrays — Part 3 — DSA Interview Notes</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.6;
+  }
+  header{
+    padding:32px 24px 20px; border-bottom:1px solid var(--card-border);
+    background:linear-gradient(180deg,#ffffff,#f6f7fb);
+  }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{
+    max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card);
+    border:1px solid var(--card-border); border-radius:10px;
+  }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{
+    background:var(--card); border:1px solid var(--card-border); border-radius:12px;
+    padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px;
+    box-shadow:0 1px 2px rgba(20,20,40,.04);
+  }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell.win{border-color:var(--accent2); color:var(--accent2); box-shadow:0 0 0 1px var(--accent2) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📦 Arrays — Part 3 <span style="font-size:16px;color:var(--muted);font-weight:400;">(Bit Manipulation &amp; More)</span></h1>
+  <p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Company tags · Continues from <code>Arrays.html</code> and <code>Arrays_Part2.html</code></p>
+  <details class="tamil">
+    <summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
+    <div class="inner">Part 1, Part 2-ல traversal, greedy, prefix/suffix tricks எல்லாம் பாத்தாச்சு. Part 3-ல ஒரு mixed bag: Can Place Flowers, Increasing Triplet Subsequence மாதிரி quick greedy array checks, Find the Highest Altitude-க்கு ஒரு simple prefix sum warm-up, அப்புறம் Counting Bits &amp; Minimum Flips to Make a OR b Equal to c மாதிரி classic <b>bit manipulation</b> tricks — individual bits-ஐ <code>&amp;</code> (AND) மற்றும் <code>|</code> (OR) வெச்சு எப்படி check/set பண்றதுன்னு இதுல கத்துக்கலாம். Interview-ல bit tricks கேக்கிறப்போ இந்த patterns romba useful ஆ இருக்கும்.</div>
+  </details>
+  <div class="io-card" style="max-width:900px;margin:16px auto 0;">
+    This batch mixes greedy array checks (Can Place Flowers, Increasing Triplet Subsequence), a prefix-sum warm-up (Find the Highest Altitude), and classic bit-manipulation tricks (Counting Bits, Minimum Flips to Make a OR b Equal to c) — checking and setting individual bits with <code>&amp;</code> and <code>|</code>.
+  </div>
+</header>
+
+<nav class="toc">
+  <h2>Problems in this pattern (Part 3)</h2>
+  <ol>
+    <li><a href="#q1">Can Place Flowers — LC 605</a></li>
+    <li><a href="#q2">Increasing Triplet Subsequence — LC 334</a></li>
+    <li><a href="#q3">Find the Highest Altitude — LC 1732</a></li>
+    <li><a href="#q4">Counting Bits — LC 338</a></li>
+    <li><a href="#q5">Minimum Flips to Make a OR b Equal to c — LC 1318</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section class="problem" id="q1">
+  <h2>Q1. Can Place Flowers <span class="badge easy">Easy</span> <span class="badge company">LC 605</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Rule simple: அடுத்தடுத்து ரெண்டு flowers plant பண்ண முடியாது. அதனால ஒவ்வொரு empty spot-லயும், அதோட <b>இடது</b> மற்றும் <b>வலது</b> neighbours-ம் empty-ஆ இருந்தா, அப்படியே greedy-ஆ plant பண்ணிடு — array boundary-ல இருக்குற spots-க்கு missing neighbour-ஐ empty-ன்னே treat பண்ணு.</div>
+  </details>
+  <p class="statement">You have a long flowerbed represented by array <code>flowerbed</code> where <code>0</code> means empty and <code>1</code> means already planted. Flowers cannot be planted in adjacent plots. Given an integer <code>n</code>, return <code>true</code> if <code>n</code> new flowers can be planted without violating the no-adjacent-flowers rule.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/can-place-flowers/" target="_blank">leetcode.com/problems/can-place-flowers</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>flowerbed=[1,0,0,0,1], n=1</code></div>
+    <div class="io-card"><div class="label">Output</div><code>true</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>flowerbed=[1,0,0,0,1], n=2</code></div>
+    <div class="io-card"><div class="label">Output</div><code>false</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Single left-to-right pass. At index <code>i</code>, treat an out-of-bounds neighbour as empty (<code>0</code>). If <code>flowerbed[i]==0</code> and both neighbours are empty, plant there and decrement <code>n</code>. Planting as early as possible is always safe — it never blocks a future spot.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Greedy Single Pass, Check Left/Right Neighbours</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — flowerbed = [1,0,0,0,1], n = 1</p>
+      <table class="dry-run">
+        <tr><th>i</th><th>flowerbed[i]</th><th>left empty?</th><th>right empty?</th><th>action</th><th>n after</th></tr>
+        <tr><td>0</td><td>1</td><td>—</td><td>—</td><td>skip (already planted)</td><td>1</td></tr>
+        <tr><td>1</td><td>0</td><td>flowerbed[0]=1 → no</td><td>—</td><td>skip</td><td>1</td></tr>
+        <tr><td>2</td><td>0</td><td>flowerbed[1]=0 → yes</td><td>flowerbed[3]=0 → yes</td><td class="hl">plant! → 1</td><td class="hl">0</td></tr>
+      </table>
+      <p class="step-label">n reaches 0 → loop can stop early, result: [1,0,1,0,1]</p>
+      <div class="array-viz">
+        <div class="cell">1</div>
+        <div class="cell">0</div>
+        <div class="cell win">1<span class="ptr">planted</span></div>
+        <div class="cell">0</div>
+        <div class="cell">1</div>
+      </div>
+      <pre><code class="language-java">class Solution {
+    public boolean canPlaceFlowers(int[] flowerbed, int n) {
+        int len = flowerbed.length;
+
+        for (int i = 0; i < len && n > 0; i++) {
+            if (flowerbed[i] == 0) {
+                boolean leftEmpty = (i == 0) || (flowerbed[i - 1] == 0);
+                boolean rightEmpty = (i == len - 1) || (flowerbed[i + 1] == 0);
+
+                if (leftEmpty && rightEmpty) {
+                    flowerbed[i] = 1;   // plant here
+                    n--;
+                }
+            }
+        }
+        return n <= 0;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q2">
+  <h2>Q2. Increasing Triplet Subsequence <span class="badge medium">Medium</span> <span class="badge company">LC 334</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Three numbers <code>i &lt; j &lt; k</code> வெச்சு <code>nums[i] &lt; nums[j] &lt; nums[k]</code> கிடைக்குமான்னு பாக்கணும். Rெண்டு "candidates" மட்டும் track பண்ணா போதும் — இதுவரைக்கும் பாத்த மிக சின்ன number (<code>first</code>), அப்புறம் <code>first</code>-க்கு பிறகு வந்த மிக சின்ன "second" number. மூணாவது ஒரு number இந்த ரெண்டையும் தாண்டி வந்தா, triplet கிடைச்சாச்சு!</div>
+  </details>
+  <p class="statement">Given an integer array <code>nums</code>, return <code>true</code> if there exists a triple of indices <code>(i, j, k)</code> such that <code>i &lt; j &lt; k</code> and <code>nums[i] &lt; nums[j] &lt; nums[k]</code>. Otherwise, return <code>false</code>.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/increasing-triplet-subsequence/" target="_blank">leetcode.com/problems/increasing-triplet-subsequence</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums=[2,1,5,0,4,6]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>true</code> (0,4,6 or 1,4,6)</div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums=[5,4,3,2,1]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>false</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Keep two running values: <code>first</code> = smallest value seen so far, <code>second</code> = smallest value seen so far that is strictly greater than some earlier <code>first</code>. Any number that beats both means an increasing triplet exists. This works in a single O(N) pass with O(1) space.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Check Every Triple (i, j, k)</summary>
+    <div class="inner">
+      <pre><code class="language-java">static boolean increasingTripletBrute(int[] nums) {
+    int n = nums.length;
+    for (int i = 0; i < n; i++) {
+        for (int j = i + 1; j < n; j++) {
+            for (int k = j + 1; k < n; k++) {
+                if (nums[i] < nums[j] && nums[j] < nums[k]) return true;
+            }
+        }
+    }
+    return false;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N³)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Track Two Candidates (first, second), Single Pass</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — nums = [2, 1, 5, 0, 4, 6]</p>
+      <table class="dry-run">
+        <tr><th>num</th><th>first before</th><th>second before</th><th>condition</th><th>first after</th><th>second after</th></tr>
+        <tr><td>2</td><td>∞</td><td>∞</td><td>2&lt;=∞ → first</td><td class="hl">2</td><td>∞</td></tr>
+        <tr><td>1</td><td>2</td><td>∞</td><td>1&lt;=2 → first</td><td class="hl">1</td><td>∞</td></tr>
+        <tr><td>5</td><td>1</td><td>∞</td><td>5&lt;=1? no; 5&lt;=∞ → second</td><td>1</td><td class="hl">5</td></tr>
+        <tr><td>0</td><td>1</td><td>5</td><td>0&lt;=1 → first</td><td class="hl">0</td><td>5</td></tr>
+        <tr><td>4</td><td>0</td><td>5</td><td>4&lt;=0? no; 4&lt;=5 → second</td><td>0</td><td class="hl">4</td></tr>
+        <tr><td>6</td><td>0</td><td>4</td><td>6&lt;=0? no; 6&lt;=4? no → return true</td><td colspan="2" class="hl">true ✔</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public boolean increasingTriplet(int[] nums) {
+        int first = Integer.MAX_VALUE, second = Integer.MAX_VALUE;
+
+        for (int num : nums) {
+            if (num <= first) {
+                first = num;                 // new smallest candidate for "i"
+            } else if (num <= second) {
+                second = num;                 // new smallest candidate for "j" (num > first)
+            } else {
+                return true;                  // num > second > first → triplet found
+            }
+        }
+        return false;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q3">
+  <h2>Q3. Find the Highest Altitude <span class="badge easy">Easy</span> <span class="badge company">LC 1732</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Start altitude 0. <code>gain[]</code> array-ல ஒவ்வொரு value-யும் "நேத்தைக்கு இருந்து இன்னைக்கு எவ்வளவு ஏறினோம்/இறங்கினோம்"-ன்னு காட்டும். Running total (prefix sum) வெச்சுக்கிட்டே போனா, ஒவ்வொரு point-ஓட altitude கிடைக்கும் — அதுல max எடுத்துக்கோ.</div>
+  </details>
+  <p class="statement">A road trip has <code>n + 1</code> points at different altitudes. You're given an integer array <code>gain</code> of length <code>n</code> where <code>gain[i]</code> is the net altitude change from point <code>i</code> to <code>i+1</code>. The starting altitude is <code>0</code>. Return the highest altitude reached at any point.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/find-the-highest-altitude/" target="_blank">leetcode.com/problems/find-the-highest-altitude</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>gain=[-5,1,5,0,-7]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>1</code> (altitudes: 0,-5,-4,1,1,-6)</div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>gain=[-4,-3,-2,-1,4,3,2]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>0</code> (starting point is the highest)</div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">This is a running prefix sum starting at 0. You don't need to store the whole altitude array — just keep a running total and update a <code>max</code> as you go, including the starting altitude of 0.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Build Full Altitude Array, Then Scan for Max</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int largestAltitudeBrute(int[] gain) {
+    int n = gain.length;
+    int[] altitude = new int[n + 1];
+    for (int i = 0; i < n; i++) {
+        altitude[i + 1] = altitude[i] + gain[i];
+    }
+
+    int max = altitude[0];
+    for (int a : altitude) max = Math.max(max, a);
+    return max;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Running Prefix Sum, Track Max on the Fly</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — gain = [-5, 1, 5, 0, -7], start altitude = 0</p>
+      <table class="dry-run">
+        <tr><th>step</th><th>g</th><th>altitude after</th><th>maxAltitude after</th></tr>
+        <tr><td>start</td><td>—</td><td>0</td><td>0</td></tr>
+        <tr><td>1</td><td>-5</td><td>-5</td><td>0</td></tr>
+        <tr><td>2</td><td>1</td><td>-4</td><td>0</td></tr>
+        <tr><td>3</td><td>5</td><td class="hl">1</td><td class="hl">1</td></tr>
+        <tr><td>4</td><td>0</td><td>1</td><td>1</td></tr>
+        <tr><td>5</td><td>-7</td><td>-6</td><td>1 ✔</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public int largestAltitude(int[] gain) {
+        int altitude = 0, maxAltitude = 0;
+
+        for (int g : gain) {
+            altitude += g;
+            maxAltitude = Math.max(maxAltitude, altitude);
+        }
+        return maxAltitude;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q4">
+  <h2>Q4. Counting Bits <span class="badge easy">Easy</span> <span class="badge company">LC 338</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">ஒவ்வொரு number <code>i</code>-ஓட binary-ல எத்தனை 1s இருக்குன்னு கேட்குறாங்க, 0 to n வரைக்கும். Trick: <code>i</code>-ஐ right shift பண்ணா (<code>i &gt;&gt; 1</code>) கடைசி bit போயிடும் — அது already calculate பண்ணிருக்குற ஒரு சின்ன number தான். அதுக்கு கடைசி bit (<code>i &amp; 1</code>) சேர்த்தா <code>i</code>-ஓட answer கிடைச்சிடும். DP recurrence: <code>dp[i] = dp[i&gt;&gt;1] + (i&amp;1)</code>.</div>
+  </details>
+  <p class="statement">Given an integer <code>n</code>, return an array <code>ans</code> of length <code>n + 1</code> such that for each <code>i</code> (<code>0 &lt;= i &lt;= n</code>), <code>ans[i]</code> is the number of <code>1</code>'s in the binary representation of <code>i</code>. Try to do it in <code>O(n)</code> time using each number's earlier result.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/counting-bits/" target="_blank">leetcode.com/problems/counting-bits</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>n=2</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[0,1,1]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>n=5</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[0,1,1,2,1,2]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Any integer <code>i</code>, when right-shifted by 1 (<code>i &gt;&gt; 1</code>), drops its last bit — that's a smaller number whose bit-count you've already computed. So <code>dp[i] = dp[i &gt;&gt; 1] + (i &amp; 1)</code>, where <code>(i &amp; 1)</code> just checks whether the dropped bit was a 1.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Count Bits of Each Number Independently</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int[] countBitsBrute(int n) {
+    int[] ans = new int[n + 1];
+    for (int i = 0; i <= n; i++) {
+        int num = i, count = 0;
+        while (num > 0) {
+            count += num & 1;
+            num >>= 1;
+        }
+        ans[i] = count;
+    }
+    return ans;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N log N)</b> — each i takes O(log i) to count its bits</span>
+        <span>Space: <b>O(N)</b> output, O(1) extra</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — DP Using dp[i] = dp[i&gt;&gt;1] + (i&amp;1)</summary>
+    <div class="inner">
+      <p class="step-label">DP Table — n = 7 (binary shown for clarity)</p>
+      <table class="dry-run">
+        <tr><th>i</th><th>binary</th><th>i&gt;&gt;1</th><th>i&amp;1</th><th>dp[i&gt;&gt;1]</th><th>dp[i]</th></tr>
+        <tr><td>0</td><td>0</td><td>—</td><td>—</td><td>—</td><td class="hl">0</td></tr>
+        <tr><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td class="hl">1</td></tr>
+        <tr><td>2</td><td>10</td><td>1</td><td>0</td><td>1</td><td class="hl">1</td></tr>
+        <tr><td>3</td><td>11</td><td>1</td><td>1</td><td>1</td><td class="hl">2</td></tr>
+        <tr><td>4</td><td>100</td><td>2</td><td>0</td><td>1</td><td class="hl">1</td></tr>
+        <tr><td>5</td><td>101</td><td>2</td><td>1</td><td>1</td><td class="hl">2</td></tr>
+        <tr><td>6</td><td>110</td><td>3</td><td>0</td><td>2</td><td class="hl">2</td></tr>
+        <tr><td>7</td><td>111</td><td>3</td><td>1</td><td>2</td><td class="hl">3</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public int[] countBits(int n) {
+        int[] dp = new int[n + 1];
+
+        for (int i = 1; i <= n; i++) {
+            dp[i] = dp[i >> 1] + (i & 1);
+        }
+        return dp;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(N)</b> output, O(1) extra</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q5">
+  <h2>Q5. Minimum Flips to Make a OR b Equal to c <span class="badge medium">Medium</span> <span class="badge company">LC 1318</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">32 bits-ஐயும் ஒவ்வொண்ணா பாரு. Target bit <code>c=1</code>-ஆ இருந்து, <code>a</code>,<code>b</code> ரெண்டும் அந்த bit-ல 0-ஆ இருந்தா, ஏதோ ஒண்ணை 1-ஆ flip பண்ணனும் (cost 1). Target bit <code>c=0</code>-ஆ இருந்தா, <code>a</code>,<code>b</code>-ல எத்தனை bits 1-ஆ இருக்குதோ, அத்தனையும் 0-ஆ flip பண்ணனும் (cost 0, 1, அல்லது 2).</div>
+  </details>
+  <p class="statement">Given 3 positive integers <code>a</code>, <code>b</code>, and <code>c</code>, return the minimum number of bit <b>flips</b> (in <code>a</code> and/or <code>b</code>) required so that <code>(a OR b) == c</code>.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/minimum-flips-to-make-a-or-b-equal-to-c/" target="_blank">leetcode.com/problems/minimum-flips-to-make-a-or-b-equal-to-c</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>a=2, b=6, c=5</code></div>
+    <div class="io-card"><div class="label">Output</div><code>3</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>a=4, b=2, c=7</code></div>
+    <div class="io-card"><div class="label">Output</div><code>1</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Go bit by bit (0 to 31) using <code>(x &gt;&gt; i) &amp; 1</code> to read bit <code>i</code> of any number. If the target bit is <code>1</code> but both <code>a</code> and <code>b</code> have <code>0</code> there, you need exactly one flip. If the target bit is <code>0</code>, you must clear every <code>1</code> bit among <code>a</code> and <code>b</code> at that position — that can cost 0, 1, or 2 flips.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Bit-by-Bit Walkthrough with &amp; and |</summary>
+    <div class="inner">
+      <p class="step-label">Bit Table — a = 2 (010), b = 6 (110), c = 5 (101)</p>
+      <table class="dry-run">
+        <tr><th>bit i</th><th>a_i</th><th>b_i</th><th>c_i</th><th>a_i | b_i</th><th>condition</th><th>flips added</th><th>running total</th></tr>
+        <tr><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>c=1, a|b=0 → need to set a bit</td><td class="hl">+1</td><td class="hl">1</td></tr>
+        <tr><td>1</td><td>1</td><td>1</td><td>0</td><td>1</td><td>c=0, both a &amp; b are 1 → clear both</td><td class="hl">+2</td><td class="hl">3</td></tr>
+        <tr><td>2</td><td>0</td><td>1</td><td>1</td><td>1</td><td>c=1, a|b=1 → already matches</td><td>+0</td><td>3</td></tr>
+      </table>
+      <p class="step-label">Result: 3 flips ✔ (matches the expected output for a=2, b=6, c=5)</p>
+      <pre><code class="language-java">class Solution {
+    public int minFlips(int a, int b, int c) {
+        int flips = 0;
+
+        for (int i = 0; i < 32; i++) {
+            int ai = (a >> i) & 1;
+            int bi = (b >> i) & 1;
+            int ci = (c >> i) & 1;
+
+            if (ci == 1) {
+                if (ai == 0 && bi == 0) flips++;   // need to turn one bit on
+            } else {
+                flips += ai + bi;                   // need to turn off every 1-bit here
+            }
+        }
+        return flips;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(32) = O(1)</b> (bounded by the number of bits in an int)</span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer>DSA Interview Notes · Arrays pattern (Part 3) · Java solutions · LeetCode 75 / Top Interview 150 gap-fill</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>
