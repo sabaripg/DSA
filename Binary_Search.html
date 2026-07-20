@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Binary Search — DSA Interview Notes</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header{ padding:32px 24px 20px; border-bottom:1px solid var(--card-border); background:linear-gradient(180deg,#ffffff,#f6f7fb); }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{ max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card); border:1px solid var(--card-border); border-radius:10px; }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{ background:var(--card); border:1px solid var(--card-border); border-radius:12px; padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px; box-shadow:0 1px 2px rgba(20,20,40,.04); }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🔎 Binary Search — DSA Interview Notes</h1>
+  <p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Company tags</p>
+  <details class="tamil">
+    <summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
+    <div class="inner">Binary search-ல, sorted data-ல ஒவ்வொரு தடவையும் middle-ஐ பார்த்து, answer இடது பக்கமா இருக்குமோ வலது பக்கமா இருக்குமோன்னு decide பண்ணி, search space-ஐ பாதியா குறைச்சிட்டே போவோம் — அதனால இது O(log N) super fast, linear scan-ஐ விட.</div>
+  </details>
+</header>
+
+<section class="recognize">
+  <h2>🔍 Pattern Radar — How Do You Know It's a Binary Search Problem?</h2>
+  <p>It's not just "search a sorted array" — that's the beginner version. The real skill is spotting when you can binary search the <b>answer itself</b>, not the input. If you can define a YES/NO condition over a range of possible answers, and that condition flips exactly once as the answer increases, you can binary search it — sorted array or not.</p>
+  <ul class="signals">
+    <li><span class="tag">Sorted array + find target</span> Straight-up classic binary search — "find target," "find insert position," any variant that says the array is <b>already sorted</b> (Binary Search, Search Insert Position).</li>
+    <li><span class="tag">Rotated sorted array</span> The array was sorted then rotated at some pivot. At every <code>mid</code>, at least one half is still properly sorted — figure out which half, then decide which side to keep searching (Search in Rotated Sorted Array, Find Minimum in Rotated Sorted Array).</li>
+    <li><span class="tag">Find peak / slope</span> "Neighbors are guaranteed strictly different" is the tell — you're binary searching the <b>slope direction</b>, walking toward the side that's still climbing, not comparing against a target value (Find Peak Element).</li>
+    <li><span class="tag">Minimize the maximum</span> Phrases like <b>"find the minimum X such that condition(X) is true"</b> or "minimize the maximum/slowest" mean binary search on the <b>answer space</b> — the search happens over possible answers, not over the input array (Koko Eating Bananas is the textbook example).</li>
+    <li><span class="tag">Threshold pairs</span> "Count pairs where a*b &gt;= target" combined with one sorted array → binary search each element into the sorted side instead of a nested O(N·M) loop (Successful Pairs of Spells and Potions).</li>
+    <li><span class="tag">First/last occurrence</span> "Find the first and last position," "count occurrences of" → don't stop at the first match, keep narrowing toward a boundary (Find First and Last Position of Element in Sorted Array).</li>
+    <li><span class="tag">Two sorted arrays, combined median</span> Needing a combined median (or Kth element) across two sorted arrays faster than O(M+N) is a huge signal to binary search the <b>partition point</b>, not the elements (Median of Two Sorted Arrays).</li>
+    <li><span class="tag">O(log N) in constraints</span> If the problem explicitly demands <b>O(log N)</b> or <b>O((M+N) log(min(M,N)))</b> time, that's almost a direct instruction: "use binary search here."</li>
+  </ul>
+  <p>Mental model to keep: if you could binary search a YES/NO answer as a function of some parameter, and that YES/NO flips <b>exactly once</b> as the parameter increases — that's binary search on the answer, even without a sorted array anywhere in sight.</p>
+</section>
+
+<nav class="toc">
+  <h2>Problems in this pattern</h2>
+  <ol>
+    <li><a href="#q1">Binary Search — LC 704</a></li>
+    <li><a href="#q2">Search Insert Position — LC 35</a></li>
+    <li><a href="#q3">Guess Number Higher or Lower — LC 374</a></li>
+    <li><a href="#q4">Find Peak Element — LC 162</a></li>
+    <li><a href="#q5">Search a 2D Matrix — LC 74</a></li>
+    <li><a href="#q6">Koko Eating Bananas — LC 875</a></li>
+    <li><a href="#q7">Successful Pairs of Spells and Potions — LC 2300</a></li>
+    <li><a href="#q8">Search in Rotated Sorted Array — LC 33</a></li>
+    <li><a href="#q9">Find First and Last Position of Element in Sorted Array — LC 34</a></li>
+    <li><a href="#q10">Find Minimum in Rotated Sorted Array — LC 153</a></li>
+    <li><a href="#q11">Median of Two Sorted Arrays — LC 4</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section class="problem" id="q1">
+  <h2>Q1. Binary Search <span class="badge easy">Easy</span> <span class="badge company">LC 704</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Sorted array-ல middle element-ஐ target-ஓட compare பண்ணு. Target periசானா right half-ல போ, சிறியனா left half-ல போ — இப்படி ஒவ்வொரு step-லயும் half search space discard பண்ணிக்கிட்டே போனா O(log N)-ல answer கிடைச்சிடும். இது தான் base template — மத்த எல்லா problems-உம் இதை மேல தான் build ஆகும்.</div>
+  </details>
+  <p class="statement">Given a sorted (ascending) array of distinct integers <code>nums</code> and an integer <code>target</code>, return the index of <code>target</code> if it exists, otherwise return -1. Must run in O(log N) time.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/binary-search/" target="_blank">leetcode.com/problems/binary-search</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums = [-1,0,3,5,9,12], target = 9</code></div>
+    <div class="io-card"><div class="label">Output</div><code>4</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums = [-1,0,3,5,9,12], target = 2</code></div>
+    <div class="io-card"><div class="label">Output</div><code>-1</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">This is the vanilla template every other problem here builds on. Keep a <code>left</code>/<code>right</code> window over indices, compute <code>mid</code> without overflow (<code>left + (right-left)/2</code>, never <code>(left+right)/2</code>), and shrink the window based on whether <code>nums[mid]</code> is too big or too small. Loop while <code>left &lt;= right</code>.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Linear Scan</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int searchBrute(int[] nums, int target) {
+    for (int i = 0; i < nums.length; i++)
+        if (nums[i] == target) return i;
+    return -1;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Binary Search Template</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — nums = [-1, 0, 3, 5, 9, 12], target = 2 (not found)</p>
+      <table class="dry-run">
+        <tr><th>left</th><th>right</th><th>mid</th><th>nums[mid]</th><th>action</th></tr>
+        <tr><td>0</td><td>5</td><td>2</td><td>3</td><td class="hl">3 &gt; 2 → right = 1</td></tr>
+        <tr><td>0</td><td>1</td><td>0</td><td>-1</td><td class="hl">-1 &lt; 2 → left = 1</td></tr>
+        <tr><td>1</td><td>1</td><td>1</td><td>0</td><td class="hl">0 &lt; 2 → left = 2</td></tr>
+        <tr><td>2</td><td>1</td><td>—</td><td>—</td><td class="hl">left &gt; right → return -1</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public int search(int[] nums, int target) {
+        int left = 0, right = nums.length - 1;
+
+        while (left <= right) {
+            int mid = left + (right - left) / 2;   // avoids overflow
+
+            if (nums[mid] == target) return mid;
+            else if (nums[mid] < target) left = mid + 1;
+            else right = mid - 1;
+        }
+        return -1;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(log N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q2">
+  <h2>Q2. Search Insert Position <span class="badge easy">Easy</span> <span class="badge company">LC 35</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Same binary search template தான், but இங்க target கிடைக்கலைன்னாலும் fail ஆகாது — loop முடிஞ்சப்போ <code>left</code> எங்க stop ஆகுதோ, அது தான் exact insertion index.</div>
+  </details>
+  <p class="statement">Given a sorted array of distinct integers <code>nums</code> and a <code>target</code>, return the index if the target is found. If not, return the index where it would be inserted in order.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/search-insert-position/" target="_blank">leetcode.com/problems/search-insert-position</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums = [1,3,5,6], target = 5</code></div>
+    <div class="io-card"><div class="label">Output</div><code>2</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums = [1,3,5,6], target = 2</code></div>
+    <div class="io-card"><div class="label">Output</div><code>1</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums = [1,3,5,6], target = 7</code></div>
+    <div class="io-card"><div class="label">Output</div><code>4</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Same skeleton as Q1, except "not found" isn't a failure state anymore — it's information. Whatever value <code>left</code> lands on when the loop ends IS the correct index to insert <code>target</code> at, no extra logic needed.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Linear Scan</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int searchInsertBrute(int[] nums, int target) {
+    for (int i = 0; i < nums.length; i++)
+        if (nums[i] >= target) return i;
+    return nums.length;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Binary Search, Return <code>left</code></summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public int searchInsert(int[] nums, int target) {
+        int left = 0, right = nums.length - 1;
+
+        while (left <= right) {
+            int mid = left + (right - left) / 2;
+
+            if (nums[mid] == target) return mid;
+            else if (nums[mid] < target) left = mid + 1;
+            else right = mid - 1;
+        }
+        return left;   // insertion point — left "overshoots" to the right spot
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(log N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q3">
+  <h2>Q3. Guess Number Higher or Lower <span class="badge easy">Easy</span> <span class="badge company">LC 374</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Array-யே இல்ல இங்க — <code>guess(mid)</code> ன்னு ஒரு black-box function தான் இருக்கு, அது direction சொல்லும். அத <code>nums[mid]</code> மாதிரியே treat பண்ணி, அதே binary search template-ஐ apply பண்ணிடலாம்.</div>
+  </details>
+  <p class="statement">You're picking a number from 1 to n and I'll guess it. Every time I guess, you tell me whether it's higher or lower using <code>guess(int num)</code>: returns -1 if <code>num</code> is higher than the pick, 1 if <code>num</code> is lower than the pick, 0 if it's correct. Find the picked number.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/guess-number-higher-or-lower/" target="_blank">leetcode.com/problems/guess-number-higher-or-lower</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>n = 10, pick = 6</code></div>
+    <div class="io-card"><div class="label">Output</div><code>6</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>n = 1, pick = 1</code></div>
+    <div class="io-card"><div class="label">Output</div><code>1</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">You don't know the picked number, only a black-box function <code>guess(mid)</code> that tells you which direction to move. Treat it exactly like <code>nums[mid]</code> in the Q1 template — <code>guess(mid) &lt; 0</code> means your guess was too high (search lower), <code>&gt; 0</code> means too low (search higher).</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Guess Every Number Sequentially</summary>
+    <div class="inner">
+      <pre><code class="language-java">public class Solution extends GuessGame {
+    public int guessNumberBrute(int n) {
+        for (int num = 1; num <= n; num++) {
+            if (guess(num) == 0) return num;
+        }
+        return -1;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Binary Search on the Guess API</summary>
+    <div class="inner">
+      <pre><code class="language-java">public class Solution extends GuessGame {
+    public int guessNumber(int n) {
+        int left = 1, right = n;
+
+        while (left <= right) {
+            int mid = left + (right - left) / 2;
+            int res = guess(mid);
+
+            if (res == 0) return mid;
+            else if (res < 0) right = mid - 1;   // mid is higher than the pick
+            else left = mid + 1;                  // mid is lower than the pick
+        }
+        return -1;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(log N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q4">
+  <h2>Q4. Find Peak Element <span class="badge medium">Medium</span> <span class="badge company">LC 162</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">இங்க target value இல்ல, slope தான் target. <code>nums[mid] &lt; nums[mid+1]</code>-னா, ஏறுற slope-ல இருக்கோம், அதனால peak வலது பக்கம் தான் இருக்கும். இல்லைனா peak mid-லயோ அதுக்கு left-லயோ இருக்கும்.</div>
+  </details>
+  <p class="statement">A peak element is one that is strictly greater than its neighbors. Given an integer array <code>nums</code> (imagine <code>nums[-1] = nums[n] = -∞</code>), find any peak element's index and return it. Must run in O(log N) time.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/find-peak-element/" target="_blank">leetcode.com/problems/find-peak-element</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums = [1,2,3,1]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>2</code> (index of value 3)</div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums = [1,2,1,3,5,6,4]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>1 or 5</code> (either peak is valid)</div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">There's no literal target here — the "target" is the shape of the array. If <code>nums[mid] &lt; nums[mid+1]</code>, you're on an uphill slope, so a peak must exist somewhere to the right. If <code>nums[mid] &gt; nums[mid+1]</code>, the peak is at <code>mid</code> or to its left. You're binary searching the slope direction, not comparing against a value.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Linear Scan, Check Both Neighbors</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int findPeakElementBrute(int[] nums) {
+    int n = nums.length;
+    for (int i = 0; i < n; i++) {
+        boolean leftOk = (i == 0) || nums[i - 1] < nums[i];
+        boolean rightOk = (i == n - 1) || nums[i] > nums[i + 1];
+        if (leftOk && rightOk) return i;
+    }
+    return -1;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Binary Search on the Slope</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — nums = [1, 2, 3, 1]</p>
+      <table class="dry-run">
+        <tr><th>left</th><th>right</th><th>mid</th><th>nums[mid]</th><th>nums[mid+1]</th><th>action</th></tr>
+        <tr><td>0</td><td>3</td><td>1</td><td>2</td><td>3</td><td class="hl">2 &lt; 3 (uphill) → left = 2</td></tr>
+        <tr><td>2</td><td>3</td><td>2</td><td>3</td><td>1</td><td class="hl">3 &gt; 1 (downhill) → right = 2</td></tr>
+        <tr><td>2</td><td>2</td><td>—</td><td>—</td><td>—</td><td class="hl">left == right → return 2</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public int findPeakElement(int[] nums) {
+        int left = 0, right = nums.length - 1;
+
+        while (left < right) {
+            int mid = left + (right - left) / 2;
+
+            if (nums[mid] > nums[mid + 1])
+                right = mid;          // peak is at mid or to its left
+            else
+                left = mid + 1;       // still climbing — peak is to the right
+        }
+        return left;   // left == right, sitting on a peak
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(log N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q5">
+  <h2>Q5. Search a 2D Matrix <span class="badge medium">Medium</span> <span class="badge company">LC 74</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Ovvoru row-உம் sorted-ஆ இருக்கு, next row-ஓட first element previous row-ஓட last element-ஐ விட periசா இருக்கும் — அதனா முழு matrix-ஐயும் ஒரே ஒரு flat sorted 1D array மாதிரி treat பண்ணிடலாம். <code>mid / n</code> and <code>mid % n</code> வெச்சு row, col கண்டுபிடிச்சிடு.</div>
+  </details>
+  <p class="statement">Given an <code>m x n</code> integer matrix where each row is sorted ascending and the first element of each row is greater than the last element of the previous row, return true if <code>target</code> exists in the matrix.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/search-a-2d-matrix/" target="_blank">leetcode.com/problems/search-a-2d-matrix</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>matrix = [[1,3,5,7],[10,11,16,20],[23,30,34,60]], target = 3</code></div>
+    <div class="io-card"><div class="label">Output</div><code>true</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>matrix = [[1,3,5,7],[10,11,16,20],[23,30,34,60]], target = 13</code></div>
+    <div class="io-card"><div class="label">Output</div><code>false</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Because rows are sorted and chained (each row's first &gt; previous row's last), the whole matrix behaves like one flat sorted 1D array of size <code>m*n</code>. Run the standard binary search template over indices <code>0..m*n-1</code>, converting a flat <code>mid</code> into <code>matrix[mid / n][mid % n]</code>.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Scan Every Cell</summary>
+    <div class="inner">
+      <pre><code class="language-java">static boolean searchMatrixBrute(int[][] matrix, int target) {
+    for (int[] row : matrix)
+        for (int val : row)
+            if (val == target) return true;
+    return false;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(M·N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Treat Matrix as Flattened 1D Array</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public boolean searchMatrix(int[][] matrix, int target) {
+        int m = matrix.length, n = matrix[0].length;
+        int left = 0, right = m * n - 1;
+
+        while (left <= right) {
+            int mid = left + (right - left) / 2;
+            int val = matrix[mid / n][mid % n];
+
+            if (val == target) return true;
+            else if (val < target) left = mid + 1;
+            else right = mid - 1;
+        }
+        return false;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(log(M·N))</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q6">
+  <h2>Q6. Koko Eating Bananas <span class="badge medium">Medium</span> <span class="badge company">LC 875</span> ⭐ VVI</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Search space இங்க array இல்ல — possible eating speeds (1 to max pile) தான். ஒவ்வொரு speed-க்கும் "இந்த speed-ல h hours-க்குள்ள முடிக்க முடியுமா?" ன்னு YES/NO check பண்ணி, அந்த YES/NO smallest speed-ஐ binary search பண்றோம். இது தான் classic "binary search on the answer" pattern.</div>
+  </details>
+  <p class="statement">Koko has <code>piles</code> of bananas and <code>h</code> hours to eat them all before the guards return. She eats at a fixed speed <code>k</code> bananas/hour — if a pile has fewer than <code>k</code>, she finishes that pile and doesn't eat during the rest of that hour. Return the minimum integer <code>k</code> such that she can eat all bananas within <code>h</code> hours.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/koko-eating-bananas/" target="_blank">leetcode.com/problems/koko-eating-bananas</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>piles = [3,6,7,11], h = 8</code></div>
+    <div class="io-card"><div class="label">Output</div><code>4</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>piles = [30,11,23,4,20], h = 5</code></div>
+    <div class="io-card"><div class="label">Output</div><code>30</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">The search space isn't the piles array — it's every possible eating speed from 1 to <code>max(piles)</code>. For a candidate speed, ask "can Koko finish all piles within <code>h</code> hours?" That's a monotonic YES/NO condition (a slower speed never finishes faster), so binary search the smallest speed where the answer flips to YES. Hours for a pile = <code>ceil(pile / speed)</code>.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Try Every Speed from 1 Upward</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int minEatingSpeedBrute(int[] piles, int h) {
+    int maxPile = 0;
+    for (int p : piles) maxPile = Math.max(maxPile, p);
+
+    for (int speed = 1; speed <= maxPile; speed++) {
+        long hours = 0;
+        for (int p : piles) hours += (p + speed - 1) / speed;   // ceil division
+        if (hours <= h) return speed;
+    }
+    return maxPile;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(max(piles) · N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Binary Search on the Answer (Eating Speed)</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — piles = [3, 6, 7, 11], h = 8</p>
+      <table class="dry-run">
+        <tr><th>left</th><th>right</th><th>mid (speed)</th><th>hours needed</th><th>action</th></tr>
+        <tr><td>1</td><td>11</td><td>6</td><td>1+1+2+2=6</td><td class="hl">6 &le; 8 → right = 6</td></tr>
+        <tr><td>1</td><td>6</td><td>3</td><td>1+2+3+4=10</td><td class="hl">10 &gt; 8 → left = 4</td></tr>
+        <tr><td>4</td><td>6</td><td>5</td><td>1+2+2+3=8</td><td class="hl">8 &le; 8 → right = 5</td></tr>
+        <tr><td>4</td><td>5</td><td>4</td><td>1+2+2+3=8</td><td class="hl">8 &le; 8 → right = 4</td></tr>
+        <tr><td>4</td><td>4</td><td>—</td><td>—</td><td class="hl">left == right → return 4</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public int minEatingSpeed(int[] piles, int h) {
+        int left = 1, right = 0;
+        for (int p : piles) right = Math.max(right, p);
+
+        while (left < right) {
+            int mid = left + (right - left) / 2;   // candidate speed
+
+            if (canFinish(piles, h, mid))
+                right = mid;         // mid works — try slower
+            else
+                left = mid + 1;      // mid too slow — need faster
+        }
+        return left;
+    }
+
+    private boolean canFinish(int[] piles, int h, int speed) {
+        long hours = 0;
+        for (int p : piles)
+            hours += (p + speed - 1) / speed;   // ceil(p / speed)
+        return hours <= h;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N log(max(piles)))</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q7">
+  <h2>Q7. Successful Pairs of Spells and Potions <span class="badge medium">Medium</span> <span class="badge company">LC 2300</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Potions-ஐ ஒரு தடவை sort பண்ணிடு. Ovvoru spell-க்கும், <code>spell * potion &gt;= success</code> ஆகுற first potion index-ஐ மட்டும் binary search பண்ணா போதும் — அத தாண்டி இருக்குற எல்லாமே automatic ஆ valid, sorted-ஆ இருக்குறதால.</div>
+  </details>
+  <p class="statement">Given integer arrays <code>spells</code> and <code>potions</code>, and a long <code>success</code> value, a pair (spell, potion) is successful if <code>spell * potion &gt;= success</code>. For each spell, return the number of potions that form a successful pair.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/successful-pairs-of-spells-and-potions/" target="_blank">leetcode.com/problems/successful-pairs-of-spells-and-potions</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>spells = [5,1,3], potions = [1,2,3,4,5], success = 7</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[4,0,3]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>spells = [3,1,2], potions = [8,5,8], success = 16</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[2,0,2]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Sort <code>potions</code> once. Then for each spell, you just need the first index where <code>spell * potions[mid] &gt;= success</code> — everything from that index to the end is automatically valid since potions are sorted ascending. Binary search per spell instead of checking every potion.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Nested Loop</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int[] successfulPairsBrute(int[] spells, int[] potions, long success) {
+    int[] result = new int[spells.length];
+    for (int i = 0; i < spells.length; i++) {
+        int count = 0;
+        for (int potion : potions) {
+            if ((long) spells[i] * potion >= success) count++;
+        }
+        result[i] = count;
+    }
+    return result;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N·M)</b></span>
+        <span>Space: <b>O(1)</b> extra</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Sort Potions + Binary Search Per Spell</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public int[] successfulPairs(int[] spells, int[] potions, long success) {
+        Arrays.sort(potions);
+        int n = potions.length;
+        int[] result = new int[spells.length];
+
+        for (int i = 0; i < spells.length; i++) {
+            long spell = spells[i];
+            int left = 0, right = n - 1, firstValid = n;
+
+            while (left <= right) {
+                int mid = left + (right - left) / 2;
+                if (spell * potions[mid] >= success) {
+                    firstValid = mid;      // candidate — but try to find an earlier one
+                    right = mid - 1;
+                } else {
+                    left = mid + 1;
+                }
+            }
+            result[i] = n - firstValid;    // everything from firstValid to end qualifies
+        }
+        return result;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O((N+M) log M)</b> — sort potions + N binary searches</span>
+        <span>Space: <b>O(log M)</b> sort stack (or O(N) output)</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q8">
+  <h2>Q8. Search in Rotated Sorted Array <span class="badge medium">Medium</span> <span class="badge company">LC 33</span> ⭐ VVI</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Array முழுசா sorted இல்ல, ஆனா ஒரு pivot point-ல rotate பண்ணிருக்காங்க. Ovvoru mid-லயும், இரண்டு halves-ல ஒண்ணு guaranteed sorted-ஆ இருக்கும் — அத கண்டுபிடிச்சு, target அந்த sorted half range-ல வருதான்னு check பண்ணு.</div>
+  </details>
+  <p class="statement">There's an integer array <code>nums</code> sorted in ascending order (distinct values) that's possibly rotated at an unknown pivot. Given the rotated array and a <code>target</code>, return its index, or -1 if not present. Must run in O(log N) time.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/search-in-rotated-sorted-array/" target="_blank">leetcode.com/problems/search-in-rotated-sorted-array</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums = [4,5,6,7,0,1,2], target = 0</code></div>
+    <div class="io-card"><div class="label">Output</div><code>4</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums = [4,5,6,7,0,1,2], target = 3</code></div>
+    <div class="io-card"><div class="label">Output</div><code>-1</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">The array isn't fully sorted anymore, but here's the trick: at any <code>mid</code>, at least ONE of the two halves (<code>left..mid</code> or <code>mid..right</code>) IS properly sorted. Compare <code>nums[left]</code> vs <code>nums[mid]</code> to figure out which half is sorted, then check whether <code>target</code> falls inside that sorted half's value range — if yes, search there; if no, search the other half.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Linear Scan</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int searchBrute(int[] nums, int target) {
+    for (int i = 0; i < nums.length; i++)
+        if (nums[i] == target) return i;
+    return -1;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Modified Binary Search, Find the Sorted Half</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — nums = [4,5,6,7,0,1,2], target = 0</p>
+      <table class="dry-run">
+        <tr><th>left</th><th>right</th><th>mid</th><th>nums[mid]</th><th>which half sorted</th><th>action</th></tr>
+        <tr><td>0</td><td>6</td><td>3</td><td>7</td><td>left (4&le;7)</td><td class="hl">0 not in [4,7) → left = 4</td></tr>
+        <tr><td>4</td><td>6</td><td>5</td><td>1</td><td>left (0&le;1)</td><td class="hl">0 in [0,1) → right = 4</td></tr>
+        <tr><td>4</td><td>4</td><td>4</td><td>0</td><td>—</td><td class="hl">nums[mid]==target → return 4</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public int search(int[] nums, int target) {
+        int left = 0, right = nums.length - 1;
+
+        while (left <= right) {
+            int mid = left + (right - left) / 2;
+            if (nums[mid] == target) return mid;
+
+            if (nums[left] <= nums[mid]) {          // left half is sorted
+                if (nums[left] <= target && target < nums[mid])
+                    right = mid - 1;                 // target in sorted left half
+                else
+                    left = mid + 1;
+            } else {                                 // right half is sorted
+                if (nums[mid] < target && target <= nums[right])
+                    left = mid + 1;                  // target in sorted right half
+                else
+                    right = mid - 1;
+            }
+        }
+        return -1;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(log N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q9">
+  <h2>Q9. Find First and Last Position of Element in Sorted Array <span class="badge medium">Medium</span> <span class="badge company">LC 34</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Normal binary search match கிடைச்ச உடனே stop ஆயிடும், ஆனா அது first அல்லது last occurrence-ஆ இருக்கணும்னு இல்ல. Match கிடைச்சப்போ stop பண்ணாம, first-க்கு left-ஆ, last-க்கு right-ஆ தொடர்ந்து narrow பண்ணிக்கிட்டே போகணும்.</div>
+  </details>
+  <p class="statement">Given an array of integers <code>nums</code> sorted in ascending order, find the starting and ending index of a given <code>target</code>. Return <code>[-1,-1]</code> if not found. Must run in O(log N) time.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/" target="_blank">leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums = [5,7,7,8,8,10], target = 8</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[3,4]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums = [5,7,7,8,8,10], target = 6</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[-1,-1]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">A normal binary search stops the instant it finds <code>target</code> — but that might not be the first or last occurrence. Run binary search twice with a twist: when you find a match, don't stop — keep narrowing toward the left (for the first occurrence) or right (for the last), remembering the most recent valid match as you go.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Linear Scan, Track First/Last</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int[] searchRangeBrute(int[] nums, int target) {
+    int first = -1, last = -1;
+    for (int i = 0; i < nums.length; i++) {
+        if (nums[i] == target) {
+            if (first == -1) first = i;
+            last = i;
+        }
+    }
+    return new int[]{first, last};
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Two Binary Searches (Leftmost / Rightmost Bound)</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — finding leftmost bound, nums = [5,7,7,8,8,10], target = 8</p>
+      <table class="dry-run">
+        <tr><th>left</th><th>right</th><th>mid</th><th>nums[mid]</th><th>action</th></tr>
+        <tr><td>0</td><td>5</td><td>2</td><td>7</td><td class="hl">7 &lt; 8 → left = 3</td></tr>
+        <tr><td>3</td><td>5</td><td>4</td><td>8</td><td class="hl">match! result=4, right = 3</td></tr>
+        <tr><td>3</td><td>3</td><td>3</td><td>8</td><td class="hl">match! result=3, right = 2</td></tr>
+        <tr><td>3</td><td>2</td><td>—</td><td>—</td><td class="hl">left &gt; right → return 3 (leftmost)</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public int[] searchRange(int[] nums, int target) {
+        int first = findBound(nums, target, true);
+        if (first == -1) return new int[]{-1, -1};
+        int last = findBound(nums, target, false);
+        return new int[]{first, last};
+    }
+
+    private int findBound(int[] nums, int target, boolean findFirst) {
+        int left = 0, right = nums.length - 1, result = -1;
+
+        while (left <= right) {
+            int mid = left + (right - left) / 2;
+
+            if (nums[mid] == target) {
+                result = mid;
+                if (findFirst) right = mid - 1;   // keep searching left for an earlier match
+                else left = mid + 1;               // keep searching right for a later match
+            } else if (nums[mid] < target) {
+                left = mid + 1;
+            } else {
+                right = mid - 1;
+            }
+        }
+        return result;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(log N)</b> — two binary searches</span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q10">
+  <h2>Q10. Find Minimum in Rotated Sorted Array <span class="badge medium">Medium</span> <span class="badge company">LC 153</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner"><code>nums[mid]</code>-ஐ <code>nums[right]</code>-ஓட compare பண்ணு, <code>nums[left]</code>-ஓட இல்ல. <code>nums[mid] &gt; nums[right]</code>-னா, minimum இன்னும் right side-ல தான் இருக்கும் (rotation point கடக்கல). இல்லைனா minimum mid-லயோ அதுக்கு left-லயோ இருக்கும்.</div>
+  </details>
+  <p class="statement">Given the rotated sorted array <code>nums</code> (distinct values, ascending before rotation), find and return the minimum element. Must run in O(log N) time.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/" target="_blank">leetcode.com/problems/find-minimum-in-rotated-sorted-array</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums = [3,4,5,1,2]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>1</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums = [4,5,6,7,0,1,2]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>0</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Compare <code>nums[mid]</code> to <code>nums[right]</code>, not <code>nums[left]</code> — if <code>nums[mid] &gt; nums[right]</code>, the minimum must be to the right of <code>mid</code> (the rotation point hasn't been reached yet). Otherwise the minimum is at <code>mid</code> or to its left. Use <code>left &lt; right</code> (not <code>&lt;=</code>) since you're converging on a single index.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Linear Scan for Min</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int findMinBrute(int[] nums) {
+    int min = nums[0];
+    for (int num : nums) min = Math.min(min, num);
+    return min;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Binary Search Against nums[right]</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — nums = [4,5,6,7,0,1,2]</p>
+      <table class="dry-run">
+        <tr><th>left</th><th>right</th><th>mid</th><th>nums[mid]</th><th>nums[right]</th><th>action</th></tr>
+        <tr><td>0</td><td>6</td><td>3</td><td>7</td><td>2</td><td class="hl">7 &gt; 2 → left = 4</td></tr>
+        <tr><td>4</td><td>6</td><td>5</td><td>1</td><td>2</td><td class="hl">1 &le; 2 → right = 5</td></tr>
+        <tr><td>4</td><td>5</td><td>4</td><td>0</td><td>1</td><td class="hl">0 &le; 1 → right = 4</td></tr>
+        <tr><td>4</td><td>4</td><td>—</td><td>—</td><td>—</td><td class="hl">left == right → return nums[4] = 0</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public int findMin(int[] nums) {
+        int left = 0, right = nums.length - 1;
+
+        while (left < right) {
+            int mid = left + (right - left) / 2;
+
+            if (nums[mid] > nums[right])
+                left = mid + 1;    // min is further right, rotation point not reached
+            else
+                right = mid;       // min is at mid or to its left
+        }
+        return nums[left];
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(log N)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q11">
+  <h2>Q11. Median of Two Sorted Arrays <span class="badge hard">Hard</span> <span class="badge company">LC 4</span> ⭐ VVI</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Merge பண்ண வேண்டாம் — சின்ன array-ல ஒரு partition point <code>i</code>-ஐ binary search பண்ணு, மத்த array-ல matching partition <code>j = half - i</code> கணக்கு போடு. Left side-ஓட max, right side-ஓட min correct order-ல இருந்தா, அது தான் correct partition — அங்கயே median இருக்கும்.</div>
+  </details>
+  <p class="statement">Given two sorted arrays <code>nums1</code> and <code>nums2</code> of sizes m and n, return the median of the two combined sorted arrays. Must run in O(log(m+n)) time.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/median-of-two-sorted-arrays/" target="_blank">leetcode.com/problems/median-of-two-sorted-arrays</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums1 = [1,3], nums2 = [2]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>2.00000</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums1 = [1,2], nums2 = [3,4]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>2.50000</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Forget merging. Binary search a partition point <code>i</code> in the smaller array (and a matching partition <code>j = half - i</code> in the other), such that everything on the left of both partitions is <code>&lt;=</code> everything on the right. When <code>left1 &lt;= right2 && left2 &lt;= right1</code>, you've found the correct partition — the median falls right at that boundary. Always binary search the smaller array to keep <code>j</code> in valid range.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Merge Both Arrays, Pick the Middle</summary>
+    <div class="inner">
+      <pre><code class="language-java">static double findMedianSortedArraysBrute(int[] nums1, int[] nums2) {
+    int m = nums1.length, n = nums2.length;
+    int[] merged = new int[m + n];
+    int i = 0, j = 0, k = 0;
+
+    while (i < m && j < n)
+        merged[k++] = (nums1[i] <= nums2[j]) ? nums1[i++] : nums2[j++];
+    while (i < m) merged[k++] = nums1[i++];
+    while (j < n) merged[k++] = nums2[j++];
+
+    int mid = merged.length / 2;
+    if (merged.length % 2 == 0)
+        return (merged[mid - 1] + merged[mid]) / 2.0;
+    return merged[mid];
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(M+N)</b></span>
+        <span>Space: <b>O(M+N)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Binary Search the Partition Point</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public double findMedianSortedArrays(int[] nums1, int[] nums2) {
+        if (nums1.length > nums2.length)
+            return findMedianSortedArrays(nums2, nums1);   // always binary search the smaller array
+
+        int m = nums1.length, n = nums2.length;
+        int left = 0, right = m;
+        int half = (m + n + 1) / 2;
+
+        while (left <= right) {
+            int i = left + (right - left) / 2;   // partition index in nums1
+            int j = half - i;                     // matching partition index in nums2
+
+            int left1  = (i == 0) ? Integer.MIN_VALUE : nums1[i - 1];
+            int right1 = (i == m) ? Integer.MAX_VALUE : nums1[i];
+            int left2  = (j == 0) ? Integer.MIN_VALUE : nums2[j - 1];
+            int right2 = (j == n) ? Integer.MAX_VALUE : nums2[j];
+
+            if (left1 <= right2 && left2 <= right1) {
+                // correct partition found
+                if ((m + n) % 2 == 0)
+                    return (Math.max(left1, left2) + Math.min(right1, right2)) / 2.0;
+                else
+                    return Math.max(left1, left2);
+            } else if (left1 > right2) {
+                right = i - 1;   // i too far right, move left
+            } else {
+                left = i + 1;    // i too far left, move right
+            }
+        }
+        return -1.0;   // unreachable for valid sorted inputs
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(log(min(M,N)))</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer>DSA Interview Notes · Binary Search pattern · Java solutions · LeetCode 75 / Top Interview 150 gap-fill</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

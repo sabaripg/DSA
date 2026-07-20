@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graphs — DSA Interview Notes</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header{ padding:32px 24px 20px; border-bottom:1px solid var(--card-border); background:linear-gradient(180deg,#ffffff,#f6f7fb); }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{ max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card); border:1px solid var(--card-border); border-radius:10px; }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{ background:var(--card); border:1px solid var(--card-border); border-radius:12px; padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px; box-shadow:0 1px 2px rgba(20,20,40,.04); }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+
+  table.matrix-viz{border-collapse:collapse; margin:10px 0;}
+  table.matrix-viz td{width:34px; height:34px; text-align:center; border:1px solid var(--card-border); background:#f7f8fc; font-size:13px;}
+  table.matrix-viz td.hl{background:rgba(52,84,209,.14); color:var(--accent); font-weight:700;}
+  table.matrix-viz td.wall{background:#e9e9ee; color:var(--muted);}
+
+  .graph-viz{display:flex; flex-direction:column; gap:6px; margin:10px 0;}
+  .graph-viz .gnode{display:flex; align-items:center; gap:10px; font-size:13px;}
+  .graph-viz .gnode .id{width:28px; height:28px; flex-shrink:0; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:50%; font-weight:700; color:var(--accent);}
+  .graph-viz .gnode .nbrs{color:var(--muted);}
+  .graph-viz .gnode.visited .id{background:rgba(52,84,209,.14); border-color:var(--accent);}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🕸️ Graphs — DSA Interview Notes</h1>
+  <p class="sub">Java solutions · BFS/DFS · TC/SC · Company tags</p>
+  <details class="tamil">
+    <summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
+    <div class="inner">Graph-ன்னா nodes-ஐ edges வெச்சு connect பண்ணது — tree-ஐ விட இது general தான், ஏன்னா graph-ல cycles இருக்கலாம், ரெண்டு nodes-க்கு இடையில multiple paths கூட இருக்கலாம். இதை fully explore பண்ண BFS (queue வெச்சு level-by-level) அல்லது DFS (recursion/stack வெச்சு depth-ஆ போய்) use பண்றோம், cycles இருக்குறதுனால எப்பவும் ஒரு visited tracker வெச்சிருக்கணும்.</div>
+  </details>
+</header>
+
+<section class="recognize">
+  <h2>🔍 Pattern Radar — How Do You Know It's a Graph Problem?</h2>
+  <p>The moment the problem talks about "connections" instead of "order" or "position," your brain should go straight to nodes and edges. Trees are graphs with training wheels — real graphs let you loop back, so tracking what you've already seen isn't optional, it's the whole game.</p>
+  <ul class="signals">
+    <li><span class="tag">Relationship phrasing</span> Words like <b>"friends," "network," "roads between cities," "flights," "trust"</b> — anything describing connections between entities — is your cue to model it as vertices + edges and build an <b>adjacency list</b>.</li>
+    <li><span class="tag">Grid = graph</span> A 2D grid where you move to neighboring cells (up/down/left/right) <b>is</b> a graph — each cell is a node, each valid move is an edge. Flood fill, island counting, rotting oranges all reduce to graph BFS/DFS on a grid.</li>
+    <li><span class="tag">Shortest path, unweighted</span> "Fewest steps/hops/connections to reach X" in an unweighted graph → <b>BFS</b>. First time you touch a node in BFS, that's the shortest distance to it — done.</li>
+    <li><span class="tag">Shortest path, weighted</span> "Minimum cost/time/distance" with weighted edges → <b>Dijkstra</b> (all non-negative weights) or <b>Bellman-Ford</b> (negative weights allowed). All-pairs version → <b>Floyd-Warshall</b>.</li>
+    <li><span class="tag">Reachability / components</span> "Is it connected," "count islands," "how many components," "does a path exist" → <b>DFS</b> (or BFS) from every unvisited node, counting how many times you had to restart.</li>
+    <li><span class="tag">Directed clues</span> "A trusts B," "who follows whom," "one-way roads" → directed graph. Watch for <b>in-degree/out-degree</b> patterns — the "judge everyone trusts but who trusts nobody" type question is solved with a simple degree-difference array, no traversal needed.</li>
+    <li><span class="tag">Cycles allowed</span> Unlike a tree, a graph can loop back on itself. If you don't track a <code>visited</code> set/array, BFS/DFS can spin forever on a cycle.</li>
+  </ul>
+  <p>Bottom line: a tree is just a graph with no cycles and exactly one path between any two nodes — if the problem's structure could have cycles or multiple paths, you need <code>visited</code> tracking, and that's your cue it's a full graph problem, not a tree problem.</p>
+</section>
+
+<nav class="toc">
+  <h2>Problems in this pattern</h2>
+  <ol>
+    <li><a href="#q1">Check if a Direct Path Exists Between Two Vertices</a></li>
+    <li><a href="#q2">BFS Traversal of a Graph</a></li>
+    <li><a href="#q3">DFS Traversal of a Graph</a></li>
+    <li><a href="#q4">BFS in a Disconnected Graph</a></li>
+    <li><a href="#q5">Find Center of Star Graph — LC 1791</a></li>
+    <li><a href="#q6">Find the Town Judge — LC 997</a></li>
+    <li><a href="#q7">Kruskal's Algorithm — Minimum Spanning Tree</a></li>
+    <li><a href="#q8">Dijkstra's Algorithm — Single Source Shortest Path</a></li>
+    <li><a href="#q9">Bellman-Ford — Shortest Path with Negative Weights</a></li>
+    <li><a href="#q10">Floyd-Warshall — All Pairs Shortest Path</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section class="problem" id="q1">
+  <h2>Q1. Check if a Direct Path Exists Between Two Vertices <span class="badge easy">Easy</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Adjacency Matrix வெச்சிருந்தா, adj[src][dest] check பண்ணா O(1)-ல answer கிடைக்கும், ஆனா matrix store பண்ண V² space வேணும். Adjacency List வெச்சிருந்தா, src-ஓட neighbours-ஐ scan பண்ணனும் — space குறைவு, ஆனா time கொஞ்சம் அதிகம்.</div>
+  </details>
+  <p class="statement">Given a graph representation and two vertices <code>src</code> and <code>dest</code>, check whether a direct edge exists between them. Compare the adjacency-matrix approach vs the adjacency-list approach.</p>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>edges = [[0,1],[1,2],[0,3],[3,4],[1,4]], src = 1, dest = 4</code></div>
+    <div class="io-card"><div class="label">Output</div><code>true</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>src = 1, dest = 3 (same graph)</code></div>
+    <div class="io-card"><div class="label">Output</div><code>false</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">This is a classic time-vs-space trade-off. An <b>adjacency matrix</b> gives O(1) lookup but costs O(V²) space to store. An <b>adjacency list</b> only costs O(V+E) space but you have to linearly scan <code>src</code>'s neighbour list, which is O(V) in the worst case (a vertex connected to everything).</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Adjacency List — Linear Scan</summary>
+    <div class="inner">
+      <table class="matrix-viz">
+        <tr><td></td><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+        <tr><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+        <tr><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td class="hl">1</td></tr>
+        <tr><td>2</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+        <tr><td>3</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+        <tr><td>4</td><td>0</td><td class="hl">1</td><td>0</td><td>1</td><td>0</td></tr>
+      </table>
+      <p class="step-label">Same graph as a graph-viz — adjacency list built from the edges</p>
+      <div class="graph-viz">
+        <div class="gnode"><span class="id">0</span><span class="nbrs">→ 1, → 3</span></div>
+        <div class="gnode visited"><span class="id">1</span><span class="nbrs">→ 0, → 2, → 4</span></div>
+        <div class="gnode"><span class="id">2</span><span class="nbrs">→ 1</span></div>
+        <div class="gnode"><span class="id">3</span><span class="nbrs">→ 0, → 4</span></div>
+        <div class="gnode visited"><span class="id">4</span><span class="nbrs">→ 1, → 3</span></div>
+      </div>
+      <pre><code class="language-java">static boolean hasDirectPathList(Map&lt;Integer, List&lt;Integer&gt;&gt; adj, int src, int dest) {
+    List&lt;Integer&gt; neighbors = adj.getOrDefault(src, new ArrayList&lt;&gt;());
+    for (int v : neighbors) {
+        if (v == dest) return true;      // scan every directly connected vertex
+    }
+    return false;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(V)</b> worst case (degree of src)</span>
+        <span>Space: <b>O(V+E)</b> to store the list</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Adjacency Matrix Lookup</summary>
+    <div class="inner">
+      <pre><code class="language-java">static boolean hasDirectPathMatrix(int[][] adjMatrix, int src, int dest) {
+    return adjMatrix[src][dest] == 1;    // O(1) direct lookup
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(1)</b></span>
+        <span>Space: <b>O(V²)</b> to store the matrix</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q2">
+  <h2>Q2. BFS Traversal of a Graph <span class="badge easy">Easy</span> ⭐ VVI</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">BFS-ல ஒரு vertex-ஐ visit பண்ணதும், அதோட ALL directly connected vertices-ஐயும் queue-ல போட்டுடுவோம், அப்புறம் அடுத்த level-க்கு போவோம். Queue (FIFO) use பண்றதால தான் level-by-level ஆ explore ஆகுது.</div>
+  </details>
+  <p class="statement">Given a graph as an adjacency list and a starting vertex, print/return all vertices in breadth-first order — visit all direct neighbours before going one level deeper.</p>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>edges (directed) = [[0,1],[0,2],[1,2],[2,0],[2,3],[3,3]], start = 2</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[2, 0, 3, 1]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Use a <b>Queue</b> and a <b>visited set</b>. Mark the start visited and enqueue it. While the queue isn't empty: dequeue a vertex, record it, then enqueue every unvisited neighbour and mark it visited <i>immediately</i> (not when dequeued) — otherwise the same vertex can be queued twice.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Solution — Queue-Based BFS</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — BFS from vertex 2 (adjacency list: 0→[1,2], 1→[2], 2→[0,3], 3→[3])</p>
+      <table class="dry-run">
+        <tr><th>step</th><th>current</th><th>queue after</th><th>visited set</th></tr>
+        <tr><td>1</td><td class="hl">2</td><td>[0, 3]</td><td>{2, 0, 3}</td></tr>
+        <tr><td>2</td><td class="hl">0</td><td>[3, 1]</td><td>{2, 0, 3, 1}</td></tr>
+        <tr><td>3</td><td class="hl">3</td><td>[1]</td><td>{2, 0, 3, 1}</td></tr>
+        <tr><td>4</td><td class="hl">1</td><td>[]</td><td>{2, 0, 3, 1}</td></tr>
+      </table>
+      <pre><code class="language-java">import java.util.*;
+
+class Graph {
+    private final Map&lt;Integer, List&lt;Integer&gt;&gt; adj = new HashMap&lt;&gt;();
+
+    void addEdge(int src, int dest) {
+        adj.computeIfAbsent(src, k -&gt; new ArrayList&lt;&gt;()).add(dest);
+        // adj.computeIfAbsent(dest, k -&gt; new ArrayList&lt;&gt;()).add(src);  // uncomment for undirected
+    }
+
+    List&lt;Integer&gt; bfs(int start) {
+        List&lt;Integer&gt; order = new ArrayList&lt;&gt;();
+        Set&lt;Integer&gt; visited = new HashSet&lt;&gt;();
+        Queue&lt;Integer&gt; queue = new LinkedList&lt;&gt;();
+
+        queue.offer(start);
+        visited.add(start);
+
+        while (!queue.isEmpty()) {
+            int curr = queue.poll();
+            order.add(curr);
+
+            for (int neighbor : adj.getOrDefault(curr, Collections.emptyList())) {
+                if (!visited.contains(neighbor)) {
+                    visited.add(neighbor);      // mark visited when ENQUEUED, not dequeued
+                    queue.offer(neighbor);
+                }
+            }
+        }
+        return order;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(V+E)</b></span>
+        <span>Space: <b>O(V)</b> — queue + visited set</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q3">
+  <h2>Q3. DFS Traversal of a Graph <span class="badge easy">Easy</span> ⭐ VVI</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">DFS-ல ஒரு vertex-ல இருந்து ஒரு neighbour-ஐ தேர்ந்தெடுத்து, அதுக்குள்ளயே போய்கிட்டே இருப்போம் — dead end வரைக்கும். அப்புறம் தான் backtrack பண்ணி மத்த neighbours-ஐ try பண்றோம். Recursion call stack-ஐ implicit stack-ஆ use பண்றோம்.</div>
+  </details>
+  <p class="statement">Given a graph as an adjacency list and a starting vertex, print/return all vertices in depth-first order — go as deep as possible along one path before backtracking.</p>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>edges (undirected) = [[0,1],[1,2],[0,3],[3,4],[1,4]], start = 0</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[0, 1, 2, 4, 3]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Recursive DFS is just: mark current visited, record it, then recurse into every unvisited neighbour. The call stack does the "backtracking" for you automatically — no explicit stack needed unless you want an iterative version (push neighbours onto a <code>Deque</code>).</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Solution — Recursive DFS</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — DFS from vertex 0 (adjacency list: 0→[1,3], 1→[0,2,4], 2→[1], 3→[0,4], 4→[1,3])</p>
+      <table class="dry-run">
+        <tr><th>at vertex</th><th>picks unvisited neighbour</th><th>order so far</th></tr>
+        <tr><td>0</td><td class="hl">1</td><td>[0, 1]</td></tr>
+        <tr><td>1</td><td class="hl">2</td><td>[0, 1, 2]</td></tr>
+        <tr><td>2</td><td>none — backtrack</td><td>[0, 1, 2]</td></tr>
+        <tr><td>1</td><td class="hl">4</td><td>[0, 1, 2, 4]</td></tr>
+        <tr><td>4</td><td class="hl">3</td><td>[0, 1, 2, 4, 3]</td></tr>
+        <tr><td>3</td><td>none — done</td><td>[0, 1, 2, 4, 3]</td></tr>
+      </table>
+      <pre><code class="language-java">import java.util.*;
+
+class GraphDFS {
+    private final List&lt;List&lt;Integer&gt;&gt; adj;
+
+    GraphDFS(int n) {
+        adj = new ArrayList&lt;&gt;();
+        for (int i = 0; i &lt; n; i++) adj.add(new ArrayList&lt;&gt;());
+    }
+
+    void addEdge(int u, int v) {
+        adj.get(u).add(v);
+        adj.get(v).add(u);      // undirected
+    }
+
+    List&lt;Integer&gt; dfs(int start) {
+        List&lt;Integer&gt; order = new ArrayList&lt;&gt;();
+        boolean[] visited = new boolean[adj.size()];
+        dfsHelper(start, visited, order);
+        return order;
+    }
+
+    private void dfsHelper(int curr, boolean[] visited, List&lt;Integer&gt; order) {
+        visited[curr] = true;
+        order.add(curr);
+        for (int neighbor : adj.get(curr)) {
+            if (!visited[neighbor]) {
+                dfsHelper(neighbor, visited, order);   // go deep before wide
+            }
+        }
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(V+E)</b></span>
+        <span>Space: <b>O(V)</b> — visited array + recursion stack</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q4">
+  <h2>Q4. BFS in a Disconnected Graph <span class="badge medium">Medium</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Ordinary BFS ஒரு component-ஐ மட்டும் தான் cover பண்ணும். Graph disconnected-ஆ இருந்தா, எல்லா vertices-ஐயும் cover பண்ண, visited இல்லாத ஒவ்வொரு vertex-லேர்ந்தும் fresh BFS start பண்ணனும்.</div>
+  </details>
+  <p class="statement">Given a graph that may have multiple disconnected components, return a full traversal order that covers every vertex — not just the ones reachable from a single starting point.</p>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>n = 6, edges = [[0,1],[0,3],[1,4],[2,5]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[0, 1, 3, 4, 2, 5]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Plain BFS from one start vertex only reaches its own component. Loop over <b>every</b> vertex 0..n-1; whenever you find one that's still unvisited, that means a new component was found — run a fresh BFS from it and append the results. Repeat until every vertex has been visited.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Solution — BFS From Every Unvisited Vertex</summary>
+    <div class="inner">
+      <p class="step-label">Two components: {0,1,3,4} and {2,5}</p>
+      <div class="graph-viz">
+        <div class="gnode visited"><span class="id">0</span><span class="nbrs">→ 1, → 3</span></div>
+        <div class="gnode visited"><span class="id">1</span><span class="nbrs">→ 0, → 4</span></div>
+        <div class="gnode visited"><span class="id">2</span><span class="nbrs">→ 5</span></div>
+        <div class="gnode visited"><span class="id">3</span><span class="nbrs">→ 0</span></div>
+        <div class="gnode visited"><span class="id">4</span><span class="nbrs">→ 1</span></div>
+        <div class="gnode visited"><span class="id">5</span><span class="nbrs">→ 2</span></div>
+      </div>
+      <table class="dry-run">
+        <tr><th>outer loop i</th><th>visited already?</th><th>action</th><th>order so far</th></tr>
+        <tr><td>0</td><td>no</td><td class="hl">BFS from 0</td><td>[0, 1, 3, 4]</td></tr>
+        <tr><td>1,3,4</td><td>yes</td><td>skip</td><td>[0, 1, 3, 4]</td></tr>
+        <tr><td>2</td><td>no</td><td class="hl">BFS from 2</td><td>[0, 1, 3, 4, 2, 5]</td></tr>
+        <tr><td>5</td><td>yes</td><td>skip</td><td>[0, 1, 3, 4, 2, 5]</td></tr>
+      </table>
+      <pre><code class="language-java">import java.util.*;
+
+class DisconnectedGraph {
+    private final List&lt;List&lt;Integer&gt;&gt; adj;
+    private final int n;
+
+    DisconnectedGraph(int n) {
+        this.n = n;
+        adj = new ArrayList&lt;&gt;();
+        for (int i = 0; i &lt; n; i++) adj.add(new ArrayList&lt;&gt;());
+    }
+
+    void addEdge(int u, int v) {
+        adj.get(u).add(v);
+        adj.get(v).add(u);
+    }
+
+    List&lt;Integer&gt; bfsAll() {
+        List&lt;Integer&gt; order = new ArrayList&lt;&gt;();
+        boolean[] visited = new boolean[n];
+
+        for (int i = 0; i &lt; n; i++) {          // check EVERY vertex, not just the start
+            if (!visited[i]) {
+                bfsFrom(i, visited, order);     // fresh BFS for each new component
+            }
+        }
+        return order;
+    }
+
+    private void bfsFrom(int start, boolean[] visited, List&lt;Integer&gt; order) {
+        Queue&lt;Integer&gt; queue = new LinkedList&lt;&gt;();
+        queue.offer(start);
+        visited[start] = true;
+
+        while (!queue.isEmpty()) {
+            int curr = queue.poll();
+            order.add(curr);
+            for (int neighbor : adj.get(curr)) {
+                if (!visited[neighbor]) {
+                    visited[neighbor] = true;
+                    queue.offer(neighbor);
+                }
+            }
+        }
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(V+E)</b></span>
+        <span>Space: <b>O(V)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q5">
+  <h2>Q5. Find Center of Star Graph <span class="badge easy">Easy</span> <span class="badge company">LC 1791</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Star graph-ல center node ஒண்ணு தான் ALL edges-லயும் appear ஆகும். அதனால முதல் ரெண்டு edges-ஐ மட்டும் பாத்தா போதும் — அதுல common-ஆ இருக்குற vertex தான் center.</div>
+  </details>
+  <p class="statement">There's an undirected star graph with <code>n</code> nodes — one center node connected to every other node. Given the edge list, return the center node.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/find-center-of-star-graph/" target="_blank">leetcode.com/problems/find-center-of-star-graph</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>edges = [[1,2],[2,3],[4,2]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>2</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>edges = [[1,2],[5,1],[1,3],[1,4]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>1</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">The center vertex must appear in <b>every single edge</b> — checking all edges for the common vertex works but is wasteful. Since a star graph needs at least 3 vertices (2 edges), the center is guaranteed to appear in <b>both of the first two edges</b>. Just compare those.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Check Every Edge for a Common Vertex</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int findCenterBrute(int[][] edges) {
+    for (int candidate : edges[0]) {              // try both endpoints of edge 0
+        boolean isCenter = true;
+        for (int[] e : edges) {
+            if (e[0] != candidate &amp;&amp; e[1] != candidate) { isCenter = false; break; }
+        }
+        if (isCenter) return candidate;
+    }
+    return -1;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(E)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Compare First Two Edges</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public int findCenter(int[][] edges) {
+        int a = edges[0][0], b = edges[0][1];
+        int c = edges[1][0], d = edges[1][1];
+
+        // whichever endpoint of edge 0 also appears in edge 1 is the center
+        if (a == c || a == d) return a;
+        return b;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(1)</b></span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q6">
+  <h2>Q6. Find the Town Judge <span class="badge easy">Easy</span> <span class="badge company">LC 997</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Judge trusts nobody (outDegree = 0), ஆனா அவரை மத்த எல்லாரும் trust பண்றாங்க (inDegree = n-1). அதனால ஒவ்வொரு person-க்கும் inDegree - outDegree கணக்கு போட்டா, யாருக்கு அது n-1 ஆ இருக்குதோ அவர் தான் judge.</div>
+  </details>
+  <p class="statement">In a town of <code>n</code> people, the judge trusts nobody but is trusted by everyone else. Given directed trust pairs <code>trust[i] = [a, b]</code> meaning "a trusts b," return the judge's label, or -1 if no such person exists.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/find-the-town-judge/" target="_blank">leetcode.com/problems/find-the-town-judge</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>n = 2, trust = [[1,2]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>2</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>n = 3, trust = [[1,3],[2,3]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>3</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>n = 3, trust = [[1,3],[2,3],[3,1]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>-1</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Treat trust pairs as directed edges. The judge has <b>outDegree = 0</b> (trusts nobody) and <b>inDegree = n-1</b> (everyone else trusts them). So <code>inDegree - outDegree == n-1</code> uniquely identifies the judge — a single pass with a score array does it, no traversal needed.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Check Every Candidate Against the Trust List</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int findJudgeBrute(int n, int[][] trust) {
+    for (int candidate = 1; candidate &lt;= n; candidate++) {
+        boolean trustsNobody = true;
+        for (int[] t : trust) {
+            if (t[0] == candidate) { trustsNobody = false; break; }   // judge trusts nobody
+        }
+        if (!trustsNobody) continue;
+
+        Set&lt;Integer&gt; trustedBy = new HashSet&lt;&gt;();
+        for (int[] t : trust) {
+            if (t[1] == candidate) trustedBy.add(t[0]);
+        }
+        if (trustedBy.size() == n - 1) return candidate;               // trusted by everyone else
+    }
+    return -1;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N · E)</b></span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — InDegree minus OutDegree</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — n = 3, trust = [[1,3],[2,3]]</p>
+      <table class="dry-run">
+        <tr><th>edge</th><th>score[1]</th><th>score[2]</th><th>score[3]</th></tr>
+        <tr><td>1→3</td><td>-1</td><td>0</td><td>1</td></tr>
+        <tr><td>2→3</td><td>-1</td><td>-1</td><td class="hl">2</td></tr>
+      </table>
+      <p class="step-label">n - 1 = 2 → score[3] == 2 → vertex 3 is the judge</p>
+      <pre><code class="language-java">class Solution {
+    public int findJudge(int n, int[][] trust) {
+        int[] score = new int[n + 1];       // index by person label
+
+        for (int[] edge : trust) {
+            score[edge[0]]--;                // outdegree
+            score[edge[1]]++;                // indegree
+        }
+
+        for (int i = 1; i &lt;= n; i++) {
+            if (score[i] == n - 1) return i;
+        }
+        return -1;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(V+E)</b></span>
+        <span>Space: <b>O(V)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q7">
+  <h2>Q7. Kruskal's Algorithm — Minimum Spanning Tree <span class="badge hard">Hard</span> ⭐ VVI</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">எல்லா edges-ஐயும் weight படி sort பண்ணிடு. Smallest weight edge-லேர்ந்து start பண்ணி, ஒரு edge cycle create பண்ணாத வரைக்கும் அத MST-ல add பண்ணு (Union-Find வெச்சு check பண்ணு). V-1 edges சேர்ந்ததும் stop.</div>
+  </details>
+  <p class="statement">Given a connected, undirected, weighted graph, find the Minimum Spanning Tree (MST) — a subset of edges connecting all vertices with minimum total edge weight and no cycles.</p>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>V = 4, edges = [[0,1,10],[0,2,6],[0,3,5],[1,3,15],[2,3,4]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>MST cost = 19 (edges: 2-3, 0-3, 0-1)</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Sort all edges by weight ascending (greedy — always consider the cheapest edge first). Use a <b>Union-Find (Disjoint Set)</b> to check if adding an edge would connect two vertices already in the same component (a cycle) — if so, skip it. Stop once you've added <code>V-1</code> edges.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Solution — Sort Edges + Union-Find</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — edges sorted by weight: [2-3:4, 0-3:5, 0-2:6, 0-1:10, 1-3:15]</p>
+      <table class="dry-run">
+        <tr><th>edge</th><th>weight</th><th>same component?</th><th>action</th><th>running cost</th></tr>
+        <tr><td>2-3</td><td>4</td><td>no</td><td class="hl">include</td><td>4</td></tr>
+        <tr><td>0-3</td><td>5</td><td>no</td><td class="hl">include</td><td>9</td></tr>
+        <tr><td>0-2</td><td>6</td><td>yes (via 3)</td><td>skip — cycle</td><td>9</td></tr>
+        <tr><td>0-1</td><td>10</td><td>no</td><td class="hl">include (V-1 = 3 edges, stop)</td><td>19</td></tr>
+      </table>
+      <pre><code class="language-java">import java.util.*;
+
+class Kruskal {
+    private int[] parent, rank_;
+
+    private int find(int x) {
+        if (parent[x] != x) parent[x] = find(parent[x]);   // path compression
+        return parent[x];
+    }
+
+    private boolean union(int a, int b) {
+        int ra = find(a), rb = find(b);
+        if (ra == rb) return false;                // already connected -> would form a cycle
+        if (rank_[ra] &lt; rank_[rb]) { int t = ra; ra = rb; rb = t; }
+        parent[rb] = ra;
+        if (rank_[ra] == rank_[rb]) rank_[ra]++;
+        return true;
+    }
+
+    int kruskalMST(int v, int[][] edges) {
+        parent = new int[v];
+        rank_ = new int[v];
+        for (int i = 0; i &lt; v; i++) parent[i] = i;
+
+        Arrays.sort(edges, (a, b) -&gt; a[2] - b[2]);    // sort by weight, ascending
+
+        int cost = 0, edgesUsed = 0;
+        for (int[] e : edges) {
+            if (edgesUsed == v - 1) break;
+            int u = e[0], w = e[1], wt = e[2];
+            if (union(u, w)) {                          // include only if no cycle formed
+                cost += wt;
+                edgesUsed++;
+            }
+        }
+        return cost;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(E log E)</b> — dominated by sorting</span>
+        <span>Space: <b>O(V)</b> — union-find arrays</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q8">
+  <h2>Q8. Dijkstra's Algorithm — Single Source Shortest Path <span class="badge hard">Hard</span> ⭐ VVI</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Source vertex-ல இருந்து மத்த எல்லா vertices-க்கும் shortest distance கண்டுபிடிக்கணும். Greedy algo: எப்போவும் unvisited vertex-களுல smallest distance வெச்சிருக்குறதை pick பண்ணு, அதோட neighbours-ஐ relax பண்ணு (transit வழியா போனா குறைவா இருக்குமான்னு check பண்ணு). Negative weights இருந்தா இது வேலை செய்யாது.</div>
+  </details>
+  <p class="statement">Given a weighted directed graph with non-negative edge weights and a source vertex, find the shortest distance from the source to every other vertex.</p>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>edges (u,v,w) = [[0,1,10],[0,3,5],[1,2,15],[3,2,18]], V = 4, src = 0</code></div>
+    <div class="io-card"><div class="label">Output</div><code>dist = [0, 10, 23, 5]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Maintain a <code>dist[]</code> array initialized to infinity except the source (0). Repeatedly pick the unvisited vertex with the smallest known distance, mark it finalized, and <b>relax</b> its outgoing edges: if <code>dist[u] + weight &lt; dist[v]</code>, update <code>dist[v]</code>. A min-heap (PriorityQueue) makes picking the smallest efficient. Caveat: negative edges break this — a relaxed "shorter" path found later can never lower a vertex once it's finalized.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — O(V²) Linear Scan (No Heap)</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int[] dijkstraBrute(int[][] graph) {   // graph = adjacency matrix, 0 = no edge
+    int v = graph.length;
+    int[] dist = new int[v];
+    boolean[] visited = new boolean[v];
+    Arrays.fill(dist, Integer.MAX_VALUE);
+    dist[0] = 0;
+
+    for (int i = 0; i &lt; v; i++) {
+        int u = -1;
+        for (int j = 0; j &lt; v; j++) {                 // find nearest unvisited vertex
+            if (!visited[j] &amp;&amp; (u == -1 || dist[j] &lt; dist[u])) u = j;
+        }
+        visited[u] = true;
+
+        for (int w = 0; w &lt; v; w++) {
+            if (graph[u][w] &gt; 0 &amp;&amp; !visited[w] &amp;&amp; dist[u] != Integer.MAX_VALUE
+                    &amp;&amp; dist[u] + graph[u][w] &lt; dist[w]) {
+                dist[w] = dist[u] + graph[u][w];
+            }
+        }
+    }
+    return dist;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(V²)</b></span>
+        <span>Space: <b>O(V)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Min-Heap (PriorityQueue) + Adjacency List</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — src = 0, adjacency list: 0→(1,10),(3,5) · 1→(2,15) · 3→(2,18)</p>
+      <table class="dry-run">
+        <tr><th>popped (dist, vertex)</th><th>relax neighbours</th><th>dist array</th></tr>
+        <tr><td class="hl">(0, 0)</td><td>1→10, 3→5</td><td>[0, 10, ∞, 5]</td></tr>
+        <tr><td class="hl">(5, 3)</td><td>2→5+18=23</td><td>[0, 10, 23, 5]</td></tr>
+        <tr><td class="hl">(10, 1)</td><td>2 candidate 10+15=25 (not &lt; 23, skip)</td><td>[0, 10, 23, 5]</td></tr>
+        <tr><td class="hl">(23, 2)</td><td>no outgoing edges</td><td>[0, 10, 23, 5]</td></tr>
+      </table>
+      <pre><code class="language-java">import java.util.*;
+
+class Solution {
+    public int[] dijkstra(int v, List&lt;List&lt;int[]&gt;&gt; adj, int src) {
+        int[] dist = new int[v];
+        Arrays.fill(dist, Integer.MAX_VALUE);
+        dist[src] = 0;
+
+        PriorityQueue&lt;int[]&gt; pq = new PriorityQueue&lt;&gt;((a, b) -&gt; a[0] - b[0]);  // {distance, vertex}
+        pq.offer(new int[]{0, src});
+
+        while (!pq.isEmpty()) {
+            int[] top = pq.poll();
+            int d = top[0], u = top[1];
+            if (d &gt; dist[u]) continue;                // stale entry, skip
+
+            for (int[] edge : adj.get(u)) {
+                int neighbor = edge[0], weight = edge[1];
+                if (dist[u] + weight &lt; dist[neighbor]) {
+                    dist[neighbor] = dist[u] + weight;
+                    pq.offer(new int[]{dist[neighbor], neighbor});
+                }
+            }
+        }
+        return dist;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(E log V)</b></span>
+        <span>Space: <b>O(V+E)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q9">
+  <h2>Q9. Bellman-Ford — Shortest Path with Negative Weights <span class="badge hard">Hard</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Dijkstra negative weights-ல fail ஆகும், Bellman-Ford அத fix பண்ணும். எல்லா edges-ஐயும் V-1 times relax பண்ணா, correct shortest distance கிடைக்கும். ஒரு extra Vth pass பண்ணி, இன்னும் relax ஆகுதான்னு பாத்தா negative weight cycle இருக்கான்னு detect பண்ணலாம்.</div>
+  </details>
+  <p class="statement">Given a weighted directed graph (which may have negative edge weights, but no negative cycle) and a source vertex, find the shortest distance from the source to every other vertex.</p>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>V = 5, edges (u,v,w) = [[0,1,-1],[0,2,4],[1,2,3],[1,3,2],[1,4,2],[3,2,5],[3,1,1],[4,3,-3]], src = 0</code></div>
+    <div class="io-card"><div class="label">Output</div><code>dist = [0, -1, 2, -2, 1]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Relax <b>every edge</b>, <b>V-1 times</b> — that's enough passes for the shortest path (which has at most V-1 edges) to fully propagate, negative weights included. Run one more pass afterward: if any edge can still be relaxed, there's a negative-weight cycle and shortest paths are undefined.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Solution — Relax All Edges V-1 Times</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public int[] bellmanFord(int v, int[][] edges, int src) {
+        int[] dist = new int[v];
+        Arrays.fill(dist, Integer.MAX_VALUE);
+        dist[src] = 0;
+
+        for (int i = 0; i &lt; v - 1; i++) {              // relax all edges V-1 times
+            for (int[] e : edges) {
+                int u = e[0], to = e[1], w = e[2];
+                if (dist[u] != Integer.MAX_VALUE &amp;&amp; dist[u] + w &lt; dist[to]) {
+                    dist[to] = dist[u] + w;
+                }
+            }
+        }
+
+        for (int[] e : edges) {                          // Vth pass: detect negative cycle
+            int u = e[0], to = e[1], w = e[2];
+            if (dist[u] != Integer.MAX_VALUE &amp;&amp; dist[u] + w &lt; dist[to]) {
+                throw new IllegalStateException("Graph contains a negative weight cycle");
+            }
+        }
+        return dist;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(V·E)</b></span>
+        <span>Space: <b>O(V)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q10">
+  <h2>Q10. Floyd-Warshall — All Pairs Shortest Path <span class="badge hard">Hard</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">இது DP based algo — ஒவ்வொரு vertex-ஐயும் "transit" vertex-ஆ try பண்ணி, i-லேர்ந்து j-க்கு direct போறதுக்கும், i-லேர்ந்து transit வழியா j-க்கு போறதுக்கும் எது குறைவுன்னு compare பண்ணுவோம். முடிச்சதும் எல்லா pairs-க்குமான shortest distance கிடைக்கும்.</div>
+  </details>
+  <p class="statement">Given a weighted directed graph as an adjacency matrix (with INF for no direct edge), find the shortest distance between every pair of vertices.</p>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>graph = [[0,5,INF,10],[INF,0,3,INF],[INF,INF,0,1],[INF,INF,INF,0]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[[0,5,8,9],[INF,0,3,4],[INF,INF,0,1],[INF,INF,INF,0]]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Three nested loops: for every possible <b>transit vertex k</b>, for every <b>source i</b>, for every <b>destination j</b> — check if going through <code>k</code> (<code>dist[i][k] + dist[k][j]</code>) beats the current <code>dist[i][j]</code>. This is DP: <code>k</code> must be the outermost loop since each pass builds on the previous pass's "allowed to route through 0..k-1" results.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Solution — Triple Loop DP</summary>
+    <div class="inner">
+      <p class="step-label">Result matrix — e.g. dist[0][2] improves from ∞ to 8 by routing 0→1→2 (5+3)</p>
+      <table class="matrix-viz">
+        <tr><td></td><td>0</td><td>1</td><td>2</td><td>3</td></tr>
+        <tr><td>0</td><td>0</td><td>5</td><td class="hl">8</td><td class="hl">9</td></tr>
+        <tr><td>1</td><td class="wall">INF</td><td>0</td><td>3</td><td class="hl">4</td></tr>
+        <tr><td>2</td><td class="wall">INF</td><td class="wall">INF</td><td>0</td><td>1</td></tr>
+        <tr><td>3</td><td class="wall">INF</td><td class="wall">INF</td><td class="wall">INF</td><td>0</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    static final int INF = 1_000_000_000;
+
+    public int[][] floydWarshall(int[][] graph) {
+        int v = graph.length;
+        int[][] dist = new int[v][v];
+        for (int i = 0; i &lt; v; i++) dist[i] = graph[i].clone();
+
+        for (int k = 0; k &lt; v; k++) {              // try every vertex as an intermediate/transit
+            for (int i = 0; i &lt; v; i++) {
+                for (int j = 0; j &lt; v; j++) {
+                    if (dist[i][k] != INF &amp;&amp; dist[k][j] != INF
+                            &amp;&amp; dist[i][k] + dist[k][j] &lt; dist[i][j]) {
+                        dist[i][j] = dist[i][k] + dist[k][j];
+                    }
+                }
+            }
+        }
+        return dist;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(V³)</b></span>
+        <span>Space: <b>O(V²)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer>DSA Interview Notes · Graphs pattern · Java solutions · Source: Tutort Academy DSA batch notes</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

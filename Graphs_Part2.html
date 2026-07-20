@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graphs — Part 2 — DSA Interview Notes</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header{ padding:32px 24px 20px; border-bottom:1px solid var(--card-border); background:linear-gradient(180deg,#ffffff,#f6f7fb); }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{ max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card); border:1px solid var(--card-border); border-radius:10px; }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{ background:var(--card); border:1px solid var(--card-border); border-radius:12px; padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px; box-shadow:0 1px 2px rgba(20,20,40,.04); }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+
+  table.matrix-viz{border-collapse:collapse; margin:10px 0;}
+  table.matrix-viz td{width:34px; height:34px; text-align:center; border:1px solid var(--card-border); background:#f7f8fc; font-size:13px;}
+  table.matrix-viz td.hl{background:rgba(52,84,209,.14); color:var(--accent); font-weight:700;}
+  table.matrix-viz td.wall{background:#e9e9ee; color:var(--muted);}
+
+  .graph-viz{display:flex; flex-direction:column; gap:6px; margin:10px 0;}
+  .graph-viz .gnode{display:flex; align-items:center; gap:10px; font-size:13px;}
+  .graph-viz .gnode .id{width:28px; height:28px; flex-shrink:0; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:50%; font-weight:700; color:var(--accent);}
+  .graph-viz .gnode .nbrs{color:var(--muted);}
+  .graph-viz .gnode.visited .id{background:rgba(52,84,209,.14); border-color:var(--accent);}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🕸️ Graphs — Part 2 <span style="font-size:16px;color:var(--muted);font-weight:400;">(More from LeetCode 75)</span></h1>
+  <p class="sub">Java solutions · BFS/DFS · TC/SC · Company tags · Continues from <code>Graphs.html</code></p>
+  <details class="tamil">
+    <summary>💬 இந்த Part 2-ல என்ன இருக்கு? (Tamil-ல)</summary>
+    <div class="inner">Part 1-ல BFS/DFS basics, Union-Find, Dijkstra, Bellman-Ford, Floyd-Warshall எல்லாம் பாத்தோம். இந்த Part 2-ல LeetCode 75 gap-fill — reachability DFS ("எல்லா nodes-ஐயும் reach பண்ண முடியுமா" டைப் Keys and Rooms, Number of Provinces), weighted graph queries (Evaluate Division-ல ratios-ஐ edge weights-ஆ மாத்தி DFS பண்றது), directed-edge tricks (Reorder Routes) மற்றும் grid-ஐ graph-ஆ treat பண்ணி multi-source BFS (Rotting Oranges, Nearest Exit) — இந்த flavors-ஐ cover பண்றோம். இதெல்லாம் interview-ல "தெரிஞ்ச BFS/DFS pattern-ஐ புது context-ல identify பண்றது" எப்படின்னு காட்டும் நல்ல examples.</div>
+  </details>
+  <div class="io-card" style="max-width:900px;margin:16px auto 0;">
+    These six problems cluster into three flavors: plain <b>reachability / DFS</b> over an adjacency structure (Keys and Rooms, Number of Provinces), a <b>weighted-graph query</b> problem where you build a graph out of ratios and DFS for a path product (Evaluate Division), a <b>directed-edge counting</b> trick (Reorder Routes), and <b>grid-as-graph multi-source BFS</b> where every cell is a node and BFS radiates outward from several starting points at once (Rotting Oranges, Nearest Exit from Entrance in Maze).
+  </div>
+</header>
+
+<nav class="toc">
+  <h2>Problems in this pattern</h2>
+  <ol>
+    <li><a href="#q1">Keys and Rooms — LC 841</a></li>
+    <li><a href="#q2">Number of Provinces — LC 547</a></li>
+    <li><a href="#q3">Reorder Routes to Make All Paths Lead to the City Zero — LC 1466</a></li>
+    <li><a href="#q4">Evaluate Division — LC 399</a></li>
+    <li><a href="#q5">Nearest Exit from Entrance in Maze — LC 1926</a></li>
+    <li><a href="#q6">Rotting Oranges — LC 994</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section class="problem" id="q1">
+  <h2>Q1. Keys and Rooms <span class="badge medium">Medium</span> <span class="badge company">LC 841</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Room 0 மட்டும் தான் ஏற்கனவே திறந்திருக்கும். ஒவ்வொரு room-லயும் வேற rooms-க்கான keys இருக்கும். இது plain graph reachability தான் — room 0-ல இருந்து DFS/BFS பண்ணி, எத்தனை rooms visit பண்ண முடியுதுன்னு பாத்தா, அது total rooms-க்கு சமமா இருந்தா true.</div>
+  </details>
+  <p class="statement">There are <code>n</code> rooms labeled <code>0</code> to <code>n-1</code>. Room <code>0</code> is unlocked. <code>rooms[i]</code> is a list of keys found in room <code>i</code>, and each key <code>rooms[i][j]</code> unlocks room <code>rooms[i][j]</code>. Starting in room 0, return <code>true</code> if you can visit every room.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/keys-and-rooms/" target="_blank">leetcode.com/problems/keys-and-rooms</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>rooms = [[1],[2],[3],[]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>true</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>rooms = [[1,3],[3,0,1],[2],[]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>false</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Treat each room as a graph node and each key as a directed edge. Start a DFS/BFS from room 0, marking rooms visited as you enter them (or as soon as you find the key, to avoid re-queuing). At the end, compare the count of visited rooms to <code>n</code> — no need to track individual room states beyond that.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Solution — Iterative DFS With a Stack</summary>
+    <div class="inner">
+      <p class="step-label">rooms = [[1,3],[3,0,1],[2],[]] — room 2 is never reachable</p>
+      <div class="graph-viz">
+        <div class="gnode visited"><span class="id">0</span><span class="nbrs">keys: 1, 3</span></div>
+        <div class="gnode visited"><span class="id">1</span><span class="nbrs">keys: 3, 0, 1</span></div>
+        <div class="gnode"><span class="id">2</span><span class="nbrs">keys: (none) — unreachable!</span></div>
+        <div class="gnode visited"><span class="id">3</span><span class="nbrs">keys: (none)</span></div>
+      </div>
+      <table class="dry-run">
+        <tr><th>pop</th><th>keys checked</th><th>newly visited</th><th>stack after</th></tr>
+        <tr><td class="hl">0</td><td>1, 3</td><td>1, 3</td><td>[3, 1]</td></tr>
+        <tr><td class="hl">3</td><td>(none)</td><td>—</td><td>[1]</td></tr>
+        <tr><td class="hl">1</td><td>3✓, 0✓, 1✓ (all visited)</td><td>—</td><td>[]</td></tr>
+      </table>
+      <p class="step-label">visitedCount = 3, n = 4 → 3 ≠ 4 → return false (room 2 was never reached)</p>
+      <pre><code class="language-java">import java.util.*;
+
+class Solution {
+    public boolean canVisitAllRooms(List&lt;List&lt;Integer&gt;&gt; rooms) {
+        int n = rooms.size();
+        boolean[] visited = new boolean[n];
+        Deque&lt;Integer&gt; stack = new ArrayDeque&lt;&gt;();
+        stack.push(0);
+        visited[0] = true;
+        int visitedCount = 1;
+
+        while (!stack.isEmpty()) {
+            int room = stack.pop();
+            for (int key : rooms.get(room)) {
+                if (!visited[key]) {
+                    visited[key] = true;      // mark visited when the key is FOUND, not when room is entered
+                    visitedCount++;
+                    stack.push(key);
+                }
+            }
+        }
+        return visitedCount == n;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N + K)</b> — N rooms, K total keys</span>
+        <span>Space: <b>O(N)</b> — visited array + stack</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q2">
+  <h2>Q2. Number of Provinces <span class="badge medium">Medium</span> <span class="badge company">LC 547</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">isConnected ஒரு n×n adjacency matrix — city i, city j நேரடியா connected-ஆ இருந்தா isConnected[i][j] = 1. Province-ன்னா connected component தான். இதை DFS-ஆ (matrix-ல row scan பண்ணி) அல்லது Union-Find வெச்சி solve பண்ணலாம் — ரெண்டும் ஒரே idea, வேற technique.</div>
+  </details>
+  <p class="statement">There are <code>n</code> cities. <code>isConnected[i][j] = 1</code> if city <code>i</code> and city <code>j</code> are directly connected, and <code>0</code> otherwise. A province is a group of directly or indirectly connected cities. Return the total number of provinces.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/number-of-provinces/" target="_blank">leetcode.com/problems/number-of-provinces</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>isConnected = [[1,1,0],[1,1,0],[0,0,1]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>2</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>isConnected = [[1,0,0],[0,1,0],[0,0,1]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>3</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Each row of the matrix is really an adjacency list in disguise. Loop over every city; if it hasn't been visited yet, that's a brand-new province — run a DFS (or Union-Find union) across its row to mark every city in the same component, then increment your province counter.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 DFS on the Adjacency Matrix</summary>
+    <div class="inner">
+      <p class="step-label">isConnected = [[1,1,0],[1,1,0],[0,0,1]] — cities 0,1 connected; city 2 alone</p>
+      <table class="matrix-viz">
+        <tr><td></td><td>0</td><td>1</td><td>2</td></tr>
+        <tr><td>0</td><td class="hl">1</td><td class="hl">1</td><td>0</td></tr>
+        <tr><td>1</td><td class="hl">1</td><td class="hl">1</td><td>0</td></tr>
+        <tr><td>2</td><td>0</td><td>0</td><td>1</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public int findCircleNum(int[][] isConnected) {
+        int n = isConnected.length;
+        boolean[] visited = new boolean[n];
+        int provinces = 0;
+
+        for (int i = 0; i &lt; n; i++) {
+            if (!visited[i]) {
+                dfs(isConnected, visited, i);
+                provinces++;                 // every fresh DFS start = one new province
+            }
+        }
+        return provinces;
+    }
+
+    private void dfs(int[][] isConnected, boolean[] visited, int city) {
+        visited[city] = true;
+        for (int j = 0; j &lt; isConnected.length; j++) {
+            if (isConnected[city][j] == 1 &amp;&amp; !visited[j]) {
+                dfs(isConnected, visited, j);
+            }
+        }
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N²)</b></span>
+        <span>Space: <b>O(N)</b> — visited array + recursion stack</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal (alternate technique) — Union-Find</summary>
+    <div class="inner">
+      <p class="step-label">Union every connected pair, then count how many cities are their own root</p>
+      <pre><code class="language-java">class Solution {
+    private int[] parent, rank_;
+
+    public int findCircleNum(int[][] isConnected) {
+        int n = isConnected.length;
+        parent = new int[n];
+        rank_ = new int[n];
+        for (int i = 0; i &lt; n; i++) parent[i] = i;
+
+        for (int i = 0; i &lt; n; i++) {
+            for (int j = i + 1; j &lt; n; j++) {
+                if (isConnected[i][j] == 1) union(i, j);
+            }
+        }
+
+        int provinces = 0;
+        for (int i = 0; i &lt; n; i++) {
+            if (find(i) == i) provinces++;   // root of its own component
+        }
+        return provinces;
+    }
+
+    private int find(int x) {
+        if (parent[x] != x) parent[x] = find(parent[x]);   // path compression
+        return parent[x];
+    }
+
+    private void union(int a, int b) {
+        int ra = find(a), rb = find(b);
+        if (ra == rb) return;
+        if (rank_[ra] &lt; rank_[rb]) { int t = ra; ra = rb; rb = t; }
+        parent[rb] = ra;
+        if (rank_[ra] == rank_[rb]) rank_[ra]++;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N² · α(N))</b> — near-linear per union thanks to path compression + rank</span>
+        <span>Space: <b>O(N)</b> — union-find arrays</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q3">
+  <h2>Q3. Reorder Routes to Make All Paths Lead to the City Zero <span class="badge medium">Medium</span> <span class="badge company">LC 1466</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">n cities, n-1 directed roads (tree structure). Goal: எல்லா cities-லேர்ந்தும் city 0-க்கு போக முடியணும். Root 0-ல இருந்து DFS பண்ணும்போது, ஒரு edge original direction-ல "root-ல இருந்து வெளிய" போற மாதிரி இருந்தா (அதாவது namma DFS direction-ஓட same direction), அந்த edge-ஐ reverse பண்ணனும் — count++.</div>
+  </details>
+  <p class="statement">There are <code>n</code> cities connected by <code>n-1</code> roads forming a tree, but each road is one-way (given as directed edges <code>[a,b]</code> meaning a road from <code>a</code> to <code>b</code>). Return the minimum number of edges you need to reverse so that every city can reach city <code>0</code>.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/reorder-routes-to-make-all-paths-lead-to-the-city-zero/" target="_blank">leetcode.com/problems/reorder-routes-to-make-all-paths-lead-to-the-city-zero</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>n = 6, connections = [[0,1],[1,3],[2,3],[4,0],[4,5]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>3</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>n = 3, connections = [[1,0],[2,0]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>0</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Build an <b>undirected</b> adjacency list, but tag each entry with a cost: for original edge <code>a→b</code>, store <code>(b, 1)</code> on a's list (traversing this direction away from 0 means the edge points the "wrong" way and needs reversal) and <code>(a, 0)</code> on b's list (traversing this direction costs nothing, it already points toward 0). DFS outward from city 0 and sum the costs of edges you actually walk.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Solution — DFS From 0 With Directed-Edge Cost Tags</summary>
+    <div class="inner">
+      <p class="step-label">n = 6, connections = [[0,1],[1,3],[2,3],[4,0],[4,5]] — tree rooted visually at 0</p>
+      <div class="graph-viz">
+        <div class="gnode visited"><span class="id">0</span><span class="nbrs">orig edge 0→1 (cost 1 if walked outward), orig edge 4→0 (cost 0, already points to 0)</span></div>
+        <div class="gnode visited"><span class="id">1</span><span class="nbrs">orig edge 1→3 (cost 1 outward)</span></div>
+        <div class="gnode visited"><span class="id">3</span><span class="nbrs">orig edge 2→3 (cost 0, already points to 3→ toward 0)</span></div>
+        <div class="gnode visited"><span class="id">2</span><span class="nbrs">leaf</span></div>
+        <div class="gnode visited"><span class="id">4</span><span class="nbrs">orig edge 4→5 (cost 1 outward)</span></div>
+        <div class="gnode visited"><span class="id">5</span><span class="nbrs">leaf</span></div>
+      </div>
+      <table class="dry-run">
+        <tr><th>DFS step (from 0)</th><th>edge walked</th><th>cost added</th><th>running total</th></tr>
+        <tr><td>0 → 1</td><td>orig 0→1 (outward, same dir)</td><td class="hl">+1</td><td>1</td></tr>
+        <tr><td>1 → 3</td><td>orig 1→3 (outward, same dir)</td><td class="hl">+1</td><td>2</td></tr>
+        <tr><td>3 → 2</td><td>orig 2→3 (reverse traversal, free)</td><td>+0</td><td>2</td></tr>
+        <tr><td>0 → 4</td><td>orig 4→0 (reverse traversal, free)</td><td>+0</td><td>2</td></tr>
+        <tr><td>4 → 5</td><td>orig 4→5 (outward, same dir)</td><td class="hl">+1</td><td>3</td></tr>
+      </table>
+      <pre><code class="language-java">import java.util.*;
+
+class Solution {
+    public int minReorder(int n, int[][] connections) {
+        List&lt;List&lt;int[]&gt;&gt; adj = new ArrayList&lt;&gt;();
+        for (int i = 0; i &lt; n; i++) adj.add(new ArrayList&lt;&gt;());
+
+        for (int[] c : connections) {
+            adj.get(c[0]).add(new int[]{c[1], 1});  // original direction: needs flip if walked away from 0
+            adj.get(c[1]).add(new int[]{c[0], 0});  // reverse direction: already points toward 0
+        }
+
+        boolean[] visited = new boolean[n];
+        return dfs(0, adj, visited);
+    }
+
+    private int dfs(int city, List&lt;List&lt;int[]&gt;&gt; adj, boolean[] visited) {
+        visited[city] = true;
+        int changes = 0;
+        for (int[] edge : adj.get(city)) {
+            int next = edge[0], cost = edge[1];
+            if (!visited[next]) {
+                changes += cost + dfs(next, adj, visited);
+            }
+        }
+        return changes;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b> — n-1 edges, visited once each</span>
+        <span>Space: <b>O(N)</b> — adjacency list + recursion stack</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q4">
+  <h2>Q4. Evaluate Division <span class="badge medium">Medium</span> <span class="badge company">LC 399</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">a/b = 2.0-ன்னா, graph-ல a → b edge weight 2.0, b → a edge weight 0.5-ஆ போடு. Query a/c கேட்டா, a-லேர்ந்து c-க்கு DFS பண்ணி, path-ல இருக்குற weights-ஐ multiply பண்ணிட்டே போனா answer கிடைக்கும். Path இல்லைன்னா -1.0.</div>
+  </details>
+  <p class="statement">Given equations <code>a / b = value</code> as pairs and values, and a list of queries <code>a / b</code>, evaluate each query. If either variable never appeared, or no path connects them, return <code>-1.0</code> for that query.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/evaluate-division/" target="_blank">leetcode.com/problems/evaluate-division</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>equations = [["a","b"],["b","c"]], values = [2.0,3.0], queries = [["a","c"],["b","a"],["a","e"],["a","a"],["x","x"]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[6.0, 0.5, -1.0, 1.0, -1.0]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Build a weighted directed graph: for each equation <code>a/b = v</code>, add edge <code>a→b</code> with weight <code>v</code> and <code>b→a</code> with weight <code>1/v</code>. For a query <code>x/y</code>, DFS from <code>x</code> multiplying edge weights as you go; if you reach <code>y</code>, that running product is the answer. If <code>x</code> or <code>y</code> was never a key in the graph, short-circuit to <code>-1.0</code>.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Solution — Build Weighted Graph + DFS for Path Product</summary>
+    <div class="inner">
+      <p class="step-label">equations: a/b = 2.0, b/c = 3.0 → graph: a↔b (2.0 / 0.5), b↔c (3.0 / 0.333)</p>
+      <div class="graph-viz">
+        <div class="gnode visited"><span class="id">a</span><span class="nbrs">→ b (×2.0)</span></div>
+        <div class="gnode visited"><span class="id">b</span><span class="nbrs">→ a (×0.5), → c (×3.0)</span></div>
+        <div class="gnode visited"><span class="id">c</span><span class="nbrs">→ b (×0.333)</span></div>
+      </div>
+      <p class="step-label">Dry Run — query a / c</p>
+      <table class="dry-run">
+        <tr><th>DFS at</th><th>edge taken</th><th>running product</th></tr>
+        <tr><td>a</td><td>a → b (×2.0)</td><td>1.0 × 2.0 = 2.0</td></tr>
+        <tr><td>b</td><td>b → c (×3.0)</td><td class="hl">2.0 × 3.0 = 6.0</td></tr>
+        <tr><td>c</td><td>target reached</td><td class="hl">return 6.0</td></tr>
+      </table>
+      <pre><code class="language-java">import java.util.*;
+
+class Solution {
+    public double[] calcEquation(List&lt;List&lt;String&gt;&gt; equations, double[] values, List&lt;List&lt;String&gt;&gt; queries) {
+        Map&lt;String, List&lt;Object[]&gt;&gt; graph = new HashMap&lt;&gt;();
+
+        for (int i = 0; i &lt; equations.size(); i++) {
+            String a = equations.get(i).get(0), b = equations.get(i).get(1);
+            double val = values[i];
+            graph.computeIfAbsent(a, k -&gt; new ArrayList&lt;&gt;()).add(new Object[]{b, val});
+            graph.computeIfAbsent(b, k -&gt; new ArrayList&lt;&gt;()).add(new Object[]{a, 1.0 / val});
+        }
+
+        double[] results = new double[queries.size()];
+        for (int i = 0; i &lt; queries.size(); i++) {
+            String src = queries.get(i).get(0), dst = queries.get(i).get(1);
+            if (!graph.containsKey(src) || !graph.containsKey(dst)) {
+                results[i] = -1.0;              // unseen variable -> no path can exist
+            } else {
+                results[i] = dfs(graph, src, dst, 1.0, new HashSet&lt;&gt;());
+            }
+        }
+        return results;
+    }
+
+    private double dfs(Map&lt;String, List&lt;Object[]&gt;&gt; graph, String curr, String target,
+                        double product, Set&lt;String&gt; visited) {
+        if (curr.equals(target)) return product;
+        visited.add(curr);
+
+        for (Object[] edge : graph.get(curr)) {
+            String next = (String) edge[0];
+            double weight = (double) edge[1];
+            if (!visited.contains(next)) {
+                double result = dfs(graph, next, target, product * weight, visited);
+                if (result != -1.0) return result;
+            }
+        }
+        return -1.0;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(Q · (V+E))</b> — DFS per query</span>
+        <span>Space: <b>O(V+E)</b> — graph + recursion stack</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q5">
+  <h2>Q5. Nearest Exit from Entrance in Maze <span class="badge medium">Medium</span> <span class="badge company">LC 1926</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Grid-ஐ ஒரு graph-ஆ பாரு — ஒவ்வொரு cell-மும் node, adjacent empty cells-க்கு edges. Entrance-லேர்ந்து BFS பண்ணி, boundary-ல இருக்குற முதல் empty cell (entrance தவிர) தான் nearest exit. BFS-ஆ இருக்கிறதால முதல் தடவை exit-ஐ தொடும்போதே shortest distance கிடைச்சுடும்.</div>
+  </details>
+  <p class="statement">Given an <code>m x n</code> maze of <code>'.'</code> (empty) and <code>'+'</code> (wall) cells, and an <code>entrance</code> cell, find the number of steps to the nearest exit — any empty border cell that isn't the entrance. Return <code>-1</code> if no exit exists.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/nearest-exit-from-entrance-in-maze/" target="_blank">leetcode.com/problems/nearest-exit-from-entrance-in-maze</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>maze = [["+","+",".","+"],[".",".",".","+"],["+","+","+","."]], entrance = [1,2]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>1</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>maze = [["+","+","+"],[".",".","."],["+","+","+"]], entrance = [1,0]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>2</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Standard grid BFS layer-by-layer. Enqueue the entrance, mark it visited. At each level, expand to unvisited, non-wall neighbours; the moment you pop a cell that lies on the border (row 0, last row, col 0, or last col) <b>and isn't the entrance itself</b>, the current step count is the answer.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Solution — BFS Layer by Layer, Stop at First Border Cell</summary>
+    <div class="inner">
+      <p class="step-label">entrance = [1,2] (marked E) — nearest exit is [0,2], one step up</p>
+      <table class="matrix-viz">
+        <tr><td class="wall">+</td><td class="wall">+</td><td class="hl">.</td><td class="wall">+</td></tr>
+        <tr><td>.</td><td>.</td><td class="hl">E</td><td class="wall">+</td></tr>
+        <tr><td class="wall">+</td><td class="wall">+</td><td class="wall">+</td><td>.</td></tr>
+      </table>
+      <table class="dry-run">
+        <tr><th>step</th><th>frontier</th><th>found border cell?</th></tr>
+        <tr><td>1</td><td>(0,2), (1,1)</td><td class="hl">(0,2) is on row 0 → exit found</td></tr>
+      </table>
+      <p class="step-label">answer = 1</p>
+      <pre><code class="language-java">import java.util.*;
+
+class Solution {
+    public int nearestExit(char[][] maze, int[] entrance) {
+        int rows = maze.length, cols = maze[0].length;
+        boolean[][] visited = new boolean[rows][cols];
+        Queue&lt;int[]&gt; queue = new LinkedList&lt;&gt;();
+        queue.offer(new int[]{entrance[0], entrance[1]});
+        visited[entrance[0]][entrance[1]] = true;
+
+        int[][] dirs = {{-1,0},{1,0},{0,-1},{0,1}};
+        int steps = 0;
+
+        while (!queue.isEmpty()) {
+            int size = queue.size();
+            steps++;
+            for (int i = 0; i &lt; size; i++) {
+                int[] cell = queue.poll();
+                int r = cell[0], c = cell[1];
+
+                for (int[] d : dirs) {
+                    int nr = r + d[0], nc = c + d[1];
+                    if (nr &lt; 0 || nr &gt;= rows || nc &lt; 0 || nc &gt;= cols) continue;
+                    if (visited[nr][nc] || maze[nr][nc] == '+') continue;
+
+                    boolean isBorder = nr == 0 || nr == rows - 1 || nc == 0 || nc == cols - 1;
+                    if (isBorder) return steps;      // first border cell reached in BFS = nearest exit
+
+                    visited[nr][nc] = true;
+                    queue.offer(new int[]{nr, nc});
+                }
+            }
+        }
+        return -1;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(rows · cols)</b></span>
+        <span>Space: <b>O(rows · cols)</b> — visited grid + queue</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q6">
+  <h2>Q6. Rotting Oranges <span class="badge medium">Medium</span> <span class="badge company">LC 994</span> ⭐ classic</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">இது multi-source BFS-ஓட classic example. ஒரே ஒரு starting point இல்ல — grid-ல இருக்குற ROTTEN oranges எல்லாமே ஒரே நேரத்துல BFS start பண்றது மாதிரி queue-ல போடணும். ஒவ்வொரு BFS level-மும் ஒரு minute-க்கு சமம். Fresh oranges எல்லாம் rot ஆகுதுக்கு எடுக்குற minutes தான் answer; fresh மிச்சம் இருந்தா -1.</div>
+  </details>
+  <p class="statement">Given an <code>m x n</code> grid where <code>0</code> = empty, <code>1</code> = fresh orange, <code>2</code> = rotten orange — every minute, any fresh orange adjacent (4-directionally) to a rotten one becomes rotten. Return the minimum minutes until no fresh orange remains, or <code>-1</code> if impossible.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/rotting-oranges/" target="_blank">leetcode.com/problems/rotting-oranges</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>grid = [[2,1,1],[1,1,0],[0,1,1]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>4</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>grid = [[2,1,1],[0,1,1],[1,0,1]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>-1</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">This is <b>multi-source BFS</b> — seed the queue with every rotten orange's coordinates up front (not just one), then run BFS level by level. Each full level processed = one minute elapsed. Track a <code>fresh</code> counter; decrement it every time a fresh orange turns rotten. If <code>fresh</code> hits 0, return the minute count; if the queue empties first with <code>fresh &gt; 0</code>, return -1.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Solution — Multi-Source BFS, Level = Minute</summary>
+    <div class="inner">
+      <p class="step-label">grid = [[2,1,1],[1,1,0],[0,1,1]] — both rotten cells seed the BFS queue at minute 0</p>
+      <table class="matrix-viz">
+        <tr><td class="hl">2</td><td>1</td><td>1</td></tr>
+        <tr><td>1</td><td>1</td><td class="wall">0</td></tr>
+        <tr><td class="wall">0</td><td>1</td><td>1</td></tr>
+      </table>
+      <table class="dry-run">
+        <tr><th>minute</th><th>newly rotted cells</th><th>fresh remaining</th></tr>
+        <tr><td>0 (seed)</td><td>—</td><td>6</td></tr>
+        <tr><td>1</td><td>(0,1), (1,0)</td><td>4</td></tr>
+        <tr><td>2</td><td>(0,2), (1,1)</td><td>2</td></tr>
+        <tr><td>3</td><td>(2,1)</td><td>1</td></tr>
+        <tr><td>4</td><td class="hl">(2,2)</td><td class="hl">0 → done</td></tr>
+      </table>
+      <p class="step-label">fresh == 0 at minute 4 → answer = 4</p>
+      <pre><code class="language-java">import java.util.*;
+
+class Solution {
+    public int orangesRotting(int[][] grid) {
+        int rows = grid.length, cols = grid[0].length;
+        Queue&lt;int[]&gt; queue = new LinkedList&lt;&gt;();
+        int fresh = 0;
+
+        for (int r = 0; r &lt; rows; r++) {
+            for (int c = 0; c &lt; cols; c++) {
+                if (grid[r][c] == 2) queue.offer(new int[]{r, c});   // seed ALL rotten cells at once
+                else if (grid[r][c] == 1) fresh++;
+            }
+        }
+
+        if (fresh == 0) return 0;
+
+        int[][] dirs = {{-1,0},{1,0},{0,-1},{0,1}};
+        int minutes = 0;
+
+        while (!queue.isEmpty() &amp;&amp; fresh &gt; 0) {
+            int size = queue.size();
+            minutes++;
+            for (int i = 0; i &lt; size; i++) {
+                int[] cell = queue.poll();
+                for (int[] d : dirs) {
+                    int nr = cell[0] + d[0], nc = cell[1] + d[1];
+                    if (nr &lt; 0 || nr &gt;= rows || nc &lt; 0 || nc &gt;= cols || grid[nr][nc] != 1) continue;
+                    grid[nr][nc] = 2;
+                    fresh--;
+                    queue.offer(new int[]{nr, nc});
+                }
+            }
+        }
+        return fresh == 0 ? minutes : -1;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(rows · cols)</b></span>
+        <span>Space: <b>O(rows · cols)</b> — queue in the worst case</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer>DSA Interview Notes · Graphs pattern (Part 2) · Java solutions · LeetCode 75 / Top Interview 150 gap-fill</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

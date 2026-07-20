@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dynamic Programming — DSA Interview Notes</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header{ padding:32px 24px 20px; border-bottom:1px solid var(--card-border); background:linear-gradient(180deg,#ffffff,#f6f7fb); }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{ max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card); border:1px solid var(--card-border); border-radius:10px; }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{ background:var(--card); border:1px solid var(--card-border); border-radius:12px; padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px; box-shadow:0 1px 2px rgba(20,20,40,.04); }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+
+  table.dp-grid{border-collapse:collapse; margin:10px 0; font-size:13px;}
+  table.dp-grid th, table.dp-grid td{border:1px solid var(--card-border); width:34px; height:30px; text-align:center;}
+  table.dp-grid th{background:#f3f4f8; color:var(--muted); font-weight:600;}
+  table.dp-grid td.filled{background:#f7f8fc;}
+  table.dp-grid td.hl{background:rgba(52,84,209,.14); color:var(--accent); font-weight:700;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🧩 Dynamic Programming — DSA Interview Notes</h1>
+  <p class="sub">Java solutions · Brute Force (Recursion) → Optimal (Memo/Tabulation) · TC/SC · Company tags</p>
+  <details class="tamil">
+    <summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
+    <div class="inner">Plain recursion-ல ஒரே subproblem-ஐ over and over again solve பண்ணிண்டே இருப்போம் — அது தான் waste. அந்த subproblem-ஓட answer-ஐ ஒரு தடவை மட்டும் calculate பண்ணி, ஒரு array/HashMap-ல store பண்ணி வெச்சிக்கிட்டா, next time அதே subproblem வந்தா recalculate பண்ணாம நேரா answer-ஐ எடுத்துக்கலாம். Recursion + "Memory" (store பண்றது) = Dynamic Programming. அவ்ளோதான்!</div>
+  </details>
+</header>
+
+<section class="recognize">
+  <h2>🔍 Pattern Radar — How Do You Know It's a DP Problem?</h2>
+  <p>Two smells give it away every single time. One — you write the brute-force recursion, it's 100% correct, but it's painfully slow because you keep calling the exact same function with the exact same arguments from different branches. Two — the question is asking you to optimize over choices that build on smaller versions of themselves: "count the ways," "min/max cost," "can you even do it." If either smell hits, stop grinding on the recursion and start thinking about a table.</p>
+  <ul class="signals">
+    <li><span class="tag">Count the ways</span> "Number of ways," "count the total ways," "in how many ways" — almost always a <b>sum-based recurrence</b>: <code>state(k) = state(k-1) + state(k-2) + ...</code>. Climbing stairs, chocolate removal, decode ways all reduce to this exact shape.</li>
+    <li><span class="tag">Min / max cost</span> "Maximum gold collected," "minimum cost," "longest/shortest" — swap the <code>+</code> for a <code>Math.max</code>/<code>Math.min</code> in the recurrence. Same skeleton, different combining operator.</li>
+    <li><span class="tag">Overlapping subproblems</span> Draw the recursion tree mentally: if <code>fib(3)</code> gets called from both the <code>fib(5)</code> branch and the <code>fib(4)</code> branch, that's your smell. Two different call paths landing on the same <code>(state)</code> is what memoization is built to kill.</li>
+    <li><span class="tag">Can you reach / make / partition</span> Yes/no phrasing over choices that shrink toward a base case → boolean DP. Doesn't always need a max/sum — sometimes the recurrence is just "did ANY of these paths work."</li>
+    <li><span class="tag">Only 1-2 states back</span> If <code>state(k)</code> only ever depends on <code>state(k-1)</code> and <code>state(k-2)</code> (never further back), you don't need the whole array — two rolling variables get you O(1) space instead of O(N).</li>
+    <li><span class="tag">Hidden extra dimension</span> Watch for a constraint like "at most once" or "at most K times" tucked into the problem — that's a second state variable in disguise (<code>state(i, used)</code>), turning a clean 1D recurrence into a 2D one.</li>
+    <li><span class="tag">2D position needs 2D state</span> If a single index can't pin down where you are (e.g. a grid — row AND column both matter), your state is <code>state(row, col)</code>, not <code>state(row)</code> alone.</li>
+  </ul>
+  <p>The 3-step DP recipe, every single time: <b>(1)</b> write the brute-force recursion first and get it correct — don't optimize yet. <b>(2)</b> identify what actually changes between recursive calls — that's your state. <b>(3)</b> memoize the recursion (top-down) or build the table bottom-up (tabulation) — same recurrence, just cached.</p>
+</section>
+
+<nav class="toc">
+  <h2>Problems in this pattern</h2>
+  <ol>
+    <li><a href="#q1">Fibonacci Number — LC 509</a></li>
+    <li><a href="#q2">Climbing Stairs (Max Steps) — LC 70</a></li>
+    <li><a href="#q3">Ways to Sum to N Using {1, 2}</a></li>
+    <li><a href="#q4">Ways to Reduce N to 0 Using {1, 2}</a></li>
+    <li><a href="#q5">Removing Chocolates ({1, 3})</a></li>
+    <li><a href="#q6">Ways to Sum to N Using {1, 3, 5}</a></li>
+    <li><a href="#q7">Uncertain Steps (One Free 3-Jump)</a></li>
+    <li><a href="#q8">N-th Tribonacci Number — LC 1137</a></li>
+    <li><a href="#q9">Gold Mine Problem (2D DP)</a></li>
+    <li><a href="#q10">Decode Ways — LC 91</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section class="problem" id="q1">
+  <h2>Q1. Fibonacci Number <span class="badge easy">Easy</span> <span class="badge company">LC 509</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">fib(5)-ஐ recursion-ல calculate பண்ணா, fib(3) அப்படியே ரெண்டு வேற branches-ல calculate ஆகும் — இது தான் waste. fib(3)-ஓட answer-ஐ ஒரு தடவை store பண்ணி வெச்சிக்கிட்டா, next time அதே கூப்பிடும்போது நேரா answer கிடைச்சிடும். இது தான் DP-ஓட முதல் pathai.</div>
+  </details>
+  <p class="statement">Given <code>n</code>, calculate <code>F(n)</code> where <code>F(0) = 0</code>, <code>F(1) = 1</code>, and <code>F(n) = F(n-1) + F(n-2)</code> for <code>n &gt; 1</code>.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/fibonacci-number/" target="_blank">leetcode.com/problems/fibonacci-number</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>n = 4</code></div>
+    <div class="io-card"><div class="label">Output</div><code>3</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>n = 5</code></div>
+    <div class="io-card"><div class="label">Output</div><code>5</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Recursion complexity is O(branches^depth) — here it's O(2^N) because every call spawns two more, most of which recompute values you've already seen. The state is just "which n" — one variable, so this is a <b>1D DP</b>. Cache <code>fib(k)</code> the first time you compute it and reuse it forever after.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Plain Recursion</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int fibRec(int n) {
+    if (n &lt;= 1) return n;                 // base case
+    return fibRec(n - 1) + fibRec(n - 2);   // recomputes the same n over and over
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(2^N)</b></span>
+        <span>Space: <b>O(N)</b> (recursion stack)</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Top-Down Memo, Bottom-Up Tabulation, O(1) Space</summary>
+    <div class="inner">
+      <p class="step-label">Tabulation fill for n = 5</p>
+      <table class="dp-grid">
+        <tr><th>i</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+        <tr><th>dp[i]</th><td class="filled">0</td><td class="filled">1</td><td class="filled">1</td><td class="filled">2</td><td class="filled">3</td><td class="hl">5</td></tr>
+      </table>
+      <pre><code class="language-java">// Top-down: memoize the recursion (array instead of HashMap — index IS the key)
+class Solution {
+    public int fib(int n) {
+        Integer[] memo = new Integer[n + 1];
+        return helper(n, memo);
+    }
+
+    private int helper(int n, Integer[] memo) {
+        if (n &lt;= 1) return n;
+        if (memo[n] != null) return memo[n];          // already solved — reuse it
+        return memo[n] = helper(n - 1, memo) + helper(n - 2, memo);
+    }
+}
+
+// Bottom-up: build the table from the base cases up
+class SolutionTabulation {
+    public int fib(int n) {
+        if (n &lt;= 1) return n;
+        int[] dp = new int[n + 1];
+        dp[0] = 0;
+        dp[1] = 1;
+        for (int i = 2; i &lt;= n; i++)
+            dp[i] = dp[i - 1] + dp[i - 2];
+        return dp[n];
+    }
+}
+
+// Space-optimized: state only needs the last 2 values — no need for the whole array
+class SolutionOptimal {
+    public int fib(int n) {
+        if (n &lt;= 1) return n;
+        int prev2 = 0, prev1 = 1;
+        for (int i = 2; i &lt;= n; i++) {
+            int curr = prev1 + prev2;
+            prev2 = prev1;
+            prev1 = curr;
+        }
+        return prev1;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b> — all three DP versions</span>
+        <span>Space: <b>O(N)</b> memo/tabulation, <b>O(1)</b> rolling variables</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q2">
+  <h2>Q2. Climbing Stairs (Max Steps to Reach N-th Stair) <span class="badge easy">Easy</span> <span class="badge company">Amazon · LC 70</span> ⭐ VVI</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">ஒவ்வொரு stair-க்கும் "இங்க எப்படி வந்தேன்" -ன்னு பாத்தா, ஒண்ணு 1-step எடுத்து முந்தைய stair-ல இருந்து வந்திருக்கலாம், இல்ல 2-steps எடுத்து அதுக்கு முந்தைய stair-ல இருந்து வந்திருக்கலாம். அதனால ways(n) = ways(n-1) + ways(n-2) — இது fibonacci தான், வேற உடையில!</div>
+  </details>
+  <p class="statement">A person standing at the bottom of <code>n</code> stairs can climb either 1 or 2 stairs at a time. Count the number of distinct ways to reach the top (order matters), modulo <code>1000000007</code>.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/climbing-stairs/" target="_blank">leetcode.com/problems/climbing-stairs</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>n = 4</code></div>
+    <div class="io-card"><div class="label">Output</div><code>5</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>n = 5</code></div>
+    <div class="io-card"><div class="label">Output</div><code>8</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">To land on stair <code>k</code>, your last move was either a 1-step from <code>k-1</code> or a 2-step from <code>k-2</code> — so <code>ways(k) = ways(k-1) + ways(k-2)</code>, with <code>ways(1) = 1</code> and <code>ways(2) = 2</code>. Since the answer can grow fast, apply <code>(a + b) % m = ((a % m) + (b % m)) % m</code> at every addition to dodge int overflow.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Plain Recursion</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int climbStairsRec(int n) {
+    if (n &lt;= 2) return n;                                     // 1 way for n=1, 2 ways for n=2
+    return climbStairsRec(n - 1) + climbStairsRec(n - 2);
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(2^N)</b></span>
+        <span>Space: <b>O(N)</b> (recursion stack)</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Bottom-Up Tabulation with Overflow-Safe Modulo</summary>
+    <div class="inner">
+      <p class="step-label">Tabulation fill for n = 5</p>
+      <table class="dp-grid">
+        <tr><th>i</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+        <tr><th>dp[i]</th><td class="filled">1</td><td class="filled">2</td><td class="filled">3</td><td class="filled">5</td><td class="hl">8</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    static final int MOD = 1_000_000_007;
+
+    public int climbStairs(int n) {
+        if (n &lt;= 2) return n;
+
+        int[] dp = new int[n + 1];
+        dp[1] = 1;                 // [1]
+        dp[2] = 2;                 // [1,1], [2]
+
+        for (int i = 3; i &lt;= n; i++)
+            dp[i] = ((dp[i - 1] % MOD) + (dp[i - 2] % MOD)) % MOD;   // avoid overflow
+
+        return dp[n];
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(N)</b> (O(1) possible with 2 rolling variables)</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q3">
+  <h2>Q3. Ways to Sum to N Using {1, 2} <span class="badge easy">Easy</span> <span class="badge company">Adobe</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">இது Q2-ஓட அதே recurrence தான் — "stairs ஏறுறது" -ன்னு சொல்லாம "1, 2 sum பண்ணி N ஆக்குறது"-ன்னு வேற மாதிரி கேக்குறாங்க அவ்ளோதான். Interview-ல இதே trick-ஐ வேற வேற words-ல கேப்பாங்க, recurrence-ஐ recognize பண்றதுல தான் real skill இருக்கு.</div>
+  </details>
+  <p class="statement">Given <code>N</code>, count the number of ordered sequences of <code>1</code>s and <code>2</code>s that sum to <code>N</code> (repetitions allowed, order matters — <code>[1,2]</code> and <code>[2,1]</code> count as different).</p>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>N = 5</code></div>
+    <div class="io-card"><div class="label">Output</div><code>8</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">To reach a sum of <code>k</code>, your last term was either a <code>1</code> (leaving <code>k-1</code> to build with the remaining terms) or a <code>2</code> (leaving <code>k-2</code>). So <code>ways(k) = ways(k-1) + ways(k-2)</code> — same shape as climbing stairs, just phrased as "sum to N" instead of "reach stair N."</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Plain Recursion</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int numberOfWaysRec(int n) {
+    if (n == 0) return 1;      // exactly one way to make 0: use nothing
+    if (n &lt; 0) return 0;       // overshot — invalid path
+    return numberOfWaysRec(n - 1) + numberOfWaysRec(n - 2);
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(2^N)</b></span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Bottom-Up Tabulation</summary>
+    <div class="inner">
+      <p class="step-label">Tabulation fill for N = 5</p>
+      <table class="dp-grid">
+        <tr><th>i</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+        <tr><th>dp[i]</th><td class="filled">1</td><td class="filled">1</td><td class="filled">2</td><td class="filled">3</td><td class="filled">5</td><td class="hl">8</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    static final int MOD = 1_000_000_007;
+
+    public int numberOfWays(int n) {
+        int[] dp = new int[n + 1];
+        dp[0] = 1;                                 // base: 1 way to make 0 (use nothing)
+        if (n &gt;= 1) dp[1] = 1;                      // [1]
+
+        for (int i = 2; i &lt;= n; i++)
+            dp[i] = ((dp[i - 1] % MOD) + (dp[i - 2] % MOD)) % MOD;
+
+        return dp[n];
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q4">
+  <h2>Q4. Ways to Reduce N to 0 Using {1, 2} <span class="badge easy">Easy</span> <span class="badge company">Microsoft</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">இது Q3-ஓட mirror image — "0-ல இருந்து N வரைக்கும் ADD பண்றது" -க்கு பதிலா "N-ல இருந்து 0 வரைக்கும் REMOVE பண்றது"-ன்னு direction மட்டும் மாறுது. ஆனா recurrence அப்படியே state(k) = state(k-1) + state(k-2) தான் — direction reverse ஆனாலும் count of ways மாறாது.</div>
+  </details>
+  <p class="statement">Given <code>N</code>, count the number of ordered ways to reduce <code>N</code> down to exactly <code>0</code> by repeatedly subtracting either <code>1</code> or <code>2</code> (repetitions and orderings allowed).</p>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>N = 5</code></div>
+    <div class="io-card"><div class="label">Output</div><code>8</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Same idea run backwards: your <b>first</b> move from <code>N</code> removes either 1 (leaving <code>N-1</code> to finish) or 2 (leaving <code>N-2</code>). Counting compositions top-down vs. bottom-up doesn't change how many there are — it's the identical Fibonacci-shaped recurrence as Q3, just narrated in reverse.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Plain Recursion</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int reduceToZeroRec(int n) {
+    if (n == 0) return 1;       // reached 0 — valid way
+    if (n &lt; 0) return 0;        // overshot — invalid
+    return reduceToZeroRec(n - 1) + reduceToZeroRec(n - 2);
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(2^N)</b></span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Bottom-Up Tabulation</summary>
+    <div class="inner">
+      <p class="step-label">Tabulation fill for N = 5 (identical table shape to Q3)</p>
+      <table class="dp-grid">
+        <tr><th>i</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+        <tr><th>dp[i]</th><td class="filled">1</td><td class="filled">1</td><td class="filled">2</td><td class="filled">3</td><td class="filled">5</td><td class="hl">8</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    static final int MOD = 1_000_000_007;
+
+    public int waysToReduce(int n) {
+        int[] dp = new int[n + 1];
+        dp[0] = 1;
+        if (n &gt;= 1) dp[1] = 1;
+
+        for (int i = 2; i &lt;= n; i++)
+            dp[i] = ((dp[i - 1] % MOD) + (dp[i - 2] % MOD)) % MOD;
+
+        return dp[n];
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q5">
+  <h2>Q5. Removing Chocolates <span class="badge medium">Medium</span> <span class="badge company">Paypal</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Step size மாறுனா recurrence-ஓட shape-உம் அதுக்கு தகுந்த மாதிரி மாறும். இங்க 1 அல்லது 3 chocolates மட்டும் தான் remove பண்ண முடியும், அதனால state(k) = state(k-1) + state(k-3). Step {1,2}-ஆ இருந்தா state(k-1)+state(k-2), step {1,3}-ஆ இருந்தா state(k-1)+state(k-3) — step values தான் recurrence-ஐ decide பண்ணுது.</div>
+  </details>
+  <p class="statement">A box contains <code>n</code> chocolates, removable 1 at a time or 3 at a time. Count the number of distinct ways to empty the box, modulo <code>10^9 + 7</code>.</p>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>n = 1</code></div>
+    <div class="io-card"><div class="label">Output</div><code>1</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>n = 3</code></div>
+    <div class="io-card"><div class="label">Output</div><code>2</code> (remove 3, or 1+1+1)</div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>n = 7</code></div>
+    <div class="io-card"><div class="label">Output</div><code>9</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Your last removal from a pile of <code>k</code> was either a single chocolate (leaving <code>k-1</code> already emptied some way) or a group of 3 (leaving <code>k-3</code>). So <code>ways(k) = ways(k-1) + ways(k-3)</code>, with the base case <code>ways(0) = 1</code> (the empty box counts as one valid "already done" state).</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Plain Recursion</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int removeChocolatesRec(int n) {
+    if (n == 0) return 1;
+    if (n &lt; 0) return 0;
+    return removeChocolatesRec(n - 1) + removeChocolatesRec(n - 3);
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(2^N)</b></span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Bottom-Up Tabulation</summary>
+    <div class="inner">
+      <p class="step-label">Tabulation fill for n = 7</p>
+      <table class="dp-grid">
+        <tr><th>i</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr>
+        <tr><th>dp[i]</th><td class="filled">1</td><td class="filled">1</td><td class="filled">1</td><td class="filled">2</td><td class="filled">3</td><td class="filled">4</td><td class="filled">6</td><td class="hl">9</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    static final int MOD = 1_000_000_007;
+
+    public int removingChocolates(int n) {
+        int[] dp = new int[n + 1];
+        dp[0] = 1;                                 // empty box — 1 valid "already done" state
+        if (n &gt;= 1) dp[1] = 1;                      // [1]
+        if (n &gt;= 2) dp[2] = 1;                      // [1,1] — can't fit a 3 yet
+
+        for (int i = 3; i &lt;= n; i++)
+            dp[i] = ((dp[i - 1] % MOD) + (dp[i - 3] % MOD)) % MOD;
+
+        return dp[n];
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q6">
+  <h2>Q6. Ways to Sum to N Using {1, 3, 5} <span class="badge medium">Medium</span> <span class="badge company">Microsoft</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Step values 3-ஆ இருக்கும்போது recurrence-லயும் 3 terms வரும்: state(k) = state(k-1) + state(k-3) + state(k-5). Pattern clear-ஆ தெரியுது — allowed step values எத்தனை இருக்குதோ, அத்தனை terms recurrence-ல வரும்.</div>
+  </details>
+  <p class="statement">Given three numbers <code>{1, 3, 5}</code>, count the total number of ordered ways to form <code>N</code> as a sum of these three values (repetitions and combinations allowed).</p>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>N = 6</code></div>
+    <div class="io-card"><div class="label">Output</div><code>8</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">The last term used to reach <code>k</code> was a <code>1</code>, a <code>3</code>, or a <code>5</code> — so <code>ways(k) = ways(k-1) + ways(k-3) + ways(k-5)</code> (skip any term that would go negative). Base case: <code>ways(0) = 1</code>.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Plain Recursion</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int countWaysRec(int n) {
+    if (n == 0) return 1;
+    if (n &lt; 0) return 0;
+    return countWaysRec(n - 1) + countWaysRec(n - 3) + countWaysRec(n - 5);
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(3^N)</b></span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Bottom-Up Tabulation</summary>
+    <div class="inner">
+      <p class="step-label">Tabulation fill for N = 6</p>
+      <table class="dp-grid">
+        <tr><th>i</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr>
+        <tr><th>dp[i]</th><td class="filled">1</td><td class="filled">1</td><td class="filled">1</td><td class="filled">2</td><td class="filled">3</td><td class="filled">5</td><td class="hl">8</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    static final int MOD = 1_000_000_007;
+
+    public int countWays(int n) {
+        int[] dp = new int[n + 1];
+        dp[0] = 1;                                   // base: 1 way to make 0
+
+        for (int i = 1; i &lt;= n; i++) {
+            long ways = dp[i - 1];                    // always valid, i-1 &gt;= 0
+            if (i &gt;= 3) ways += dp[i - 3];
+            if (i &gt;= 5) ways += dp[i - 5];
+            dp[i] = (int) (ways % MOD);
+        }
+
+        return dp[n];
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q7">
+  <h2>Q7. Uncertain Steps (One Free 3-Jump) <span class="badge hard">Hard</span> <span class="badge company">Google</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">"3-step ஒரு தடவை மட்டும் தான் use பண்ணலாம்" -ன்னு ஒரு extra rule போட்டதுமே, index i மட்டும் state-ஐ describe பண்ண போதாது — "இதுவரைக்கும் 3-step use பண்ணிட்டேனா இல்லையா" -ங்குறதும் ஒரு state variable ஆயிடும். அதனால state(i, used) — 2D DP ஆயிடும், 1D இல்ல.</div>
+  </details>
+  <p class="statement">A person can descend stairs 1, 2, or 3 steps at a time, but the 3-step jump may be used <b>at most once</b> in the entire descent. Given <code>n</code> steps, count the number of distinct ways to reach the ground, modulo <code>10^9 + 7</code>.</p>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>n = 4</code></div>
+    <div class="io-card"><div class="label">Output</div><code>7</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">A single index <code>i</code> can't capture "have I already spent my one 3-jump?" — that's a second dimension. Track <code>dp[i][0]</code> = ways to reach step <code>i</code> without having used the 3-jump yet, and <code>dp[i][1]</code> = ways having already used it. From the <code>used=0</code> state you can still take a 1, 2, or (once) a 3 — taking the 3 moves you into the <code>used=1</code> state. From <code>used=1</code>, only 1s and 2s remain legal.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Plain Recursion with a Boolean Flag</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int uncertainStepsRec(int i, boolean usedJump) {
+    if (i == 0) return 1;
+    if (i &lt; 0) return 0;
+
+    int ways = uncertainStepsRec(i - 1, usedJump) + uncertainStepsRec(i - 2, usedJump);
+    if (!usedJump)
+        ways += uncertainStepsRec(i - 3, true);   // spend the one allowed 3-jump here
+    return ways;
+}
+
+// call site: uncertainStepsRec(n, false)</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(3^N)</b></span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — 2D Tabulation, state(i, usedJump)</summary>
+    <div class="inner">
+      <p class="step-label">2D DP table fill for n = 4 — rows are the "used the 3-jump yet?" dimension</p>
+      <table class="dp-grid">
+        <tr><th>i</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th></tr>
+        <tr><th>used=0</th><td class="filled">1</td><td class="filled">1</td><td class="filled">2</td><td class="filled">3</td><td class="filled">5</td></tr>
+        <tr><th>used=1</th><td class="filled">0</td><td class="filled">0</td><td class="filled">0</td><td class="filled">1</td><td class="filled">2</td></tr>
+      </table>
+      <p class="step-label">answer(4) = dp[4][0] + dp[4][1] = 5 + 2 = <b>7</b> ✔ matches expected output</p>
+      <pre><code class="language-java">class Solution {
+    static final int MOD = 1_000_000_007;
+
+    public int uncertainSteps(int n) {
+        long[][] dp = new long[n + 1][2];   // dp[i][0] = 3-jump unused, dp[i][1] = 3-jump used
+        dp[0][0] = 1;
+        dp[0][1] = 0;
+
+        for (int i = 1; i &lt;= n; i++) {
+            dp[i][0] = ((i &gt;= 1 ? dp[i - 1][0] : 0) + (i &gt;= 2 ? dp[i - 2][0] : 0)) % MOD;
+
+            long useJumpNow = (i &gt;= 3) ? dp[i - 3][0] : 0;   // spend the free 3-jump here
+            dp[i][1] = ((i &gt;= 1 ? dp[i - 1][1] : 0)
+                      + (i &gt;= 2 ? dp[i - 2][1] : 0)
+                      + useJumpNow) % MOD;
+        }
+
+        return (int) ((dp[n][0] + dp[n][1]) % MOD);
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(N)</b> (O(1) with 4 rolling variables)</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q8">
+  <h2>Q8. N-th Tribonacci Number <span class="badge easy">Easy</span> <span class="badge company">LC 1137</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Fibonacci-ல ரெண்டு முந்தைய terms add பண்றோம், இங்க மூணு முந்தைய terms add பண்றோம் — T(n) = T(n-1) + T(n-2) + T(n-3). அதே "1-2 states பாத்து next state build பண்றது" idea தான், just window size 3.</div>
+  </details>
+  <p class="statement">The Tribonacci sequence is defined as <code>T0 = 0, T1 = 1, T2 = 1</code>, and <code>T(n+3) = T(n) + T(n+1) + T(n+2)</code> for <code>n &gt;= 0</code>. Given <code>n</code>, return <code>T(n)</code>.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/n-th-tribonacci-number/" target="_blank">leetcode.com/problems/n-th-tribonacci-number</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>n = 4</code></div>
+    <div class="io-card"><div class="label">Output</div><code>4</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>n = 25</code></div>
+    <div class="io-card"><div class="label">Output</div><code>1389537</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Same DFS-style recurrence as Fibonacci, just three lower states instead of two: <code>state(n) = state(n-1) + state(n-2) + state(n-3)</code>. Memoize with an array (default <code>0</code> doubles as "not computed" here since real Tribonacci values only hit 0 at n=0) or tabulate bottom-up.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Plain Recursion</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int tribonacciRec(int n) {
+    if (n == 0) return 0;
+    if (n &lt;= 2) return 1;
+    return tribonacciRec(n - 1) + tribonacciRec(n - 2) + tribonacciRec(n - 3);
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(3^N)</b></span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Top-Down Memo &amp; Bottom-Up Tabulation</summary>
+    <div class="inner">
+      <p class="step-label">Tabulation fill for n = 4</p>
+      <table class="dp-grid">
+        <tr><th>i</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th></tr>
+        <tr><th>dp[i]</th><td class="filled">0</td><td class="filled">1</td><td class="filled">1</td><td class="filled">2</td><td class="hl">4</td></tr>
+      </table>
+      <pre><code class="language-java">// Bottom-Up: Tabulation — TC: O(N), SC: O(N)
+class Solution {
+    public int tribonacci(int n) {
+        if (n &lt;= 1) return n;
+
+        int[] dp = new int[n + 1];
+        dp[0] = 0;
+        dp[1] = 1;
+        dp[2] = 1;
+
+        for (int i = 3; i &lt;= n; i++)
+            dp[i] = dp[i - 1] + dp[i - 2] + dp[i - 3];
+
+        return dp[n];
+    }
+}
+
+// Top-Down: Memoisation — recurring on lower states (i-1, i-2, i-3), DFS style
+class SolutionMemo {
+    public int tribonacci(int n) {
+        if (n &lt;= 1) return n;
+        if (n == 2) return 1;
+
+        int[] dp = new int[n + 1];
+        return helper(n, dp);
+    }
+
+    private int helper(int n, int[] dp) {
+        if (n &lt;= 1) return n;
+        if (n == 2) return 1;
+        if (dp[n] != 0) return dp[n];              // already computed — reuse
+        return dp[n] = helper(n - 1, dp) + helper(n - 2, dp) + helper(n - 3, dp);
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b> — both versions</span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q9">
+  <h2>Q9. Gold Mine Problem <span class="badge hard">Hard</span> <span class="badge company">Microsoft · GS</span> ⭐ VVI</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">இங்க position-ஐ ஒரே ஒரு number-ல describe பண்ண முடியாது — row-உம் column-உம் ரெண்டும் தேவை. அதனால state(i,j) = max gold இதுவரைக்கும், right/right-up/right-down மூணுலயும் எது periyaவா இருக்குதோ அத எடுத்துக்கிட்டு, column-ஐ right-ல இருந்து left-ஆ fill பண்ணிண்டே வரணும்.</div>
+  </details>
+  <p class="statement">Given an <code>m x n</code> gold mine where each cell holds a positive integer amount of gold, a miner starts anywhere in the first column and can only move right, right-up, or right-down. Find the maximum gold collectible reaching any cell in the last column.</p>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>{1,3,1,5},{2,2,4,1},{5,0,2,3},{0,6,1,2}</code></div>
+    <div class="io-card"><div class="label">Output</div><code>16</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Since movement is always rightward, process the grid <b>column by column, from the last column back to the first</b>. <code>dp[i][j] = gold[i][j] + max(right, right_up, right_down)</code>, where those three neighbors are <code>dp[i][j+1]</code>, <code>dp[i-1][j+1]</code>, <code>dp[i+1][j+1]</code> (treat out-of-bounds neighbors as 0). The answer is the max value across column 0, since the miner can start at any row.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Plain Recursion from Every Starting Row</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int maxGoldRec(int[][] gold, int row, int col, int m, int n) {
+    if (col == n - 1) return gold[row][col];        // last column — nothing further right
+
+    int right = maxGoldRec(gold, row, col + 1, m, n);
+    int right_up = (row == 0) ? 0 : maxGoldRec(gold, row - 1, col + 1, m, n);
+    int right_down = (row == m - 1) ? 0 : maxGoldRec(gold, row + 1, col + 1, m, n);
+
+    return gold[row][col] + Math.max(right, Math.max(right_up, right_down));
+}
+
+static int maxGoldBrute(int[][] gold, int m, int n) {
+    int best = 0;
+    for (int row = 0; row &lt; m; row++)                // try every possible starting row
+        best = Math.max(best, maxGoldRec(gold, row, 0, m, n));
+    return best;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(3^N · M)</b> — exponential in columns</span>
+        <span>Space: <b>O(N)</b> (recursion depth)</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — 2D Tabulation, Column by Column (Right to Left)</summary>
+    <div class="inner">
+      <p class="step-label">Final dp[][] grid for the 4x4 example (fill direction: rightmost column first)</p>
+      <table class="dp-grid">
+        <tr><th></th><th>c0</th><th>c1</th><th>c2</th><th>c3</th></tr>
+        <tr><th>r0</th><td class="filled">13</td><td class="filled">12</td><td class="filled">6</td><td class="filled">5</td></tr>
+        <tr><th>r1</th><td class="filled">14</td><td class="filled">11</td><td class="filled">9</td><td class="filled">1</td></tr>
+        <tr><th>r2</th><td class="hl">16</td><td class="filled">9</td><td class="filled">5</td><td class="filled">3</td></tr>
+        <tr><th>r3</th><td class="filled">11</td><td class="filled">11</td><td class="filled">4</td><td class="filled">2</td></tr>
+      </table>
+      <p class="step-label">Best of column 0 = max(13, 14, 16, 11) = <b>16</b> — miner starts at row 2</p>
+      <pre><code class="language-java">class Solution {
+    // dp[i][j] = max gold collected TILL (i,j) traversing right, right_up, right_down
+    public int getMaxGold(int[][] gold, int m, int n) {
+        int[][] dp = new int[m][n];
+
+        for (int col = n - 1; col &gt;= 0; col--) {
+            for (int row = 0; row &lt; m; row++) {
+                int right = (col == n - 1) ? 0 : dp[row][col + 1];
+                int right_up = (col == n - 1 || row == 0) ? 0 : dp[row - 1][col + 1];
+                int right_down = (col == n - 1 || row == m - 1) ? 0 : dp[row + 1][col + 1];
+
+                dp[row][col] = gold[row][col] + Math.max(right, Math.max(right_up, right_down));
+            }
+        }
+
+        int res = dp[0][0];
+        for (int i = 1; i &lt; m; i++)                   // start from ANY row in column 0
+            res = Math.max(res, dp[i][0]);
+
+        return res;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(M · N)</b></span>
+        <span>Space: <b>O(M · N)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q10">
+  <h2>Q10. Decode Ways <span class="badge medium">Medium</span> <span class="badge company">LC 91</span> ⭐ VVI</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">ஒவ்வொரு index-லயும் ரெண்டு choices — ஒண்ணா digit-ஐ தனியா ஒரு letter-ஆ படிக்கலாம் (1-9), இல்ல முந்தைய digit-ஓட சேத்து ரெண்டு digit letter-ஆ படிக்கலாம் (10-26). இதனால dp[i] = dp[i-1] + dp[i-2] (conditions சரியா இருந்தா), ஆனா "0" leading-ஆ வந்தா அந்த path invalid.</div>
+  </details>
+  <p class="statement">Given a digit string <code>s</code> where <code>'A'-'Z'</code> map to <code>"1"-"26"</code>, count the number of ways to decode it. A leading zero in any group (like "06") is invalid.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/decode-ways/" target="_blank">leetcode.com/problems/decode-ways</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>s = "12"</code></div>
+    <div class="io-card"><div class="label">Output</div><code>2</code> ("AB" or "L")</div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>s = "226"</code></div>
+    <div class="io-card"><div class="label">Output</div><code>3</code> ("BZ", "VF", "BBF")</div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>s = "06"</code></div>
+    <div class="io-card"><div class="label">Output</div><code>0</code> (leading zero — invalid)</div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Let <code>dp[i]</code> = ways to decode the first <code>i</code> characters. The last group was either <b>one digit</b> (contributes <code>dp[i-1]</code>, only if that digit is 1-9) or <b>two digits</b> (contributes <code>dp[i-2]</code>, only if that 2-digit number is 10-26). Sum whichever paths are legal. Base case: <code>dp[0] = 1</code> (empty prefix), and <code>dp[1] = 0</code> if <code>s[0] == '0'</code>.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Plain Recursion</summary>
+    <div class="inner">
+      <pre><code class="language-java">class SolutionBrute {
+    public int numDecodings(String s) {
+        return s.length() == 0 ? 0 : solve(0, s);
+    }
+
+    private int solve(int p, String s) {
+        int n = s.length();
+        if (p == n) return 1;                    // consumed the whole string — valid decoding
+        if (s.charAt(p) == '0') return 0;         // leading zero — dead end
+
+        int res = solve(p + 1, s);                // take 1 digit
+
+        if (p &lt; n - 1) {
+            int twoDigit = (s.charAt(p) - '0') * 10 + (s.charAt(p + 1) - '0');
+            if (twoDigit &gt;= 10 &amp;&amp; twoDigit &lt;= 26)
+                res += solve(p + 2, s);            // take 2 digits
+        }
+
+        return res;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(2^N)</b></span>
+        <span>Space: <b>O(N)</b> (recursion stack)</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Bottom-Up Tabulation</summary>
+    <div class="inner">
+      <p class="step-label">Tabulation fill for s = "226" (dp[i] = ways to decode first i chars)</p>
+      <table class="dp-grid">
+        <tr><th>i</th><th>0</th><th>1</th><th>2</th><th>3</th></tr>
+        <tr><th>dp[i]</th><td class="filled">1</td><td class="filled">1</td><td class="filled">2</td><td class="hl">3</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public int numDecodings(String s) {
+        int n = s.length();
+        if (n == 0 || s.charAt(0) == '0') return 0;
+
+        int[] dp = new int[n + 1];
+        dp[0] = 1;                                  // empty prefix
+        dp[1] = 1;                                   // s.charAt(0) != '0', guaranteed above
+
+        for (int i = 2; i &lt;= n; i++) {
+            int oneDigit = s.charAt(i - 1) - '0';
+            int twoDigit = (s.charAt(i - 2) - '0') * 10 + oneDigit;
+
+            if (oneDigit &gt;= 1)                        // last char alone is a valid letter (1-9)
+                dp[i] += dp[i - 1];
+
+            if (twoDigit &gt;= 10 &amp;&amp; twoDigit &lt;= 26)      // last 2 chars together are valid (10-26)
+                dp[i] += dp[i - 2];
+        }
+
+        return dp[n];
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b></span>
+        <span>Space: <b>O(N)</b> (O(1) possible with 2 rolling variables)</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer>DSA Interview Notes · Dynamic Programming pattern · Java solutions · Source: Tutort Academy DSA batch notes</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

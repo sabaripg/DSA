@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heap / Priority Queue — Part 2 | DSA Interview Notes</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header{ padding:32px 24px 20px; border-bottom:1px solid var(--card-border); background:linear-gradient(180deg,#ffffff,#f6f7fb); }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{ max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card); border:1px solid var(--card-border); border-radius:10px; }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{ background:var(--card); border:1px solid var(--card-border); border-radius:12px; padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px; box-shadow:0 1px 2px rgba(20,20,40,.04); }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+
+  /* Heap / Priority Queue visualization component */
+  .heap-viz{margin:12px 0;}
+  .heap-viz .heap-row{display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end;}
+  .heap-viz .heap-group{text-align:center;}
+  .heap-viz .heap-box{width:42px; height:42px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; font-size:14px; position:relative;}
+  .heap-viz .heap-box.root{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset; font-weight:700;}
+  .heap-viz .heap-box.evict{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset; text-decoration:line-through; opacity:.65;}
+  .heap-viz .heap-box.entering{border-color:var(--opt-text); color:var(--opt-text); box-shadow:0 0 0 1px var(--opt-text) inset;}
+  .heap-viz .heap-label{font-size:11px; color:var(--muted); text-align:center; margin-top:6px;}
+  .heap-viz .heap-tree{display:flex; flex-direction:column; align-items:center; gap:16px; margin:10px 0;}
+  .heap-viz .heap-tree .level{display:flex; gap:26px; justify-content:center;}
+  .heap-viz .heap-tree .node{width:40px; height:40px; border-radius:50%; background:#f7f8fc; border:1px solid var(--card-border); display:flex; align-items:center; justify-content:center; font-size:13px; color:var(--accent2);}
+  .heap-viz .heap-tree .node.root{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset; font-weight:700;}
+  .heap-viz .heap-pair{display:flex; gap:30px; flex-wrap:wrap; align-items:flex-end;}
+
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌳 Heap / Priority Queue — Part 2</h1>
+  <p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Continuing from Heap.html with 3 more Top Interview 150 heap problems — greedy max-heap, K-smallest-sums min-heap, and the two-heap running-median trick.</p>
+  <details class="tamil">
+    <summary>💬 இந்த part-ல என்ன இருக்கு?</summary>
+    <div class="inner">முதல் Heap.html-ல Kth largest, infinite set மாதிரி basic patterns பார்த்தோம். இந்த Part 2-ல இன்னும் மூணு நல்ல heap problems — ஒண்ணு greedy max-heap (IPO), ஒண்ணு two sorted arrays-ல இருந்து K smallest sums எடுக்க min-heap, இன்னொண்ணு streaming median-க்கு two-heap trick. இதெல்லாம் interview-ல rendு heaps ஒரே சமயத்தில் use பண்ணும் advanced pattern-ஐ கத்துக்கும்.</div>
+  </details>
+</header>
+
+<section class="recognize">
+  <h2>🔍 Pattern Radar — Spotting These Heap Variants</h2>
+  <p>Part 1 was mostly "one heap, capped at size K." This part is where heaps start getting combined with greedy choices, or paired up two-at-a-time to track a moving boundary. The signal to watch for now is less "give me the top K" and more "at every step, I must commit to the single best option available right now, and that pool of options keeps changing."</p>
+  <ul class="signals">
+    <li><span class="tag">Greedy — "always pick the best available option so far"</span> When a problem lets you unlock new choices over time (as your budget/capital/capacity grows) and at every round you must commit to the single best unlocked choice, that's a <b>max-heap</b> holding "currently affordable/available" candidates — sort the unlock condition once, then let the heap pick greedily each round (IPO).</li>
+    <li><span class="tag">K smallest/largest sums or products from two sorted arrays</span> "Find K pairs with the smallest sums" is a trap for anyone who reaches for generating all <code>n*m</code> combinations — a <b>min-heap seeded with the first candidate per row</b>, popping-and-pushing the next neighbor, gets you the K smallest sums without ever materializing the full grid (Find K Pairs with Smallest Sums).</li>
+    <li><span class="tag">Running median / streaming order statistics with two heaps</span> Whenever you need the median of a number stream that keeps growing, one heap isn't enough — split the data into a <b>max-heap for the lower half</b> and a <b>min-heap for the upper half</b>, keep their sizes within 1 of each other, and the median is always at the top of one (or both) roots in O(log n) per insert (Find Median from Data Stream).</li>
+    <li><span class="tag">Sort the unlock condition, heap the payoff</span> A common shape across greedy-heap problems: sort by the "gate" value (capital required, deadline, arrival time) so you can sweep through eligible candidates left-to-right, and use the heap purely to track the best "payoff" value (profit, sum, cost) among everything currently eligible.</li>
+  </ul>
+  <p style="margin-top:12px;"><b>Two-heap balancing rule of thumb:</b> whenever you're splitting a stream into "smaller half" and "larger half," keep the smaller-half heap as a <b>max-heap</b> (so its root is the largest of the small numbers) and the larger-half heap as a <b>min-heap</b> (so its root is the smallest of the large numbers). Rebalance after every insert so the two heap sizes never differ by more than 1 — that invariant is what makes the median (or any running boundary) readable in O(1) off the roots.</p>
+</section>
+
+<nav class="toc">
+  <h2>Problems in this pattern</h2>
+  <ol>
+    <li><a href="#q1">IPO — LC 502</a></li>
+    <li><a href="#q2">Find K Pairs with Smallest Sums — LC 373</a></li>
+    <li><a href="#q3">Find Median from Data Stream — LC 295</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section class="problem" id="q1">
+  <h2>Q1. IPO <span class="badge hard">Hard</span> <span class="badge company">LC 502</span> ⭐ VVI</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Bro, இது ஒரு classic greedy problem. முதல்ல <code>capital</code>-ஐ ascending-ஆ sort பண்ணு. அப்புறம் current capital <code>w</code>-க்கு afford பண்ணக்கூடிய projects எல்லாத்தையும் ஒரு max-heap-ல போடு (profit key-ஆ வெச்சி). Heap-ல top-ல இருக்குற max profit project-ஐ pick பண்ணு, அந்த profit-ஐ <code>w</code>-ல add பண்ணு. இப்படி மொத்தம் <code>k</code> rounds பண்ணா, final capital எப்பவும் max ஆகிடும் — ஏன்னா ஒவ்வொரு round-லயும் best available option-ஐ தான் pick பண்றோம்.</div>
+  </details>
+  <p class="statement">You are given <code>n</code> projects where the <code>i</code>th project has a pure profit <code>profits[i]</code> and a minimum capital <code>capital[i]</code> needed to start it. Initially you have <code>w</code> capital. When you finish a project you obtain its profit, which gets added to your total capital. Pick a list of <b>at most</b> <code>k</code> distinct projects to maximize your final capital, and return the final maximized capital.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/ipo/" target="_blank">leetcode.com/problems/ipo</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>k = 2, w = 0, profits = [1,2,3], capital = [0,1,1]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>4</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>k = 3, w = 0, profits = [1,2,3], capital = [0,1,2]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>6</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">The set of projects you're "allowed" to pick from grows monotonically as your capital grows — once a project becomes affordable it stays affordable forever. So sort projects by <code>capital</code> ascending once, then sweep through them with a pointer, dumping every newly-affordable project's profit into a <b>max-heap</b>. Before each of the <code>k</code> rounds, pull in everything you can now afford, then greedily take the max-heap's root — that's provably optimal because taking the best available profit now can only ever unlock more (or equally good) future options.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Rescan All Unused Projects Every Round</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int findMaximizedCapitalBrute(int k, int w, int[] profits, int[] capital) {
+    int n = profits.length;
+    boolean[] used = new boolean[n];
+
+    for (int round = 0; round < k; round++) {
+        int bestIdx = -1;
+        for (int i = 0; i < n; i++) {
+            if (!used[i] && capital[i] <= w) {
+                if (bestIdx == -1 || profits[i] > profits[bestIdx]) {
+                    bestIdx = i;
+                }
+            }
+        }
+        if (bestIdx == -1) break;   // nothing affordable left, stuck
+        used[bestIdx] = true;
+        w += profits[bestIdx];
+    }
+    return w;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(K · N)</b> — every round rescans all N projects</span>
+        <span>Space: <b>O(N)</b> (used[] array)</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Sort by Capital + Max-Heap of Affordable Profits</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — k=2, w=0, profits=[1,2,3], capital=[0,1,1] (sorted by capital: (0,1), (1,2), (1,3))</p>
+      <table class="dry-run">
+        <tr><th>round</th><th>w before</th><th>newly affordable (offer to heap)</th><th>heap</th><th>pick (poll)</th><th>w after</th></tr>
+        <tr><td>1</td><td>0</td><td>(cap0, profit1)</td><td>{1}</td><td class="hl">1</td><td>1</td></tr>
+        <tr><td>2</td><td>1</td><td>(cap1, profit2), (cap1, profit3)</td><td>{2,3}</td><td class="hl">3</td><td>4</td></tr>
+      </table>
+      <p class="step-label">Max-heap right before round 2's poll — root is the greedy pick</p>
+      <div class="heap-viz">
+        <div class="heap-row">
+          <div class="heap-group">
+            <div class="heap-box root">3</div>
+            <div class="heap-label">root = poll() next</div>
+          </div>
+          <div class="heap-group">
+            <div class="heap-box">2</div>
+            <div class="heap-label">remaining affordable profit</div>
+          </div>
+        </div>
+      </div>
+      <pre><code class="language-java">class Solution {
+    public int findMaximizedCapital(int k, int w, int[] profits, int[] capital) {
+        int n = profits.length;
+        int[][] projects = new int[n][2];
+        for (int i = 0; i < n; i++) {
+            projects[i][0] = capital[i];
+            projects[i][1] = profits[i];
+        }
+        Arrays.sort(projects, (a, b) -> a[0] - b[0]);   // ascending by capital requirement
+
+        PriorityQueue&lt;Integer&gt; maxHeap = new PriorityQueue&lt;&gt;(Collections.reverseOrder());
+        int i = 0;
+
+        for (int round = 0; round < k; round++) {
+            while (i < n && projects[i][0] <= w) {
+                maxHeap.offer(projects[i][1]);   // this project just became affordable
+                i++;
+            }
+            if (maxHeap.isEmpty()) break;        // nothing affordable — stuck, stop early
+            w += maxHeap.poll();                 // greedily take the highest profit available
+        }
+        return w;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N log N + K log N)</b> — sort once, then K heap pops/pushes</span>
+        <span>Space: <b>O(N)</b> (projects array + heap)</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q2">
+  <h2>Q2. Find K Pairs with Smallest Sums <span class="badge medium">Medium</span> <span class="badge company">LC 373</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">இதுல trick என்னன்னா, <code>nums1</code> and <code>nums2</code>-ஓட எல்லா <code>n*m</code> pairs-ஐயும் generate பண்ணி sort பண்ணுறது நல்ல waste of time. Instead, ஒரு min-heap-ல <code>nums1</code>-ஓட ஒவ்வொரு element-ஐயும் <code>nums2[0]</code>-ஓட pair பண்ணி (sum key-ஆ வெச்சி) போடு. Heap-ல இருந்து smallest sum pair-ஐ pop பண்ணும்போது, அதே <code>nums1</code> index-க்கு அடுத்த <code>nums2</code> index-ஐ push பண்ணு. இப்படி <code>k</code> times pop பண்ணா, K smallest sums கிடைச்சிடும் — full grid generate பண்ணாம.</div>
+  </details>
+  <p class="statement">You are given two integer arrays <code>nums1</code> and <code>nums2</code>, both sorted in ascending order, and an integer <code>k</code>. A pair <code>(u, v)</code> consists of one element from <code>nums1</code> and one from <code>nums2</code>. Return the <code>k</code> pairs <code>(u1, v1), (u2, v2), ...</code> with the smallest sums.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/find-k-pairs-with-smallest-sums/" target="_blank">leetcode.com/problems/find-k-pairs-with-smallest-sums</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums1 = [1,7,11], nums2 = [2,4,6], k = 3</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[[1,2],[1,4],[1,6]]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums1 = [1,1,2], nums2 = [1,2,3], k = 2</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[[1,1],[1,1]]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">You never need all <code>n*m</code> pairs — only the smallest <code>k</code>. Because both arrays are sorted, the smallest possible sum for a fixed <code>nums1[i]</code> is always <code>nums1[i] + nums2[0]</code>. So seed a min-heap with those <code>(i, 0)</code> candidates. Every time you pop the current smallest pair <code>(i, j)</code>, the next best candidate that could ever beat it using the same <code>nums1[i]</code> is <code>(i, j+1)</code> — push that in. Repeat <code>k</code> times and you've explored only the pairs you actually needed.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Generate All Pairs, Sort by Sum</summary>
+    <div class="inner">
+      <pre><code class="language-java">static List&lt;List&lt;Integer&gt;&gt; kSmallestPairsBrute(int[] nums1, int[] nums2, int k) {
+    List&lt;int[]&gt; allPairs = new ArrayList&lt;&gt;();
+    for (int u : nums1) {
+        for (int v : nums2) {
+            allPairs.add(new int[]{u, v});
+        }
+    }
+    allPairs.sort((a, b) -> (a[0] + a[1]) - (b[0] + b[1]));   // sort all n*m pairs by sum
+
+    List&lt;List&lt;Integer&gt;&gt; result = new ArrayList&lt;&gt;();
+    for (int i = 0; i < Math.min(k, allPairs.size()); i++) {
+        result.add(Arrays.asList(allPairs.get(i)[0], allPairs.get(i)[1]));
+    }
+    return result;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N·M log(N·M))</b> — build and sort every pair</span>
+        <span>Space: <b>O(N·M)</b> for all pairs</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Min-Heap Seeded with (i, 0), Pop-and-Push Next Candidate</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — nums1=[1,7,11], nums2=[2,4,6], k=3 (heap entries shown as sum for (nums1[i], nums2[j]))</p>
+      <table class="dry-run">
+        <tr><th>step</th><th>pop (i,j) → sum</th><th>result added</th><th>push next</th></tr>
+        <tr><td>seed</td><td>—</td><td>—</td><td>(0,0)=3, (1,0)=9, (2,0)=13</td></tr>
+        <tr><td>1</td><td class="hl">(0,0) sum=3</td><td>[1,2]</td><td>(0,1) sum=5</td></tr>
+        <tr><td>2</td><td class="hl">(0,1) sum=5</td><td>[1,4]</td><td>(0,2) sum=7</td></tr>
+        <tr><td>3</td><td class="hl">(0,2) sum=7</td><td>[1,6]</td><td>k=0, stop</td></tr>
+      </table>
+      <p class="step-label">Min-heap right after seeding — root is the very first pair popped</p>
+      <div class="heap-viz">
+        <div class="heap-row">
+          <div class="heap-group">
+            <div class="heap-box root">3</div>
+            <div class="heap-label">(1,2) sum=3</div>
+          </div>
+          <div class="heap-group">
+            <div class="heap-box">9</div>
+            <div class="heap-label">(7,2) sum=9</div>
+          </div>
+          <div class="heap-group">
+            <div class="heap-box">13</div>
+            <div class="heap-label">(11,2) sum=13</div>
+          </div>
+        </div>
+      </div>
+      <pre><code class="language-java">class Solution {
+    public List&lt;List&lt;Integer&gt;&gt; kSmallestPairs(int[] nums1, int[] nums2, int k) {
+        List&lt;List&lt;Integer&gt;&gt; result = new ArrayList&lt;&gt;();
+        int n = nums1.length, m = nums2.length;
+        if (n == 0 || m == 0 || k == 0) return result;
+
+        // heap entry = {sum, i, j} — i indexes nums1, j indexes nums2
+        PriorityQueue&lt;int[]&gt; minHeap = new PriorityQueue&lt;&gt;((a, b) -> a[0] - b[0]);
+
+        for (int i = 0; i < Math.min(n, k); i++) {
+            minHeap.offer(new int[]{nums1[i] + nums2[0], i, 0});
+        }
+
+        while (k > 0 && !minHeap.isEmpty()) {
+            int[] top = minHeap.poll();
+            int i = top[1], j = top[2];
+            result.add(Arrays.asList(nums1[i], nums2[j]));
+
+            if (j + 1 < m) {
+                minHeap.offer(new int[]{nums1[i] + nums2[j + 1], i, j + 1});
+            }
+            k--;
+        }
+        return result;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(K log(min(N, K)))</b></span>
+        <span>Space: <b>O(min(N, K))</b> heap + <b>O(K)</b> result</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q3">
+  <h2>Q3. Find Median from Data Stream <span class="badge hard">Hard</span> <span class="badge company">LC 295</span> ⭐ VVI</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">இது rendு heaps use பண்ணும் classic trick. Stream-ல வர்ற numbers-ஐ rendு halves-ஆ split பண்ணு — lower (சின்ன) half-ஐ ஒரு max-heap-ல வெச்சி, upper (பெரிய) half-ஐ ஒரு min-heap-ல வெச்சி. ஒவ்வொரு <code>addNum</code>-லயும் rendு heaps-ஓட size difference max 1 ஆ இருக்கணும்னு rebalance பண்ணு. Median வேணும்னா — sizes equal-ஆ இருந்தா rendு roots-ஓட average, illa பெரிசா இருக்குற heap-ஓட root தான் median. Rendும் O(log n)/O(1)-ல ஆகிடும், முழுசா sort பண்ண வேண்டாம்.</div>
+  </details>
+  <p class="statement">The median is the middle value in an ordered list. Implement the <code>MedianFinder</code> class: <code>MedianFinder()</code> initializes the object; <code>void addNum(int num)</code> adds an integer from the data stream to the data structure; <code>double findMedian()</code> returns the median of all elements so far. Answers within <code>10<sup>-5</sup></code> of the actual answer are accepted.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/find-median-from-data-stream/" target="_blank">leetcode.com/problems/find-median-from-data-stream</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Calls</div><code>addNum(1), addNum(2), findMedian(), addNum(3), findMedian()</code></div>
+    <div class="io-card"><div class="label">Returns</div><code>—, —, 1.5, —, 2.0</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Stream</div><code>[1, 2, 3, 4]</code></div>
+    <div class="io-card"><div class="label">Median after all 4</div><code>2.5</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">You don't need the whole stream sorted — you only ever need to read off the value(s) sitting right at the middle boundary. Split the stream into a "lower half" and an "upper half." Keep the lower half in a <b>max-heap</b> (so its root is the biggest of the small numbers) and the upper half in a <b>min-heap</b> (so its root is the smallest of the big numbers). After every insert, rebalance so the two heaps never differ in size by more than 1 — then the median is either the lower heap's root (odd total) or the average of both roots (even total).</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Sort on Every Query</summary>
+    <div class="inner">
+      <pre><code class="language-java">class MedianFinderBrute {
+    private final List&lt;Integer&gt; nums = new ArrayList&lt;&gt;();
+
+    public void addNum(int num) {
+        nums.add(num);                       // just append — no ordering maintained
+    }
+
+    public double findMedian() {
+        List&lt;Integer&gt; sorted = new ArrayList&lt;&gt;(nums);
+        Collections.sort(sorted);             // full sort on every single query
+        int n = sorted.size();
+        if (n % 2 == 1) {
+            return sorted.get(n / 2);
+        }
+        return (sorted.get(n / 2 - 1) + sorted.get(n / 2)) / 2.0;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: addNum <b>O(1)</b>, findMedian <b>O(N log N)</b></span>
+        <span>Space: <b>O(N)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Two Heaps: Max-Heap (Lower Half) + Min-Heap (Upper Half)</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — addNum(1), addNum(2), findMedian(), addNum(3), findMedian()</p>
+      <table class="dry-run">
+        <tr><th>call</th><th>lowerHalf (max-heap)</th><th>upperHalf (min-heap)</th><th>action</th><th>returns</th></tr>
+        <tr><td>addNum(1)</td><td>{1}</td><td>{}</td><td class="hl">lowerHalf empty → goes to lower</td><td>—</td></tr>
+        <tr><td>addNum(2)</td><td>{1}</td><td>{2}</td><td class="hl">2 &gt; lower.peek(1) → goes to upper</td><td>—</td></tr>
+        <tr><td>findMedian()</td><td>{1}</td><td>{2}</td><td class="hl">sizes equal → average roots</td><td>1.5</td></tr>
+        <tr><td>addNum(3)</td><td>{2,1}</td><td>{3}</td><td class="hl">3 &gt; peek → upper, then rebalance moves 2 back to lower</td><td>—</td></tr>
+        <tr><td>findMedian()</td><td>{2,1}</td><td>{3}</td><td class="hl">lower bigger → lower.peek()</td><td>2.0</td></tr>
+      </table>
+      <p class="step-label">Heap state after addNum(3) — median reads straight off the roots</p>
+      <div class="heap-viz">
+        <div class="heap-pair">
+          <div class="heap-group">
+            <div class="heap-row">
+              <div class="heap-box root">2</div><div class="heap-box">1</div>
+            </div>
+            <div class="heap-label">lowerHalf max-heap (peek=2)</div>
+          </div>
+          <div class="heap-group">
+            <div class="heap-row">
+              <div class="heap-box root">3</div>
+            </div>
+            <div class="heap-label">upperHalf min-heap (peek=3)</div>
+          </div>
+        </div>
+      </div>
+      <pre><code class="language-java">class MedianFinder {
+    private final PriorityQueue&lt;Integer&gt; lowerHalf = new PriorityQueue&lt;&gt;(Collections.reverseOrder()); // max-heap
+    private final PriorityQueue&lt;Integer&gt; upperHalf = new PriorityQueue&lt;&gt;();                            // min-heap
+
+    public void addNum(int num) {
+        if (lowerHalf.isEmpty() || num <= lowerHalf.peek()) {
+            lowerHalf.offer(num);
+        } else {
+            upperHalf.offer(num);
+        }
+
+        // rebalance so sizes differ by at most 1; lowerHalf is allowed the extra element
+        if (lowerHalf.size() > upperHalf.size() + 1) {
+            upperHalf.offer(lowerHalf.poll());
+        } else if (upperHalf.size() > lowerHalf.size()) {
+            lowerHalf.offer(upperHalf.poll());
+        }
+    }
+
+    public double findMedian() {
+        if (lowerHalf.size() > upperHalf.size()) {
+            return lowerHalf.peek();
+        }
+        return (lowerHalf.peek() + upperHalf.peek()) / 2.0;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: addNum <b>O(log N)</b>, findMedian <b>O(1)</b></span>
+        <span>Space: <b>O(N)</b> across both heaps</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer>DSA Interview Notes · Heap / Priority Queue pattern · Part 2 · Java solutions · Continuing from Heap.html — greedy max-heap, two-pointer min-heap, two-heap median</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

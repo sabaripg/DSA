@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Divide & Conquer | DSA Interview Notes</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header{ padding:32px 24px 20px; border-bottom:1px solid var(--card-border); background:linear-gradient(180deg,#ffffff,#f6f7fb); }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{ max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card); border:1px solid var(--card-border); border-radius:10px; }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{ background:var(--card); border:1px solid var(--card-border); border-radius:12px; padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px; box-shadow:0 1px 2px rgba(20,20,40,.04); }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+
+  .tree-viz, .tree-viz ul, .tree-viz li{ list-style:none; margin:0; padding:0; position:relative; }
+  .tree-viz{ margin:16px 0; text-align:center; }
+  .tree-viz, .tree-viz ul{ display:table; }
+  .tree-viz ul{ width:100%; }
+  .tree-viz li{ display:table-cell; padding:20px 8px 0 8px; vertical-align:top; }
+  .tree-viz li:before{ outline:1px solid var(--card-border); content:""; left:0; position:absolute; right:0; top:0; }
+  .tree-viz li:first-child:before{ left:50%; }
+  .tree-viz li:last-child:before{ right:50%; }
+  .tree-viz li:only-child:before{ display:none; }
+  .tree-viz li:only-child{ padding-top:0; }
+  .tree-viz ul:before{ outline:1px solid var(--card-border); content:""; height:20px; left:50%; position:absolute; top:-20px; }
+  .tree-viz .node{ border:1px solid var(--card-border); display:inline-block; padding:6px 12px; position:relative; border-radius:50%; background:#f7f8fc; font-size:13px; min-width:16px; }
+  .tree-viz .node.hl{ background:rgba(52,84,209,.14); border-color:var(--accent); color:var(--accent); font-weight:700; }
+  .tree-viz .node.null{ background:transparent; border:1px dashed var(--card-border); color:var(--muted); font-size:11px; border-radius:6px; }
+
+  .list-viz{display:flex; align-items:center; gap:4px; margin:12px 0; flex-wrap:wrap;}
+  .list-viz .node{display:flex; border:1px solid var(--card-border); border-radius:6px; overflow:hidden;}
+  .list-viz .node .val{padding:8px 12px; background:#f7f8fc; font-size:13px;}
+  .list-viz .node .nptr{padding:8px 10px; background:#eef0f7; color:var(--muted); font-size:11px; border-left:1px solid var(--card-border);}
+  .list-viz .node.hl .val{background:rgba(52,84,209,.14); color:var(--accent); font-weight:700;}
+  .list-viz .arrow{color:var(--muted); font-size:16px; padding:0 2px;}
+  .list-viz .null{padding:8px 12px; border:1px dashed var(--card-border); border-radius:6px; color:var(--muted); font-size:12px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🧩 Divide & Conquer — DSA Interview Notes</h1>
+  <p class="sub">New pattern page · Java solutions · Brute Force → Optimal · TC/SC · Split → Recurse → Combine</p>
+  <details class="tamil">
+    <summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
+    <div class="inner">Divide and conquer-ல, ஒரு பெரிய problem-ஐ இரண்டு independent halves-ஆ split பண்ணிடுவோம், ஒவ்வொரு half-ஐயும் recursion வெச்சு தனித்தனியா solve பண்ணிடுவோம், அப்புறம் அந்த two results-ஐ combine பண்ணி final answer கொடுப்போம் — இது தான் classic "divide → conquer → combine" template. Merge sort, quick sort எல்லாம் இந்த idea-ஓட direct extensions தான்.</div>
+  </details>
+</header>
+
+<section class="recognize">
+  <h2>🔍 Pattern Radar — How Do You Know It's a Divide & Conquer Problem?</h2>
+  <p>Forget the textbook definition for a second. The vibe check for divide and conquer is simple: can you solve the <b>left half</b> and the <b>right half</b> completely independently of each other, and then stitch the two answers together in a cheap combine step? If yes, you don't need DP, you don't need a greedy trick — you need the classic three-beat template: <b>divide</b> the input into smaller pieces, <b>conquer</b> each piece with the same recursive function, <b>combine</b> the sub-results into the final answer.</p>
+  <ul class="signals">
+    <li><span class="tag">Balanced structure from sorted data</span> "Build a balanced/height-balanced tree from a sorted array" is basically screaming <b>pick the middle element as root, recurse on the left half and right half</b>. Middle guarantees the two subtrees stay roughly equal in size, which is exactly what balance means (Convert Sorted Array to Binary Search Tree).</li>
+    <li><span class="tag">Sort a linked list, array conversion banned</span> If the problem explicitly forbids converting to an array (or wants O(1) extra space beyond recursion), and it's a linked list that needs sorting — that's <b>merge sort adapted to pointers</b>: split the list into two halves with fast/slow pointers, recursively sort each half, merge the two sorted halves back together (Sort List).</li>
+    <li><span class="tag">Split a grid/image into 4 quadrants</span> The moment you see "N×N grid," "image compression," or "represent this as a tree where each node has 4 children" — that's the signature move of a <b>Quad Tree</b> problem. Recursively split into topLeft/topRight/bottomLeft/bottomRight, stop and make a leaf the instant a quadrant is uniform (Construct Quad Tree).</li>
+    <li><span class="tag">Merge K sorted things</span> "Merge K sorted lists/arrays" generalizes the two-pointer merge you already know. Instead of merging one list into the result at a time (slow), <b>divide the K lists into two halves, recursively merge-sort each half down to single lists, then merge the two final results</b> — same divide-and-conquer shape as merge sort, just applied k-way. (A min-heap that always pops the smallest head is the classic non-recursive alternative — same time complexity, different constant factors.)</li>
+  </ul>
+  <p>Mental model to lock in: divide and conquer earns its keep when the sub-problems don't talk to each other. The instant solving the left half needs information about the right half (or vice versa), you've drifted into DP territory instead — that's your signal to stay or bail.</p>
+</section>
+
+<nav class="toc">
+  <h2>Problems in this pattern</h2>
+  <ol>
+    <li><a href="#q1">Convert Sorted Array to Binary Search Tree — LC 108</a></li>
+    <li><a href="#q2">Sort List — LC 148</a></li>
+    <li><a href="#q3">Construct Quad Tree — LC 427</a></li>
+    <li><a href="#q4">Merge k Sorted Lists — LC 23</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section class="problem" id="q1">
+  <h2>Q1. Convert Sorted Array to Binary Search Tree <span class="badge easy">Easy</span> <span class="badge company">LC 108</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Sorted array கொடுத்தா, middle element-ஐ root-ஆ எடுத்துக்கோ — அது தான் இரண்டு பக்கத்துலயும் roughly சம size subarrays தரும், அதனால tree automatic-ஆ height-balanced ஆயிடும். Left subarray-ஐ recursion வெச்சு left subtree ஆக்கு, right subarray-ஐ right subtree ஆக்கு — இதே logic-ஐ ஒவ்வொரு level-லயும் repeat பண்ணா போதும்.</div>
+  </details>
+  <p class="statement">Given an integer array <code>nums</code> where the elements are sorted in strictly ascending order, convert it to a <b>height-balanced</b> binary search tree (a tree where the depth of the two subtrees of every node never differs by more than 1).</p>
+  <a class="lc-link" href="https://leetcode.com/problems/convert-sorted-array-to-binary-search-tree/" target="_blank">leetcode.com/problems/convert-sorted-array-to-binary-search-tree</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums = [-10,-3,0,5,9]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[0,-3,9,-10,null,5]</code> (any height-balanced BST built from this sorted order is accepted)</div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums = [1,3]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[3,1]</code> or <code>[1,null,3]</code> — both height-balanced</div>
+  </div>
+
+  <div class="tree-viz">
+    <ul>
+      <li><span class="node hl">0</span>
+        <ul>
+          <li><span class="node">-10</span>
+            <ul>
+              <li><span class="node null">null</span></li>
+              <li><span class="node">-3</span></li>
+            </ul>
+          </li>
+          <li><span class="node">5</span>
+            <ul>
+              <li><span class="node null">null</span></li>
+              <li><span class="node">9</span></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">At every recursive call you have a subarray range <code>[left, right]</code>. Pick <code>mid = left + (right-left)/2</code> as the current node's value, then recurse to build the left subtree from <code>[left, mid-1]</code> and the right subtree from <code>[mid+1, right]</code>. Base case: <code>left &gt; right</code> means an empty subtree — return <code>null</code>.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Sequential BST Insertion</summary>
+    <div class="inner">
+      <p class="step-label">Insert every element one at a time into a plain BST, in the order the sorted array gives them</p>
+      <pre><code class="language-java">class SolutionBrute {
+    public TreeNode sortedArrayToBST(int[] nums) {
+        TreeNode root = null;
+        for (int num : nums) {
+            root = insert(root, num);
+        }
+        return root;
+    }
+
+    private TreeNode insert(TreeNode node, int val) {
+        if (node == null) return new TreeNode(val);
+        if (val < node.val) node.left = insert(node.left, val);
+        else node.right = insert(node.right, val);
+        return node;
+    }
+}</code></pre>
+      <p>Since the input is already sorted ascending and we insert strictly in that order, every new value is always greater than everything already in the tree — it always becomes the rightmost node. The result is a completely skewed tree (basically a linked list), not height-balanced at all.</p>
+      <div class="complexity">
+        <span>Time: <b>O(N²)</b> — each insert walks the current (growing, skewed) height</span>
+        <span>Space: <b>O(N)</b> — recursion depth / tree height in the worst case</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Divide & Conquer: Middle Element as Root</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — nums = [-10, -3, 0, 5, 9], indices 0..4</p>
+      <table class="dry-run">
+        <tr><th>range</th><th>mid index</th><th>root value</th><th>action</th></tr>
+        <tr><td>[0,4]</td><td>2</td><td>0</td><td class="hl">root; recurse [0,1] and [3,4]</td></tr>
+        <tr><td>[0,1]</td><td>0</td><td>-10</td><td class="hl">left of 0; recurse [], [1,1]</td></tr>
+        <tr><td>[1,1]</td><td>1</td><td>-3</td><td class="hl">right child of -10</td></tr>
+        <tr><td>[3,4]</td><td>3</td><td>5</td><td class="hl">right of 0; recurse [], [4,4]</td></tr>
+        <tr><td>[4,4]</td><td>4</td><td>9</td><td class="hl">right child of 5</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public TreeNode sortedArrayToBST(int[] nums) {
+        return build(nums, 0, nums.length - 1);
+    }
+
+    private TreeNode build(int[] nums, int left, int right) {
+        if (left > right) return null;   // base case — empty subtree
+
+        int mid = left + (right - left) / 2;   // divide
+        TreeNode node = new TreeNode(nums[mid]);
+
+        node.left  = build(nums, left, mid - 1);    // conquer left half
+        node.right = build(nums, mid + 1, right);   // conquer right half
+
+        return node;   // combine — attach both subtrees
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b> — every element becomes exactly one node, visited once</span>
+        <span>Space: <b>O(log N)</b> recursion stack (balanced) + <b>O(N)</b> for the output tree</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q2">
+  <h2>Q2. Sort List <span class="badge medium">Medium</span> <span class="badge company">LC 148</span> ⭐ VVI</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Array-ஆ convert பண்ணாம, linked list structure-ஐயே வெச்சு merge sort பண்ணணும். Fast/slow pointer வெச்சு list-ஐ exact மையத்துல split பண்ணு, ஒவ்வொரு half-ஐயும் recursion-ஆ sort பண்ணு, அப்புறம் "merge two sorted lists" logic வெச்சு இரண்டையும் ஒன்றா merge பண்ணிடு. இதே merge sort idea தான், ஆனா array index-க்கு பதிலா pointers வெச்சு பண்றோம்.</div>
+  </details>
+  <p class="statement">Given the head of a linked list, return the list after sorting it in ascending order. Try to solve it in <code>O(N log N)</code> time with <code>O(1)</code> extra space beyond recursion (i.e., don't convert to an array).</p>
+  <a class="lc-link" href="https://leetcode.com/problems/sort-list/" target="_blank">leetcode.com/problems/sort-list</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>head = [4,2,1,3]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[1,2,3,4]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>head = [-1,5,3,4,0]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[-1,0,3,4,5]</code></div>
+  </div>
+
+  <p class="step-label">Step 1 — find the middle with slow/fast pointers (slow starts at head, fast starts at head.next)</p>
+  <div class="list-viz">
+    <div class="node"><span class="val">4</span></div>
+    <span class="arrow">→</span>
+    <div class="node"><span class="val">2</span></div>
+    <span class="arrow">→</span>
+    <div class="node hl"><span class="val">1</span><span class="nptr">slow</span></div>
+    <span class="arrow">→</span>
+    <div class="node hl"><span class="val">3</span><span class="nptr">fast</span></div>
+    <span class="arrow">→</span>
+    <div class="null">null</div>
+  </div>
+
+  <p class="step-label">Step 2 — cut after slow, sort each half recursively</p>
+  <div class="list-viz">
+    <div class="node"><span class="val">4</span></div>
+    <span class="arrow">→</span>
+    <div class="node"><span class="val">2</span></div>
+    <span class="arrow">→</span>
+    <div class="null">null</div>
+  </div>
+  <div class="list-viz">
+    <div class="node"><span class="val">1</span></div>
+    <span class="arrow">→</span>
+    <div class="node"><span class="val">3</span></div>
+    <span class="arrow">→</span>
+    <div class="null">null</div>
+  </div>
+
+  <p class="step-label">Step 3 — merge the two sorted halves ([2,4] and [1,3]) into the final result</p>
+  <div class="list-viz">
+    <div class="node hl"><span class="val">1</span></div>
+    <span class="arrow">→</span>
+    <div class="node hl"><span class="val">2</span></div>
+    <span class="arrow">→</span>
+    <div class="node hl"><span class="val">3</span></div>
+    <span class="arrow">→</span>
+    <div class="node hl"><span class="val">4</span></div>
+    <span class="arrow">→</span>
+    <div class="null">null</div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">This is merge sort, just on pointers instead of array indices. Use slow/fast pointers to find the middle node, cut <code>slow.next = null</code> to split into two independent lists, recursively call the same function on each half, then merge the two now-sorted halves with the classic "merge two sorted lists" two-pointer routine. Base case: a list of length 0 or 1 is already sorted.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Dump Values, Sort, Rewrite</summary>
+    <div class="inner">
+      <pre><code class="language-java">class SolutionBrute {
+    public ListNode sortList(ListNode head) {
+        if (head == null) return null;
+
+        List&lt;Integer&gt; values = new ArrayList&lt;&gt;();
+        ListNode cur = head;
+        while (cur != null) {
+            values.add(cur.val);
+            cur = cur.next;
+        }
+
+        Collections.sort(values);
+
+        cur = head;
+        for (int v : values) {
+            cur.val = v;
+            cur = cur.next;
+        }
+        return head;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N log N)</b> — Collections.sort + O(N) traversal</span>
+        <span>Space: <b>O(N)</b> — extra ArrayList of values</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Merge Sort on the Linked List (Split → Recurse → Merge)</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public ListNode sortList(ListNode head) {
+        if (head == null || head.next == null) return head;   // base case
+
+        // 1. DIVIDE — find the middle using slow/fast pointers
+        ListNode slow = head, fast = head.next;
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+        ListNode secondHalf = slow.next;
+        slow.next = null;   // cut the list into two independent halves
+
+        // 2. CONQUER — recursively sort each half
+        ListNode left  = sortList(head);
+        ListNode right = sortList(secondHalf);
+
+        // 3. COMBINE — merge two sorted halves
+        return merge(left, right);
+    }
+
+    private ListNode merge(ListNode l1, ListNode l2) {
+        ListNode dummy = new ListNode(0), tail = dummy;
+        while (l1 != null && l2 != null) {
+            if (l1.val <= l2.val) { tail.next = l1; l1 = l1.next; }
+            else                  { tail.next = l2; l2 = l2.next; }
+            tail = tail.next;
+        }
+        tail.next = (l1 != null) ? l1 : l2;
+        return dummy.next;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N log N)</b> — classic merge sort recurrence, log N levels × O(N) merge work per level</span>
+        <span>Space: <b>O(log N)</b> recursion stack — merge itself reuses existing nodes, no extra list</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q3">
+  <h2>Q3. Construct Quad Tree <span class="badge medium">Medium</span> <span class="badge company">LC 427</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">N x N grid-ஐ 4 quadrants-ஆ (topLeft, topRight, bottomLeft, bottomRight) recursively split பண்ணிக்கிட்டே போவோம். ஒரு quadrant முழுசா same value (எல்லாம் 0 அல்லது எல்லாம் 1) ஆ இருந்தா, அத ஒரு leaf node-ஆ stop பண்ணிடு. இல்லைனா அத மறுபடியும் 4 சின்ன quadrants-ஆ split பண்ணி recursion தொடரு — அப்படியே base case வரைக்கும்.</div>
+  </details>
+  <p class="statement">Given an <code>n x n</code> matrix <code>grid</code> of 0's and 1's, construct a Quad-Tree to represent it. A Quad-Tree node has: <code>val</code> (the value if it's a leaf), <code>isLeaf</code>, and four children <code>topLeft</code>, <code>topRight</code>, <code>bottomLeft</code>, <code>bottomRight</code>. If a quadrant is uniform (all 0s or all 1s), it becomes a leaf node; otherwise split it into four equal sub-quadrants and recurse on each.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/construct-quad-tree/" target="_blank">leetcode.com/problems/construct-quad-tree</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>grid = [[0,1],[1,0]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[[0,1],[1,1],[1,1],[1,0],[1,0]]</code> — root splits into 4 leaves</div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>grid = [[1,1,1,1],[1,1,1,1],[1,1,1,1],[1,1,1,1]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[[1,1]]</code> — whole grid is uniform, single leaf, no split needed</div>
+  </div>
+
+  <div class="tree-viz">
+    <ul>
+      <li><span class="node hl">split</span>
+        <ul>
+          <li><span class="node">0<br>(topLeft)</span></li>
+          <li><span class="node">1<br>(topRight)</span></li>
+          <li><span class="node">1<br>(bottomLeft)</span></li>
+          <li><span class="node">0<br>(bottomRight)</span></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Given a quadrant defined by (row, col, size): check if every cell inside it has the same value. If yes, return a leaf node with that value. If no, compute <code>half = size / 2</code>, recursively build the four sub-quadrants (topLeft, topRight, bottomLeft, bottomRight), and return a non-leaf node pointing to all four. The naive uniformity check scans every cell every time — a 2D prefix-sum array lets you answer "is this subgrid all 0s or all 1s?" in O(1).</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Divide & Conquer with Naive Scan-Check</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Node {
+    public boolean val;
+    public boolean isLeaf;
+    public Node topLeft;
+    public Node topRight;
+    public Node bottomLeft;
+    public Node bottomRight;
+
+    public Node() {}
+    public Node(boolean val, boolean isLeaf) {
+        this.val = val;
+        this.isLeaf = isLeaf;
+    }
+    public Node(boolean val, boolean isLeaf, Node topLeft, Node topRight, Node bottomLeft, Node bottomRight) {
+        this.val = val; this.isLeaf = isLeaf;
+        this.topLeft = topLeft; this.topRight = topRight;
+        this.bottomLeft = bottomLeft; this.bottomRight = bottomRight;
+    }
+}
+
+class SolutionBrute {
+    public Node construct(int[][] grid) {
+        return build(grid, 0, 0, grid.length);
+    }
+
+    private Node build(int[][] grid, int r, int c, int size) {
+        if (isUniform(grid, r, c, size)) {
+            return new Node(grid[r][c] == 1, true);
+        }
+
+        int half = size / 2;
+        Node topLeft     = build(grid, r, c, half);
+        Node topRight    = build(grid, r, c + half, half);
+        Node bottomLeft  = build(grid, r + half, c, half);
+        Node bottomRight = build(grid, r + half, c + half, half);
+
+        return new Node(true, false, topLeft, topRight, bottomLeft, bottomRight);
+    }
+
+    private boolean isUniform(int[][] grid, int r, int c, int size) {
+        int val = grid[r][c];
+        for (int i = r; i < r + size; i++)
+            for (int j = c; j < c + size; j++)
+                if (grid[i][j] != val) return false;
+        return true;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N² log N)</b> worst case — each of the O(log N) levels scans O(N²) cells total across all nodes at that level</span>
+        <span>Space: <b>O(N²)</b> worst-case tree nodes (checkerboard grid) + O(log N) recursion</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Divide & Conquer + 2D Prefix Sum for O(1) Uniformity Check</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    private int[][] prefix;
+
+    public Node construct(int[][] grid) {
+        int n = grid.length;
+        prefix = new int[n + 1][n + 1];
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++)
+                prefix[i + 1][j + 1] = prefix[i][j + 1] + prefix[i + 1][j] - prefix[i][j] + grid[i][j];
+
+        return build(0, 0, n);
+    }
+
+    private int sum(int r, int c, int size) {
+        return prefix[r + size][c + size] - prefix[r][c + size] - prefix[r + size][c] + prefix[r][c];
+    }
+
+    private Node build(int r, int c, int size) {
+        int total = sum(r, c, size);   // O(1) uniformity check
+
+        if (total == 0) return new Node(false, true);              // all 0s
+        if (total == size * size) return new Node(true, true);     // all 1s
+
+        int half = size / 2;
+        Node topLeft     = build(r, c, half);
+        Node topRight    = build(r, c + half, half);
+        Node bottomLeft  = build(r + half, c, half);
+        Node bottomRight = build(r + half, c + half, half);
+
+        return new Node(true, false, topLeft, topRight, bottomLeft, bottomRight);
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N²)</b> — O(N²) prefix-sum build + total nodes bounded by the geometric series 1+4+16+... = O(N²)</span>
+        <span>Space: <b>O(N²)</b> for the prefix-sum table + output tree</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q4">
+  <h2>Q4. Merge k Sorted Lists <span class="badge hard">Hard</span> <span class="badge company">LC 23</span> ⭐ VVI</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">K sorted linked lists-ஐ ஒரே sorted list-ஆ merge பண்ணணும். Naive-ஆ ஒவ்வொரு list-ஐயும் ஒன்னா ஒன்னா running result-ஓட merge பண்ணா, ஒவ்வொரு merge-உம் result list பெருசா ஆகும்போது slow ஆயிடும். அதுக்கு பதிலா, lists-ஐ இரண்டு halves-ஆ divide பண்ணு, ஒவ்வொரு half-ஐயும் recursion-ஆ merge பண்ணு, அப்புறம் அந்த two merged results-ஐ ஒரே ஒரு merge call-ல combine பண்ணிடு — இது pairwise divide and conquer merging. min-heap (PriorityQueue) வெச்சும் இதே complexity-ல solve பண்ணலாம், அது ஒரு clean alternative.</div>
+  </details>
+  <p class="statement">You are given an array of <code>k</code> linked-lists <code>lists</code>, each linked-list is sorted in ascending order. Merge all the linked-lists into one sorted linked-list and return it.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/merge-k-sorted-lists/" target="_blank">leetcode.com/problems/merge-k-sorted-lists</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>lists = [[1,4,5],[1,3,4],[2,6]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[1,1,2,3,4,4,5,6]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>lists = []</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[]</code></div>
+  </div>
+
+  <p class="step-label">Pairwise merge tree — divide the 4 lists into halves, merge each half recursively, combine at the root</p>
+  <div class="tree-viz">
+    <ul>
+      <li><span class="node hl">merge all → 1,1,2,3,3,4,4,5,6,8</span>
+        <ul>
+          <li><span class="node">merge(L1,L2) → 1,1,3,4,4,5</span>
+            <ul>
+              <li><span class="node">L1: 1→4→5</span></li>
+              <li><span class="node">L2: 1→3→4</span></li>
+            </ul>
+          </li>
+          <li><span class="node">merge(L3,L4) → 2,3,6,8</span>
+            <ul>
+              <li><span class="node">L3: 2→6</span></li>
+              <li><span class="node">L4: 3→8</span></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">You already know how to merge 2 sorted lists in O(n). Instead of folding all K lists into one growing result one at a time (which re-scans a bigger and bigger list each round), pair them up: merge list0 with list1, list2 with list3, and so on, then merge those merged results pairwise again — halving the number of lists each round, exactly like merge sort's combine step, just applied k-way. That's <code>log₂(K)</code> rounds total instead of <code>K</code> sequential merges. A min-heap holding the current head of every list is the non-recursive way to hit the same time complexity.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Collect All Values, Sort, Rebuild</summary>
+    <div class="inner">
+      <pre><code class="language-java">class SolutionBrute {
+    public ListNode mergeKLists(ListNode[] lists) {
+        List&lt;Integer&gt; values = new ArrayList&lt;&gt;();
+
+        for (ListNode node : lists) {
+            while (node != null) {
+                values.add(node.val);
+                node = node.next;
+            }
+        }
+
+        Collections.sort(values);
+
+        ListNode dummy = new ListNode(0), tail = dummy;
+        for (int v : values) {
+            tail.next = new ListNode(v);
+            tail = tail.next;
+        }
+        return dummy.next;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N log N)</b> — N = total nodes across all lists, dominated by the sort</span>
+        <span>Space: <b>O(N)</b> — values list + brand-new nodes</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Divide & Conquer: Pairwise Merge the Lists</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public ListNode mergeKLists(ListNode[] lists) {
+        if (lists == null || lists.length == 0) return null;
+        return divide(lists, 0, lists.length - 1);
+    }
+
+    private ListNode divide(ListNode[] lists, int left, int right) {
+        if (left == right) return lists[left];   // base case — single list
+        if (left > right) return null;
+
+        int mid = left + (right - left) / 2;     // DIVIDE
+        ListNode l1 = divide(lists, left, mid);        // CONQUER left half
+        ListNode l2 = divide(lists, mid + 1, right);    // CONQUER right half
+
+        return merge(l1, l2);                    // COMBINE
+    }
+
+    private ListNode merge(ListNode l1, ListNode l2) {
+        ListNode dummy = new ListNode(0), tail = dummy;
+        while (l1 != null && l2 != null) {
+            if (l1.val <= l2.val) { tail.next = l1; l1 = l1.next; }
+            else                  { tail.next = l2; l2 = l2.next; }
+            tail = tail.next;
+        }
+        tail.next = (l1 != null) ? l1 : l2;
+        return dummy.next;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N log K)</b> — K = number of lists, N = total nodes; log K merge rounds, O(N) work per round</span>
+        <span>Space: <b>O(log K)</b> recursion stack (merge itself reuses existing nodes)</span>
+      </div>
+      <p class="step-label">Heap-based alternative (mentioned briefly)</p>
+      <pre><code class="language-java">class SolutionHeap {
+    public ListNode mergeKLists(ListNode[] lists) {
+        PriorityQueue&lt;ListNode&gt; heap = new PriorityQueue&lt;&gt;((a, b) -> a.val - b.val);
+        for (ListNode node : lists) if (node != null) heap.offer(node);
+
+        ListNode dummy = new ListNode(0), tail = dummy;
+        while (!heap.isEmpty()) {
+            ListNode smallest = heap.poll();
+            tail.next = smallest;
+            tail = tail.next;
+            if (smallest.next != null) heap.offer(smallest.next);
+        }
+        return dummy.next;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N log K)</b> — same as divide &amp; conquer, N heap operations each O(log K)</span>
+        <span>Space: <b>O(K)</b> — heap holds at most one node per list, no recursion stack</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer>DSA Interview Notes · Divide & Conquer pattern · Java solutions · Top Interview 150</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

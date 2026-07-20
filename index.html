@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSA Interview Notes — Master Index</title>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.6;
+  }
+  header{
+    padding:36px 24px 24px; border-bottom:1px solid var(--card-border);
+    background:linear-gradient(180deg,#ffffff,#f6f7fb); text-align:center;
+  }
+  header h1{margin:0 0 8px; font-size:30px;}
+  header p.sub{color:var(--muted); margin:4px 0; font-size:14.5px;}
+  .stats{
+    display:flex; justify-content:center; gap:14px; margin-top:18px; flex-wrap:wrap;
+  }
+  .stat{
+    background:var(--card); border:1px solid var(--card-border); border-radius:10px;
+    padding:12px 22px; min-width:120px;
+  }
+  .stat .num{font-size:22px; font-weight:800; color:var(--accent);}
+  .stat .lbl{font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin-top:2px;}
+
+  main{max-width:1180px; margin:32px auto 60px; padding:0 20px;}
+
+  .gap-note{
+    max-width:1180px; margin:0 auto 24px; padding:14px 20px; background:#eef2ff;
+    border:1px solid #c7d2fe; border-radius:10px; font-size:13.5px; color:var(--text);
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  }
+  .gap-note b{color:var(--accent);}
+
+  .pattern-grid{
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:18px;
+  }
+  .pattern-card{
+    background:var(--card); border:1px solid var(--card-border); border-radius:12px;
+    padding:20px 22px; box-shadow:0 1px 2px rgba(20,20,40,.04); display:flex; flex-direction:column;
+  }
+  .pattern-card .head{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:4px;}
+  .pattern-card h2{margin:0; font-size:18px;}
+  .pattern-card .total{
+    font-size:12px; font-weight:700; color:var(--accent); background:rgba(52,84,209,.08);
+    border:1px solid var(--accent); padding:2px 10px; border-radius:20px; white-space:nowrap;
+  }
+  .pattern-card .desc{color:var(--muted); font-size:13px; margin:2px 0 14px;}
+  .pattern-card .files{display:flex; flex-direction:column; gap:7px; margin-top:auto;}
+  a.file-link{
+    display:flex; justify-content:space-between; align-items:center; padding:9px 13px;
+    background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px;
+    text-decoration:none; color:var(--text); font-size:13.5px; transition:border-color .12s, background .12s;
+  }
+  a.file-link:hover{border-color:var(--accent); background:#eef2ff;}
+  a.file-link .n{color:var(--accent2); font-weight:700; font-size:12px;}
+  .new-badge{
+    font-size:10px; font-weight:700; color:#fff; background:var(--accent2);
+    padding:1px 7px; border-radius:10px; margin-left:6px; vertical-align:middle;
+  }
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📚 DSA Interview Notes — Master Index</h1>
+  <p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Tamil one-liners · Pattern Radar per topic</p>
+  <div class="stats">
+    <div class="stat"><div class="num">21</div><div class="lbl">Patterns</div></div>
+    <div class="stat"><div class="num">282</div><div class="lbl">Problems</div></div>
+    <div class="stat"><div class="num">43</div><div class="lbl">Note Files</div></div>
+  </div>
+</header>
+
+<main>
+
+<div class="gap-note">
+  📊 Tracking against LeetCode 75 / Top Interview 150? See <b>DSA_Notes_vs_LeetCode_Gap_Analysis.xlsx</b> in this same folder — LC75 is 74/75 covered, Top Interview 150 is 143/150 covered (0 missing on both — remaining rows are "Related" close variants).
+</div>
+
+<div class="pattern-grid">
+
+  <div class="pattern-card">
+    <div class="head"><h2>📦 Arrays</h2><span class="total">41 problems</span></div>
+    <p class="desc">Traversal, Kadane's, XOR tricks, in-place two-pointer swaps</p>
+    <div class="files">
+      <a class="file-link" href="Arrays.html">Part 1 <span class="n">14 Q</span></a>
+      <a class="file-link" href="Arrays_Part2.html">Part 2 <span class="n">22 Q</span></a>
+      <a class="file-link" href="Arrays_Part3.html">Part 3 <span class="n">5 Q</span></a>
+    </div>
+  </div>
+
+  <div class="pattern-card">
+    <div class="head"><h2>🔲 Matrix</h2><span class="total">12 problems</span></div>
+    <p class="desc">2D grid traversal, rotation, in-place mutation, search</p>
+    <div class="files">
+      <a class="file-link" href="Matrix.html">Part 1 <span class="n">7 Q</span></a>
+      <a class="file-link" href="Matrix_Part2.html">Part 2 <span class="n">5 Q</span></a>
+    </div>
+  </div>
+
+  <div class="pattern-card">
+    <div class="head"><h2>👉👈 Two Pointers</h2><span class="total">8 problems</span></div>
+    <p class="desc">Converging / diverging index pairs</p>
+    <div class="files">
+      <a class="file-link" href="Two_Pointers.html">Part 1 <span class="n">3 Q</span></a>
+      <a class="file-link" href="Two_Pointers_Part2.html">Part 2 <span class="n">5 Q</span></a>
+    </div>
+  </div>
+
+  <div class="pattern-card">
+    <div class="head"><h2>➕ Prefix Sum</h2><span class="total">3 problems</span></div>
+    <p class="desc">Running totals, range-sum queries</p>
+    <div class="files">
+      <a class="file-link" href="Prefix_Sum.html">Part 1 <span class="n">3 Q</span></a>
+    </div>
+  </div>
+
+  <div class="pattern-card">
+    <div class="head"><h2>🪟 Sliding Window</h2><span class="total">9 problems</span></div>
+    <p class="desc">Fixed / variable window over a subarray or substring</p>
+    <div class="files">
+      <a class="file-link" href="Sliding_Window.html">Part 1 <span class="n">3 Q</span></a>
+      <a class="file-link" href="Sliding_Window_Part2.html">Part 2 <span class="n">6 Q</span></a>
+    </div>
+  </div>
+
+  <div class="pattern-card">
+    <div class="head"><h2>🔤 Strings</h2><span class="total">10 problems</span></div>
+    <p class="desc">Parsing, comparison, two-pointer string tricks</p>
+    <div class="files">
+      <a class="file-link" href="Strings.html">Part 1 <span class="n">7 Q</span></a>
+      <a class="file-link" href="Strings_Part2.html">Part 2 <span class="n">3 Q</span></a>
+    </div>
+  </div>
+
+  <div class="pattern-card">
+    <div class="head"><h2>🔗 Linked Lists</h2><span class="total">20 problems</span></div>
+    <p class="desc">Fast/slow pointers, reversal, in-place rewiring, LRU design</p>
+    <div class="files">
+      <a class="file-link" href="Linked_Lists.html">Part 1 <span class="n">10 Q</span></a>
+      <a class="file-link" href="Linked_Lists_Part2.html">Part 2 <span class="n">3 Q</span></a>
+      <a class="file-link" href="Linked_Lists_Part3.html">Part 3 <span class="n">7 Q</span></a>
+    </div>
+  </div>
+
+  <div class="pattern-card">
+    <div class="head"><h2>📚 Stacks &amp; Queues</h2><span class="total">18 problems</span></div>
+    <p class="desc">LIFO/FIFO simulation, monotonic stacks, expression parsing</p>
+    <div class="files">
+      <a class="file-link" href="Stacks_and_Queues.html">Part 1 <span class="n">9 Q</span></a>
+      <a class="file-link" href="Stacks_and_Queues_Part2.html">Part 2 <span class="n">6 Q</span></a>
+      <a class="file-link" href="Stacks_and_Queues_Part3.html">Part 3 <span class="n">3 Q</span></a>
+    </div>
+  </div>
+
+  <div class="pattern-card">
+    <div class="head"><h2>🌳 Trees</h2><span class="total">35 problems</span></div>
+    <p class="desc">DFS/BFS traversal, BST properties, tree construction</p>
+    <div class="files">
+      <a class="file-link" href="Trees.html">Part 1 <span class="n">18 Q</span></a>
+      <a class="file-link" href="Trees_Part2.html">Part 2 <span class="n">6 Q</span></a>
+      <a class="file-link" href="Trees_Part3.html">Part 3 <span class="n">11 Q</span></a>
+    </div>
+  </div>
+
+  <div class="pattern-card">
+    <div class="head"><h2>🔎 Binary Search <span class="new-badge">NEW</span></h2><span class="total">11 problems</span></div>
+    <p class="desc">Search space reduction — sorted arrays, answer binary search</p>
+    <div class="files">
+      <a class="file-link" href="Binary_Search.html">Part 1 <span class="n">11 Q</span></a>
+    </div>
+  </div>
+
+  <div class="pattern-card">
+    <div class="head"><h2>🏔️ Heap / Priority Queue <span class="new-badge">NEW</span></h2><span class="total">7 problems</span></div>
+    <p class="desc">Top-K, running min/max, greedy extraction, running median</p>
+    <div class="files">
+      <a class="file-link" href="Heap.html">Part 1 <span class="n">4 Q</span></a>
+      <a class="file-link" href="Heap_Part2.html">Part 2 <span class="n">3 Q</span></a>
+    </div>
+  </div>
+
+  <div class="pattern-card">
+    <div class="head"><h2>🕸️ Graphs</h2><span class="total">24 problems</span></div>
+    <p class="desc">DFS/BFS, union-find, shortest path, topological sort</p>
+    <div class="files">
+      <a class="file-link" href="Graphs.html">Part 1 <span class="n">10 Q</span></a>
+      <a class="file-link" href="Graphs_Part2.html">Part 2 <span class="n">6 Q</span></a>
+      <a class="file-link" href="Graphs_Part3.html">Part 3 <span class="n">8 Q</span></a>
+    </div>
+  </div>
+
+  <div class="pattern-card">
+    <div class="head"><h2>🔁 Backtracking</h2><span class="total">12 problems</span></div>
+    <p class="desc">Recursive choice-explore-unchoose, combinations/permutations</p>
+    <div class="files">
+      <a class="file-link" href="Backtracking.html">Part 1 <span class="n">7 Q</span></a>
+      <a class="file-link" href="Backtracking_Part2.html">Part 2 <span class="n">2 Q</span></a>
+      <a class="file-link" href="Backtracking_Part3.html">Part 3 <span class="n">3 Q</span></a>
+    </div>
+  </div>
+
+  <div class="pattern-card">
+    <div class="head"><h2>🧮 Dynamic Programming</h2><span class="total">27 problems</span></div>
+    <p class="desc">1D/2D state, memoization → tabulation, space optimization</p>
+    <div class="files">
+      <a class="file-link" href="DP.html">Part 1 <span class="n">10 Q</span></a>
+      <a class="file-link" href="DP_Part2.html">Part 2 <span class="n">7 Q</span></a>
+      <a class="file-link" href="DP_Part3.html">Part 3 <span class="n">10 Q</span></a>
+    </div>
+  </div>
+
+  <div class="pattern-card">
+    <div class="head"><h2>🔀 Sorting</h2><span class="total">8 problems</span></div>
+    <p class="desc">Comparison &amp; non-comparison sorts, custom comparators</p>
+    <div class="files">
+      <a class="file-link" href="Sorting.html">Part 1 <span class="n">8 Q</span></a>
+    </div>
+  </div>
+
+  <div class="pattern-card">
+    <div class="head"><h2>🗂️ Hashing</h2><span class="total">13 problems</span></div>
+    <p class="desc">HashMap/HashSet lookups, frequency counting</p>
+    <div class="files">
+      <a class="file-link" href="Hashing.html">Part 1 <span class="n">5 Q</span></a>
+      <a class="file-link" href="Hashing_Part2.html">Part 2 <span class="n">
