@@ -13,6 +13,7 @@
     --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
     --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
     --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+    --why:#5b3a9e; --why-bg:#f3eefc; --why-border:#d9c7f0;
   }
   *{box-sizing:border-box;}
   body{
@@ -65,6 +66,8 @@
   details.brute summary{color:var(--brute-text);}
   details.optimal{background:var(--opt); border-color:var(--opt-border);}
   details.optimal summary{color:var(--opt-text);}
+  details.why{background:var(--why-bg); border-color:var(--why-border);}
+  details.why summary{color:var(--why);}
   details .inner{padding:4px 14px 14px;}
   .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
   .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
@@ -348,6 +351,10 @@
     <div class="inner">ஒவ்வொரு number <code>i</code>-ஓட binary-ல எத்தனை 1s இருக்குன்னு கேட்குறாங்க, 0 to n வரைக்கும். Trick: <code>i</code>-ஐ right shift பண்ணா (<code>i &gt;&gt; 1</code>) கடைசி bit போயிடும் — அது already calculate பண்ணிருக்குற ஒரு சின்ன number தான். அதுக்கு கடைசி bit (<code>i &amp; 1</code>) சேர்த்தா <code>i</code>-ஓட answer கிடைச்சிடும். DP recurrence: <code>dp[i] = dp[i&gt;&gt;1] + (i&amp;1)</code>.</div>
   </details>
   <p class="statement">Given an integer <code>n</code>, return an array <code>ans</code> of length <code>n + 1</code> such that for each <code>i</code> (<code>0 &lt;= i &lt;= n</code>), <code>ans[i]</code> is the number of <code>1</code>'s in the binary representation of <code>i</code>. Try to do it in <code>O(n)</code> time using each number's earlier result.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">ஒரு integer <code>n</code> கொடுத்திருக்காங்க. 0 முதல் <code>n</code> வரைக்கும் ஒவ்வொரு number <code>i</code>-க்கும், அதோட binary representation-ல எத்தனை <code>1</code>s இருக்குதோ, அத ஒரு array <code>ans</code>-ல வெச்சு return பண்ணணும். ஒவ்வொரு number-ஐயும் தனித்தனியா calculate பண்ணாம, முந்தைய results-ஐ reuse பண்ணி <code>O(n)</code> time-ல solve பண்ண முயற்சி பண்ணணும்.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/counting-bits/" target="_blank">leetcode.com/problems/counting-bits</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>n=2</code></div>
@@ -416,6 +423,11 @@
       </div>
     </div>
   </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">Right-shifting <code>i</code> by 1 (<code>i &gt;&gt; 1</code>) is the same as chopping off <code>i</code>'s last binary digit — the resulting number is strictly smaller than <code>i</code>, so by the time you process <code>i</code>, <code>dp[i &gt;&gt; 1]</code> has already been correctly computed (this is why the loop must go in increasing order). The dropped last bit is exactly <code>i &amp; 1</code> — either 0 or 1 — so the total bit count of <code>i</code> is just "bit count of everything except the last bit" plus "was that last bit a 1." This recurrence covers every integer exactly once with O(1) work each, which is why it beats the brute force's per-number O(log i) bit-counting loop.</div>
+  </details>
 </section>
 
 <section class="problem" id="q5">
@@ -425,6 +437,10 @@
     <div class="inner">32 bits-ஐயும் ஒவ்வொண்ணா பாரு. Target bit <code>c=1</code>-ஆ இருந்து, <code>a</code>,<code>b</code> ரெண்டும் அந்த bit-ல 0-ஆ இருந்தா, ஏதோ ஒண்ணை 1-ஆ flip பண்ணனும் (cost 1). Target bit <code>c=0</code>-ஆ இருந்தா, <code>a</code>,<code>b</code>-ல எத்தனை bits 1-ஆ இருக்குதோ, அத்தனையும் 0-ஆ flip பண்ணனும் (cost 0, 1, அல்லது 2).</div>
   </details>
   <p class="statement">Given 3 positive integers <code>a</code>, <code>b</code>, and <code>c</code>, return the minimum number of bit <b>flips</b> (in <code>a</code> and/or <code>b</code>) required so that <code>(a OR b) == c</code>.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">3 positive integers <code>a</code>, <code>b</code>, <code>c</code> கொடுத்திருக்காங்க. <code>a</code>-லயும் <code>b</code>-லயும் இருக்குற bits-ஐ (0 to 1 அல்லது 1 to 0 ஆ) flip பண்ணி, <code>(a OR b) == c</code> ஆகும்படி மாத்தணும். இதுக்கு தேவைப்படுற <b>minimum flips</b> எத்தனை-ன்னு கண்டுபிடிக்கணும்.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/minimum-flips-to-make-a-or-b-equal-to-c/" target="_blank">leetcode.com/problems/minimum-flips-to-make-a-or-b-equal-to-c</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>a=2, b=6, c=5</code></div>
@@ -474,6 +490,11 @@
         <span>Space: <b>O(1)</b></span>
       </div>
     </div>
+  </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">OR is computed independently bit-by-bit, so the total minimum flip count is just the sum of the minimum flips needed at each of the 32 bit positions — there's no interaction between bits, which is what makes a simple per-bit scan valid instead of needing to consider combinations. At a bit where <code>c</code> wants a <code>1</code>: if both <code>a</code> and <code>b</code> already have a <code>0</code> there, <code>a OR b</code> gives 0 no matter what, so exactly one of them must be flipped to 1 — one flip, no more, no less. At a bit where <code>c</code> wants a <code>0</code>: <code>a OR b</code> can only be 0 if <b>both</b> inputs are 0 there, so every 1-bit among <code>a</code> and <code>b</code> at that position must individually be flipped off — hence <code>ai + bi</code> flips (0, 1, or 2). Summing these per-bit minimums across all 32 positions gives the true global minimum, since each bit's flip decision is completely independent of every other bit's.</div>
   </details>
 </section>
 

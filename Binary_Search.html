@@ -13,6 +13,7 @@
     --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
     --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
     --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+    --why:#5b3a9e; --why-bg:#f3eefc; --why-border:#d9c7f0;
   }
   *{box-sizing:border-box;}
   body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
@@ -52,6 +53,8 @@
   details.brute summary{color:var(--brute-text);}
   details.optimal{background:var(--opt); border-color:var(--opt-border);}
   details.optimal summary{color:var(--opt-text);}
+  details.why{background:var(--why-bg); border-color:var(--why-border);}
+  details.why summary{color:var(--why);}
   details .inner{padding:4px 14px 14px;}
   .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
   .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
@@ -127,11 +130,11 @@
 
 <section class="problem" id="q1">
   <h2>Q1. Binary Search <span class="badge easy">Easy</span> <span class="badge company">LC 704</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Sorted array-ல middle element-ஐ target-ஓட compare பண்ணு. Target periசானா right half-ல போ, சிறியனா left half-ல போ — இப்படி ஒவ்வொரு step-லயும் half search space discard பண்ணிக்கிட்டே போனா O(log N)-ல answer கிடைச்சிடும். இது தான் base template — மத்த எல்லா problems-உம் இதை மேல தான் build ஆகும்.</div>
-  </details>
   <p class="statement">Given a sorted (ascending) array of distinct integers <code>nums</code> and an integer <code>target</code>, return the index of <code>target</code> if it exists, otherwise return -1. Must run in O(log N) time.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Sorted ascending array கொடுத்திருக்காங்க, distinct numbers தான் இருக்கும் (repeat இருக்காது). இதுல ஒரு <code>target</code> value கொடுத்து, அது array-ல எந்த index-ல இருக்குன்னு கண்டுபிடிக்கணும். Target இல்லைனா -1 return பண்ணணும். Condition என்னன்னா — இத O(log N) time-ல தான் solve பண்ணணும், அதனால linear scan பண்ண முடியாது, binary search தான் பண்ணணும்.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/binary-search/" target="_blank">leetcode.com/problems/binary-search</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>nums = [-1,0,3,5,9,12], target = 9</code></div>
@@ -160,6 +163,11 @@
         <span>Space: <b>O(1)</b></span>
       </div>
     </div>
+  </details>
+
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Sorted array-ல middle element-ஐ target-ஓட compare பண்ணு. Target periசானா right half-ல போ, சிறியனா left half-ல போ — இப்படி ஒவ்வொரு step-லயும் half search space discard பண்ணிக்கிட்டே போனா O(log N)-ல answer கிடைச்சிடும். இது தான் base template — மத்த எல்லா problems-உம் இதை மேல தான் build ஆகும்.</div>
   </details>
 
   <details class="optimal" open>
@@ -197,11 +205,11 @@
 
 <section class="problem" id="q2">
   <h2>Q2. Search Insert Position <span class="badge easy">Easy</span> <span class="badge company">LC 35</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Same binary search template தான், but இங்க target கிடைக்கலைன்னாலும் fail ஆகாது — loop முடிஞ்சப்போ <code>left</code> எங்க stop ஆகுதோ, அது தான் exact insertion index.</div>
-  </details>
   <p class="statement">Given a sorted array of distinct integers <code>nums</code> and a <code>target</code>, return the index if the target is found. If not, return the index where it would be inserted in order.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Sorted array-ல ஒரு <code>target</code> கொடுத்திருக்காங்க. அது array-ல இருந்தா அதோட index return பண்ணணும். இல்லைனா, sorted order கெடாம அந்த target-ஐ எந்த index-ல insert பண்ணலாமோ, அந்த index-ஐ return பண்ணணும் — அதாவது target actual-ஆ இல்லைனாலும் "இது இருக்கும் இடம்" கண்டுபிடிக்கணும்.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/search-insert-position/" target="_blank">leetcode.com/problems/search-insert-position</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>nums = [1,3,5,6], target = 5</code></div>
@@ -236,6 +244,11 @@
     </div>
   </details>
 
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Same binary search template தான், but இங்க target கிடைக்கலைன்னாலும் fail ஆகாது — loop முடிஞ்சப்போ <code>left</code> எங்க stop ஆகுதோ, அது தான் exact insertion index.</div>
+  </details>
+
   <details class="optimal" open>
     <summary>✅ Optimal — Binary Search, Return <code>left</code></summary>
     <div class="inner">
@@ -263,11 +276,11 @@
 
 <section class="problem" id="q3">
   <h2>Q3. Guess Number Higher or Lower <span class="badge easy">Easy</span> <span class="badge company">LC 374</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Array-யே இல்ல இங்க — <code>guess(mid)</code> ன்னு ஒரு black-box function தான் இருக்கு, அது direction சொல்லும். அத <code>nums[mid]</code> மாதிரியே treat பண்ணி, அதே binary search template-ஐ apply பண்ணிடலாம்.</div>
-  </details>
   <p class="statement">You're picking a number from 1 to n and I'll guess it. Every time I guess, you tell me whether it's higher or lower using <code>guess(int num)</code>: returns -1 if <code>num</code> is higher than the pick, 1 if <code>num</code> is lower than the pick, 0 if it's correct. Find the picked number.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">1 முதல் n வரைக்கும் ஒரு number ஏற்கனவே pick பண்ணி வெச்சிருக்காங்க, அது நமக்குத் தெரியாது. நாம <code>guess(num)</code> ன்னு ஒரு function call பண்ணா, அது சொல்லும் — நம்ம guess pick பண்ணதை விட periசானு (-1), சிறியானு (1), இல்ல சரியா சொன்னோமான்னு (0). இந்த feedback-ஐ மட்டும் வெச்சு, actual pick பண்ண number-ஐ கண்டுபிடிக்கணும்.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/guess-number-higher-or-lower/" target="_blank">leetcode.com/problems/guess-number-higher-or-lower</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>n = 10, pick = 6</code></div>
@@ -301,6 +314,11 @@
     </div>
   </details>
 
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Array-யே இல்ல இங்க — <code>guess(mid)</code> ன்னு ஒரு black-box function தான் இருக்கு, அது direction சொல்லும். அத <code>nums[mid]</code> மாதிரியே treat பண்ணி, அதே binary search template-ஐ apply பண்ணிடலாம்.</div>
+  </details>
+
   <details class="optimal" open>
     <summary>✅ Optimal — Binary Search on the Guess API</summary>
     <div class="inner">
@@ -329,11 +347,11 @@
 
 <section class="problem" id="q4">
   <h2>Q4. Find Peak Element <span class="badge medium">Medium</span> <span class="badge company">LC 162</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">இங்க target value இல்ல, slope தான் target. <code>nums[mid] &lt; nums[mid+1]</code>-னா, ஏறுற slope-ல இருக்கோம், அதனால peak வலது பக்கம் தான் இருக்கும். இல்லைனா peak mid-லயோ அதுக்கு left-லயோ இருக்கும்.</div>
-  </details>
   <p class="statement">A peak element is one that is strictly greater than its neighbors. Given an integer array <code>nums</code> (imagine <code>nums[-1] = nums[n] = -∞</code>), find any peak element's index and return it. Must run in O(log N) time.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">ஒரு element அதோட இரண்டு பக்கத்து neighbors-ஐ விடவும் periசா இருந்தா, அத peak element-ன்னு சொல்வோம். Array-ஓட முதல்/கடைசி element-க்கு ஒரு பக்கம் neighbor இல்லைனா, அந்த side-ல <code>-∞</code> இருக்குன்னு assume பண்ணிக்கோங்க. இதுல ஏதாவது ஒரு peak element-ஓட index-ஐ கண்டுபிடிச்சு return பண்ணணும் (multiple peaks இருந்தாலும் ஏதாவது ஒண்ணு போதும்), அதுவும் O(log N) time-ல.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/find-peak-element/" target="_blank">leetcode.com/problems/find-peak-element</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>nums = [1,2,3,1]</code></div>
@@ -366,6 +384,11 @@
         <span>Space: <b>O(1)</b></span>
       </div>
     </div>
+  </details>
+
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">இங்க target value இல்ல, slope தான் target. <code>nums[mid] &lt; nums[mid+1]</code>-னா, ஏறுற slope-ல இருக்கோம், அதனால peak வலது பக்கம் தான் இருக்கும். இல்லைனா peak mid-லயோ அதுக்கு left-லயோ இருக்கும்.</div>
   </details>
 
   <details class="optimal" open>
@@ -403,11 +426,11 @@
 
 <section class="problem" id="q5">
   <h2>Q5. Search a 2D Matrix <span class="badge medium">Medium</span> <span class="badge company">LC 74</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Ovvoru row-உம் sorted-ஆ இருக்கு, next row-ஓட first element previous row-ஓட last element-ஐ விட periசா இருக்கும் — அதனா முழு matrix-ஐயும் ஒரே ஒரு flat sorted 1D array மாதிரி treat பண்ணிடலாம். <code>mid / n</code> and <code>mid % n</code> வெச்சு row, col கண்டுபிடிச்சிடு.</div>
-  </details>
   <p class="statement">Given an <code>m x n</code> integer matrix where each row is sorted ascending and the first element of each row is greater than the last element of the previous row, return true if <code>target</code> exists in the matrix.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner"><code>m x n</code> size matrix ஒண்ணு கொடுத்திருக்காங்க. இதுல ஒவ்வொரு row-உம் ascending sorted-ஆ இருக்கும், மேலும் ஒவ்வொரு row-ஓட முதல் element, அதுக்கு முந்தைய row-ஓட கடைசி element-ஐ விட periசா இருக்கும் — அப்படினா முழு matrix-உம் ஒரு பெரிய sorted வரிசை மாதிரி தான். இதுல <code>target</code> value இருக்காான்னு true/false சொல்லணும்.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/search-a-2d-matrix/" target="_blank">leetcode.com/problems/search-a-2d-matrix</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>matrix = [[1,3,5,7],[10,11,16,20],[23,30,34,60]], target = 3</code></div>
@@ -439,6 +462,11 @@
     </div>
   </details>
 
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Ovvoru row-உம் sorted-ஆ இருக்கு, next row-ஓட first element previous row-ஓட last element-ஐ விட periசா இருக்கும் — அதனா முழு matrix-ஐயும் ஒரே ஒரு flat sorted 1D array மாதிரி treat பண்ணிடலாம். <code>mid / n</code> and <code>mid % n</code> வெச்சு row, col கண்டுபிடிச்சிடு.</div>
+  </details>
+
   <details class="optimal" open>
     <summary>✅ Optimal — Treat Matrix as Flattened 1D Array</summary>
     <div class="inner">
@@ -468,11 +496,11 @@
 
 <section class="problem" id="q6">
   <h2>Q6. Koko Eating Bananas <span class="badge medium">Medium</span> <span class="badge company">LC 875</span> ⭐ VVI</h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Search space இங்க array இல்ல — possible eating speeds (1 to max pile) தான். ஒவ்வொரு speed-க்கும் "இந்த speed-ல h hours-க்குள்ள முடிக்க முடியுமா?" ன்னு YES/NO check பண்ணி, அந்த YES/NO smallest speed-ஐ binary search பண்றோம். இது தான் classic "binary search on the answer" pattern.</div>
-  </details>
   <p class="statement">Koko has <code>piles</code> of bananas and <code>h</code> hours to eat them all before the guards return. She eats at a fixed speed <code>k</code> bananas/hour — if a pile has fewer than <code>k</code>, she finishes that pile and doesn't eat during the rest of that hour. Return the minimum integer <code>k</code> such that she can eat all bananas within <code>h</code> hours.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Koko-கிட்ட வெவ்வேறு அளவுள்ள <code>piles</code> bananas இருக்கு, guards திரும்பி வர <code>h</code> hours மட்டும் time இருக்கு. Koko ஒரு fixed speed <code>k</code> bananas/hour-ல சாப்பிடுவா. ஒரு pile-ல <code>k</code>-ஐ விட குறைவா bananas இருந்தா, அந்த pile-ஐ முடிச்சிட்டு அந்த hour மீதி இருக்குறத rest பண்ணிடுவா, அடுத்த pile-க்கு போக மாட்டா. எல்லா piles-ஐயும் <code>h</code> hours-க்குள்ள முடிக்க வேண்டிய minimum speed <code>k</code>-ஐ கண்டுபிடிக்கணும்.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/koko-eating-bananas/" target="_blank">leetcode.com/problems/koko-eating-bananas</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>piles = [3,6,7,11], h = 8</code></div>
@@ -507,6 +535,11 @@
         <span>Space: <b>O(1)</b></span>
       </div>
     </div>
+  </details>
+
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Search space இங்க array இல்ல — possible eating speeds (1 to max pile) தான். ஒவ்வொரு speed-க்கும் "இந்த speed-ல h hours-க்குள்ள முடிக்க முடியுமா?" ன்னு YES/NO check பண்ணி, அந்த YES/NO smallest speed-ஐ binary search பண்றோம். இது தான் classic "binary search on the answer" pattern.</div>
   </details>
 
   <details class="optimal" open>
@@ -554,11 +587,11 @@
 
 <section class="problem" id="q7">
   <h2>Q7. Successful Pairs of Spells and Potions <span class="badge medium">Medium</span> <span class="badge company">LC 2300</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Potions-ஐ ஒரு தடவை sort பண்ணிடு. Ovvoru spell-க்கும், <code>spell * potion &gt;= success</code> ஆகுற first potion index-ஐ மட்டும் binary search பண்ணா போதும் — அத தாண்டி இருக்குற எல்லாமே automatic ஆ valid, sorted-ஆ இருக்குறதால.</div>
-  </details>
   <p class="statement">Given integer arrays <code>spells</code> and <code>potions</code>, and a long <code>success</code> value, a pair (spell, potion) is successful if <code>spell * potion &gt;= success</code>. For each spell, return the number of potions that form a successful pair.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner"><code>spells</code> array, <code>potions</code> array, மற்றும் ஒரு <code>success</code> value கொடுத்திருக்காங்க. ஒரு spell-ஐயும் ஒரு potion-ஐயும் multiply பண்ணா, அது <code>success</code>-ஐ விட periசா அல்லது சமமா இருந்தா, அந்த (spell, potion) pair "successful". ஒவ்வொரு spell-க்கும், அதுக்கு எத்தனை potions successful pair-ஆ ஆகுதுன்னு count பண்ணி, ஒரு array-ஆ return பண்ணணும்.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/successful-pairs-of-spells-and-potions/" target="_blank">leetcode.com/problems/successful-pairs-of-spells-and-potions</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>spells = [5,1,3], potions = [1,2,3,4,5], success = 7</code></div>
@@ -595,6 +628,11 @@
     </div>
   </details>
 
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Potions-ஐ ஒரு தடவை sort பண்ணிடு. Ovvoru spell-க்கும், <code>spell * potion &gt;= success</code> ஆகுற first potion index-ஐ மட்டும் binary search பண்ணா போதும் — அத தாண்டி இருக்குற எல்லாமே automatic ஆ valid, sorted-ஆ இருக்குறதால.</div>
+  </details>
+
   <details class="optimal" open>
     <summary>✅ Optimal — Sort Potions + Binary Search Per Spell</summary>
     <div class="inner">
@@ -628,15 +666,20 @@
       </div>
     </div>
   </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">Once <code>potions</code> is sorted ascending, the condition <code>spell * potions[mid] &gt;= success</code> is <b>monotonic</b> across the sorted array — if it holds at some index, it holds at every index to the right too, since larger potions only make the product larger. That monotonicity is exactly what justifies binary searching for the boundary instead of checking every potion: there's a single crossover point where the condition flips from false to true, and everything from that point onward automatically qualifies. Binary searching for the leftmost index where the condition is true (using the "keep narrowing left on success" pattern) correctly finds that boundary in O(log M) per spell, and since the count of qualifying potions is just "everything from that boundary to the end," <code>n - firstValid</code> directly gives the answer without needing to count them individually.</div>
+  </details>
 </section>
 
 <section class="problem" id="q8">
   <h2>Q8. Search in Rotated Sorted Array <span class="badge medium">Medium</span> <span class="badge company">LC 33</span> ⭐ VVI</h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Array முழுசா sorted இல்ல, ஆனா ஒரு pivot point-ல rotate பண்ணிருக்காங்க. Ovvoru mid-லயும், இரண்டு halves-ல ஒண்ணு guaranteed sorted-ஆ இருக்கும் — அத கண்டுபிடிச்சு, target அந்த sorted half range-ல வருதான்னு check பண்ணு.</div>
-  </details>
   <p class="statement">There's an integer array <code>nums</code> sorted in ascending order (distinct values) that's possibly rotated at an unknown pivot. Given the rotated array and a <code>target</code>, return its index, or -1 if not present. Must run in O(log N) time.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Ascending sorted-ஆ இருந்த ஒரு array-ஐ, தெரியாத ஒரு pivot point-ல எடுத்து rotate பண்ணிருக்காங்க (உதாரணமா <code>[0,1,2,4,5,6,7]</code>-ஐ <code>[4,5,6,7,0,1,2]</code>-ஆ மாற்றறது மாதிரி). இப்போ இந்த rotated array-ல ஒரு <code>target</code> கொடுத்து, அதோட index-ஐ கண்டுபிடிக்கணும் (இல்லைனா -1), அதுவும் O(log N) time-ல.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/search-in-rotated-sorted-array/" target="_blank">leetcode.com/problems/search-in-rotated-sorted-array</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>nums = [4,5,6,7,0,1,2], target = 0</code></div>
@@ -665,6 +708,11 @@
         <span>Space: <b>O(1)</b></span>
       </div>
     </div>
+  </details>
+
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Array முழுசா sorted இல்ல, ஆனா ஒரு pivot point-ல rotate பண்ணிருக்காங்க. Ovvoru mid-லயும், இரண்டு halves-ல ஒண்ணு guaranteed sorted-ஆ இருக்கும் — அத கண்டுபிடிச்சு, target அந்த sorted half range-ல வருதான்னு check பண்ணு.</div>
   </details>
 
   <details class="optimal" open>
@@ -710,11 +758,11 @@
 
 <section class="problem" id="q9">
   <h2>Q9. Find First and Last Position of Element in Sorted Array <span class="badge medium">Medium</span> <span class="badge company">LC 34</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Normal binary search match கிடைச்ச உடனே stop ஆயிடும், ஆனா அது first அல்லது last occurrence-ஆ இருக்கணும்னு இல்ல. Match கிடைச்சப்போ stop பண்ணாம, first-க்கு left-ஆ, last-க்கு right-ஆ தொடர்ந்து narrow பண்ணிக்கிட்டே போகணும்.</div>
-  </details>
   <p class="statement">Given an array of integers <code>nums</code> sorted in ascending order, find the starting and ending index of a given <code>target</code>. Return <code>[-1,-1]</code> if not found. Must run in O(log N) time.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Sorted array-ல ஒரு <code>target</code> value ஒரே ஒரு தடவை இருக்கலாம் அல்லது பல தடவை repeat ஆகி இருக்கலாம் (சம்பந்தமான values பக்கத்துல தான் இருக்கும், sorted-ஆ இருக்கறதால). அந்த target முதல் தடவை எந்த index-ல தொடங்குதோ, கடைசி தடவை எந்த index-ல முடியுதோ, அந்த இரண்டு index-ஐயும் <code>[first, last]</code> ஆ return பண்ணணும். Target இல்லைனா <code>[-1,-1]</code> return பண்ணணும் — இதுவும் O(log N) time-ல தான்.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/" target="_blank">leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>nums = [5,7,7,8,8,10], target = 8</code></div>
@@ -748,6 +796,11 @@
         <span>Space: <b>O(1)</b></span>
       </div>
     </div>
+  </details>
+
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Normal binary search match கிடைச்ச உடனே stop ஆயிடும், ஆனா அது first அல்லது last occurrence-ஆ இருக்கணும்னு இல்ல. Match கிடைச்சப்போ stop பண்ணாம, first-க்கு left-ஆ, last-க்கு right-ஆ தொடர்ந்து narrow பண்ணிக்கிட்டே போகணும்.</div>
   </details>
 
   <details class="optimal" open>
@@ -798,11 +851,11 @@
 
 <section class="problem" id="q10">
   <h2>Q10. Find Minimum in Rotated Sorted Array <span class="badge medium">Medium</span> <span class="badge company">LC 153</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner"><code>nums[mid]</code>-ஐ <code>nums[right]</code>-ஓட compare பண்ணு, <code>nums[left]</code>-ஓட இல்ல. <code>nums[mid] &gt; nums[right]</code>-னா, minimum இன்னும் right side-ல தான் இருக்கும் (rotation point கடக்கல). இல்லைனா minimum mid-லயோ அதுக்கு left-லயோ இருக்கும்.</div>
-  </details>
   <p class="statement">Given the rotated sorted array <code>nums</code> (distinct values, ascending before rotation), find and return the minimum element. Must run in O(log N) time.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Ascending sorted-ஆ இருந்த ஒரு array-ஐ ஒரு unknown pivot-ல rotate பண்ணிருக்காங்க (எல்லாமே distinct values). இந்த rotated array-ல minimum (சின்ன) element எது-ன்னு கண்டுபிடிச்சு return பண்ணணும், அதுவும் O(log N) time-ல — full array-ஐ scan பண்ணக்கூடாது.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/" target="_blank">leetcode.com/problems/find-minimum-in-rotated-sorted-array</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>nums = [3,4,5,1,2]</code></div>
@@ -831,6 +884,11 @@
         <span>Space: <b>O(1)</b></span>
       </div>
     </div>
+  </details>
+
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner"><code>nums[mid]</code>-ஐ <code>nums[right]</code>-ஓட compare பண்ணு, <code>nums[left]</code>-ஓட இல்ல. <code>nums[mid] &gt; nums[right]</code>-னா, minimum இன்னும் right side-ல தான் இருக்கும் (rotation point கடக்கல). இல்லைனா minimum mid-லயோ அதுக்கு left-லயோ இருக்கும்.</div>
   </details>
 
   <details class="optimal" open>
@@ -869,11 +927,11 @@
 
 <section class="problem" id="q11">
   <h2>Q11. Median of Two Sorted Arrays <span class="badge hard">Hard</span> <span class="badge company">LC 4</span> ⭐ VVI</h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Merge பண்ண வேண்டாம் — சின்ன array-ல ஒரு partition point <code>i</code>-ஐ binary search பண்ணு, மத்த array-ல matching partition <code>j = half - i</code> கணக்கு போடு. Left side-ஓட max, right side-ஓட min correct order-ல இருந்தா, அது தான் correct partition — அங்கயே median இருக்கும்.</div>
-  </details>
   <p class="statement">Given two sorted arrays <code>nums1</code> and <code>nums2</code> of sizes m and n, return the median of the two combined sorted arrays. Must run in O(log(m+n)) time.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">இரண்டு sorted arrays <code>nums1</code> (size m), <code>nums2</code> (size n) கொடுத்திருக்காங்க. இந்த இரண்டையும் merge பண்ணா கிடைக்குற ஒரே sorted array-ஓட median-ஐ கண்டுபிடிக்கணும் (median = middle value; even total size-னா middle இரண்டு values-ஓட average). இதுல condition என்னன்னா — நேரடியா merge பண்ணி O(m+n) time எடுக்கக்கூடாது, O(log(m+n)) time-ல தான் பண்ணணும்.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/median-of-two-sorted-arrays/" target="_blank">leetcode.com/problems/median-of-two-sorted-arrays</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>nums1 = [1,3], nums2 = [2]</code></div>
@@ -914,9 +972,22 @@
     </div>
   </details>
 
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Merge பண்ண வேண்டாம் — சின்ன array-ல ஒரு partition point <code>i</code>-ஐ binary search பண்ணு, மத்த array-ல matching partition <code>j = half - i</code> கணக்கு போடு. Left side-ஓட max, right side-ஓட min correct order-ல இருந்தா, அது தான் correct partition — அங்கயே median இருக்கும்.</div>
+  </details>
+
   <details class="optimal" open>
     <summary>✅ Optimal — Binary Search the Partition Point</summary>
     <div class="inner">
+      <p class="step-label">Dry Run — nums1 = [1, 3], nums2 = [2]</p>
+      <p class="step-label">nums1.length (2) &gt; nums2.length (1) → swap → now binary search on nums1' = [2] (m=1), nums2' = [1,3] (n=2). half = (m+n+1)/2 = 2</p>
+      <table class="dry-run">
+        <tr><th>left</th><th>right</th><th>i</th><th>j</th><th>left1</th><th>right1</th><th>left2</th><th>right2</th><th>action</th></tr>
+        <tr><td>0</td><td>1</td><td>0</td><td>2</td><td>-∞</td><td>2</td><td>3</td><td>+∞</td><td class="hl">left2(3) &gt; right1(2) → i too small → left = 1</td></tr>
+        <tr><td>1</td><td>1</td><td>1</td><td>1</td><td>2</td><td>+∞</td><td>1</td><td>3</td><td class="hl">left1(2)&le;right2(3) &amp;&amp; left2(1)&le;right1(+∞) → correct partition!</td></tr>
+      </table>
+      <p class="step-label">m+n = 3 is odd → median = max(left1, left2) = max(2, 1) = <b>2.0</b> ✅ (matches expected output)</p>
       <pre><code class="language-java">class Solution {
     public double findMedianSortedArrays(int[] nums1, int[] nums2) {
         if (nums1.length > nums2.length)
@@ -955,6 +1026,11 @@
         <span>Space: <b>O(1)</b></span>
       </div>
     </div>
+  </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">A partition at index <code>i</code> in <code>nums1</code> and <code>j = half - i</code> in <code>nums2</code> splits the combined array into a "left half" (size <code>half</code>) and "right half," without ever actually merging anything. The partition is correct exactly when every element in the combined left half is ≤ every element in the combined right half — which reduces to just two checks: <code>left1 &lt;= right2</code> and <code>left2 &lt;= right1</code>, since both individual arrays are already internally sorted, so cross-array comparisons at the boundary are the only ones that could possibly fail. If <code>left1 &gt; right2</code>, the partition in <code>nums1</code> is too far right (its left side has grown too large relative to what's needed), so shrinking <code>i</code> (searching left) is the correct move — and symmetrically, moving right when the reverse fails. Because valid partitions form a contiguous monotonic range as <code>i</code> increases (moving <code>i</code> right always increases <code>left1</code> and decreases <code>right1</code>, monotonically), binary search is guaranteed to converge to the unique correct partition. Once found, the median sits exactly at that boundary — the max of the two left-side boundary values for odd total length, or the average of the boundary values on both sides for even length — because that's precisely where the combined array's midpoint falls. Always searching the smaller array keeps <code>j</code> within valid bounds throughout, which is why the initial swap step is required for correctness, not just efficiency.</div>
   </details>
 </section>
 

@@ -13,6 +13,7 @@
     --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
     --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
     --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+    --why:#5b3a9e; --why-bg:#f3eefc; --why-border:#d9c7f0;
   }
   *{box-sizing:border-box;}
   body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
@@ -52,6 +53,8 @@
   details.brute summary{color:var(--brute-text);}
   details.optimal{background:var(--opt); border-color:var(--opt-border);}
   details.optimal summary{color:var(--opt-text);}
+  details.why{background:var(--why-bg); border-color:var(--why-border);}
+  details.why summary{color:var(--why);}
   details .inner{padding:4px 14px 14px;}
   .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
   .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
@@ -180,6 +183,10 @@
     <div class="inner">String x, string s-ஐ "divide" பண்ணுதுன்னா, x-ஐ பல தடவை repeat பண்ணா s கிடைக்கணும். Rெண்டு strings str1, str2-க்கும் common-ஆ divide பண்ற மிகப்பெரிய string தேடனும். Neat trick: str1+str2 == str2+str1 ஆனா மட்டும் தான் ஒரு common divisor string இருக்கும், அதோட length gcd(len1, len2).</div>
   </details>
   <p class="statement">For two strings <code>s</code> and <code>t</code>, we say "<code>t</code> divides <code>s</code>" if and only if <code>s = t + t + ... + t</code> (<code>t</code> concatenated one or more times). Given two strings <code>str1</code> and <code>str2</code>, return the largest string <code>x</code> such that <code>x</code> divides both <code>str1</code> and <code>str2</code>.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">ஒரு string <code>t</code>, இன்னொரு string <code>s</code>-ஐ "divide" பண்றதுன்னா, <code>t</code>-ஐ ஒண்ணுக்கு மேல தடவை concatenate பண்ணா exactly <code>s</code> கிடைக்கணும் (<code>s = t+t+...+t</code>). <code>str1</code>, <code>str2</code> ரெண்டையும் divide பண்ற <b>largest</b> string <code>x</code>-ஐ கண்டுபிடிக்கணும். அப்படி ஒரு common divisor string இல்லைனா <code>""</code> return பண்ணணும்.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/greatest-common-divisor-of-strings/" target="_blank">leetcode.com/problems/greatest-common-divisor-of-strings</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>str1 = "ABCABC", str2 = "ABC"</code></div>
@@ -259,6 +266,11 @@ private static boolean isDivisor(String candidate, String s) {
       </div>
     </div>
   </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">Two separate facts combine here. First, the commutativity check: if a common divisor string <code>x</code> exists, both <code>str1</code> and <code>str2</code> are built purely from repeated copies of <code>x</code> — say <code>str1 = x*p</code> and <code>str2 = x*q</code>. Then <code>str1+str2 = x*(p+q) = str2+str1</code>, since concatenating repeats of the same block in either order produces the identical sequence of blocks. If that equality fails, no common base string can possibly exist, so returning <code>""</code> immediately is safe. Second, once you know a common divisor exists, its length must be <code>gcd(len1, len2)</code> — any valid divisor length has to evenly divide both string lengths (by definition of "divides"), and the <b>largest</b> such length is exactly the greatest common divisor of the two lengths, which is also provably achievable here because the commutativity check already guarantees the strings share one consistent repeating block.</div>
+  </details>
 </section>
 
 <section class="problem" id="q3">
@@ -268,6 +280,10 @@ private static boolean isDivisor(String candidate, String s) {
     <div class="inner">Consecutive-ஆ repeat ஆகுற characters-ஐ, அந்த character + அதோட count-ஆ மாத்தி, அதே char array-லயே in-place-ஆ overwrite பண்ணனும். Read pointer ஒரு group full-ஆ scan பண்ணும், write pointer compressed result-ஐ same array-ல ஏற்கனவே ஆரம்பம் இருந்தே எழுதும் — extra array உபயோகிக்க கூடாது.</div>
   </details>
   <p class="statement">Given an array of characters <code>chars</code>, compress it in-place using the following algorithm: for each group of consecutive repeating characters, write the character followed by the count of that group (if the count is more than 1). The compressed result must be stored in the input array <code>chars</code>, and you should return the new length of the array.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Characters-ஓட ஒரு array <code>chars</code> கொடுத்திருக்காங்க. Consecutive-ஆ repeat ஆகுற ஒவ்வொரு group-க்கும், அந்த character + அதோட count-ஐ (count 1-ஐ விட அதிகமா இருந்தா மட்டும்) எழுதி, அதே <code>chars</code> array-லேயே in-place-ஆ compress பண்ணணும். Compressed result-ஓட new length-ஐ return பண்ணணும் — extra array use பண்ணக்கூடாது.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/string-compression/" target="_blank">leetcode.com/problems/string-compression</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>chars = ["a","a","b","b","c","c","c"]</code></div>
@@ -380,6 +396,11 @@ private static boolean isDivisor(String candidate, String s) {
         <span>Space: <b>O(1)</b> (true in-place, output array doesn't count)</span>
       </div>
     </div>
+  </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">The <code>write</code> pointer never gets ahead of <code>read</code>, because a run of length <code>count</code> consumes <code>count</code> positions under <code>read</code> but produces at most <code>1 + digits(count)</code> characters under <code>write</code> — and since <code>digits(count) &lt;= count</code> for any count ≥ 1 (a number's digit count grows far slower than the number itself), the compressed output for any run can never be longer than the run itself. That invariant is exactly what makes overwriting the array in-place safe: <code>write</code> always lags behind or equals <code>read</code>, so you never clobber a character before <code>read</code> has consumed it. The inner while-loop measuring the run length, followed by writing the char and (conditionally) its digit characters, directly implements the compression rule as stated, one run at a time.</div>
   </details>
 </section>
 

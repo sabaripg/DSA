@@ -13,6 +13,7 @@
     --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
     --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
     --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+    --why:#5b3a9e; --why-bg:#f3eefc; --why-border:#d9c7f0;
   }
   *{box-sizing:border-box;}
   body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
@@ -52,6 +53,8 @@
   details.brute summary{color:var(--brute-text);}
   details.optimal{background:var(--opt); border-color:var(--opt-border);}
   details.optimal summary{color:var(--opt-text);}
+  details.why{background:var(--why-bg); border-color:var(--why-border);}
+  details.why summary{color:var(--why);}
   details .inner{padding:4px 14px 14px;}
   .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
   .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
@@ -501,6 +504,10 @@
     <div class="inner">Words எல்லாம் ஒரே length-தான், அதனால total window length = wordLen × numWords fixed. ஆனா character level-ல இல்லாம word level-ல chunk பண்ணி பாரு — ஒவ்வொரு wordLen offset (0 to wordLen-1)-க்கும் தனியா ஒரு sliding window run பண்ணி, word frequency map compare பண்ணனும்.</div>
   </details>
   <p class="statement">Given a string <code>s</code> and an array of strings <code>words</code> (all of the same length), return all starting indices of substrings in <code>s</code> that are a concatenation of each word in <code>words</code> exactly once, in any order, with no intervening characters.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">String <code>s</code>-உம், ஒரே length உள்ள words-ஓட array <code>words</code>-உம் கொடுத்திருக்காங்க. <code>s</code>-ல எந்தெந்த starting indices-ல, <code>words</code>-ல உள்ள ஒவ்வொரு word-உம் exactly ஒரு தடவை (எந்த order-லயும்) back-to-back concatenate ஆகி இருக்குதோ, அந்த indices எல்லாம் கண்டுபிடிக்கணும் — இடையில எந்த extra character-உம் இருக்கக்கூடாது.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/substring-with-concatenation-of-all-words/" target="_blank">leetcode.com/problems/substring-with-concatenation-of-all-words</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>s = "barfoothefoobarman", words = ["foo","bar"]</code></div>
@@ -611,6 +618,11 @@
       </div>
     </div>
   </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">Since every word has identical length, any valid match must start at a position, and every subsequent word boundary inside it, that's a multiple of <code>wordLen</code> away from that start. A single sliding window starting at offset 0 would only ever check matches beginning at positions <code>0, wordLen, 2·wordLen, ...</code> — it would completely miss a valid match starting at offset 1 or 2. Running <code>wordLen</code> separate passes, one per starting offset <code>0..wordLen-1</code>, guarantees every possible starting position in <code>s</code> gets covered by exactly one of those passes. Within each pass, the window behaves like Minimum-Window-Substring but at word granularity: adding a word increments its count and <code>count</code>; if a word's count exceeds what's needed, shrinking from the left (word by word) restores validity without ever needing to recheck from scratch, since only the excess word's count changes. When <code>count == numWords</code>, the window is an exact match (not just a superset), because every word consumed was verified to belong to the target multiset and never exceed its needed count — recording <code>left</code> and then evicting the leftmost word slides the window forward by exactly one word, ready to detect overlapping matches too.</div>
+  </details>
 </section>
 
 <section class="problem" id="q6">
@@ -620,6 +632,10 @@
     <div class="inner">t-ல உள்ள எல்லா characters-உம் (duplicates உட்பட) window-ல cover ஆகும் வரைக்கும் right-ஐ expand பண்ணு. Cover ஆனதும், இன்னும் சின்னதா ஆகுமான்னு பாக்க left-ஐ shrink பண்ணு — shrink பண்ணும்போதே required character ஒண்ணு குறையும் தருணத்துல stop பண்ணு. இதுவரைக்கும் பாத்த எல்லா valid window-லயும் சின்னது தான் answer.</div>
   </details>
   <p class="statement">Given two strings <code>s</code> and <code>t</code>, return the minimum window substring of <code>s</code> such that every character in <code>t</code> (including duplicates) is included in the window. If there is no such substring, return the empty string <code>""</code>.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Strings <code>s</code>, <code>t</code> கொடுத்திருக்காங்க. <code>s</code>-ல உள்ள <b>minimum length window</b>-ஐ கண்டுபிடிக்கணும், அந்த window-ல <code>t</code>-ல உள்ள எல்லா characters-உம் (duplicates உட்பட) இருக்கணும். அப்படி ஒரு window இல்லைனா <code>""</code> return பண்ணணும்.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/minimum-window-substring/" target="_blank">leetcode.com/problems/minimum-window-substring</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>s = "ADOBECODEBANC", t = "ABC"</code></div>
@@ -757,6 +773,11 @@
         <span>Space: <b>O(|s| + |t|)</b></span>
       </div>
     </div>
+  </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner"><code>formed</code> tracks how many <b>distinct</b> characters currently have their full required count satisfied in the window — not the total character count — which is why it can be compared directly against <code>required</code> (the number of distinct characters in <code>t</code>). Expanding <code>right</code> only ever increases counts, so <code>formed</code> is monotonically non-decreasing while expanding; the moment <code>formed == required</code>, the window is guaranteed to fully cover <code>t</code>, including duplicates, since each distinct character's individual count requirement is what's being checked. Once covered, shrinking <code>left</code> greedily is safe and optimal: as long as removing the leftmost character doesn't drop any character below its required count, the window remains valid, so you should keep shrinking to find the true minimum for this particular <code>right</code>; the instant a removal breaks coverage (<code>formed--</code>), you stop shrinking and resume expanding, because any window smaller than the current one starting further right will be caught by continuing the outer loop. Recording <code>right - left + 1</code> every time the window is valid, right before each shrink step, ensures every candidate minimum is actually considered, not just the first valid window found.</div>
   </details>
 </section>
 

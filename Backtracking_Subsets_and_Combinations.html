@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Backtracking — Subsets & Combinations | DSA Interview Notes</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header{ padding:32px 24px 20px; border-bottom:1px solid var(--card-border); background:linear-gradient(180deg,#ffffff,#f6f7fb); }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{ max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card); border:1px solid var(--card-border); border-radius:10px; }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{ background:var(--card); border:1px solid var(--card-border); border-radius:12px; padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px; box-shadow:0 1px 2px rgba(20,20,40,.04); }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+
+  .tree-viz, .tree-viz ul, .tree-viz li{ list-style:none; margin:0; padding:0; position:relative; }
+  .tree-viz{ margin:16px 0; text-align:center; }
+  .tree-viz, .tree-viz ul{ display:table; }
+  .tree-viz ul{ width:100%; }
+  .tree-viz li{ display:table-cell; padding:20px 8px 0 8px; vertical-align:top; }
+  .tree-viz li:before{ outline:1px solid var(--card-border); content:""; left:0; position:absolute; right:0; top:0; }
+  .tree-viz li:first-child:before{ left:50%; }
+  .tree-viz li:last-child:before{ right:50%; }
+  .tree-viz li:only-child:before{ display:none; }
+  .tree-viz li:only-child{ padding-top:0; }
+  .tree-viz ul:before{ outline:1px solid var(--card-border); content:""; height:20px; left:50%; position:absolute; top:-20px; }
+  .tree-viz .node{ border:1px solid var(--card-border); display:inline-block; padding:6px 10px; position:relative; border-radius:6px; background:#f7f8fc; font-size:12px; min-width:16px; }
+  .tree-viz .node.hl{ background:rgba(52,84,209,.14); border-color:var(--accent); color:var(--accent); font-weight:700; }
+  .tree-viz .node.dead{ background:#fdecea; border-color:var(--hard); color:var(--hard); text-decoration:line-through; font-size:11px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌲 Backtracking — Subsets & Combinations</h1>
+  <p class="sub">Java solutions · Include/Exclude & Choose-Explore-Unchoose · Basic → Advanced</p>
+  <details class="tamil">
+    <summary>💬 இந்த sub-pattern என்ன? (Tamil-ல)</summary>
+    <div class="inner">இந்த group-ல இருக்குற எல்லா problems-உம் ஒரே core idea-ஐ சுத்தி தான் — ஒவ்வொரு element-ஐயும் include பண்றதுவா exclude பண்றதுவான்னு recursive-a decide பண்றது, அல்லது ஒரு start-index வெச்சு forward-a மட்டும் move பண்ணி duplicate combinations வராம பாத்துக்குறது.</div>
+  </details>
+</header>
+
+<section class="recognize">
+  <h2>🔍 Pattern Radar — Subsets & Combinations</h2>
+  <p>If the question says <b>"generate all subsets"</b> or <b>"generate all combinations that sum to / total N elements"</b>, you're in this sub-pattern. The core skeleton is always choose → explore → un-choose, but the exact flavor changes based on three questions: does order matter, can an element repeat, and is there a running sum to prune against?</p>
+  <ul class="signals">
+    <li><span class="tag">All subsets</span> "Power set", "all possible subsets" — every element gets an independent include/exclude decision, so an array of N elements produces a decision tree with 2^N leaves, and every leaf is a valid answer (no filtering needed).</li>
+    <li><span class="tag">Include/Exclude recursion tree</span> At each index, recurse once <b>excluding</b> the current element and once <b>including</b> it, then undo the include before returning — this is the classic two-branch tree that generates subsets "for free" without any explicit loop.</li>
+    <li><span class="tag">Start-index to avoid duplicates</span> When order doesn't matter (Combinations, size-k subsets), loop candidates from a <code>start</code> index forward only — never revisit an earlier index — so <code>[1,2]</code> and <code>[2,1]</code> are never both generated, and no post-hoc dedupe is needed.</li>
+    <li><span class="tag">Reuse allowed vs. disallowed</span> Combination Sum lets the same element be picked unlimited times, so the "include" branch recurses with the <b>same</b> start index (<code>i</code>, not <code>i+1</code>). Combinations, Subsets, and Combination Sum III forbid reuse, so every branch moves the index forward (<code>i+1</code>).</li>
+    <li><span class="tag">Prune on running-sum overshoot</span> Whenever there's a target sum, <b>sort the candidates first</b> — then the moment a candidate exceeds the remaining target, everything after it (being bigger, sorted) will overshoot too, so you can <code>break</code> the loop instead of exploring dead branches one by one.</li>
+  </ul>
+  <p>Basic → advanced in this file: plain subsets (no target, no reuse) → fixed-size combinations (no target, no reuse, size-bounded) → unlimited-reuse target sum → fixed-size + no-reuse target sum → boolean reachability with plain include/exclude.</p>
+</section>
+
+<nav class="toc">
+  <h2>Problems in this pattern</h2>
+  <ol>
+    <li><a href="#q1">Subsets (Power Set)</a></li>
+    <li><a href="#q2">Combinations — LC 77</a></li>
+    <li><a href="#q3">Combination Sum — LC 39</a></li>
+    <li><a href="#q4">Combination Sum III — LC 216</a></li>
+    <li><a href="#q5">Subset Sum — Can You Reach the Target? (Dr. CooCoo's Hens)</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section class="problem" id="q1">
+  <h2>Q1. Subsets (Power Set) <span class="badge medium">Medium</span> <span class="badge company">GFG</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Ovvoru element-க்கும் ரெண்டு decision — விடு (exclude) அல்லது எடு (include). Array முடியும் வரைக்கும் இதை recurse பண்ணா, ஒவ்வொரு base case-லயும் ஒரு valid subset கிடைக்கும். N elements-க்கு 2^N subsets வரும் — இந்த tree-ல ஒவ்வொரு leaf-உம் ஒரு answer தான்.</div>
+  </details>
+  <p class="statement">Given an integer array <code>A</code>, return all possible subsets (the power set), with no duplicate subsets. Each subset should be in non-descending order, and the list of subsets itself sorted in ascending order.</p>
+  <a class="lc-link" href="https://www.geeksforgeeks.org/problems/subsets-1613027340/1" target="_blank">geeksforgeeks.org/problems/subsets</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>A = [1, 2, 3]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[[],[1],[1,2],[1,2,3],[1,3],[2],[2,3],[3]]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Sort <code>A</code> first — moving left to right through a sorted array always produces sorted subsets "for free." At index <code>i</code>: recurse <b>excluding</b> <code>A[i]</code> first, then push <code>A[i]</code> onto the path, recurse <b>including</b> it, then pop it back off (undo). Base case <code>i == A.length</code> — the current path is one complete subset, record it. Unlike Combination Sum, there's no target to prune against — every leaf of this tree is a valid answer.</div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Include/Exclude at Every Index</summary>
+    <div class="inner">
+      <p class="step-label">Decision tree — A = [1, 2, 3] (every leaf is a valid subset)</p>
+      <div class="tree-viz">
+        <ul>
+          <li><div class="node">start</div>
+            <ul>
+              <li><div class="node">skip 1</div>
+                <ul>
+                  <li><div class="node">skip 2</div>
+                    <ul>
+                      <li><div class="node hl">[ ]</div></li>
+                      <li><div class="node hl">[3]</div></li>
+                    </ul>
+                  </li>
+                  <li><div class="node">take 2</div>
+                    <ul>
+                      <li><div class="node hl">[2]</div></li>
+                      <li><div class="node hl">[2,3]</div></li>
+                    </ul>
+                  </li>
+                </ul>
+              </li>
+              <li><div class="node">take 1</div>
+                <ul>
+                  <li><div class="node">skip 2</div>
+                    <ul>
+                      <li><div class="node hl">[1]</div></li>
+                      <li><div class="node hl">[1,3]</div></li>
+                    </ul>
+                  </li>
+                  <li><div class="node">take 2</div>
+                    <ul>
+                      <li><div class="node hl">[1,2]</div></li>
+                      <li><div class="node hl">[1,2,3]</div></li>
+                    </ul>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+      <pre><code class="language-java">class Solution {
+    public List<List<Integer>> subsets(int[] A) {
+        List<List<Integer>> ans = new ArrayList<>();
+        List<Integer> path = new ArrayList<>();
+        Arrays.sort(A);                     // guarantees ascending subsets
+        backtrack(0, A, path, ans);
+        return ans;
+    }
+
+    private void backtrack(int i, int[] A, List<Integer> path, List<List<Integer>> ans) {
+        if (i == A.length) {
+            ans.add(new ArrayList<>(path));  // one complete subset
+            return;
+        }
+        backtrack(i + 1, A, path, ans);      // exclude A[i]
+
+        path.add(A[i]);
+        backtrack(i + 1, A, path, ans);      // include A[i]
+        path.remove(path.size() - 1);        // backtrack
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(2^N · N)</b> — 2^N subsets, O(N) to copy each</span>
+        <span>Space: <b>O(N)</b> recursion + output</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q2">
+  <h2>Q2. Combinations <span class="badge medium">Medium</span> <span class="badge company">Google · Amazon · LC 77</span> ⭐ classic</h2>
+  <details class="tamil">
+    <summary>💬 Combinations-ஐ எப்படி generate பண்றது-ன்னு பாப்போம் (Tamil-ல)</summary>
+    <div class="inner">1 to n வரைக்கும் உள்ள numbers-ல்ருந்து exactly k numbers தேர்ந்தெடுக்கணும், ஆனா order matter பண்ணாது — [1,2] and [2,1] ஒரே தான். Duplicate avoid பண்ண ஒரு start index வெச்சுக்கோ, அதுக்கு கீழ இருக்குற numbers-ஐ திரும்ப pick பண்ணாதே. path.size() == k ஆகிடும் போது ஒரு valid combination கிடைச்சுடும். Extra trick: இனி மீதி எத்தனை numbers தேவை-ன்னு கணக்கு போட்டு, போதுற numbers இல்லைன்னா அந்த branch-ஐயே skip பண்ணிடலாம் (pruning).</div>
+  </details>
+  <p class="statement">Given two integers <code>n</code> and <code>k</code>, return all possible combinations of <code>k</code> numbers chosen from the range <code>[1, n]</code>. You may return the answer in any order.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/combinations/" target="_blank">leetcode.com/problems/combinations</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>n = 4, k = 2</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[[1,2],[1,3],[1,4],[2,3],[2,4],[3,4]]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>n = 1, k = 1</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[[1]]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Loop candidates from a <code>start</code> index up to <code>n</code>, always moving forward (never revisit a smaller number) — that alone guarantees no duplicate combinations and no need to sort/dedupe afterward. Base case: <code>path.size() == k</code> means the path is a complete combination — record it and stop going deeper. For the optimal version, compute how many more numbers are still <b>needed</b> (<code>k - path.size()</code>) and stop the loop the moment there aren't enough numbers left between <code>i</code> and <code>n</code> to fill the remaining slots — that upper bound is <code>n - need + 1</code>.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Enumerate Every Subset (Include/Exclude), Filter by Size k</summary>
+    <div class="inner">
+      <p>Instead of reasoning about "start index" pruning up front, generate the full power set of <code>{1..n}</code> via plain include/exclude recursion, and only check <code>path.size() == k</code> once a leaf is reached. This explores all 2^n subsets regardless of size — far more work than necessary, since most subsets don't even have size k.</p>
+      <pre><code class="language-java">static List&lt;List&lt;Integer&gt;&gt; combineBrute(int n, int k) {
+    List&lt;List&lt;Integer&gt;&gt; ans = new ArrayList&lt;&gt;();
+    backtrack(1, n, k, new ArrayList&lt;&gt;(), ans);
+    return ans;
+}
+
+private static void backtrack(int idx, int n, int k, List&lt;Integer&gt; path, List&lt;List&lt;Integer&gt;&gt; ans) {
+    if (idx &gt; n) {
+        if (path.size() == k) ans.add(new ArrayList&lt;&gt;(path));   // only keep size-k subsets
+        return;
+    }
+    path.add(idx);                          // include idx
+    backtrack(idx + 1, n, k, path, ans);
+    path.remove(path.size() - 1);           // exclude idx
+    backtrack(idx + 1, n, k, path, ans);
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(2^N)</b> — every subset of {1..n} explored, size checked only at leaves</span>
+        <span>Space: <b>O(N)</b> recursion stack, excluding output</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Start-Index Backtracking + "Not Enough Numbers Left" Pruning</summary>
+    <div class="inner">
+      <p class="step-label">Decision tree — n = 4, k = 2 (loop stops early once too few numbers remain)</p>
+      <div class="tree-viz">
+        <ul>
+          <li><div class="node">start=1, need=2</div>
+            <ul>
+              <li><div class="node">i=1 → [1]</div>
+                <ul>
+                  <li><div class="node hl">i=2 → [1,2] ✔</div></li>
+                  <li><div class="node hl">i=3 → [1,3] ✔</div></li>
+                  <li><div class="node hl">i=4 → [1,4] ✔</div></li>
+                </ul>
+              </li>
+              <li><div class="node">i=2 → [2]</div>
+                <ul>
+                  <li><div class="node hl">i=3 → [2,3] ✔</div></li>
+                  <li><div class="node hl">i=4 → [2,4] ✔</div></li>
+                </ul>
+              </li>
+              <li><div class="node">i=3 → [3]</div>
+                <ul>
+                  <li><div class="node hl">i=4 → [3,4] ✔</div></li>
+                </ul>
+              </li>
+              <li><div class="node dead">i=4 → pruned (only 1 left, need 2)</div></li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+      <pre><code class="language-java">class Solution {
+    public List&lt;List&lt;Integer&gt;&gt; combine(int n, int k) {
+        List&lt;List&lt;Integer&gt;&gt; ans = new ArrayList&lt;&gt;();
+        backtrack(1, n, k, new ArrayList&lt;&gt;(), ans);
+        return ans;
+    }
+
+    private void backtrack(int start, int n, int k, List&lt;Integer&gt; path, List&lt;List&lt;Integer&gt;&gt; ans) {
+        if (path.size() == k) {
+            ans.add(new ArrayList&lt;&gt;(path));         // exactly k numbers chosen
+            return;
+        }
+        int need = k - path.size();
+        for (int i = start; i &lt;= n - need + 1; i++) {   // prune: not enough numbers left after i
+            path.add(i);                                  // choose
+            backtrack(i + 1, n, k, path, ans);              // explore
+            path.remove(path.size() - 1);                 // un-choose
+        }
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(C(N,K) · K)</b> — search space capped by the actual number of size-k combinations</span>
+        <span>Space: <b>O(K)</b> recursion depth, excluding output</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q3">
+  <h2>Q3. Combination Sum <span class="badge medium">Medium</span> <span class="badge company">Facebook · LC 39</span> ⭐ VVI</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Sorted array-ல left to right போய், ஒவ்வொரு number-ஐயும் எத்தனை தடவை வேணும்னாலும் reuse பண்ணி try பண்ணலாம். Remaining target-ஐ விட periya number வந்தா, அந்த branch-ஐ முழுசா skip பண்ணிடு — sorted-ஆ இருக்கிறதால அடுத்தவையும் periyaவா தான் இருக்கும்.</div>
+  </details>
+  <p class="statement">Given an array of distinct positive integers <code>candidates</code> and a target integer <code>target</code>, return all unique combinations of <code>candidates</code> where the chosen numbers sum to <code>target</code>. The same number may be chosen an unlimited number of times.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/combination-sum/" target="_blank">leetcode.com/problems/combination-sum</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>candidates = [2,3,6,7], target = 7</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[[2,2,3],[7]]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>candidates = [2,3,5], target = 8</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[[2,2,2,2],[2,3,3],[3,5]]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Sort <code>candidates</code> first — this buys you two things: combinations come out in ascending order automatically, and you can <b>prune the loop the moment a candidate exceeds the remaining target</b> (everything after it is even bigger, sorted). Recurse with the <b>same start index</b> (not <code>i+1</code>) on the "include" branch since reuse is unlimited — but move to <code>i+1</code> on "skip." (GFG's duplicate-candidates variant of this same problem sorts too, then skips <code>candidates[i] == candidates[i-1]</code> at the same recursion depth so you don't emit the same combination twice.)</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — No Sort, No Early Break</summary>
+    <div class="inner">
+      <pre><code class="language-java">private void backtrackBrute(int[] candidates, int remaining, int start,
+                             List<Integer> path, List<List<Integer>> ans) {
+    if (remaining == 0) { ans.add(new ArrayList<>(path)); return; }
+    if (remaining < 0) return;
+
+    for (int i = start; i < candidates.length; i++) {   // no break — visits every
+        path.add(candidates[i]);                         // candidate even when it
+        backtrackBrute(candidates, remaining - candidates[i], i, path, ans);  // can't possibly fit
+        path.remove(path.size() - 1);
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(2^T)</b> but with wasted calls into guaranteed-dead branches</span>
+        <span>Space: <b>O(T / min(candidates))</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Sort + Prune the Moment a Candidate Overshoots</summary>
+    <div class="inner">
+      <pre><code class="language-java">class Solution {
+    public List<List<Integer>> combinationSum(int[] candidates, int target) {
+        List<List<Integer>> ans = new ArrayList<>();
+        Arrays.sort(candidates);                 // enables early-break pruning + ascending output
+        backtrack(candidates, target, 0, new ArrayList<>(), ans);
+        return ans;
+    }
+
+    private void backtrack(int[] candidates, int remaining, int start,
+                            List<Integer> path, List<List<Integer>> ans) {
+        if (remaining == 0) {
+            ans.add(new ArrayList<>(path));      // found a valid combination
+            return;
+        }
+        for (int i = start; i < candidates.length; i++) {
+            if (candidates[i] > remaining) break;    // sorted -> rest are bigger too, prune!
+            path.add(candidates[i]);                  // choose
+            backtrack(candidates, remaining - candidates[i], i, path, ans);  // explore (i, not i+1: reuse allowed)
+            path.remove(path.size() - 1);             // un-choose
+        }
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(2^T)</b> — T = target, branching bounded by how many times candidates fit</span>
+        <span>Space: <b>O(T / min(candidates))</b> recursion depth</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q4">
+  <h2>Q4. Combination Sum III <span class="badge medium">Medium</span> <span class="badge company">LC 216</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">1 முதல் 9 வரைக்கும் உள்ள numbers-ல்ருந்து exactly <code>k</code> distinct numbers தேர்ந்தெடுத்து, அவற்றோட sum <code>n</code>-ஆ இருக்கணும். Combination Sum (Part 1, Q2) மாதிரி தான் ஆனா ரெண்டு extra rules — ஒரு number-ஐ ஒரே தடவை தான் use பண்ண முடியும் (no reuse), and path-ஓட size exactly <code>k</code> ஆனதும் தான் answer check பண்ணனும்.</div>
+  </details>
+  <p class="statement">Find all valid combinations of exactly <code>k</code> numbers that sum up to <code>n</code> such that only numbers <code>1</code> through <code>9</code> are used, and each number is used at most once. Return the list of all possible valid combinations — the list must not contain the same combination twice, and combinations may be returned in any order.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/combination-sum-iii/" target="_blank">leetcode.com/problems/combination-sum-iii</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>k = 3, n = 7</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[[1,2,4]]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>k = 3, n = 9</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[[1,2,6],[1,3,5],[2,3,4]]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>k = 4, n = 1</code></div>
+    <div class="io-card"><div class="label">Output</div><code>[]</code> (4 distinct positive numbers can't sum to 1)</div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Loop candidates from <code>1</code> to <code>9</code> in increasing order, tracking a <code>start</code> index so each number is only ever considered once per path (no reuse, unlike LC 39). At each step: if <code>path.size() == k</code>, check if <code>remaining == 0</code> — if so record it, either way stop going deeper. Otherwise try every candidate <code>i</code> from <code>start</code> to <code>9</code>: the moment <code>i > remaining</code>, <code>break</code> the loop (sorted 1-9, so everything after is even bigger — classic prune). Recurse with <code>i + 1</code> as the next start (not <code>i</code>, since reuse isn't allowed here).</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Try Every Size-k Subset of 1-9, Sum Only at the Leaf</summary>
+    <div class="inner">
+      <pre><code class="language-java">private void backtrackBrute(int start, int k, int n, List<Integer> path, List<List<Integer>> ans) {
+    if (path.size() == k) {
+        int sum = 0;
+        for (int num : path) sum += num;      // sum computed fresh at every leaf
+        if (sum == n) ans.add(new ArrayList<>(path));
+        return;
+    }
+    for (int i = start; i <= 9; i++) {          // no break — visits every remaining digit
+        path.add(i);                             // even when the running sum has already overshot n
+        backtrackBrute(i + 1, k, n, path, ans);
+        path.remove(path.size() - 1);
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(C(9,k) · k)</b> — every size-k subset explored, extra k to sum each leaf</span>
+        <span>Space: <b>O(k)</b> recursion depth</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Sorted 1-9 + Prune the Moment a Candidate Overshoots</summary>
+    <div class="inner">
+      <p class="step-label">Decision tree fragment — k = 3, n = 7 (only [1,2,4] sums exactly to 7)</p>
+      <div class="tree-viz">
+        <ul>
+          <li><div class="node">start=1, remain=7, count=0</div>
+            <ul>
+              <li><div class="node">i=1 → remain=6, count=1</div>
+                <ul>
+                  <li><div class="node">i=2 → remain=4, count=2</div>
+                    <ul>
+                      <li><div class="node dead">i=3 → remain=1, count=3 ✗</div></li>
+                      <li><div class="node hl">i=4 → remain=0, count=3 ✔ [1,2,4]</div></li>
+                      <li><div class="node dead">i=5 → prune (5&gt;4)</div></li>
+                    </ul>
+                  </li>
+                  <li><div class="node dead">i=3 → remain=3, count=2
+                    <br>(i=4 prunes: 4&gt;3)</div></li>
+                  <li><div class="node dead">i=4 → remain=2, count=2
+                    <br>(i=5 prunes: 5&gt;2)</div></li>
+                </ul>
+              </li>
+              <li><div class="node dead">i=2 → remain=5, count=1
+                <br>(no size-3 combo sums to 7)</div></li>
+              <li><div class="node dead">i=3 → remain=4, count=1
+                <br>(no size-3 combo sums to 7)</div></li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+      <pre><code class="language-java">class Solution {
+    public List<List<Integer>> combinationSum3(int k, int n) {
+        List<List<Integer>> ans = new ArrayList<>();
+        backtrack(1, k, n, new ArrayList<>(), ans);
+        return ans;
+    }
+
+    private void backtrack(int start, int k, int remaining, List<Integer> path, List<List<Integer>> ans) {
+        if (path.size() == k) {
+            if (remaining == 0) ans.add(new ArrayList<>(path));   // hit exactly k numbers AND sum n
+            return;
+        }
+        for (int i = start; i <= 9; i++) {
+            if (i > remaining) break;              // sorted 1..9 -> rest only bigger, prune!
+            path.add(i);                             // choose
+            backtrack(i + 1, k, remaining - i, path, ans);  // explore: i+1, no reuse allowed
+            path.remove(path.size() - 1);            // un-choose
+        }
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(C(9,k))</b> — search space capped by choosing k of only 9 possible digits</span>
+        <span>Space: <b>O(k)</b> recursion depth</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q5">
+  <h2>Q5. Subset Sum — Can You Reach the Target? (Dr. CooCoo's Hens) <span class="badge medium">Medium</span> <span class="badge company">Amazon · Google · Cisco · Apple</span> ⭐ VVI</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Ovvoru number-க்கும் ரெண்டு choice — either அந்த number-ஐ combination-ல எடு (include) இல்ல விட்டுரு (exclude). Include பண்ணா target குறையும், exclude பண்ணா அப்படியே இருக்கும் — target 0 ஆனா done, negative ஆனா அந்த branch dead.</div>
+  </details>
+  <p class="statement">Dr. CooCoo has a pack of hens, each laying some number of eggs, represented as an array. Given a goal, determine whether there is a subset of hens whose egg counts sum exactly to the goal. Each hen's count can be used at most once (this is the "include or exclude" flavor of backtracking, not the unlimited-reuse flavor).</p>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>eggs = [2, 4, 8], goal = 14</code></div>
+    <div class="io-card"><div class="label">Output</div><code>true</code> (2 + 4 + 8 = 14)</div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>eggs = [10, 2, 1, 5], goal = 9</code></div>
+    <div class="io-card"><div class="label">Output</div><code>false</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>eggs = [10, 2, 1, 5], goal = 20</code></div>
+    <div class="io-card"><div class="label">Output</div><code>false</code> (max possible sum is 18)</div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">This is "Work With Choices," not "work with states" (that's DP's job). At index <code>idx</code> with remaining <code>target</code>: base cases are <code>target == 0</code> → found it (return true), <code>target &lt; 0</code> → overshot, dead branch (return false), <code>idx &gt;= n</code> → ran out of hens (return false). Otherwise try both: <b>include</b> — <code>solve(idx+1, target - eggs[idx])</code>, and <b>exclude</b> — <code>solve(idx+1, target)</code>. Combine with OR — if either path finds a way, the answer is true.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Enumerate Every Subset by Bitmask</summary>
+    <div class="inner">
+      <pre><code class="language-java">static boolean canReachBrute(int[] eggs, int goal) {
+    int n = eggs.length;
+    for (int mask = 0; mask < (1 << n); mask++) {   // every possible subset
+        int sum = 0;
+        for (int i = 0; i < n; i++)
+            if ((mask & (1 << i)) != 0) sum += eggs[i];
+        if (sum == goal) return true;
+    }
+    return false;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(2^N · N)</b> — every mask, every bit checked</span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Include/Exclude Backtracking (Prune Dead Branches Early)</summary>
+    <div class="inner">
+      <p class="step-label">Decision tree — eggs = [2, 4, 8], goal = 14 (only one leaf reaches 0)</p>
+      <div class="tree-viz">
+        <ul>
+          <li><div class="node">target = 14</div>
+            <ul>
+              <li><div class="node">+2 → 12</div>
+                <ul>
+                  <li><div class="node">+4 → 8</div>
+                    <ul>
+                      <li><div class="node hl">+8 → 0 ✔</div></li>
+                      <li><div class="node dead">skip 8 → 8</div></li>
+                    </ul>
+                  </li>
+                  <li><div class="node dead">skip 4 → 12</div>
+                    <ul>
+                      <li><div class="node dead">+8 → 4</div></li>
+                      <li><div class="node dead">skip 8 → 12</div></li>
+                    </ul>
+                  </li>
+                </ul>
+              </li>
+              <li><div class="node dead">skip 2 → 14</div>
+                <ul>
+                  <li><div class="node dead">+4 → 10</div>
+                    <ul>
+                      <li><div class="node dead">+8 → 2</div></li>
+                      <li><div class="node dead">skip 8 → 10</div></li>
+                    </ul>
+                  </li>
+                  <li><div class="node dead">skip 4 → 14</div>
+                    <ul>
+                      <li><div class="node dead">+8 → 6</div></li>
+                      <li><div class="node dead">skip 8 → 14</div></li>
+                    </ul>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+      <pre><code class="language-java">class Solution {
+    public boolean met(int[] eggs, int goal) {
+        return helper(eggs, 0, goal);
+    }
+
+    private boolean helper(int[] eggs, int idx, int target) {
+        if (target == 0) return true;            // combination found
+        if (target < 0) return false;             // overshot — dead branch
+        if (idx >= eggs.length) return false;     // ran out of hens
+
+        boolean include = helper(eggs, idx + 1, target - eggs[idx]);   // choose
+        boolean exclude = helper(eggs, idx + 1, target);               // don't choose
+        return include || exclude;                // either path succeeding is enough
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(2^N)</b></span>
+        <span>Space: <b>O(N)</b> — recursion stack</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer>DSA Interview Notes · Backtracking pattern · Subsets & Combinations · Java solutions · Source: Tutort Academy DSA batch notes</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

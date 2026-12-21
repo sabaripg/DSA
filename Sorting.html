@@ -13,6 +13,7 @@
     --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
     --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
     --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+    --why:#5b3a9e; --why-bg:#f3eefc; --why-border:#d9c7f0;
   }
   *{box-sizing:border-box;}
   body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
@@ -52,6 +53,8 @@
   details.brute summary{color:var(--brute-text);}
   details.optimal{background:var(--opt); border-color:var(--opt-border);}
   details.optimal summary{color:var(--opt-text);}
+  details.why{background:var(--why-bg); border-color:var(--why-border);}
+  details.why summary{color:var(--why);}
   details .inner{padding:4px 14px 14px;}
   .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
   .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
@@ -302,6 +305,10 @@
     <div class="inner">Divide and Conquer: array-ஐ single element ஆகுற வரைக்கும் half half-ஆ split பண்றது (Divide), அப்புறம் ரெண்டு sorted halves-ஐ compare பண்ணி ஒண்ணா merge பண்றது (Conquer). Recursion base case: size 1 array — அது already sorted.</div>
   </details>
   <p class="statement">Sort an array using the divide-and-conquer strategy: recursively split the array into halves until each piece is a single element, then merge sorted halves back together.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Divide-and-conquer strategy வெச்சு ஒரு array-ஐ sort பண்ணணும். Array-ஐ recursively half half-ஆ split பண்ணிக்கிட்டே போய், ஒவ்வொரு piece-உம் single element ஆகும்படி பண்ணணும் (single element already sorted). அப்புறம் அந்த sorted halves-ஐ ஒண்ணா merge பண்ணி, முழு array-ஐயும் sorted-ஆ மாத்தணும்.</div>
+  </details>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>arr = [38, 27, 43, 3, 9, 82, 10]</code></div>
     <div class="io-card"><div class="label">Output</div><code>[3, 9, 10, 27, 38, 43, 82]</code></div>
@@ -361,6 +368,11 @@
         <span>Space: <b>O(N)</b> (merge buffer + recursion stack)</span>
       </div>
     </div>
+  </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">The recursion bottoms out at single-element arrays, which are trivially sorted by definition — that's the base case that guarantees termination and correctness at the smallest scale. The recursive step assumes both halves are already correctly sorted (by induction, since each half was itself fully processed through the same divide step before you merge), so the only remaining job is combining two sorted sequences into one — which the two-pointer merge does correctly by always taking the smaller of the two current front elements, guaranteeing the output stays sorted at every step. Because the array is halved every recursive call, there are exactly <code>log N</code> levels of splitting, and each level does O(N) total work merging — that's the source of the O(N log N) time bound, and it holds in every case (best, worst, average) since the split is always even regardless of the input's initial order.</div>
   </details>
 </section>
 

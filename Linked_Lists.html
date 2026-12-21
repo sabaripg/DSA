@@ -13,6 +13,7 @@
     --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
     --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
     --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+    --why:#5b3a9e; --why-bg:#f3eefc; --why-border:#d9c7f0;
   }
   *{box-sizing:border-box;}
   body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
@@ -52,6 +53,8 @@
   details.brute summary{color:var(--brute-text);}
   details.optimal{background:var(--opt); border-color:var(--opt-border);}
   details.optimal summary{color:var(--opt-text);}
+  details.why{background:var(--why-bg); border-color:var(--why-border);}
+  details.why summary{color:var(--why);}
   details .inner{padding:4px 14px 14px;}
   .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
   .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
@@ -598,6 +601,10 @@ class LinkedListBasics {
     <div class="inner">ஒவ்வொரு node-ஓட next pointer-ஐயும் reverse பண்ணிடு — prev, curr, next மூணு pointers வெச்சு, curr.next = prev-ன்னு flip பண்ணிட்டே முன்னாடி போ.</div>
   </details>
   <p class="statement">Given the head of a singly linked list, reverse the list and return the new head.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">ஒரு singly linked list-ஓட head கொடுத்திருக்காங்க. முழு list-ஐயும் reverse பண்ணி, புது head-ஐ return பண்ணணும்.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/reverse-linked-list/description/" target="_blank">leetcode.com/problems/reverse-linked-list</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>head = [1,2,3,4,5]</code></div>
@@ -690,6 +697,11 @@ class SolutionRecursive {
       </div>
     </div>
   </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">Reversing a linked list just means flipping every node's <code>next</code> pointer to point at its predecessor instead of its successor. The subtlety is that once you overwrite <code>curr.next</code>, you'd lose the ability to move forward — which is exactly why <code>next</code> is saved <b>before</b> the overwrite happens, preserving the path onward through the still-unreversed portion of the list. At each step, <code>prev</code> and <code>curr</code> both advance one node, so the invariant "everything from the original head up to (and including) <code>prev</code> is already correctly reversed" holds true after every iteration — by induction, once <code>curr</code> becomes null, the entire list has been processed and <code>prev</code> is the new head. The recursive variant expresses the same idea differently: it assumes everything after <code>head</code> is already reversed (trusting the recursive call), and just needs to fix one link — pointing <code>head.next.next</code> back at <code>head</code> and nulling <code>head.next</code> — to correctly attach the original head as the new tail.</div>
+  </details>
 </section>
 
 <section class="problem" id="q9">
@@ -699,6 +711,10 @@ class SolutionRecursive {
     <div class="inner">left node-க்கு முன்னாடி வர prev-ஐ நகர்த்திடு. அப்புறம் அந்த window (left to right)-க்குள்ள மட்டும் head-insertion trick வெச்சு ஒவ்வொரு node-ஐயும் front-க்கு தள்ளிக்கிட்டே reverse பண்ணு.</div>
   </details>
   <p class="statement">Given the head of a singly linked list and two integers <code>left</code> and <code>right</code> (<code>left &lt;= right</code>), reverse the nodes from position <code>left</code> to <code>right</code>, and return the modified list.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Linked list-ஓட head-உம், இரண்டு integers <code>left</code>, <code>right</code>-உம் (<code>left &lt;= right</code>) கொடுத்திருக்காங்க. Position <code>left</code> முதல் <code>right</code> வரைக்கும் உள்ள nodes-ஐ மட்டும் reverse பண்ணி, மொத்த modified list-ஐ return பண்ணணும் (window-க்கு வெளியே இருக்குற nodes அப்படியே இருக்கணும்).</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/reverse-linked-list-ii/description/" target="_blank">leetcode.com/problems/reverse-linked-list-ii</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>head = [1,2,3,4,5], left = 2, right = 4</code></div>
@@ -775,6 +791,11 @@ class SolutionRecursive {
       </div>
     </div>
   </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">The dummy node exists purely to eliminate a special case: without it, reversing starting at <code>left == 1</code> would require updating the external <code>head</code> reference itself, which is awkward to handle uniformly; with a dummy in front, <code>prev</code> can always point to "the node before the window" even when that's the dummy, and <code>dummy.next</code> always correctly reflects the true head afterward. The head-insertion technique repeatedly takes the node right after <code>curr</code> (the window's fixed left boundary) and re-links it to be the new node right after <code>prev</code> — each iteration effectively "moves" one node from just past the window's front to become the new front, which after <code>right - left</code> repetitions produces exactly the reversed order for that sub-range, while <code>curr</code> stays fixed as the eventual tail of the reversed segment (it was the original leftmost node, so it ends up last after reversal) and everything outside <code>[left, right]</code> is never touched.</div>
+  </details>
 </section>
 
 <section class="problem" id="q10">
@@ -784,6 +805,10 @@ class SolutionRecursive {
     <div class="inner">முதல்ல K nodes இருக்கான்னு check பண்ணு. இருந்தா அந்த K-ஐ reverse பண்ணி, மீதி list-ஐ recursive-ஆ கூப்பிட்டு அதோட tail-ஐ இதோட attach பண்ணு. K-க்கு குறைவா nodes இருந்தா, அப்படியே விட்டுடு.</div>
   </details>
   <p class="statement">Given the head of a linked list, reverse the nodes <code>k</code> at a time and return the modified list. If the number of nodes is not a multiple of <code>k</code>, the left-out nodes at the end stay as they are. Node values must not be changed — only the nodes.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Linked list-ஓட head கொடுத்திருக்காங்க. Nodes-ஐ <code>k</code>-ஆ group பண்ணி, ஒவ்வொரு group-ஐயும் reverse பண்ணி, modified list-ஐ return பண்ணணும். Total nodes count <code>k</code>-ஓட multiple இல்லைனா, கடைசியில மீதி இருக்குற nodes அப்படியே இருக்கணும் (reverse ஆகாது). Node values மாறக்கூடாது — nodes-ஓட position மட்டும் தான் மாறணும்.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/reverse-nodes-in-k-group/description/" target="_blank">leetcode.com/problems/reverse-nodes-in-k-group</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>head = [1,2,3,4,5], k = 2</code></div>
@@ -863,6 +888,11 @@ class SolutionRecursive {
         <span>Space: <b>O(N/K)</b> recursion stack</span>
       </div>
     </div>
+  </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">Checking whether a full group of <code>k</code> nodes exists <b>before</b> reversing anything is essential — it's what enforces the rule that a trailing partial group (fewer than k nodes) must be left untouched, since you can't know in advance whether you're in the last, incomplete group without counting ahead first. The recursion handles "everything after this group" first, which means by the time this group's own reversal runs, <code>curr</code> already points to the correctly-processed head of the rest of the list (or the untouched tail, if it had fewer than k nodes) — so linking the reversed group's tail to <code>curr</code> is always linking to the correct, already-finalized continuation. The inner while-loop performs the same head-insertion-style reversal as Q8's iterative approach, just bounded to exactly <code>k</code> iterations instead of running to the end of the list, which is what confines the reversal to precisely one group at a time.</div>
   </details>
 </section>
 

@@ -13,6 +13,7 @@
     --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
     --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
     --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+    --why:#5b3a9e; --why-bg:#f3eefc; --why-border:#d9c7f0;
   }
   *{box-sizing:border-box;}
   body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
@@ -52,6 +53,8 @@
   details.brute summary{color:var(--brute-text);}
   details.optimal{background:var(--opt); border-color:var(--opt-border);}
   details.optimal summary{color:var(--opt-text);}
+  details.why{background:var(--why-bg); border-color:var(--why-border);}
+  details.why summary{color:var(--why);}
   details .inner{padding:4px 14px 14px;}
   .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
   .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
@@ -120,6 +123,10 @@
     <div class="inner">Middle node-ஐ delete பண்ணணும்னா, அதுக்கு முன்னாடி இருக்குற node-ஓட next-ஐ, middle-ஓட next-ஆ point பண்ண வெச்சிட்டா போதும். அதனால fast/slow ஓடும்போதே ஒரு <code>prev</code> pointer-ஐயும் slow-க்கு ஒரு step பின்னாடியே track பண்ணிக்கிட்டே போணும் — fast, list முடிவுக்கு வர வர, prev exact-ஆ middle-க்கு முன்னாடி இருக்கும்.</div>
   </details>
   <p class="statement">Given the head of a singly linked list, delete the middle node and return the head. If there are two middle nodes (even length), delete the second middle node.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Singly linked list-ஓட head கொடுத்திருக்காங்க. Middle node-ஐ delete பண்ணி, head-ஐ return பண்ணணும். List even length-ஆ இருந்து இரண்டு middle nodes இருந்தா, அதுல <b>second</b> middle node-ஐ delete பண்ணணும்.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/delete-the-middle-node-of-a-linked-list/description/" target="_blank">leetcode.com/problems/delete-the-middle-node-of-a-linked-list</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>1 -> 3 -> 4 -> 7 -> 1 -> 2 -> 6 -> null</code></div>
@@ -238,6 +245,11 @@ class Solution {
       </div>
     </div>
   </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">The fast pointer moves two steps for every one step of slow, so when fast reaches the end, slow has covered exactly half the distance — landing precisely on the middle node (or the second of two middles for even-length lists, since fast running out of room one step early is what determines this tie-break). Because deleting a node from a singly linked list requires access to its <b>predecessor</b> (to redirect its <code>next</code> pointer), the trick is keeping <code>prev</code> one step behind <code>slow</code> throughout the same race — by the time the loop ends, <code>prev</code> is guaranteed to be sitting exactly one node before wherever <code>slow</code> ends up, with no separate pass needed to find it. Setting <code>prev.next = slow.next</code> then correctly unlinks the middle node in O(1), since every other node's link is untouched.</div>
+  </details>
 </section>
 
 <section class="problem" id="q2">
@@ -247,6 +259,10 @@ class Solution {
     <div class="inner">Node values-ஐ மாத்தாம, positions (1st, 2nd, 3rd...) படி odd nodes-ஐ ஒரு chain-ஆவும், even nodes-ஐ இன்னொரு chain-ஆவும் பிரிச்சு, கடைசில even chain-ஓட tail-ஐ odd chain-ஓட tail-க்கு attach பண்ணிடணும். Extra list அல்லது array தேவையில்ல — இருக்குற nodes-ஓட next pointers-ஐயே re-wire பண்றோம்.</div>
   </details>
   <p class="statement">Given the head of a singly linked list, group all the nodes at <b>odd positions</b> together followed by the nodes at <b>even positions</b> (1-indexed), and return the reordered list. You must solve it in <code>O(1)</code> extra space and preserve the relative order inside each group.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Singly linked list-ஓட head கொடுத்திருக்காங்க. Odd positions (1st, 3rd, 5th...) இருக்குற nodes எல்லாத்தையும் ஒண்ணா group பண்ணி, அப்புறம் even positions (2nd, 4th...) இருக்குற nodes-ஐ group பண்ணி, இணைச்சு reordered list-ஐ return பண்ணணும். O(1) extra space மட்டும் use பண்ணி, ஒவ்வொரு group-க்குள்ளயும் relative order preserve பண்ணணும்.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/odd-even-linked-list/description/" target="_blank">leetcode.com/problems/odd-even-linked-list</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>1 -> 2 -> 3 -> 4 -> 5 -> null</code></div>
@@ -355,6 +371,11 @@ class Solution {
       </div>
     </div>
   </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">Advancing <code>odd</code> and <code>even</code> in lockstep, each hopping over the other's node, naturally separates the list into two interleaved chains without needing to know the list's length or allocate anything new — <code>odd.next = even.next</code> always points to the next odd-position node (since positions alternate strictly), and symmetrically for <code>even.next = odd.next</code> after odd has advanced. Saving <code>evenHead</code> before the rewiring starts is essential because once the loop begins mutating <code>next</code> pointers, the original path to the even chain's start would otherwise be lost. The loop condition <code>even != null && even.next != null</code> stops exactly when there's no next odd node left to hop to, at which point <code>odd</code> is the last node of the odd chain — stitching <code>odd.next = evenHead</code> then correctly appends the untouched, order-preserved even chain right after it.</div>
+  </details>
 </section>
 
 <section class="problem" id="q3">
@@ -364,6 +385,10 @@ class Solution {
     <div class="inner">List-ஓட length always even. i<sup>th</sup> node-ஓட "twin" ன்னா அது end-ல இருந்து i<sup>th</sup> node (0-indexed) — அதாவது node<sub>i</sub> + node<sub>n-1-i</sub>. இதை O(1) space-ல பண்ண, முதல்ல fast/slow வெச்சு middle கண்டுபிடிச்சு, second half-ஐ reverse பண்ணிடு. அப்புறம் இரண்டு pointers ஒண்ணு head-ல இருந்தும், இன்னொண்ணு reversed second half-ஓட head-ல இருந்தும் ஒரே நேரத்துல walk பண்ணா, அதுவே twin pairs தான்.</div>
   </details>
   <p class="statement">In a linked list of size <code>n</code> (guaranteed even), the <code>i</code>-th node (0-indexed) is the <b>twin</b> of the <code>(n-1-i)</code>-th node, for <code>0 &lt;= i &lt;= n/2 - 1</code>. The <b>twin sum</b> is defined as the sum of a node and its twin. Return the maximum twin sum of the linked list.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Size <code>n</code> (always even) உள்ள linked list கொடுத்திருக்காங்க. <code>i</code>-வது node (0-indexed)-ஓட <b>twin</b>-ஆ <code>(n-1-i)</code>-வது node இருக்கும். Ovvoru pair-ஓட <b>twin sum</b> (node value + அதோட twin value) கணக்கு போட்டு, அதுல <b>maximum</b> twin sum-ஐ கண்டுபிடிக்கணும்.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/maximum-twin-sum-of-a-linked-list/description/" target="_blank">leetcode.com/problems/maximum-twin-sum-of-a-linked-list</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>5 -> 4 -> 2 -> 1 -> null</code></div>
@@ -483,6 +508,11 @@ class Solution {
         <span>Space: <b>O(1)</b></span>
       </div>
     </div>
+  </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">A twin pair is node <code>i</code> paired with node <code>n-1-i</code> — which is exactly what you'd get by walking the first half forward while simultaneously walking the second half <b>backward</b>. A singly linked list can't be walked backward directly, so reversing the second half converts "walk backward" into "walk forward": after reversal, the old last node becomes the new first node of that segment, the old second-to-last becomes second, and so on — meaning walking the reversed second half forward visits nodes in exactly the reverse order they originally appeared, which is precisely the twin order needed. Finding the middle via fast/slow first guarantees the split point is exact (since n is guaranteed even, both halves end up equal length), so pairing <code>p1</code> (from the true start) with <code>p2</code> (from the reversed second half's new start) one-to-one, stepping both forward together, visits every twin pair exactly once — tracking the running max across all pairs then gives the correct answer in a single additional pass.</div>
   </details>
 </section>
 

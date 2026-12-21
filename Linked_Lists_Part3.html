@@ -13,6 +13,7 @@
     --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
     --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
     --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+    --why:#5b3a9e; --why-bg:#f3eefc; --why-border:#d9c7f0;
   }
   *{box-sizing:border-box;}
   body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
@@ -52,6 +53,8 @@
   details.brute summary{color:var(--brute-text);}
   details.optimal{background:var(--opt); border-color:var(--opt-border);}
   details.optimal summary{color:var(--opt-text);}
+  details.why{background:var(--why-bg); border-color:var(--why-border);}
+  details.why summary{color:var(--why);}
   details .inner{padding:4px 14px 14px;}
   .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
   .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
@@ -259,6 +262,10 @@ class Solution {
     <div class="inner">இரண்டு sorted lists-ஐயும் merge பண்ணணும்னா, ஒரு dummy node வெச்சுக்கிட்டு, இரண்டு lists-லயும் எது smaller-ஆ இருக்கோ அத தேர்ந்து tail-ல attach பண்ணிக்கிட்டே போ. ஒரு list முடிஞ்சாலும் பரவாயில்ல — மீதி இருக்குற list-ஐ அப்படியே tail-ல attach பண்ணிடலாம், அது already sorted தான் இல்ல?</div>
   </details>
   <p class="statement">You are given the heads of two sorted linked lists. Merge them into one sorted list by splicing together the existing nodes, and return the head of the merged list.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">இரண்டு sorted linked lists-ஓட heads கொடுத்திருக்காங்க. இருக்குற nodes-ஐயே re-link பண்ணி (புது nodes create பண்ணாம), ரெண்டையும் merge பண்ணி ஒரே sorted list-ஆ மாத்தி, அதோட head-ஐ return பண்ணணும்.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/merge-two-sorted-lists/description/" target="_blank">leetcode.com/problems/merge-two-sorted-lists</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>l1 = [1,2,4], l2 = [1,3,4]</code></div>
@@ -367,6 +374,11 @@ class Solution {
       </div>
     </div>
   </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">The dummy node exists purely so that "attaching the very first node" never needs different code from "attaching every subsequent node" — <code>tail</code> always has a valid <code>.next</code> slot to write into, even before any real node has been chosen. Since both input lists are already individually sorted, at any point in the merge the smallest not-yet-used value across both lists must be at one of the two current heads (<code>l1</code> or <code>l2</code>) — never buried deeper in either list — so comparing just the two fronts and taking the smaller is guaranteed correct at every step, no lookahead needed. The moment one list is exhausted, everything remaining in the other list is, by the sortedness invariant, already in correct order and already greater than or equal to everything merged so far, so attaching it wholesale in one shot is valid without further comparisons.</div>
+  </details>
 </section>
 
 <section class="problem" id="q3">
@@ -376,6 +388,10 @@ class Solution {
     <div class="inner">Deep copy பண்ணணும்னா, ஒவ்வொரு old node-க்கும் அதோட copy node-ஐ ஒரு HashMap-ல (old → new) map பண்ணு. அப்புறம் ஒரு second pass-ல, அந்த map வெச்சு copy-ஓட next, random pointers-ஐ set பண்ணு — old node-ஓட next/random எதை point பண்றதோ, அதோட copy-ஐ map-ல lookup பண்ணா நேர்ல கிடைக்கும். O(1) extra space venும்னா, copy nodes-ஐ original nodes-க்கு நடுவுல interleave பண்ணி (A→A'→B→B'...) பிறகு பிரிச்சுடலாம் — map தேவையே இல்ல.</div>
   </details>
   <p class="statement">A linked list is given where each node has an extra <code>random</code> pointer which could point to any node in the list, or <code>null</code>. Construct a <b>deep copy</b> of the list — every new node's value, next, and random pointer must mirror the original, but no new node should point back into the original list.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">ஒரு linked list கொடுத்திருக்காங்க, ஒவ்வொரு node-க்கும் ஒரு extra <code>random</code> pointer இருக்கு — அது list-ல எந்த node-ஐயும் point பண்ணலாம் அல்லது <code>null</code>-ஆ இருக்கலாம். இந்த list-ஓட <b>deep copy</b>-ஐ construct பண்ணணும் — புது node-ஓட value, next, random எல்லாமே original-ஐ mirror பண்ணணும், ஆனா எந்த புது node-உம் திரும்ப original list-ஐ point பண்ணக்கூடாது.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/copy-list-with-random-pointer/description/" target="_blank">leetcode.com/problems/copy-list-with-random-pointer</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>head: 1(rand→3) → 2(rand→null) → 3(rand→1) → null</code></div>
@@ -510,6 +526,11 @@ class Solution {
       </div>
     </div>
   </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">The fundamental problem is that <code>random</code> pointers can point forward to nodes whose copies don't exist yet during a naive single pass. The HashMap approach solves this by decoupling node creation from pointer wiring: after pass 1, every old node has a corresponding new node reachable via <code>oldToNew.get(...)</code>, so pass 2 can safely resolve <b>any</b> pointer (forward, backward, or null, since <code>map.get(null)</code> returns null) regardless of order. The interleaving approach achieves the same guarantee without a map by exploiting position instead of a lookup table: once every copy is woven immediately after its original (<code>A → A' → B → B' → ...</code>), the copy of any node <code>X</code> is always exactly <code>X.next</code> — so <code>curr.random.next</code> directly IS the copy of <code>curr.random</code>, with no separate data structure needed. The final unweave pass is safe because step 2 already finished reading all the original <code>next</code> pointers it needed (via the interleaved structure) before step 3 starts overwriting them to restore the original list.</div>
+  </details>
 </section>
 
 <section class="problem" id="q4">
@@ -519,6 +540,10 @@ class Solution {
     <div class="inner">இது simple "remove duplicates" இல்ல — duplicate value வெச்ச எல்லா nodes-ஐயும் முழுசா தள்ளணும், ஒரு copy கூட வெச்சுக்காம. dummy head வெச்சு, <code>prev</code>-ஐ last-confirmed-unique node-ல வெச்சு, <code>curr.val == curr.next.val</code>-னா அந்த value முழுக்க skip பண்ணி, <code>prev.next</code>-ஐ direct-ஆ அந்த duplicate run முடிஞ்ச இடத்துக்கு point பண்ணிடு.</div>
   </details>
   <p class="statement">Given the head of a <b>sorted</b> linked list, delete all nodes that have duplicate numbers, leaving only the distinct numbers from the original list. Return the linked list, still sorted.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Sorted linked list-ஓட head கொடுத்திருக்காங்க. Duplicate number வெச்ச எல்லா nodes-ஐயும் (ஒரு copy கூட வெச்சுக்காம) முழுசா delete பண்ணி, original list-ல ஒரே ஒரு தடவை மட்டும் வர்ற numbers மட்டும் மீதி வெச்சு return பண்ணணும் (still sorted-ஆ இருக்கணும்).</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/remove-duplicates-from-sorted-list-ii/description/" target="_blank">leetcode.com/problems/remove-duplicates-from-sorted-list-ii</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>head = [1,2,3,3,4,4,5]</code></div>
@@ -620,6 +645,11 @@ class Solution {
       </div>
     </div>
   </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">Because the list is sorted, every copy of a duplicated value forms one contiguous run — so detecting a duplicate at <code>curr</code> (by peeking at <code>curr.next</code>) is enough to know the entire run needs removing, not just the first pair. The inner while-loop skips <code>curr</code> forward past <b>every</b> node sharing that value, not just one, which is what distinguishes this from a naive "keep one copy" dedup — here the whole run, including what would normally be the single surviving copy, must be discarded. Only advancing <code>prev</code> when a node is confirmed unique (i.e., the else branch, where <code>curr.next</code> either doesn't exist or has a different value) guarantees <code>prev</code> always points to the last node known to survive in the final answer, so <code>prev.next = curr</code> after skipping a run correctly splices over the entire deleted block in one link update. The dummy head handles the edge case where the very first node(s) are part of a duplicate run, avoiding a separate check for "is the head itself being deleted."</div>
+  </details>
 </section>
 
 <section class="problem" id="q5">
@@ -629,6 +659,10 @@ class Solution {
     <div class="inner">List-ஐ k positions right rotate பண்ணணும். முதல்ல length கண்டுபிடிச்சு, <code>k mod length</code> பண்ணிக்கோ (k, length-ஐ விட பெருசா இருந்தா wrap ஆகி அர்த்தமுள்ள சின்ன k கிடைக்கும்). அப்புறம் <code>tail.next = head</code>-ன்னு list-ஐ circular ஆக்கிடு, <code>(length - k)</code>th node-ல break பண்ணி, அந்த next node-ஐ new head-ஆ return பண்ணிடு.</div>
   </details>
   <p class="statement">Given the head of a linked list, rotate the list to the right by <code>k</code> places.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Linked list-ஓட head கொடுத்திருக்காங்க. அதை <code>k</code> positions right-ஆ rotate பண்ணணும் (list-ஓட கடைசி <code>k</code> nodes front-க்கு வரணும்).</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/rotate-list/description/" target="_blank">leetcode.com/problems/rotate-list</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>head = [1,2,3,4,5], k = 2</code></div>
@@ -741,6 +775,11 @@ class Solution {
       </div>
     </div>
   </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">Rotating right by <code>k</code> is equivalent to rotating right by <code>k mod length</code>, since a full rotation by exactly <code>length</code> positions returns the list to its original order — that's why reducing <code>k</code> first both handles <code>k &gt; length</code> correctly and avoids wasted work. Joining <code>tail.next = head</code> turns the list into a ring, which is what makes "rotate right by k" reducible to "pick a different starting point k steps earlier" — the new head is simply the node that's <code>k</code> positions before the old tail, equivalently <code>length - k</code> steps after the old head. Walking <code>length - k - 1</code> steps from the original head lands exactly on the node that should become the new tail (one before the new head); breaking the ring there by setting its <code>.next = null</code> is what converts the conceptually-rotated ring back into a proper linear list, with the correct new head returned.</div>
+  </details>
 </section>
 
 <section class="problem" id="q6">
@@ -750,6 +789,10 @@ class Solution {
     <div class="inner"><code>x</code>-ஐ விட குறைவான values ஒரு பக்கமும், <code>x</code>-ஐ விட அதிகமோ சமமோ values இன்னொரு பக்கமும் போகணும் — ஆனா ஒவ்வொரு group-க்குள்ளயும் original relative order maintain ஆகணும். இரண்டு dummy lists (<code>less</code>, <code>greaterOrEqual</code>) வெச்சு, ஒரே pass-ல ஒவ்வொரு node-ஐயும் தகுந்த dummy-ஓட tail-ல attach பண்ணிக்கிட்டே போய், கடைசில <code>less</code> list-ஓட tail-ஐ <code>greaterOrEqual</code> list-ஓட head-க்கு connect பண்ணிடு.</div>
   </details>
   <p class="statement">Given the head of a linked list and a value <code>x</code>, partition it such that all nodes <b>less than</b> <code>x</code> come before all nodes <b>greater than or equal to</b> <code>x</code>. The original relative order of the nodes within each partition should stay preserved.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Linked list-ஓட head-உம், ஒரு value <code>x</code>-உம் கொடுத்திருக்காங்க. <code>x</code>-ஐ விட <b>குறைவான</b> values-ஐ முதல்ல வெச்சு, <code>x</code>-ஐ விட <b>அதிகமோ சமமோ</b> ஆன values-ஐ அப்புறம் வெச்சு, list-ஐ partition பண்ணணும். ஒவ்வொரு group-க்குள்ளயும் original relative order preserve ஆகணும்.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/partition-list/description/" target="_blank">leetcode.com/problems/partition-list</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>head = [1,4,3,2,5,2], x = 3</code></div>
@@ -850,6 +893,11 @@ class Solution {
       </div>
     </div>
   </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">Building two separate chains, each with its own dummy head and tail pointer, and appending each node to the appropriate chain <b>in the order encountered</b>, is exactly what preserves relative order within each partition — a node's position relative to other nodes headed for the same chain never changes, since you're never reordering within a chain, just routing each node to one of two destinations as you scan left to right. Because every original node is visited exactly once and appended to exactly one of the two chains, all N nodes are accounted for with no duplication or loss. The final splice (<code>lessTail.next = greaterDummy.next</code>) correctly joins the two partitions in the required order, and explicitly nulling <code>greaterTail.next</code> is essential because that node's original <code>next</code> pointer might still point to some node that got routed into the "less than" chain — without clearing it, the result could contain a cycle or an incorrect tail.</div>
+  </details>
 </section>
 
 <section class="problem" id="q7">
@@ -859,6 +907,10 @@ class Solution {
     <div class="inner">LRU Cache-ல <code>get</code>, <code>put</code> ரெண்டையும் O(1)-ல பண்ணணும் — அதனால ஒரு HashMap (key → node) வெச்சு O(1) lookup பண்ணி, அந்த node-ஐ ஒரு doubly linked list-ல வெச்சு recency order maintain பண்றோம். எந்த node-ஐ access பண்ணாலும் அதை front-க்கு (most recently used) move பண்ணிடு; capacity full-ஆ இருந்தா tail-க்கு முன்ன இருக்குற node (least recently used)-ஐ evict பண்ணிடு. Doubly linked list-ஆவதால <code>prev</code> pointer இருக்கு, அதனால எந்த node-ஐயும் O(1)-ல remove பண்ணலாம் — position தேடி தேடி போக வேண்டியதில்ல.</div>
   </details>
   <p class="statement">Design a data structure that follows the constraints of a <b>Least Recently Used (LRU) cache</b>. Implement the <code>LRUCache</code> class with a fixed <code>capacity</code>: <code>get(key)</code> returns the value if present (else <code>-1</code>) and marks it as recently used; <code>put(key, value)</code> inserts or updates the value, and if the cache exceeds capacity, evicts the least recently used key before inserting. Both operations must run in <b>O(1)</b> average time.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Fixed <code>capacity</code>-ஓட <b>LRU (Least Recently Used) Cache</b> design பண்ணணும். <code>get(key)</code> — key இருந்தா value return பண்ணி, அத recently used-ஆ mark பண்ணணும் (இல்லைனா -1). <code>put(key, value)</code> — insert அல்லது update பண்ணணும், capacity தாண்டினா insert பண்ணுறத்துக்கு முன்னாடி least recently used key-ஐ evict பண்ணணும். ரெண்டு operations-உம் O(1) average time-ல வேலை செய்யணும்.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/lru-cache/description/" target="_blank">leetcode.com/problems/lru-cache</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>LRUCache(2); put(1,1); put(2,2); get(1); put(3,3); get(2); put(4,4); get(1); get(3); get(4)</code></div>
@@ -1025,6 +1077,11 @@ class Solution {
     }
 }</code></pre>
     </div>
+  </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">O(1) lookup by key and O(1) "reposition to most-recently-used" are two different requirements that no single structure satisfies alone — a HashMap gives O(1) lookup but no ordering; an array/ArrayList gives ordering but O(N) removal from the middle. A doubly linked list solves the reordering half because each node holds both <code>prev</code> and <code>next</code>, so unlinking any node (given a direct reference to it, which the HashMap supplies) is a constant number of pointer updates — no scanning required to find its neighbors. Sentinel <code>head</code>/<code>tail</code> nodes (rather than real boundary tracking) eliminate null checks for "inserting into an empty list" or "removing the only node," since there's always a real node on both sides to relink against. Every <code>get</code> or <code>put</code> that touches a key moves it to the front (right after <code>head</code>), so the list's order always reflects true recency; consequently the least recently used entry is always exactly <code>tail.prev</code>, making eviction a fixed O(1) lookup rather than a search. The bonus LinkedHashMap solution works identically in spirit — its internal implementation already maintains a doubly linked list of entries in access order when constructed with <code>accessOrder=true</code>, so <code>removeEldestEntry</code> hooks into the same "oldest entry is always at one end" invariant.</div>
   </details>
 </section>
 

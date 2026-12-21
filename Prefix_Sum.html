@@ -13,6 +13,7 @@
     --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
     --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
     --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+    --why:#5b3a9e; --why-bg:#f3eefc; --why-border:#d9c7f0;
   }
   *{box-sizing:border-box;}
   body{
@@ -65,6 +66,8 @@
   details.brute summary{color:var(--brute-text);}
   details.optimal{background:var(--opt); border-color:var(--opt-border);}
   details.optimal summary{color:var(--opt-text);}
+  details.why{background:var(--why-bg); border-color:var(--why-border);}
+  details.why summary{color:var(--why);}
   details .inner{padding:4px 14px 14px;}
   .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
   .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
@@ -304,6 +307,10 @@
     <div class="inner">prefixSum - k value ஏற்கனவே map-ல இருந்தா, அந்த இடைவெளியில sum = k ஆகுற subarray இருக்குனு அர்த்தம்; அதை frequency-ஆ count பண்ணிக்கிட்டே போ.</div>
   </details>
   <p class="statement">Given an integer array <code>nums</code> and an integer <code>k</code>, return the <b>total number</b> of contiguous subarrays whose sum equals <code>k</code>. (This is the counting extension of Q1's "does a zero-sum subarray exist" idea, generalised to any target sum.)</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Array <code>nums</code>-உம் ஒரு integer <code>k</code>-உம் கொடுத்திருக்காங்க. Sum exactly <code>k</code> ஆகுற contiguous subarrays எத்தனை இருக்குதோ, அந்த <b>total count</b>-ஐ கண்டுபிடிக்கணும். <code>nums</code>-ல negative numbers-உம் இருக்கலாம் (அதனால two-pointer/sliding window use பண்ண முடியாது).</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/subarray-sum-equals-k/" target="_blank">leetcode.com/problems/subarray-sum-equals-k</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>nums = [1, 1, 1], k = 2</code></div>
@@ -370,6 +377,11 @@
       </div>
       <p class="step-label">Edge case: array can contain negative numbers, so a sliding window won't work here — prefix sum + hashmap is required (unlike a pure non-negative "subarray sum" variant which can use two pointers).</p>
     </div>
+  </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">The sum of any subarray <code>nums[i+1..j]</code> equals <code>prefixSum[j] - prefixSum[i]</code>. So "does a subarray ending at <code>j</code> sum to <code>k</code>?" becomes "does some earlier prefix sum equal <code>prefixSum[j] - k</code>?" — and every earlier index <code>i</code> whose prefix sum matches that value contributes exactly one valid subarray ending at <code>j</code>, which is why looking up the frequency (not just existence) of <code>prefixSum - k</code> gives the correct count, not just a yes/no. Seeding the map with <code>{0: 1}</code> handles the edge case where the subarray starts at index 0 — that corresponds to an "empty prefix" with sum 0, which must be countable even though no real index precedes it. Because you look up <code>prefixSum - k</code> <b>before</b> inserting the current prefix sum into the map, you never count a subarray of length 0 or accidentally pair an index with itself, and negative numbers are handled correctly since prefix sums (unlike a sliding window's running total) don't need to be monotonic for this technique to work.</div>
   </details>
 </section>
 

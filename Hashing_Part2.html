@@ -13,6 +13,7 @@
     --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
     --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
     --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+    --why:#5b3a9e; --why-bg:#f3eefc; --why-border:#d9c7f0;
   }
   *{box-sizing:border-box;}
   body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
@@ -52,6 +53,8 @@
   details.brute summary{color:var(--brute-text);}
   details.optimal{background:var(--opt); border-color:var(--opt-border);}
   details.optimal summary{color:var(--opt-text);}
+  details.why{background:var(--why-bg); border-color:var(--why-border);}
+  details.why summary{color:var(--why);}
   details .inner{padding:4px 14px 14px;}
   .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
   .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
@@ -293,6 +296,10 @@
     <div class="inner">Rendu operation allowed: ஏதாவது ரெண்டு character-ஓட எல்லா occurrences-ஐயும் swap பண்ணலாம், இல்ல ஒரு character-ஓட எல்லா occurrences-ஐயும் வேற character-ஆ மாத்தலாம். இதோட result என்னன்னா — ரெண்டு string-உம் ஒரே set of characters use பண்ணணும், அதே மாதிரி frequency-கள (sorted-ஆ பாத்தா) match ஆகணும். Order matter பண்ணாது, position matter பண்ணாது.</div>
   </details>
   <p class="statement">Given two strings <code>word1</code> and <code>word2</code>, determine if they can be made equal using two allowed operations any number of times: swap the occurrences of any two existing characters, or transform every occurrence of one existing character into another existing character.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner"><code>word1</code>, <code>word2</code> கொடுத்திருக்காங்க. ரெண்டு operations எத்தனை தடவை வேணும்னாலும் பண்ணலாம்: (1) ஏதாவது ரெண்டு existing characters-ஓட எல்லா occurrences-ஐயும் swap பண்றது, (2) ஒரு existing character-ஓட எல்லா occurrences-ஐயும் இன்னொரு existing character-ஆ மாத்றது. இந்த operations வெச்சு <code>word1</code>-ஐ <code>word2</code>-ஆ மாத்த முடியுமான்னு true/false சொல்லணும்.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/determine-if-two-strings-are-close/" target="_blank">leetcode.com/problems/determine-if-two-strings-are-close</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>word1 = "abc", word2 = "bca"</code></div>
@@ -354,6 +361,11 @@
       </div>
     </div>
   </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">Both allowed operations preserve certain invariants, and the check directly tests exactly those invariants. Swapping the occurrences of two characters never changes <b>which</b> characters are used, nor the multiset of their frequencies — it just relabels which count belongs to which letter. So the sorted list of frequency values must match between the two strings; if it does, any frequency-to-frequency mismatch between characters can always be fixed by a sequence of swaps (since swap is its own inverse and can permute character labels arbitrarily). The key-set check (<code>freq1.keySet().equals(freq2.keySet())</code>) is separately necessary because these two operations can never introduce a character that didn't already exist in the string, nor remove one entirely — you're only ever renaming or swapping existing characters, so both strings must draw from the exact same alphabet of characters used.</div>
+  </details>
 </section>
 
 <section class="problem" id="q4">
@@ -363,6 +375,10 @@
     <div class="inner">ஒவ்வொரு row-ஐயும் ஒரு "signature string"-ஆ மாத்தி (<code>Arrays.toString</code>), அத key-ஆ வெச்சு HashMap-ல frequency count பண்ணு. அப்புறம் ஒவ்வொரு column-ஐயும் அதே மாதிரி signature-ஆ build பண்ணி, அந்த signature row-map-ல எத்தன தடவை இருக்குன்னு lookup பண்ணி total-ஐ add பண்ணு.</div>
   </details>
   <p class="statement">Given an <code>n x n</code> integer matrix <code>grid</code>, return the number of pairs <code>(Ri, Cj)</code> such that row <code>Ri</code> and column <code>Cj</code> are equal (same sequence of elements in the same order).</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner"><code>n x n</code> size integer matrix <code>grid</code> கொடுத்திருக்காங்க. Row <code>Ri</code>-உம் column <code>Cj</code>-உம் (அதே order-ல அதே sequence of elements) equal ஆகுற <code>(Ri, Cj)</code> pairs எத்தனை இருக்குதோ, அந்த count-ஐ கண்டுபிடிக்கணும்.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/equal-row-and-column-pairs/" target="_blank">leetcode.com/problems/equal-row-and-column-pairs</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>grid = [[3,2,1],[1,7,6],[2,7,7]]</code></div>
@@ -445,6 +461,11 @@
         <span>Space: <b>O(N²)</b> — signature strings plus map</span>
       </div>
     </div>
+  </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">Two sequences are equal only if every element matches in the same position — which is exactly what serializing a row or column into a string like <code>Arrays.toString(...)</code> captures: two arrays produce the identical string if and only if they're element-wise identical, since the serialization includes both values and their order. That means comparing serialized signatures is equivalent to comparing the actual rows/columns, but now it's a fast hashmap lookup instead of an element-by-element loop. Counting row signature frequencies first, then looking up each column's signature, works because "row Ri equals column Cj" is a boolean fact per pair, and if a column's signature appears <code>k</code> times among the rows, it forms exactly <code>k</code> equal pairs with that column — summing the lookup results over every column therefore gives the exact total pair count, just computed via two O(N²) passes (building signatures) instead of an O(N³) triple-nested comparison.</div>
   </details>
 </section>
 

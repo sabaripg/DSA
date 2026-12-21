@@ -13,6 +13,7 @@
     --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
     --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
     --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+    --why:#5b3a9e; --why-bg:#f3eefc; --why-border:#d9c7f0;
   }
   *{box-sizing:border-box;}
   body{
@@ -65,6 +66,8 @@
   details.brute summary{color:var(--brute-text);}
   details.optimal{background:var(--opt); border-color:var(--opt-border);}
   details.optimal summary{color:var(--opt-text);}
+  details.why{background:var(--why-bg); border-color:var(--why-border);}
+  details.why summary{color:var(--why);}
   details .inner{padding:4px 14px 14px;}
   .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
   .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
@@ -144,6 +147,10 @@
     <div class="inner">nums1-ல கடைசி <code>n</code> slots empty-ஆ இருக்கும், அதுக்குள்ள nums2 fit ஆகணும். Front-ல இருந்து merge பண்ணா overwrite பண்ணிடுவோம் — அதனால <b>back-ல இருந்து</b> மூணு pointers வெச்சு fill பண்ணனும்.</div>
   </details>
   <p class="statement">You are given two sorted integer arrays <code>nums1</code> and <code>nums2</code>. <code>nums1</code> has length <code>m + n</code>, where the first <code>m</code> elements are the actual values and the last <code>n</code> are <code>0</code> placeholders. Merge <code>nums2</code> into <code>nums1</code> in place so the result is one sorted array.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner"><code>nums1</code>-ல <code>m+n</code> size இருக்கும், ஆனா actual values முதல் <code>m</code> slots-ல மட்டும் தான் இருக்கும், மீதி <code>n</code> slots <code>0</code> placeholder-ஆ காலியா இருக்கும். <code>nums2</code>-ல <code>n</code> values இருக்கும். இந்த ரெண்டு sorted arrays-ஐயும் merge பண்ணி, <code>nums1</code>-லேயே in-place-ஆ ஒரே sorted array-ஆ மாத்தணும் — extra array use பண்ணக்கூடாது.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/merge-sorted-array/" target="_blank">leetcode.com/problems/merge-sorted-array</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>nums1=[1,2,3,0,0,0], m=3, nums2=[2,5,6], n=3</code></div>
@@ -212,6 +219,11 @@
       </div>
     </div>
   </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">Merging from the <b>front</b> would force you to shift already-placed elements every time nums2 wins a comparison, since nums1's real data occupies exactly the slots you'd want to write into. Writing from the <b>back</b> sidesteps this entirely: you always place the larger of the two current tail candidates into the highest still-empty slot (<code>k</code>), and that slot is only ever a placeholder zero or a value you've already consumed — never a real value you still need to read. Because both arrays are sorted, comparing <code>nums1[i]</code> and <code>nums2[j]</code> always yields the true maximum among everything remaining, so each placement is provably correct without lookahead. If <code>nums2</code> runs out first (<code>j &lt; 0</code>), the leftover <code>nums1[0..i]</code> is already sitting in its final sorted position, so no extra copy step is needed.</div>
+  </details>
 </section>
 
 <section class="problem" id="q2">
@@ -221,6 +233,10 @@
     <div class="inner"><code>val</code>-க்கு equal இல்லாத elements-ஐ மட்டும் front-ல ஒரு <code>k</code> pointer வெச்சு தள்ளிக்கிட்டே போனா, மீதி வேணாத values தானா தள்ளி போயிடும்.</div>
   </details>
   <p class="statement">Given an array <code>nums</code> and a value <code>val</code>, remove all occurrences of <code>val</code> in place and return the new length <code>k</code>. The first <code>k</code> elements of <code>nums</code> should hold the result.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Array-ல ஒரு <code>val</code> value கொடுத்திருக்காங்க. அந்த value இருக்குற எல்லா occurrences-ஐயும் in-place-ஆ நீக்கணும், மீதி இருக்குற elements array-ஓட front-ல இருக்கணும். எத்தனை elements மீதி இருக்குதோ, அந்த count <code>k</code>-ஐ return பண்ணணும் (order மாறினாலும் பரவாயில்ல).</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/remove-element/" target="_blank">leetcode.com/problems/remove-element</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>nums=[3,2,2,3], val=3</code></div>
@@ -256,6 +272,11 @@
       </div>
     </div>
   </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner"><code>k</code> only ever advances when a "keep" element is found, so at all times <code>k &lt;= i</code>. That invariant is what makes the overwrite safe: writing <code>nums[k++] = nums[i]</code> never destroys an element you haven't examined yet, because every index below <code>i</code> has already been read and either kept (already copied forward) or discarded. Since the problem doesn't care about order, there's no need to preserve relative positions — you just need every non-<code>val</code> element compacted to the front, and the final value of <code>k</code> is, by construction, exactly the count of elements that passed the filter.</div>
+  </details>
 </section>
 
 <section class="problem" id="q3">
@@ -265,6 +286,10 @@
     <div class="inner">Array sorted-ஆ இருக்குற படியால, duplicates எப்போவும் adjacent-ஆ தான் இருக்கும். <code>k</code> pointer வெச்சு, previous kept value-ஓட வித்தியாசம் இருந்தா மட்டும் புது value-ஐ front-ல write பண்ணு.</div>
   </details>
   <p class="statement">Given a <b>sorted</b> array <code>nums</code>, remove duplicates in place so each unique element appears once, and return the count <code>k</code> of unique elements.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Sorted array கொடுத்திருக்காங்க, அதுல duplicate values இருக்கலாம். ஒவ்வொரு unique value-உம் ஒரே ஒரு தடவை மட்டும் வரும்படி in-place-ஆ modify பண்ணி, unique elements எத்தனை இருக்குதோ, அந்த count <code>k</code>-ஐ return பண்ணணும்.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/remove-duplicates-from-sorted-array/" target="_blank">leetcode.com/problems/remove-duplicates-from-sorted-array</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>nums=[1,1,2]</code></div>
@@ -300,6 +325,11 @@
       </div>
     </div>
   </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">Because the array is sorted, every copy of a given value sits in one contiguous run — there's no way for a duplicate to "hide" further down the array. That means comparing the current element only to the <b>last kept</b> value (<code>nums[k-1]</code>) is enough: if they differ, <code>nums[i]</code> must be strictly greater than everything kept so far (sorted order), so it's guaranteed to be a genuinely new value, not a duplicate reappearing. This is why you compare against <code>nums[k-1]</code> rather than <code>nums[i-1]</code> — once compaction starts, those two indices track different things, and only the last-written value tells you what's actually "current" in the result being built.</div>
+  </details>
 </section>
 
 <section class="problem" id="q4">
@@ -309,6 +339,10 @@
     <div class="inner">Q3 logic-ஐயே ஒரு step extend பண்ணு — இப்போ each value 2 தடவை வரைக்கும் allow. அதனால current value-ஐ, 2 positions முன்னாடி kept value-ஓட compare பண்ணு.</div>
   </details>
   <p class="statement">Given a <b>sorted</b> array <code>nums</code>, remove duplicates in place so each unique element appears <b>at most twice</b>, and return the new length <code>k</code>.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Q3-ஓட extension தான் — இப்போ ஒரு unique value <b>அதிகபட்சம் 2 தடவை</b> வரை allow. அதுக்கு மேல் அதே value repeat ஆனா, extra copies-ஐ நீக்கணும். Sorted array-ஐ in-place-ஆ modify பண்ணி, மீதி இருக்குற elements count <code>k</code>-ஐ return பண்ணணும்.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/remove-duplicates-from-sorted-array-ii/" target="_blank">leetcode.com/problems/remove-duplicates-from-sorted-array-ii</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>nums=[1,1,1,2,2,3]</code></div>
@@ -354,6 +388,11 @@
       </div>
     </div>
   </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">This generalizes Q3's trick by one position: comparing against <code>nums[k-2]</code> instead of <code>nums[k-1]</code> checks "would writing this value create a <b>third</b> consecutive copy?" Since the array is sorted, <code>nums[k-2]</code> is exactly the value sitting two slots back in the compacted result — if the current number equals it, slots <code>k-2, k-1, k</code> would all hold the same value, violating "at most twice." The <code>k &lt; 2</code> shortcut just says the first two slots are always safe, since you can't have a third copy before you've even placed two.</div>
+  </details>
 </section>
 
 <section class="problem" id="q5">
@@ -363,6 +402,10 @@
     <div class="inner">இதுவரைக்கும் பாத்த மிக குறைந்த price-ஐ track பண்ணு. இன்னைக்கு விக்கறதுனா, "இன்னைக்கு price − இதுவரைக்கும் மிக குறைந்த price"-ஐ profit-ஆ compare பண்ணு.</div>
   </details>
   <p class="statement">Given an array <code>prices</code> where <code>prices[i]</code> is the stock price on day <code>i</code>, find the maximum profit from <b>one</b> buy + one sell (buy before sell). Return 0 if no profit is possible.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">ஒவ்வொரு நாளும் stock price கொடுத்திருக்காங்க. ஒரே ஒரு தடவை buy பண்ணி, அதுக்கு அப்புறம் ஒரே ஒரு தடவை sell பண்ணி (buy day, sell day-க்கு முன்னாடி இருக்கணும்), கிடைக்கிற maximum profit-ஐ கண்டுபிடிக்கணும். Profit கிடைக்காதுன்னா 0 return பண்ணணும்.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/" target="_blank">leetcode.com/problems/best-time-to-buy-and-sell-stock</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>[7,1,5,3,6,4]</code></div>
@@ -416,6 +459,11 @@
       </div>
     </div>
   </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">The best possible profit if you sold on day <code>i</code> is always <code>price[i] - (lowest price on any day before i)</code> — you'd never rationally buy at a higher price than the minimum you've already seen. By keeping a running <code>minPrice</code> and evaluating this formula at <b>every</b> day, you're implicitly checking every valid (buy-day, sell-day) pair where buy precedes sell, but without the O(N²) brute-force double loop — you only ever need the single best "buy so far," not the full history of prices, since a worse buy price can never produce a better profit than the best one seen up to that point.</div>
+  </details>
 </section>
 
 <section class="problem" id="q6">
@@ -425,6 +473,10 @@
     <div class="inner">இப்போ multiple transactions allow பண்றாங்க. அதனால ஒவ்வொரு நாளும் நேத்தைக்கு விட price ஏறினா, அந்த diff-ஐ மட்டும் profit-ல சேர்த்துகிட்டே போ — அவ்வளவு தான்.</div>
   </details>
   <p class="statement">Same as Q5, but you may complete <b>as many transactions as you like</b> (buy and sell multiple times), as long as you sell before buying again. Find the maximum profit.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Q5 மாதிரி தான், ஆனா இப்போ எத்தனை தடவை வேணும்னாலும் buy/sell பண்ணலாம் (ஒரு sell முடிச்சு தான் அடுத்த buy பண்ணணும்). கிடைக்கிற total maximum profit-ஐ கண்டுபிடிக்கணும்.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock-ii/" target="_blank">leetcode.com/problems/best-time-to-buy-and-sell-stock-ii</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>[7,1,5,3,6,4]</code></div>
@@ -460,6 +512,11 @@
       </div>
     </div>
   </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">Because unlimited transactions are allowed, you never have to choose which peaks and valleys to trade around — you can capture <b>every single profitable move</b>. Any climb from a local minimum to a local maximum decomposes exactly into the sum of its day-to-day increases: for example 1→3→5 gives total profit 4, which equals (3-1)+(5-3)=2+2=4. So instead of detecting valleys and peaks explicitly, summing every day where <code>price[i] &gt; price[i-1]</code> captures the same total profit — each positive step is effectively "bought yesterday, sold today," and consecutive positive steps chain together into one larger effective trade.</div>
+  </details>
 </section>
 
 <section class="problem" id="q7">
@@ -469,6 +526,10 @@
     <div class="inner">ஒவ்வொரு index-லயும் இதுவரைக்கும் எவ்வளவு தூரம் <b>reach</b> பண்ண முடியும்-ன்னு track பண்ணு. Current index-ஐ விட reach குறைவா இருந்தா, அந்த index-ஐ அடையவே முடியாது — false.</div>
   </details>
   <p class="statement">Given an array <code>nums</code> where <code>nums[i]</code> is the max jump length from index <code>i</code>, determine if you can reach the last index starting from index 0.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Ovvoru index <code>i</code>-லயும், அங்க இருந்து <code>nums[i]</code> வரைக்கும் தூரம் jump பண்ண முடியும். Index 0-ல இருந்து ஆரம்பிச்சு, கடைசி index-ஐ அடைய முடியுமான்னு true/false சொல்லணும்.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/jump-game/" target="_blank">leetcode.com/problems/jump-game</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>[2,3,1,1,4]</code></div>
@@ -537,6 +598,11 @@
       </div>
     </div>
   </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner"><code>reach</code> represents the farthest index provably reachable using any combination of jumps from indices already processed. If the scan ever reaches an index <code>i &gt; reach</code>, that means no earlier index's jump range could stretch far enough to land on <code>i</code> — so <code>i</code> is permanently unreachable, and returning false immediately is safe (no jump ever "goes backward" to fix this). As long as <code>i &lt;= reach</code> holds at every step, <code>reach</code> only ever grows (it's a running max), so by induction every index up to the current <code>reach</code> is guaranteed reachable — meaning if <code>reach</code> ever reaches or passes the last index, the destination is provably reachable.</div>
+  </details>
 </section>
 
 <section class="problem" id="q8">
@@ -546,6 +612,10 @@
     <div class="inner">BFS level-order மாதிரி நினை: current jump-ல எவ்வளவு தூரம் போக முடியுமோ (<code>currentEnd</code>) அதுவரைக்கும் ஒரு "level". அந்த level முடிஞ்சதும் jumps++ பண்ணி, அடுத்த level-ஐ <code>farthest</code>-ஆ வெச்சுக்கோ.</div>
   </details>
   <p class="statement">Same setup as Q7, but the array is guaranteed reachable — return the <b>minimum number of jumps</b> to reach the last index.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Q7 மாதிரி தான் setup, ஆனா இப்போ கடைசி index-ஐ கண்டிப்பா அடையலாம்-ன்னு guarantee பண்ணிருக்காங்க. கடைசி index-ஐ அடைய தேவையான <b>minimum jumps</b> எத்தனை-ன்னு கண்டுபிடிக்கணும்.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/jump-game-ii/" target="_blank">leetcode.com/problems/jump-game-ii</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>[2,3,1,1,4]</code></div>
@@ -617,6 +687,11 @@
       </div>
     </div>
   </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">This simulates BFS "levels" without an explicit queue. <code>currentEnd</code> is the farthest index reachable using the jump count spent so far — think of it as the boundary of the current BFS level. <code>farthest</code> tracks the best reach achievable if you spend one <b>more</b> jump. When the scan index <code>i</code> reaches <code>currentEnd</code>, it means every index within the current level has been explored, so you're forced to commit to another jump — hence <code>jumps++</code> and the level boundary extends to <code>farthest</code>. Greedily maximizing reach at every level is exactly how BFS guarantees the shortest path in an unweighted reachability graph, which is why this always finds the true minimum jump count, never an overestimate.</div>
+  </details>
 </section>
 
 <section class="problem" id="q9">
@@ -626,6 +701,10 @@
     <div class="inner">H-index-ன்னா, "h" papers-க்கு குறைந்தபட்சம் "h" citations வீதம் கிடைச்சிருக்கணும். Citations-ஐ bucket-ல count பண்ணி, periya value-ல இருந்து கீழ்நோக்கி cumulative sum பாத்தா, h கிடைச்சிடும் — sort பண்ண வேண்டாம்.</div>
   </details>
   <p class="statement">Given <code>citations[]</code> where <code>citations[i]</code> is the number of citations for the researcher's <code>i</code>-th paper, return the researcher's <b>h-index</b> — the max <code>h</code> such that <code>h</code> papers have at least <code>h</code> citations each.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">ஒரு researcher-ஓட ஒவ்வொரு paper-க்கும் எத்தனை citations கிடைச்சிருக்குன்னு <code>citations[]</code> array-ல கொடுத்திருக்காங்க. <b>h-index</b>-ஐ கண்டுபிடிக்கணும் — அதாவது, குறைந்தபட்சம் <code>h</code> papers-க்கு <code>h</code> அல்லது அதுக்கு மேல் citations கிடைச்சிருக்கும் மாதிரி இருக்குற அதிகபட்ச <code>h</code> value.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/h-index/" target="_blank">leetcode.com/problems/h-index</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>citations=[3,0,6,1,5]</code></div>
@@ -695,6 +774,11 @@
       </div>
     </div>
   </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner"><code>buckets[i]</code> counts how many papers have exactly <code>i</code> citations, except <code>buckets[n]</code> which also absorbs anything ≥ n — because h can never exceed the total number of papers, any citation count beyond n is "as good as n." Scanning h from n down to 0 while accumulating <code>total</code> (running count of papers with ≥ h citations) directly tests the h-index definition at every candidate: the first h where <code>total &gt;= h</code> is the answer, because as h decreases, the required threshold shrinks while total only grows (or stays the same) — so this is the largest h that can possibly satisfy the condition, guaranteeing correctness without ever sorting the array.</div>
+  </details>
 </section>
 
 <section class="problem" id="q10">
@@ -704,6 +788,10 @@
     <div class="inner">HashMap-ல value → index வெச்சிருந்தா O(1)-ல insert/lookup பண்ணலாம். ArrayList-ல values வெச்சு getRandom பண்ணலாம். Remove பண்றப்போ mid-ல இருந்து நீக்கினா shift ஆகும், அதனால நீக்கணும்ன்ற element-ஐ <b>கடைசி element-ஓட swap</b> பண்ணிட்டு, கடைசியை pop பண்ணிடு.</div>
   </details>
   <p class="statement">Design a data structure that supports <code>insert(val)</code>, <code>remove(val)</code>, and <code>getRandom()</code> — each in average O(1) time. <code>getRandom()</code> should return a random element with equal probability.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">ஒரு data structure design பண்ணணும், அது <code>insert(val)</code>, <code>remove(val)</code>, <code>getRandom()</code> — இந்த மூணு operations-ஐயும் average O(1) time-ல support பண்ணணும். <code>getRandom()</code> call பண்ணும்போது, இருக்குற எல்லா elements-ஐயும் equal probability-ல ஒண்ணு random-ஆ திருப்பி கொடுக்கணும்.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/insert-delete-getrandom-o1/" target="_blank">leetcode.com/problems/insert-delete-getrandom-o1</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Calls</div><code>insert(1)→true, remove(2)→false, insert(2)→true, getRandom()→1 or 2, remove(1)→true, insert(2)→false, getRandom()→2</code></div>
@@ -754,6 +842,11 @@
       </div>
     </div>
   </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">Neither structure alone gives you everything: a HashMap gives O(1) existence/lookup but no O(1) "pick a random element," while an ArrayList gives O(1) random-index access but no O(1) existence check. Keeping them in sync — <code>indexOf</code> always points to where a value currently lives in <code>values</code> — gets both for free. The subtle part is <code>remove</code>: deleting from the middle of an ArrayList is O(N) because everything after it must shift. Swapping the target with the <b>last</b> element first sidesteps that, since removing the tail of an ArrayList is O(1); the map only needs one update (the moved element's new index), and because <code>getRandom</code> doesn't care about order, silently relocating some other value into the vacated slot never breaks correctness.</div>
+  </details>
 </section>
 
 <section class="problem" id="q11">
@@ -763,6 +856,10 @@
     <div class="inner">Division use பண்ண கூடாதுன்னு rule. அதனால ஒவ்வொரு index-க்கும், அதுக்கு <b>இடதுபக்கம் இருக்குற எல்லாவற்றின் product</b> (prefix) × <b>வலதுபக்கம் இருக்குற எல்லாவற்றின் product</b> (suffix) தான் answer. ரெண்டு pass போதும்.</div>
   </details>
   <p class="statement">Given an array <code>nums</code>, return an array <code>res</code> where <code>res[i]</code> is the product of all elements except <code>nums[i]</code>. Must run in O(N) and <b>cannot use division</b>.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Array <code>nums</code> கொடுத்திருக்காங்க. ஒரு output array <code>res</code> return பண்ணணும், அதுல <code>res[i]</code> என்பது <code>nums[i]</code>-ஐ தவிர மற்ற எல்லா elements-ஓட product. O(N) time-ல solve பண்ணணும், ஆனா <b>division use பண்ணக்கூடாது</b> (zero இருந்தா division fail ஆகும்).</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/product-of-array-except-self/" target="_blank">leetcode.com/problems/product-of-array-except-self</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>[1,2,3,4]</code></div>
@@ -839,6 +936,11 @@
       </div>
     </div>
   </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner"><code>res[i]</code> must equal <code>(product of everything left of i) × (product of everything right of i)</code>, and the two passes build exactly that without ever touching <code>nums[i]</code> itself. The first pass writes running prefix products into <code>res[i]</code> — by definition <code>res[i]</code> only ever multiplies values strictly to the left of <code>i</code>. The second pass walks right-to-left with a single running <code>suffix</code> variable, folding in the product of everything strictly to the right. Because both contributions deliberately exclude index <code>i</code>, the result is guaranteed to be "everything except self," and since multiplication (unlike division) never fails on zero, this handles arrays containing zeros correctly without any special-casing.</div>
+  </details>
 </section>
 
 <section class="problem" id="q12">
@@ -848,6 +950,10 @@
     <div class="inner">ஏதோ ஒரு station-ல tank negative ஆயிடுச்சுன்னா, அந்த station வரைக்கும் எந்த starting point-ஐ try பண்ணினாலும் use இல்ல — அடுத்த station-ஐ புது candidate-ஆ வெச்சுக்கோ. Total gas ≥ total cost-ஆ இருந்தா, ஒரு valid start கண்டிப்பா இருக்கும்.</div>
   </details>
   <p class="statement">There are <code>n</code> gas stations in a circle. <code>gas[i]</code> is fuel available at station <code>i</code>, <code>cost[i]</code> is fuel needed to travel to the next station. Return the starting station index if you can complete the circuit once, else <code>-1</code> (the answer is guaranteed unique if it exists).</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Circle-ஆ <code>n</code> gas stations இருக்கு. Station <code>i</code>-ல <code>gas[i]</code> fuel கிடைக்கும், அடுத்த station-க்கு போக <code>cost[i]</code> fuel தேவைப்படும். ஏதாவது ஒரு station-ல ஆரம்பிச்சு, முழு circle-ஐயும் ஒரு தடவை complete பண்ண முடியுமான்னு, முடிஞ்சா எந்த station-ல ஆரம்பிக்கணும்-ன்னு அந்த index-ஐ return பண்ணணும். முடியலைனா -1.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/gas-station/" target="_blank">leetcode.com/problems/gas-station</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>gas=[1,2,3,4,5], cost=[3,4,5,1,2]</code></div>
@@ -923,6 +1029,11 @@
       </div>
     </div>
   </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">Two facts make the single greedy pass valid. First, if <code>totalTank &lt; 0</code> (total gas &lt; total cost), no starting point can possibly work — it's a pure fuel deficit, independent of order. Second, if the running <code>currTank</code> goes negative starting from some candidate <code>start</code>, then not only is <code>start</code> disqualified, so is <b>every station between start and the failure point</b>: if some station <code>m</code> in between were a valid start, the prefix sum from <code>start</code> to <code>m</code> would have to be ≥ 0 (otherwise the tank would've failed before reaching <code>m</code>), which means dropping that non-negative prefix and starting fresh from <code>m</code> can only do the same or worse over the remaining stretch to the failure point — so <code>m</code> fails too. That's why the next candidate can safely jump straight to <code>i+1</code> without re-checking anything in between, and why a single left-to-right pass is enough to find the (guaranteed unique) valid start whenever one exists.</div>
+  </details>
 </section>
 
 <section class="problem" id="q13">
@@ -932,6 +1043,10 @@
     <div class="inner">ரெண்டு pass போதும்: இடதுல இருந்து வலது போய், rating ஏறினா முந்தையதை விட ஒரு candy extra கொடு. அப்புறம் வலதுல இருந்து இடது போய், அதே rule apply பண்ணு, ஆனா ரெண்டு passக்கும் max எடு.</div>
   </details>
   <p class="statement"><code>n</code> children stand in a line, each with a rating. Every child gets at least 1 candy, and any child with a higher rating than a neighbour must get more candies than that neighbour. Return the minimum total candies needed.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Line-ல <code>n</code> children நிக்குறாங்க, ஒவ்வொருத்தருக்கும் ஒரு rating இருக்கு. ஒவ்வொருத்தருக்கும் குறைந்தபட்சம் 1 candy கொடுக்கணும். ஒரு child-ஓட rating, அவங்க neighbour-ஐ விட periசா இருந்தா, அவங்களுக்கு அந்த neighbour-ஐ விட அதிக candies கொடுக்கணும். மொத்தமா தேவைப்படுற minimum candies-ஐ கண்டுபிடிக்கணும்.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/candy/" target="_blank">leetcode.com/problems/candy</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>ratings=[1,0,2]</code></div>
@@ -985,6 +1100,11 @@
       </div>
     </div>
   </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">The rule "more candy than a higher-rated neighbour" actually splits into two independent constraints — beat the left neighbour, and beat the right neighbour — and a single directional pass can only enforce one direction at a time (walking left-to-right, you have no idea yet what the neighbour to the right will need). The left→right pass guarantees the "left neighbour" constraint everywhere. The right→left pass then enforces the "right neighbour" constraint, but taking <code>Math.max(candies[i], candies[i+1]+1)</code> instead of overwriting ensures it never <b>undoes</b> the first pass's guarantee — it only raises a value when the right-side rule demands more. Taking the max at every index is provably the minimum total: each child ends up with exactly <code>max(length of increasing run from the left, length of increasing run from the right) + 1</code> candies, which is the smallest number that can satisfy both neighbours simultaneously.</div>
+  </details>
 </section>
 
 <section class="problem" id="q14">
@@ -994,6 +1114,10 @@
     <div class="inner">ஒவ்வொரு index-லயும் trap ஆகுற water, <code>min(leftMax, rightMax) - height[i]</code>. இடது, வலது-ல இருந்து ரெண்டு pointers நகர்த்தி, எது குறைவோ அந்த பக்கத்தை move பண்ணினா, ஒரே pass-ல முடிச்சிடலாம்.</div>
   </details>
   <p class="statement">Given <code>n</code> non-negative integers representing an elevation map where the width of each bar is 1, compute how much water it can trap after raining.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Ovvoru bar-க்கும் width 1 இருக்குற ஒரு elevation map கொடுத்திருக்காங்க (heights array). மழை பெஞ்சிக்கு அப்புறம், இந்த bars-க்கு இடையே எவ்வளவு தண்ணி trap ஆகும்-ன்னு கணக்கு போடணும்.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/trapping-rain-water/" target="_blank">leetcode.com/problems/trapping-rain-water</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>[0,1,0,2,1,0,1,3,2,1,2,1]</code></div>
@@ -1076,6 +1200,11 @@
       </div>
     </div>
   </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">Water trapped at index <code>i</code> is capped by the <b>shorter</b> of the two walls bounding it: <code>min(leftMax[i], rightMax[i]) - height[i]</code>. The two-pointer trick avoids precomputing both full arrays by exploiting an ordering fact: whenever <code>height[left] &lt;= height[right]</code>, you already know there's a wall at <code>right</code> at least as tall as <code>height[left]</code>, so whatever the true <code>rightMax</code> for position <code>left</code> turns out to be, it's guaranteed ≥ <code>height[right]</code> ≥ <code>height[left]</code> ≥ every leftMax candidate seen so far — meaning <code>leftMax</code> alone is already the limiting (smaller) bound for that position, regardless of what lies further right. That lets you settle the water level at <code>left</code> immediately and advance that pointer, without ever needing the actual value of the far-side max.</div>
+  </details>
 </section>
 
 <section class="problem" id="q15">
@@ -1085,6 +1214,10 @@
     <div class="inner">Left-to-right scan பண்ணும்போது, current symbol-ஓட value, அடுத்த symbol-ஐ விட குறைவா இருந்தா (like IV) அத subtract பண்ணு, இல்லைன்னா add பண்ணு.</div>
   </details>
   <p class="statement">Convert a Roman numeral string to an integer. Symbols: I=1, V=5, X=10, L=50, C=100, D=500, M=1000, with subtractive notation like IV=4, IX=9.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Roman numeral string கொடுத்திருக்காங்க (I, V, X, L, C, D, M symbols use பண்ணி). இதை integer-ஆ convert பண்ணணும். IV=4, IX=9 மாதிரி subtractive notation-உம் handle பண்ணணும் (சின்ன symbol periya symbol-க்கு முன்னாடி வந்தா, அது subtract ஆகும்).</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/roman-to-integer/" target="_blank">leetcode.com/problems/roman-to-integer</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>"LVIII"</code></div>
@@ -1128,6 +1261,11 @@
       </div>
     </div>
   </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">Roman numeral rules guarantee that subtractive notation always places a strictly smaller-value symbol immediately before a larger one (like <code>IV</code>, <code>IX</code>). So comparing each symbol's value to its immediate neighbour is a complete, sufficient test: if <code>curr &lt; next</code>, this symbol is part of a subtractive pair and must be subtracted; otherwise it's added normally. Because this comparison only ever looks one character ahead and every character is visited exactly once, a single left-to-right pass correctly reconstructs the total — there's no case in valid Roman numerals where this local rule misclassifies a symbol.</div>
+  </details>
 </section>
 
 <section class="problem" id="q16">
@@ -1137,6 +1275,10 @@
     <div class="inner">Periya value symbols-ஐ முதல்ல try பண்ணு (greedy). 1000, 900, 500, 400... இப்படி order-ல வெச்சு, number-ல இருந்து எவ்வளவு தடவை subtract பண்ண முடியுமோ அவ்வளவு தடவை அந்த symbol-ஐ append பண்ணு.</div>
   </details>
   <p class="statement">Convert an integer (1 to 3999) to a Roman numeral.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">1 முதல் 3999 வரைக்கும் ஒரு integer கொடுத்திருக்காங்க. அத Roman numeral string-ஆ convert பண்ணணும் (subtractive notation உட்பட, IV, IX, XL போன்றவை சரியா வரணும்).</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/integer-to-roman/" target="_blank">leetcode.com/problems/integer-to-roman</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>58</code></div>
@@ -1176,6 +1318,11 @@
       </div>
     </div>
   </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">Greedily taking the largest value/symbol pair that still fits works because the table already bakes the subtractive shortcuts (900→CM, 400→CD, 90→XC, and so on) in as atomic units — there's no separate "should I subtract here?" decision left to make, it's absorbed into the lookup table itself. Roman numeral representation for any number in the valid range is unique, and greedily peeling off the largest fitting value at every step never leaves a remainder that can't be represented — because the table's gaps between consecutive values are small enough that the next-largest entry always cleanly handles what's left. That's why no backtracking is ever needed.</div>
+  </details>
 </section>
 
 <section class="problem" id="q17">
@@ -1185,6 +1332,10 @@
     <div class="inner">String-ஓட கடைசியில் இருந்து trailing spaces-ஐ skip பண்ணு. அப்புறம் letters வர வர count பண்ணிகிட்டே போ, அடுத்த space வந்ததும் stop.</div>
   </details>
   <p class="statement">Given a string <code>s</code> of words separated by spaces, return the length of the last word (a maximal substring of non-space characters).</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Spaces-ஆல் separate ஆகி இருக்குற words கொண்ட ஒரு string கொடுத்திருக்காங்க. அந்த string-ஓட <b>கடைசி word</b>-ஓட length-ஐ கண்டுபிடிக்கணும் (trailing spaces இருந்தாலும் handle பண்ணணும்).</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/length-of-last-word/" target="_blank">leetcode.com/problems/length-of-last-word</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>"Hello World"</code></div>
@@ -1222,6 +1373,11 @@
       </div>
     </div>
   </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">Scanning from the end goes straight to what the problem actually asks for, without needing to parse or split the entire string. Skipping trailing spaces first gets you past any padding after the real last word; from there, every character is guaranteed to belong to that last word until you hit a space (or run off the start of the string) — that's precisely the definition of "a maximal substring of non-space characters" at the end. Counting characters during that second walk directly gives the length, with no need to build or store the word itself.</div>
+  </details>
 </section>
 
 <section class="problem" id="q18">
@@ -1231,6 +1387,10 @@
     <div class="inner">முதல் string-ஐ candidate prefix-ஆ எடுத்துக்கோ. மீதி ஒவ்வொரு string-உடனும் compare பண்ணி, match ஆகாத வரைக்கும் prefix-ஐ கடைசியில் இருந்து குறைச்சுக்கிட்டே போ.</div>
   </details>
   <p class="statement">Given an array of strings, find the longest common prefix. Return <code>""</code> if there is none.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Strings-ஓட ஒரு array கொடுத்திருக்காங்க. இதுல எல்லா strings-க்கும் common-ஆ இருக்குற longest prefix-ஐ கண்டுபிடிக்கணும். Common prefix இல்லைனா <code>""</code> return பண்ணணும்.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/longest-common-prefix/" target="_blank">leetcode.com/problems/longest-common-prefix</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>["flower","flow","flight"]</code></div>
@@ -1269,6 +1429,11 @@
       </div>
     </div>
   </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">Any prefix that's common to <b>every</b> string must, trivially, also be a prefix of the first string — so starting with <code>strs[0]</code> as the candidate never rules out the true answer prematurely; it's simply the widest possible candidate to begin with. For each subsequent string, if it doesn't start with the current candidate, the candidate is too long relative to that string, so shrinking it by one character from the right is always a safe move: the true common prefix (whatever length it turns out to be) remains untouched as long as you haven't shrunk past it yet, since you only remove characters when the current candidate has already been proven wrong for some string.</div>
+  </details>
 </section>
 
 <section class="problem" id="q19">
@@ -1278,6 +1443,10 @@
     <div class="inner">Leading/trailing spaces trim பண்ணி, extra spaces எல்லாம் clean பண்ணி words-ஆ split பண்ணு. அப்புறம் அந்த words list-ஐ reverse order-ல ஒரு single space வெச்சு join பண்ணிடு.</div>
   </details>
   <p class="statement">Given an input string <code>s</code>, reverse the order of the words. Words are separated by whitespace; the output should have a single space between words with no leading/trailing spaces.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">ஒரு string <code>s</code> கொடுத்திருக்காங்க, words whitespace-ஆல் separate ஆகி இருக்கும் (irregular spacing இருக்கலாம்). Words-ஓட order-ஐ reverse பண்ணணும். Output-ல words-க்கு இடையே ஒரே ஒரு space மட்டும் இருக்கணும், leading/trailing spaces இருக்கக்கூடாது.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/reverse-words-in-a-string/" target="_blank">leetcode.com/problems/reverse-words-in-a-string</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>"the sky is blue"</code></div>
@@ -1314,6 +1483,11 @@
       </div>
     </div>
   </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner"><code>trim()</code> removes exactly the leading/trailing whitespace the output must not have, and <code>split("\\s+")</code> collapses every run of one-or-more internal whitespace characters into a single delimiter, guaranteeing no empty tokens sneak into the resulting array regardless of how irregular the original spacing was. Once the mess is reduced to a clean array of words, "reverse the order" is just walking that array back-to-front and joining with single spaces — correctness of the whole solution reduces entirely to the guarantee that split already gave you a well-formed word list.</div>
+  </details>
 </section>
 
 <section class="problem" id="q20">
@@ -1323,6 +1497,10 @@
     <div class="inner">ஒவ்வொரு row-க்கும் ஒரு StringBuilder வெச்சு, character-ஐ current row-ல append பண்ணு. Top row அல்லது bottom row வந்ததும் direction flip பண்ணு (down↔up) — கடைசியில எல்லா rows-ஐயும் join பண்ணிடு.</div>
   </details>
   <p class="statement">Write string <code>s</code> in a zigzag pattern across <code>numRows</code>, then read it row by row and return the result.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">String <code>s</code>-ஐ <code>numRows</code> rows-ல zigzag pattern-ல எழுதணும் (கீழ போய், மேல போய்-ன்னு repeat ஆகும்). அப்புறம் அந்த rows-ஐ ஒவ்வொண்ணா row-by-row படிச்சு, இணைச்சு final string-ஆ return பண்ணணும்.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/zigzag-conversion/" target="_blank">leetcode.com/problems/zigzag-conversion</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>s="PAYPALISHIRING", numRows=3</code></div>
@@ -1378,6 +1556,11 @@
       </div>
     </div>
   </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">Building a full 2D grid would waste space on every unused zigzag cell. Instead, this tracks only which <b>row</b> each character belongs to, which is all that's needed since the final read order is row-by-row anyway. The direction flips exactly at the top row (0) and bottom row (<code>numRows-1</code>) because those are the only two points where a zigzag path physically reflects — everywhere else it's monotonically moving up or down. Appending each character straight into its row's StringBuilder as you go is equivalent to filling the grid and reading it back later, just without ever allocating the empty cells in between.</div>
+  </details>
 </section>
 
 <section class="problem" id="q21">
@@ -1387,6 +1570,10 @@
     <div class="inner">Greedy-ஆ ஒரு line-ல எவ்வளவு words fit ஆகுமோ அவ்வளவு நிரப்பு (maxWidth தாண்டாம). அப்புறம் மீதி இருக்குற spaces-ஐ gaps-க்கு இடையே equal-ஆ split பண்ணு, evenly பிரியல-ன்னா extra spaces-ஐ left gaps-க்கு முதல்ல கொடு. கடைசி line மட்டும் left-justify, single spaces.</div>
   </details>
   <p class="statement">Given an array of <code>words</code> and a width <code>maxWidth</code>, format the text so each line has exactly <code>maxWidth</code> characters and is fully (left and right) justified. Pack as many words as possible per line; distribute extra spaces as evenly as possible between words (left gaps get more if uneven). The last line is left-justified with single spaces, padded with trailing spaces.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner"><code>words</code> array-உம் ஒரு width <code>maxWidth</code>-உம் கொடுத்திருக்காங்க. ஒவ்வொரு line-உம் exactly <code>maxWidth</code> characters இருக்குற மாதிரி, fully justified-ஆ (left+right) format பண்ணணும். ஒரு line-ல முடிஞ்சவரைக்கும் அதிக words fit பண்ணு, மீதி spaces-ஐ words-க்கு இடையே evenly distribute பண்ணு (evenly பிரியலைனா, left gaps-க்கு extra கொடு). கடைசி line மட்டும் left-justify, single spaces, trailing padding.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/text-justification/" target="_blank">leetcode.com/problems/text-justification</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>words=["This","is","an","example","of","text","justification."], maxWidth=16</code></div>
@@ -1450,6 +1637,11 @@
       </div>
     </div>
   </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">Greedily packing as many words as fit on each line is optimal because it directly minimizes the number of lines — there's no benefit to holding a word back for a later line, since doing so can only ever waste more space, never less. Once a line's word set is fixed, the spacing is a deterministic calculation, not a choice: total width minus total word length gives the space budget, and splitting it across <code>wordCount - 1</code> gaps means each gap gets at least <code>totalSpaces / gaps</code>, with the unavoidable remainder (<code>totalSpaces % gaps</code>) going to the leftmost gaps per the spec's tie-breaking rule — there's no other way to hit exactly <code>maxWidth</code> characters. The single-word-or-last-line special case exists because "gaps = wordCount - 1" would be zero for a single word, causing a division by zero, and because the spec explicitly requires left-justification (not full justification) for the last line.</div>
+  </details>
 </section>
 
 <section class="problem" id="q22">
@@ -1459,6 +1651,10 @@
     <div class="inner">Arrays.html Q9-ல பாத்த Kadane's-ஐ இப்போ ரெண்டு direction-ல run பண்ணனும். Normal Kadane's-ல <code>maxSum</code> கிடைக்கும் (non-wraparound case). Wraparound case-க்கு, <code>total - minSubarraySum</code> எடுத்தா, "நடுவுல இருக்குற worst part-ஐ தள்ளிடு"-ன்ற logic வேலை செய்யும். எல்லாம் negative-ஆ இருந்தா, maxSum-ஐயே return பண்ணு.</div>
   </details>
   <p class="statement">Given a <b>circular</b> integer array <code>nums</code> (the end connects back to the start), return the maximum possible sum of a non-empty contiguous subarray, which may wrap around.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Circular array கொடுத்திருக்காங்க — அதாவது கடைசி element-க்கு அப்புறம் மறுபடியும் முதல் element-ஐ தொடரலாம். இதுல ஒரு non-empty contiguous subarray-ஓட maximum possible sum-ஐ கண்டுபிடிக்கணும் — அந்த subarray array-ஓட end-ஐ தாண்டி start-க்கு wrap around ஆகியும் இருக்கலாம்.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/maximum-sum-circular-subarray/" target="_blank">leetcode.com/problems/maximum-sum-circular-subarray</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>[5,-3,5]</code></div>
@@ -1510,6 +1706,11 @@
         <span>Space: <b>O(1)</b></span>
       </div>
     </div>
+  </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">This splits into two mutually exclusive cases. The best subarray either doesn't wrap around — that's plain Kadane's <code>maxSum</code> — or it does wrap around the end. A wraparound pick always leaves behind exactly one contiguous "excluded middle" chunk of unpicked elements, so its sum equals <code>total - (sum of that excluded middle)</code>. To maximize the wraparound sum you therefore want to <b>minimize</b> the excluded middle — which is just Kadane's algorithm run backwards, tracking minimums instead of maximums (<code>curMin</code>/<code>minSum</code>). So <code>total - minSum</code> gives the best possible wraparound sum for free, computed in the same single pass. The edge case <code>maxSum &lt; 0</code> exists because if every element is negative, the "minimum subarray" would be the whole array, making <code>total - minSum = 0</code> — but an empty subarray isn't a valid pick, so you must fall back to plain Kadane's max (the least-negative single element) in that case.</div>
   </details>
 </section>
 

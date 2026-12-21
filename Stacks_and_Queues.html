@@ -13,6 +13,7 @@
     --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
     --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
     --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+    --why:#5b3a9e; --why-bg:#f3eefc; --why-border:#d9c7f0;
   }
   *{box-sizing:border-box;}
   body{
@@ -65,6 +66,8 @@
   details.brute summary{color:var(--brute-text);}
   details.optimal{background:var(--opt); border-color:var(--opt-border);}
   details.optimal summary{color:var(--opt-text);}
+  details.why{background:var(--why-bg); border-color:var(--why-border);}
+  details.why summary{color:var(--why);}
   details .inner{padding:4px 14px 14px;}
   .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
   .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
@@ -228,6 +231,10 @@ class CustomStack {
     <div class="inner">Queue-ல insert பண்றது rear-ல, delete பண்றது front-ல நடக்கும் — அப்படியே FIFO, first வந்தவன்தான் first-ஆ போவான், FCFS மாதிரி தான்.</div>
   </details>
   <p class="statement">Implement a queue supporting <code>enqueue</code> (insert at rear), <code>dequeue</code> (delete from front), <code>front</code>, and <code>isEmpty</code>, each in O(1) time.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">ஒரு Queue data structure implement பண்ணணும், அதுல <code>enqueue</code> (rear-ல insert), <code>dequeue</code> (front-ல இருந்து delete), <code>front</code> (front element பாக்கறது), <code>isEmpty</code> (empty-ஆ இருக்குதான்னு check) — இந்த நாலு operations-உம் ஒவ்வொண்ணும் O(1) time-ல வேலை செய்யணும்.</div>
+  </details>
   <div class="io-block">
     <div class="io-card"><div class="label">Operations</div><code>add(1); add(2); add(3);</code></div>
     <div class="io-card"><div class="label">State</div><code>Queue: [1, 2, 3] &nbsp;Front: 1 &nbsp;Size: 3</code></div>
@@ -278,6 +285,11 @@ public class QueueDemo {
         <span>Space: <b>O(N)</b> for N elements stored</span>
       </div>
     </div>
+  </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">A queue's FIFO contract needs O(1) access at <b>both</b> ends — insert at the rear, remove from the front — and the two backing structures achieve this differently. <code>LinkedList</code> keeps a direct reference to both its head and tail node, so adding to the tail or removing from the head never requires traversing the list — both are pointer updates, hence O(1). <code>ArrayDeque</code> achieves the same bound using a resizable circular buffer: it tracks head and tail indices that wrap around the underlying array, so both ends can grow or shrink without shifting any existing elements, unlike a plain array-based list where removing from the front would be O(N). ArrayDeque is generally preferred over LinkedList in practice because it avoids the per-node object and pointer overhead (better cache locality, less memory per element), even though both give the same asymptotic O(1) guarantee.</div>
   </details>
 </section>
 

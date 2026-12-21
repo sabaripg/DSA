@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1-Hour Daily DSA Roadmap | DSA Interview Notes</title>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header{ padding:32px 24px 20px; border-bottom:1px solid var(--card-border); background:linear-gradient(180deg,#ffffff,#f6f7fb); text-align:center; }
+  header h1{margin:0 0 8px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0; font-size:14.5px;}
+  .stats{ display:flex; justify-content:center; gap:14px; margin-top:18px; flex-wrap:wrap; }
+  .stat{ background:var(--card); border:1px solid var(--card-border); border-radius:10px; padding:12px 22px; min-width:120px; }
+  .stat .num{font-size:22px; font-weight:800; color:var(--accent);}
+  .stat .lbl{font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin-top:2px;}
+  main{max-width:960px; margin:28px auto 60px; padding:0 20px;}
+  .pace-note{
+    background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; padding:16px 20px;
+    margin-bottom:28px; font-size:14px;
+  }
+  .pace-note b{color:var(--accent);}
+  .pace-table{width:100%; border-collapse:collapse; margin-top:10px; font-size:13.5px;}
+  .pace-table th, .pace-table td{border:1px solid var(--card-border); padding:6px 10px; text-align:left;}
+  .pace-table th{background:#f3f4f8; color:var(--muted); font-weight:600;}
+  h2.phase{
+    margin:34px 0 4px; font-size:19px; color:var(--accent); display:flex; align-items:center; gap:10px;
+  }
+  p.phase-desc{color:var(--muted); font-size:13.5px; margin:0 0 12px;}
+  table.plan{width:100%; border-collapse:collapse; margin-bottom:8px; font-size:13.5px; background:var(--card); border:1px solid var(--card-border); border-radius:10px; overflow:hidden;}
+  table.plan th{background:#f3f4f8; color:var(--muted); font-weight:600; padding:8px 12px; text-align:left; border-bottom:1px solid var(--card-border);}
+  table.plan td{padding:8px 12px; border-bottom:1px solid var(--card-border); vertical-align:top;}
+  table.plan tr:last-child td{border-bottom:none;}
+  table.plan a{color:var(--accent2); text-decoration:none; font-weight:600;}
+  table.plan a:hover{text-decoration:underline;}
+  .day-range{color:var(--text); font-weight:700; white-space:nowrap;}
+  .qn{color:var(--accent); font-weight:700;}
+  .phase-total{
+    font-size:12px; font-weight:700; color:var(--accent); background:rgba(52,84,209,.08);
+    border:1px solid var(--accent); padding:2px 10px; border-radius:20px; white-space:nowrap;
+  }
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em; white-space:nowrap;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.done{background:rgba(14,138,118,.10); color:var(--accent2); border:1px solid var(--accent2);}
+
+  .progress-card{background:var(--card); border:1px solid var(--card-border); border-radius:10px; padding:16px 20px; margin-bottom:28px;}
+  .progress-head{display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:10px; flex-wrap:wrap;}
+  .progress-head .label{font-weight:700; font-size:14.5px;}
+  .progress-head .figure{font-size:13.5px; color:var(--muted);}
+  .progress-head .figure b{color:var(--accent2); font-size:16px;}
+  .progress-track{background:var(--surface-2,#eceff4); background:#eceff4; border-radius:20px; height:14px; overflow:hidden; border:1px solid var(--card-border);}
+  .progress-fill{background:linear-gradient(90deg,var(--accent2),var(--accent)); height:100%; border-radius:20px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🗺️ 1-Hour Daily DSA Roadmap</h1>
+  <p class="sub">A day-by-day study order through your notes in <code>project/DSA</code> — foundations first, hardest patterns last</p>
+  <div class="stats">
+    <div class="stat"><div class="num">282</div><div class="lbl">Problems</div></div>
+    <div class="stat"><div class="num">96</div><div class="lbl">Daily Sessions</div></div>
+    <div class="stat"><div class="num">7</div><div class="lbl">Phases</div></div>
+  </div>
+</header>
+
+<main>
+
+<div class="pace-note">
+  Pace assumed: <b>~4 problems/hour</b> for easy/medium foundational patterns, <b>~3/hour</b> for recursion-heavy patterns (Trees, Graphs, Backtracking), and <b>~2–3/hour</b> for Dynamic Programming — reading the problem, hint, brute force, optimal Java, and Tamil one-liner takes longer once recursion/DP recurrences are involved. Adjust freely; this is a guide, not a contract.
+  <table class="pace-table">
+    <tr><th>If you study...</th><th>Finish in</th></tr>
+    <tr><td>7 days/week</td><td>~96 days ≈ <b>14 weeks</b> (~3.2 months)</td></tr>
+    <tr><td>5 days/week (weekdays only)</td><td>~96 sessions ≈ <b>19–20 weeks</b> (~4.5 months)</td></tr>
+  </table>
+</div>
+
+<div class="progress-card">
+  <div class="progress-head">
+    <span class="label">🚀 Overall Progress</span>
+    <span class="figure"><b>45%</b> complete · 128 / 282 problems · 18 files done</span>
+  </div>
+  <div class="progress-track"><div class="progress-fill" style="width:45%"></div></div>
+</div>
+
+<h2 class="phase">Phase 1 — Array &amp; String Fundamentals <span class="phase-total">28 problems · Day 13–16, 29–32</span></h2>
+<p class="phase-desc">Every later pattern (sliding window, two pointers, prefix sum) is really "Arrays with a trick" — get these reflexive first.</p>
+<table class="plan">
+<tr><th>Day</th><th>File</th><th>Problems</th></tr>
+<tr><td class="day-range">13–14</td><td><a href="Matrix.html">Matrix.html</a></td><td><span class="qn">7 Q</span></td></tr>
+<tr><td class="day-range">15–16</td><td><a href="Matrix_Part2.html">Matrix_Part2.html</a></td><td><span class="qn">5 Q</span> — in-place mutation (rotate, zero, spiral)</td></tr>
+<tr><td class="day-range">29–30</td><td><a href="Hashing_Part2.html">Hashing_Part2.html</a></td><td><span class="qn">8 Q</span></td></tr>
+<tr><td class="day-range">31–32</td><td><a href="Sorting.html">Sorting.html</a></td><td><span class="qn">8 Q</span> — know these before Heap/Intervals</td></tr>
+</table>
+
+<h2 class="phase">Phase 2 — Linear Structures &amp; Binary Search <span class="phase-total">7 problems · Day 43–44</span></h2>
+<p class="phase-desc">Stacks/Queues and Linked Lists are pointer-manipulation muscle memory; Binary Search unlocks half of "optimize the brute force" interview follow-ups.</p>
+<table class="plan">
+<tr><th>Day</th><th>File</th><th>Problems</th></tr>
+<tr><td class="day-range">43–44</td><td><a href="Linked_Lists_Part3.html">Linked_Lists_Part3.html</a></td><td><span class="qn">7 Q</span> — LRU Cache, Copy List w/ Random Pointer</td></tr>
+</table>
+
+<h2 class="phase">Phase 3 — Trees, Heap &amp; Trie <span class="phase-total">46 problems · Day 48–63</span></h2>
+<p class="phase-desc">Slower pace here (3/day) — recursive tree logic and heap invariants take longer to internalize than array scans.</p>
+<table class="plan">
+<tr><th>Day</th><th>File</th><th>Problems</th></tr>
+<tr><td class="day-range">48–53</td><td><a href="Trees.html">Trees.html</a></td><td><span class="qn">18 Q</span></td></tr>
+<tr><td class="day-range">54–55</td><td><a href="Trees_Part2.html">Trees_Part2.html</a></td><td><span class="qn">6 Q</span></td></tr>
+<tr><td class="day-range">56–59</td><td><a href="Trees_Part3.html">Trees_Part3.html</a></td><td><span class="qn">11 Q</span> — biggest batch: BST Iterator, Validate BST, tree construction from traversals</td></tr>
+<tr><td class="day-range">60</td><td><a href="Heap.html">Heap.html</a></td><td><span class="qn">4 Q</span></td></tr>
+<tr><td class="day-range">61</td><td><a href="Heap_Part2.html">Heap_Part2.html</a></td><td><span class="qn">3 Q</span> — IPO, Find Median from Data Stream</td></tr>
+<tr><td class="day-range">62</td><td><a href="Trie.html">Trie.html</a></td><td><span class="qn">2 Q</span></td></tr>
+<tr><td class="day-range">63</td><td><a href="Trie_Part2.html">Trie_Part2.html</a></td><td><span class="qn">2 Q</span></td></tr>
+</table>
+
+<h2 class="phase">Phase 4 — Graphs <span class="phase-total">24 problems · Day 64–72</span></h2>
+<p class="phase-desc">DFS/BFS on an explicit adjacency list, then the same instincts applied to grids and implicit "word ladder"-style graphs.</p>
+<table class="plan">
+<tr><th>Day</th><th>File</th><th>Problems</th></tr>
+<tr><td class="day-range">64–67</td><td><a href="Graphs.html">Graphs.html</a></td><td><span class="qn">10 Q</span></td></tr>
+<tr><td class="day-range">68–69</td><td><a href="Graphs_Part2.html">Graphs_Part2.html</a></td><td><span class="qn">6 Q</span></td></tr>
+<tr><td class="day-range">70–72</td><td><a href="Graphs_Part3.html">Graphs_Part3.html</a></td><td><span class="qn">8 Q</span> — Islands, Course Schedule, Word Ladder</td></tr>
+</table>
+
+<h2 class="phase">Phase 5 — Backtracking <span class="phase-total">12 problems · Day 73–77</span></h2>
+<p class="phase-desc">Now reorganized basic → advanced (not the old Part 1/2/3 order) — each file below is one sub-pattern.</p>
+<table class="plan">
+<tr><th>Day</th><th>File</th><th>Problems</th></tr>
+<tr><td class="day-range">73–74</td><td><a href="Backtracking_Subsets_and_Combinations.html">Backtracking_Subsets_and_Combinations.html</a></td><td><span class="qn">5 Q</span></td></tr>
+<tr><td class="day-range">75</td><td><a href="Backtracking_Permutations_and_Construction.html">Backtracking_Permutations_and_Construction.html</a></td><td><span class="qn">3 Q</span></td></tr>
+<tr><td class="day-range">76–77</td><td><a href="Backtracking_Grid_and_Board.html">Backtracking_Grid_and_Board.html</a></td><td><span class="qn">4 Q</span> — ends with N-Queens, the hardest one</td></tr>
+</table>
+
+<h2 class="phase">Phase 6 — Specialized Topics <span class="phase-total">20 problems · Day 78–85</span></h2>
+<p class="phase-desc">Smaller, self-contained patterns — quick to finish, commonly used as "easy warm-up" interview questions.</p>
+<table class="plan">
+<tr><th>Day</th><th>File</th><th>Problems</th></tr>
+<tr><td class="day-range">78</td><td><a href="Intervals.html">Intervals.html</a></td><td><span class="qn">2 Q</span></td></tr>
+<tr><td class="day-range">79</td><td><a href="Intervals_Part2.html">Intervals_Part2.html</a></td><td><span class="qn">3 Q</span></td></tr>
+<tr><td class="day-range">80–81</td><td><a href="Bit_Manipulation.html">Bit_Manipulation.html</a></td><td><span class="qn">5 Q</span></td></tr>
+<tr><td class="day-range">82–83</td><td><a href="Math.html">Math.html</a></td><td><span class="qn">6 Q</span></td></tr>
+<tr><td class="day-range">84–85</td><td><a href="Divide_and_Conquer.html">Divide_and_Conquer.html</a></td><td><span class="qn">4 Q</span></td></tr>
+</table>
+
+<h2 class="phase">Phase 7 — Dynamic Programming <span class="phase-total">17 problems · Day 90–96</span></h2>
+<p class="phase-desc">Saved for last on purpose — DP recurrences read a lot easier once you've built pattern-recognition muscle from every earlier phase.</p>
+<table class="plan">
+<tr><th>Day</th><th>File</th><th>Problems</th></tr>
+<tr><td class="day-range">90–92</td><td><a href="DP_Part2.html">DP_Part2.html</a></td><td><span class="qn">7 Q</span></td></tr>
+<tr><td class="day-range">93–96</td><td><a href="DP_Part3.html">DP_Part3.html</a></td><td><span class="qn">10 Q</span> — hardest batch: Interleaving String, Stock III/IV, Maximal Square</td></tr>
+</table>
+
+<h2 class="phase">&#9989; Completed <span class="phase-total" id="completed-total">18 files</span></h2>
+<p class="phase-desc">Files you've finished studying, moved out of their phase once done — tell me a file is complete and I'll move its row here. <strong>128 / 282 problems done · 45% of the whole roadmap.</strong></p>
+<table class="plan" id="completed-table">
+<tr><th>Day</th><th>File</th><th>Problems</th></tr>
+<tr><td class="day-range">1–4</td><td><a href="Arrays.html">Arrays.html</a></td><td><span class="qn">14 Q</span> — traversal, Kadane's, XOR, missing-number tricks</td></tr>
+<tr><td class="day-range">5–10</td><td><a href="Arrays_Part2.html">Arrays_Part2.html</a></td><td><span class="qn">22 Q</span> — Top Interview 150 array/string staples <span class="badge hard" title="Candy (Q13), Trapping Rain Water (Q14) &amp; Text Justification (Q21) — skipping until after the interview">3 hard skipped</span></td></tr>
+<tr><td class="day-range">11–12</td><td><a href="Arrays_Part3.html">Arrays_Part3.html</a></td><td><span class="qn">5 Q</span></td></tr>
+<tr><td class="day-range">17</td><td><a href="Two_Pointers.html">Two_Pointers.html</a></td><td><span class="qn">3 Q</span></td></tr>
+<tr><td class="day-range">18–19</td><td><a href="Two_Pointers_Part2.html">Two_Pointers_Part2.html</a></td><td><span class="qn">5 Q</span></td></tr>
+<tr><td class="day-range">20</td><td><a href="Prefix_Sum.html">Prefix_Sum.html</a></td><td><span class="qn">3 Q</span></td></tr>
+<tr><td class="day-range">21</td><td><a href="Sliding_Window.html">Sliding_Window.html</a></td><td><span class="qn">3 Q</span></td></tr>
+<tr><td class="day-range">22–23</td><td><a href="Sliding_Window_Part2.html">Sliding_Window_Part2.html</a></td><td><span class="qn">6 Q</span> <span class="badge hard" title="Substring with Concatenation of All Words (Q5) — recall still pending">1 hard pending</span></td></tr>
+<tr><td class="day-range">26</td><td><a href="Strings_Part2.html">Strings_Part2.html</a></td><td><span class="qn">3 Q</span></td></tr>
+<tr><td class="day-range">24–25</td><td><a href="Strings.html">Strings.html</a></td><td><span class="qn">7 Q</span></td></tr>
+<tr><td class="day-range">27–28</td><td><a href="Hashing.html">Hashing.html</a></td><td><span class="qn">5 Q</span> <span class="badge hard" title="Contains Duplicate III (Q1) — recall still pending">1 hard pending</span></td></tr>
+<tr><td class="day-range">33–35</td><td><a href="Stacks_and_Queues.html">Stacks_and_Queues.html</a></td><td><span class="qn">9 Q</span></td></tr>
+<tr><td class="day-range">36–37</td><td><a href="Stacks_and_Queues_Part2.html">Stacks_and_Queues_Part2.html</a></td><td><span class="qn">6 Q</span> <span class="badge medium" title="Decode String (Q3) — recall still pending">1 medium pending</span></td></tr>
+<tr><td class="day-range">38</td><td><a href="Stacks_and_Queues_Part3.html">Stacks_and_Queues_Part3.html</a></td><td><span class="qn">3 Q</span> <span class="badge hard" title="Basic Calculator (Q3) — recall still pending">1 hard pending</span></td></tr>
+<tr><td class="day-range">45–47</td><td><a href="Binary_Search.html">Binary_Search.html</a></td><td><span class="qn">11 Q</span> — classic + "binary search the answer" <span class="badge hard" title="Median of Two Sorted Arrays (Q11) — recall still pending">1 hard pending</span></td></tr>
+<tr><td class="day-range">86–89</td><td><a href="DP.html">DP.html</a></td><td><span class="qn">10 Q</span> <span class="badge medium" title="Decode Ways (Q10) — recall still pending">1 medium pending</span></td></tr>
+<tr><td class="day-range">39–41</td><td><a href="Linked_Lists.html">Linked_Lists.html</a></td><td><span class="qn">10 Q</span> <span class="badge medium" title="Reverse Linked List II (Q9) — recall still pending">1 medium pending</span> <span class="badge hard" title="Reverse Nodes in K-Group (Q10) — recall still pending">1 hard pending</span></td></tr>
+<tr><td class="day-range">42</td><td><a href="Linked_Lists_Part2.html">Linked_Lists_Part2.html</a></td><td><span class="qn">3 Q</span> <span class="badge medium" title="Maximum Twin Sum of a Linked List (Q3) — recall still pending">1 medium pending</span></td></tr>
+</table>
+
+</main>
+
+<footer>1-Hour Daily DSA Roadmap · generated from your existing notes in project/DSA · adjust pace as needed</footer>
+
+</body>
+</html>

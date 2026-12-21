@@ -13,6 +13,7 @@
     --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
     --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
     --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+    --why:#5b3a9e; --why-bg:#f3eefc; --why-border:#d9c7f0;
   }
   *{box-sizing:border-box;}
   body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
@@ -52,6 +53,8 @@
   details.brute summary{color:var(--brute-text);}
   details.optimal{background:var(--opt); border-color:var(--opt-border);}
   details.optimal summary{color:var(--opt-text);}
+  details.why{background:var(--why-bg); border-color:var(--why-border);}
+  details.why summary{color:var(--why);}
   details .inner{padding:4px 14px 14px;}
   .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
   .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
@@ -131,6 +134,10 @@
     <div class="inner">இங்க ரெண்டு condition தான் — index வித்தியாசம் <code>indexDiff</code>-க்குள்ள இருக்கணும், அதே மாதிரி value வித்தியாசமும் <code>valueDiff</code>-க்குள்ள இருக்கணும். Value-ஐ <code>valueDiff+1</code> size bucket-ஆ split பண்ணி, ஒவ்வொரு number-ஐயும் அதோட bucket-ல போட்டா, same bucket-ல அல்லது pக்கத்து bucket-ல ஏதாவது இருந்தா அது தான் answer.</div>
   </details>
   <p class="statement">Given an integer array <code>nums</code> and two integers <code>indexDiff</code> and <code>valueDiff</code>, find indices <code>i != j</code> such that <code>abs(i - j) &lt;= indexDiff</code> and <code>abs(nums[i] - nums[j]) &lt;= valueDiff</code>. Return <code>true</code> if such a pair exists.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Array <code>nums</code>-உம், இரண்டு integers <code>indexDiff</code>, <code>valueDiff</code>-உம் கொடுத்திருக்காங்க. <code>i != j</code> ஆகுற இரண்டு indices கண்டுபிடிக்கணும், அதுல <code>abs(i-j) &lt;= indexDiff</code>-உம் <code>abs(nums[i]-nums[j]) &lt;= valueDiff</code>-உம் ரெண்டும் ஒரே நேரத்துல satisfy ஆகணும். அப்படி ஒரு pair இருந்தா true, இல்லைனா false.</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/contains-duplicate-iii/" target="_blank">leetcode.com/problems/contains-duplicate-iii</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>nums = [1,2,3,1], indexDiff = 3, valueDiff = 0</code></div>
@@ -217,6 +224,11 @@
         <span>Space: <b>O(min(N, indexDiff))</b></span>
       </div>
     </div>
+  </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">Bucketing values into fixed-width groups of size <code>valueDiff + 1</code> converts the range condition "value difference ≤ valueDiff" into a lookup problem: two values land in the exact same bucket only when their difference is strictly less than the bucket width, which is guaranteed to be ≤ valueDiff, so a same-bucket hit is an automatic success. But two values within valueDiff of each other could also straddle a bucket boundary (e.g. one just below a cutoff, one just above) and end up in adjacent buckets rather than the same one — which is exactly why the algorithm also checks bucket-1 and bucket+1 explicitly, with an actual difference check (since adjacency alone doesn't guarantee closeness, only same-bucket does). The sliding window (evicting the bucket for <code>nums[i - indexDiff]</code> once you've moved past it) enforces the index constraint automatically: only values within the last <code>indexDiff</code> positions ever remain in the map, so any hit found is guaranteed to satisfy both constraints simultaneously.</div>
   </details>
 </section>
 
@@ -474,6 +486,10 @@
     <div class="inner">முதல்ல paragraph-ஐ clean பண்ணு — punctuation எல்லாம் தள்ளிட்டு, lowercase-ஆ மாத்தி, words-ஆ split பண்ணு. Banned words-ஐ HashSet-ல போட்டு O(1)-ல check பண்ணு. மிச்சம் இருக்குற words-ஐ HashMap-ல frequency count பண்ணி, max frequency இருக்குற word-ஐ return பண்ணு.</div>
   </details>
   <p class="statement">Given a string <code>paragraph</code> and an array of banned words, return the most frequent word that isn't banned. Words are case-insensitive and punctuation should be ignored; the answer is returned in lowercase and is guaranteed unique.</p>
+  <details class="tamil">
+    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">ஒரு <code>paragraph</code>-உம், banned words-ஓட ஒரு array-உம் கொடுத்திருக்காங்க. Banned இல்லாத words-ல எது most frequent-ஆ வருதோ, அந்த word-ஐ கண்டுபிடிக்கணும். Words case-insensitive-ஆ treat பண்ணணும், punctuation ignore பண்ணணும், answer lowercase-ல return பண்ணணும் (answer unique-ஆ guarantee பண்ணிருக்காங்க).</div>
+  </details>
   <a class="lc-link" href="https://leetcode.com/problems/most-common-word/" target="_blank">leetcode.com/problems/most-common-word</a>
   <div class="io-block">
     <div class="io-card"><div class="label">Input</div><code>paragraph = "Bob hit a ball, the hit BALL flew far after it was hit.", banned = ["hit"]</code></div>
@@ -529,6 +545,11 @@
         <span>Space: <b>O(W)</b> — W = number of distinct words + banned words</span>
       </div>
     </div>
+  </details>
+
+  <details class="why">
+    <summary>🔍 Why does this actually work?</summary>
+    <div class="inner">The normalization step (<code>replaceAll("\\W+", " ")</code> + lowercase + split) guarantees that two occurrences of the "same" word — regardless of capitalization or trailing punctuation like a comma or period — collapse into the identical string key, which is essential since the frequency count is keyed purely on string equality. Checking the banned HashSet before incrementing the count (rather than after) ensures banned words never contribute to any word's frequency at all, not even their own — so they can never accidentally become the tracked maximum. Tracking <code>maxFreq</code>/<code>result</code> incrementally as you scan, rather than building the full frequency map first and then finding the max afterward, works because the moment any word's count strictly exceeds the current max, it must currently be the leading (or tied-then-passed) candidate — a single pass suffices because you never need to "undo" the running max once set correctly.</div>
   </details>
 </section>
 
