@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Dynamic Programming Part 2 — DSA Interview Notes</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" rel="stylesheet"/>
 <style>
   :root{
     --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
@@ -83,85 +84,80 @@
   table.dp-grid th{background:#f3f4f8; color:var(--muted); font-weight:600;}
   table.dp-grid td.filled{background:#f7f8fc;}
   table.dp-grid td.hl{background:rgba(52,84,209,.14); color:var(--accent); font-weight:700;}
+
+  /* new note format */
+  details.idea{background:#f1effd; border-color:#c9c2f2;}
+  details.idea summary{color:#5a3fc0;}
+  details.dry{background:#eef6fb; border-color:#b9d8ea;}
+  details.dry summary{color:#1d6a96;}
+  .step{margin:14px 0;}
+  .step-title{font-weight:700; font-size:15px; margin:4px 0 6px; display:flex; align-items:center; gap:8px;}
+  .step-title .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  details .inner p{margin:8px 0;}
+  details .inner ul{margin:6px 0; padding-left:20px;}
+  details .inner li{margin-bottom:6px;}
+  p.why{background:rgba(255,255,255,.6); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:14px;}
+  table.tcsc{border-collapse:collapse; width:100%; margin:8px 0; font-size:13px;}
+  table.tcsc th, table.tcsc td{border:1px solid var(--card-border); padding:6px 10px; text-align:left;}
+  table.tcsc th{background:#f3f4f8; color:var(--muted);}
+  details.why .inner{font-size:14px;}
 </style>
 </head>
 <body>
-
 <header>
-  <h1>🧩 Dynamic Programming — Part 2 <span style="font-size:16px;color:var(--muted);font-weight:400;">(More from LeetCode 75)</span></h1>
-  <p class="sub">Java solutions · Brute Force (Recursion) → Optimal (Memo/Tabulation) · TC/SC · Continues from <code>DP.html</code></p>
-  <details class="tamil">
-    <summary>💬 Part 2-ல என்ன இருக்கு? (Tamil-ல)</summary>
-    <div class="inner">DP.html-ல நாம பேசின problems எல்லாம் company interview notes-ல இருந்து வந்தது. இந்த Part 2-ல LeetCode 75 / Top Interview 150 lists-ல இருக்கிற, DP pattern-ஓட <b>most classic</b> 7 problems-ஐ சேக்குறோம் — House Robber, Unique Paths, LCS, Edit Distance மாதிரி problems எதுவுமே எந்த interview list-லயும் miss ஆகாது. இதே brute-force → optimal style-ல, ஒவ்வொரு problem-க்கும் முதல்ல naive recursion எழுதி, அப்புறம் memo/tabulation-ஆ optimize பண்ணி பாப்போம்.</div>
-  </details>
+<h1>🧩 Dynamic Programming — Part 2 <span style="font-size:16px;color:var(--muted);font-weight:400;">(More from LeetCode 75)</span></h1>
+<p class="sub">Java solutions · Brute Force (Recursion) → Optimal (Memo/Tabulation) · TC/SC · Continues from <code>DP.html</code></p>
+<details class="tamil">
+<summary>💬 Part 2-ல என்ன இருக்கு? (Tamil-ல)</summary>
+<div class="inner">DP.html-ல நாம பேசின problems எல்லாம் company interview notes-ல இருந்து வந்தது. இந்த Part 2-ல LeetCode 75 / Top Interview 150 lists-ல இருக்கிற, DP pattern-ஓட <b>most classic</b> 7 problems-ஐ சேக்குறோம் — House Robber, Unique Paths, LCS, Edit Distance மாதிரி problems எதுவுமே எந்த interview list-லயும் miss ஆகாது. இதே brute-force → optimal style-ல, ஒவ்வொரு problem-க்கும் முதல்ல naive recursion எழுதி, அப்புறம் memo/tabulation-ஆ optimize பண்ணி பாப்போம்.</div>
+</details>
 </header>
-
 <div class="io-card" style="max-width:900px;margin:16px auto 0;">
-  <div class="label">Why These Matter</div>
-  <p style="margin:4px 0 0;color:var(--text);font-size:14px;line-height:1.6;">These seven are the "textbook" DP problems — every interview prep list (LeetCode 75, Blind 75, Top Interview 150) includes them because together they cover the three DP shapes you'll keep running into: <b>1D array DP</b> (Min Cost Climbing Stairs, House Robber — decide in/out at each index), <b>2D grid DP</b> (Unique Paths — move right/down through a grid), and <b>2D string-comparison DP</b> (Longest Common Subsequence, Edit Distance — align two strings character by character). Master these seven and most "new" DP questions turn out to be a reskin of one of them.</p>
+<div class="label">Why These Matter</div>
+<p style="margin:4px 0 0;color:var(--text);font-size:14px;line-height:1.6;">These seven are the "textbook" DP problems — every interview prep list (LeetCode 75, Blind 75, Top Interview 150) includes them because together they cover the three DP shapes you'll keep running into: <b>1D array DP</b> (Min Cost Climbing Stairs, House Robber — decide in/out at each index), <b>2D grid DP</b> (Unique Paths — move right/down through a grid), and <b>2D string-comparison DP</b> (Longest Common Subsequence, Edit Distance — align two strings character by character). Master these seven and most "new" DP questions turn out to be a reskin of one of them.</p>
 </div>
-
 <nav class="toc">
-  <h2>Problems in this pattern (Part 2)</h2>
-  <ol>
-    <li><a href="#q1">Min Cost Climbing Stairs — LC 746</a></li>
-    <li><a href="#q2">House Robber — LC 198</a></li>
-    <li><a href="#q3">Domino and Tromino Tiling — LC 790</a></li>
-    <li><a href="#q4">Unique Paths — LC 62</a></li>
-    <li><a href="#q5">Longest Common Subsequence — LC 1143</a></li>
-    <li><a href="#q6">Buy/Sell Stock with Transaction Fee — LC 714</a></li>
-    <li><a href="#q7">Edit Distance — LC 72</a></li>
-  </ol>
+<h2>Problems in this pattern (Part 2)</h2>
+<ol>
+<li><a href="#q1">Min Cost Climbing Stairs — LC 746</a></li>
+<li><a href="#q2">House Robber — LC 198</a></li>
+<li><a href="#q3">Domino and Tromino Tiling — LC 790</a></li>
+<li><a href="#q4">Unique Paths — LC 62</a></li>
+<li><a href="#q5">Longest Common Subsequence — LC 1143</a></li>
+<li><a href="#q6">Buy/Sell Stock with Transaction Fee — LC 714</a></li>
+<li><a href="#q7">Edit Distance — LC 72</a></li>
+</ol>
 </nav>
-
 <main>
-
-<section class="problem" id="q1">
-  <h2>Q1. Min Cost Climbing Stairs <span class="badge easy">Easy</span> <span class="badge company">LC 746</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">இது DP.html-ல பாத்த Climbing Stairs-ஓட cousin தான் — ஆனா இப்போ ஒவ்வொரு step-லயும் ஒரு "toll" (cost) கட்டணும். state(i) = "step i-ல இருந்து top வரைக்கும் போக minimum cost என்ன" -ன்னு வெச்சிக்கிட்டா, state(i) = cost[i] + min(state(i+1), state(i+2)) — 1 step அல்லது 2 step தாண்டலாம். Start point 0 அல்லது 1 ரெண்டு option-உம் இருக்கு, அதனால answer = min(state(0), state(1)).</div>
-  </details>
-  <p class="statement">You are given an integer array <code>cost</code> where <code>cost[i]</code> is the cost of the i-th step on a staircase. Once you pay the cost, you can climb one or two steps. You can start from step index <code>0</code> or step index <code>1</code>. Return the minimum cost to reach the top of the floor (one step past the last index).</p>
-  <a class="lc-link" href="https://leetcode.com/problems/min-cost-climbing-stairs/" target="_blank">leetcode.com/problems/min-cost-climbing-stairs</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>cost = [10,15,20]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>15</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>cost = [1,100,1,1,1,100,1,1,100,1]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>6</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Two choices at every index — climb 1 step or 2 steps — so plain recursion branches into O(2^N) calls, most of them recomputing the same index. The state is just "which index", so this is 1D DP: define the base case as "step index &gt;= n costs 0" (you've already reached the top), and combine with a <code>Math.min</code> since we want minimum cost, not a count.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Plain Recursion</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int minCostRec(int[] cost, int i) {
+<section class="problem" id="q1"><h2>Q1. Min Cost Climbing Stairs <span class="badge easy">Easy</span> <span class="badge company">LC 746</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">You are given an integer array <code>cost</code> where <code>cost[i]</code> is the cost of the i-th step on a staircase. Once you pay the cost, you can climb one or two steps. You can start from step index <code>0</code> or step index <code>1</code>. Return the minimum cost to reach the top of the floor (one step past the last index).</p>
+<a class="lc-link" href="https://leetcode.com/problems/min-cost-climbing-stairs/" target="_blank">leetcode.com/problems/min-cost-climbing-stairs</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>cost = [10,15,20]</code></div>
+<div class="io-card"><div class="label">Output</div><code>15</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>cost = [1,100,1,1,1,100,1,1,100,1]</code></div>
+<div class="io-card"><div class="label">Output</div><code>6</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p><code>cost[i]</code> = i-th step-ku cost. Pay panna appuram 1 illa 2 steps ēralaam. Index 0 illa 1-la start. Top (array-ku veliya) reach panna <b>minimum cost</b>?</p><p><b>Input:</b> <code>[10,15,20]</code><br/><b>Expected output:</b> <code>15</code> (index 1-la start, 2 steps)</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Two choices at every index — climb 1 step or 2 steps — so plain recursion branches into O(2^N) calls, most of them recomputing the same index. The state is just "which index", so this is 1D DP: define the base case as "step index &gt;= n costs 0" (you've already reached the top), and combine with a <code>Math.min</code> since we want minimum cost, not a count.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p><code>dp[i]</code> = step i-ku reach panna min cost. <code>dp[i] = min(dp[i−1] + cost[i−1], dp[i−2] + cost[i−2])</code>, <code>dp[0] = dp[1] = 0</code> (free start). Answer <code>dp[n]</code>.</p><p>Climbing stairs + min: "count ways" → sum, "best way" → min/max. Recurrence shape same.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Plain Recursion</summary><div class="inner"><p class="why"><b>Idea:</b> Recursion: rendu choices ovvoru step, O(2ⁿ).</p><pre><code class="language-java">static int minCostRec(int[] cost, int i) {
     if (i &gt;= cost.length) return 0;                 // reached (or passed) the top — free
     return cost[i] + Math.min(minCostRec(cost, i + 1), minCostRec(cost, i + 2));
 }
 // call site: Math.min(minCostRec(cost, 0), minCostRec(cost, 1))</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(2^N)</b></span>
-        <span>Space: <b>O(N)</b> (recursion stack)</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Top-Down Memo, Bottom-Up Tabulation, O(1) Space</summary>
-    <div class="inner">
-      <p class="step-label">Tabulation fill for cost = [10,15,20] (dp[i] = min cost to REACH step i)</p>
-      <table class="dp-grid">
-        <tr><th>i</th><th>0</th><th>1</th><th>2</th><th>3</th></tr>
-        <tr><th>dp[i]</th><td class="filled">0</td><td class="filled">0</td><td class="filled">10</td><td class="hl">15</td></tr>
-      </table>
-      <pre><code class="language-java">// Top-down: memoize the backward recurrence (matches the recursion above)
+<div class="complexity">
+<span>Time: <b>O(2^N)</b></span>
+<span>Space: <b>O(N)</b> (recursion stack)</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Top-Down Memo, Bottom-Up Tabulation, O(1) Space</summary><div class="inner"><p class="why"><b>Why this approach?</b> O(n) time, O(1) space with two variables.</p><pre><code class="language-java">// Top-down: memoize the backward recurrence (matches the recursion above)
 class Solution {
     public int minCostClimbingStairs(int[] cost) {
         int n = cost.length;
@@ -202,60 +198,45 @@ class SolutionOptimal {
         return prev1;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b> — all three DP versions</span>
-        <span>Space: <b>O(N)</b> memo/tabulation, <b>O(1)</b> rolling variables</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q2">
-  <h2>Q2. House Robber <span class="badge medium">Medium</span> <span class="badge company">LC 198</span> ⭐ classic</h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">ஒவ்வொரு வீட்டையும் rob பண்றதுக்கு ரெண்டு choice — இந்த வீட்ட rob பண்றது (அடுத்த வீட்ட skip பண்ணனும், adjacent வீடு rob பண்ணா alarm ஆகும்) அல்லது இந்த வீட்ட skip பண்றது. state(i) = "வீடு i முதல் கடைசி வரைக்கும் max எவ்ளோ rob பண்ணலாம்" -ன்னு வெச்சிக்கிட்டா, state(i) = max(state(i+1) [skip], nums[i] + state(i+2) [rob]). இது "take it or leave it" DP-ஓட classic shape — interview-ல எப்பவும் இந்த pattern recognize பண்ணணும்.</div>
-  </details>
-  <p class="statement">You are a professional robber planning to rob houses along a street. Each house has a certain amount of money, but adjacent houses have connected security systems — if you rob two adjacent houses on the same night, the police get alerted. Given an integer array <code>nums</code> representing the money in each house, return the maximum amount of money you can rob without alerting the police.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/house-robber/" target="_blank">leetcode.com/problems/house-robber</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [1,2,3,1]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>4</code> (rob house 0 and house 2)</div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [2,7,9,3,1]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>12</code> (rob houses 0, 2, 4)</div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">At index <code>i</code> you either skip it (move on to <code>i+1</code>) or take it (add <code>nums[i]</code> and jump to <code>i+2</code>, since the adjacent house is now off-limits). Same 1D shape as climbing stairs, just <code>Math.max</code> instead of <code>Math.min</code>, and a value being added rather than a fixed cost.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Plain Recursion</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int robRec(int[] nums, int i) {
+<div class="complexity">
+<span>Time: <b>O(N)</b> — all three DP versions</span>
+<span>Space: <b>O(N)</b> memo/tabulation, <b>O(1)</b> rolling variables</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Tabulation fill for cost = [10,15,20] (dp[i] = min cost to REACH step i)</p>
+<table class="dp-grid">
+<tr><th>i</th><th>0</th><th>1</th><th>2</th><th>3</th></tr>
+<tr><th>dp[i]</th><td class="filled">0</td><td class="filled">0</td><td class="filled">10</td><td class="hl">15</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(2^N)</td><td>O(N)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(N)</td></tr></table></div></section>
+<section class="problem" id="q2"><h2>Q2. House Robber <span class="badge medium">Medium</span> <span class="badge company">LC 198</span> ⭐ classic</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">You are a professional robber planning to rob houses along a street. Each house has a certain amount of money, but adjacent houses have connected security systems — if you rob two adjacent houses on the same night, the police get alerted. Given an integer array <code>nums</code> representing the money in each house, return the maximum amount of money you can rob without alerting the police.</p>
+<a class="lc-link" href="https://leetcode.com/problems/house-robber/" target="_blank">leetcode.com/problems/house-robber</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [1,2,3,1]</code></div>
+<div class="io-card"><div class="label">Output</div><code>4</code> (rob house 0 and house 2)</div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [2,7,9,3,1]</code></div>
+<div class="io-card"><div class="label">Output</div><code>12</code> (rob houses 0, 2, 4)</div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Street-la houses, ovvonnulayum money. <b>Adjacent rendu houses rob panna alarm</b>. Alarm illama <b>maximum money</b>?</p><p><b>Input:</b> <code>[2,7,9,3,1]</code><br/><b>Expected output:</b> <code>12</code> (2 + 9 + 1)</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">At index <code>i</code> you either skip it (move on to <code>i+1</code>) or take it (add <code>nums[i]</code> and jump to <code>i+2</code>, since the adjacent house is now off-limits). Same 1D shape as climbing stairs, just <code>Math.max</code> instead of <code>Math.min</code>, and a value being added rather than a fixed cost.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>House i-la rendu choice:</p><ul><li><b>Rob</b>: <code>nums[i] + dp[i−2]</code> (previous house skip).</li><li><b>Skip</b>: <code>dp[i−1]</code>.</li></ul><p><code>dp[i] = max(rob, skip)</code>. Rendu variables podhum. "Pick / not pick with gap" pattern, romba common.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Plain Recursion</summary><div class="inner"><p class="why"><b>Idea:</b> Recursion on rob / skip: O(2ⁿ).</p><pre><code class="language-java">static int robRec(int[] nums, int i) {
     if (i &gt;= nums.length) return 0;
     return Math.max(robRec(nums, i + 1), nums[i] + robRec(nums, i + 2));
 }
 // call site: robRec(nums, 0)</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(2^N)</b></span>
-        <span>Space: <b>O(N)</b> (recursion stack)</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Top-Down Memo, Bottom-Up Tabulation, O(1) Space</summary>
-    <div class="inner">
-      <p class="step-label">Tabulation fill for nums = [2,7,9,3,1] (dp[i] = max robbed from the first i houses)</p>
-      <table class="dp-grid">
-        <tr><th>i</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
-        <tr><th>dp[i]</th><td class="filled">0</td><td class="filled">2</td><td class="filled">7</td><td class="filled">11</td><td class="filled">11</td><td class="hl">12</td></tr>
-      </table>
-      <pre><code class="language-java">// Top-down memo
+<div class="complexity">
+<span>Time: <b>O(2^N)</b></span>
+<span>Space: <b>O(N)</b> (recursion stack)</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Top-Down Memo, Bottom-Up Tabulation, O(1) Space</summary><div class="inner"><p class="why"><b>Why this approach?</b> O(n) time, O(1) space.</p><pre><code class="language-java">// Top-down memo
 class Solution {
     public int rob(int[] nums) {
         int n = nums.length;
@@ -296,40 +277,36 @@ class SolutionOptimal {
         return prev1;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b> — all three DP versions</span>
-        <span>Space: <b>O(N)</b> memo/tabulation, <b>O(1)</b> rolling variables</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q3">
-  <h2>Q3. Domino and Tromino Tiling <span class="badge medium">Medium</span> <span class="badge company">LC 790</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">2×n board-ஐ domino (1×2) மற்றும் tromino (L-shape) வெச்சி tile பண்ணணும். இது direct-ஆ ஒரு 1D recurrence-க்கு fit ஆகாது — board-ஓட "jagged edge" partial-tiling state-ஐயும் track பண்ணணும். ஆனா full derivation பண்ணி முடிச்சப்போ கடைசில கிடைக்கிற clean recurrence: f(n) = 2·f(n-1) + f(n-3). இதை recursion-ஆ மாத்தி Tribonacci மாதிரியே memo/tabulate பண்ணா போதும்.</div>
-  </details>
-  <p class="statement">You have a <code>2 x n</code> board and want to tile it using <code>2 x 1</code> dominoes, <code>1 x 2</code> dominoes, and <code>2 x 2</code> L-shaped trominoes (in any of its four rotations). Given <code>n</code>, return the number of ways to tile the <code>2 x n</code> board, modulo <code>10^9 + 7</code>.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/domino-and-tromino-tiling/" target="_blank">leetcode.com/problems/domino-and-tromino-tiling</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>n = 3</code></div>
-    <div class="io-card"><div class="label">Output</div><code>5</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>n = 1</code></div>
-    <div class="io-card"><div class="label">Output</div><code>1</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Let <code>f(n)</code> = ways to fully tile a <code>2 x n</code> board. Working out the "one column hangs out with an L-tromino" states and simplifying gives the clean recurrence <code>f(n) = 2*f(n-1) + f(n-3)</code>, with base cases <code>f(0) = 1</code>, <code>f(1) = 1</code>, <code>f(2) = 2</code>. Treat it exactly like Tribonacci from Part 1 — memoize or tabulate the recurrence once you have it, don't re-derive the state machine every time.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Plain Recursion on the Recurrence</summary>
-    <div class="inner">
-      <pre><code class="language-java">static final int MOD = 1_000_000_007;
+<div class="complexity">
+<span>Time: <b>O(N)</b> — all three DP versions</span>
+<span>Space: <b>O(N)</b> memo/tabulation, <b>O(1)</b> rolling variables</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Tabulation fill for nums = [2,7,9,3,1] (dp[i] = max robbed from the first i houses)</p>
+<table class="dp-grid">
+<tr><th>i</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+<tr><th>dp[i]</th><td class="filled">0</td><td class="filled">2</td><td class="filled">7</td><td class="filled">11</td><td class="filled">11</td><td class="hl">12</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(2^N)</td><td>O(N)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(N)</td></tr></table></div></section>
+<section class="problem" id="q3"><h2>Q3. Domino and Tromino Tiling <span class="badge medium">Medium</span> <span class="badge company">LC 790</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">You have a <code>2 x n</code> board and want to tile it using <code>2 x 1</code> dominoes, <code>1 x 2</code> dominoes, and <code>2 x 2</code> L-shaped trominoes (in any of its four rotations). Given <code>n</code>, return the number of ways to tile the <code>2 x n</code> board, modulo <code>10^9 + 7</code>.</p>
+<a class="lc-link" href="https://leetcode.com/problems/domino-and-tromino-tiling/" target="_blank">leetcode.com/problems/domino-and-tromino-tiling</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>n = 3</code></div>
+<div class="io-card"><div class="label">Output</div><code>5</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>n = 1</code></div>
+<div class="io-card"><div class="label">Output</div><code>1</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>2 × n board-a dominoes (2×1) and L-shaped trominoes vechu tile panna <b>evvalavu ways</b>? Mod 10⁹ + 7.</p><p><b>Input:</b> <code>n = 3</code><br/><b>Expected output:</b> <code>5</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Let <code>f(n)</code> = ways to fully tile a <code>2 x n</code> board. Working out the "one column hangs out with an L-tromino" states and simplifying gives the clean recurrence <code>f(n) = 2*f(n-1) + f(n-3)</code>, with base cases <code>f(0) = 1</code>, <code>f(1) = 1</code>, <code>f(2) = 2</code>. Treat it exactly like Tribonacci from Part 1 — memoize or tabulate the recurrence once you have it, don't re-derive the state machine every time.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Small n-ku draw panni pattern kandupidicha recurrence: <code>dp[n] = 2 · dp[n−1] + dp[n−3]</code>, base <code>dp[0] = 1, dp[1] = 1, dp[2] = 2</code>.</p><p>Derivation: full / half-filled column states vechu yosicha idhu varum. Interview-la states (full, top-missing, bottom-missing) explain panna bonus.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Plain Recursion on the Recurrence</summary><div class="inner"><p class="why"><b>Idea:</b> Recurrence-a plain recursion-a: exponential.</p><pre><code class="language-java">static final int MOD = 1_000_000_007;
 
 static long tilingRec(int n) {
     if (n == 0) return 1;
@@ -337,22 +314,11 @@ static long tilingRec(int n) {
     if (n == 2) return 2;
     return (2 * tilingRec(n - 1) % MOD + tilingRec(n - 3)) % MOD;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(2^N)</b></span>
-        <span>Space: <b>O(N)</b> (recursion stack)</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Top-Down Memo &amp; Bottom-Up Tabulation</summary>
-    <div class="inner">
-      <p class="step-label">Tabulation fill for n = 4 (illustrative — 2·dp[i-1] + dp[i-3])</p>
-      <table class="dp-grid">
-        <tr><th>i</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th></tr>
-        <tr><th>dp[i]</th><td class="filled">1</td><td class="filled">1</td><td class="filled">2</td><td class="filled">5</td><td class="hl">11</td></tr>
-      </table>
-      <pre><code class="language-java">// Top-down memo
+<div class="complexity">
+<span>Time: <b>O(2^N)</b></span>
+<span>Space: <b>O(N)</b> (recursion stack)</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Top-Down Memo &amp; Bottom-Up Tabulation</summary><div class="inner"><p class="why"><b>Why this approach?</b> O(n) time, O(n) space.</p><pre><code class="language-java">// Top-down memo
 class Solution {
     static final int MOD = 1_000_000_007;
 
@@ -389,62 +355,45 @@ class SolutionTabulation {
         return (int) dp[n];
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b> — both DP versions</span>
-        <span>Space: <b>O(N)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q4">
-  <h2>Q4. Unique Paths <span class="badge medium">Medium</span> <span class="badge company">LC 62</span> ⭐ classic</h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Grid-ல position-ஐ single number describe பண்ண முடியாது — row-உம் column-உம் ரெண்டும் தேவை, அதனால state(row, col). Robot right அல்லது down மட்டும் move பண்ண முடியும், அதனால state(row,col) = state(row+1,col) + state(row,col+1) — கடைசி row/column வந்தா அங்க ஒரே ஒரு path தான் (straight line), அதுவே base case.</div>
-  </details>
-  <p class="statement">A robot is located at the top-left corner of an <code>m x n</code> grid. The robot can only move either <b>down</b> or <b>right</b> at any point in time. The robot is trying to reach the bottom-right corner of the grid. Return the number of possible unique paths.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/unique-paths/" target="_blank">leetcode.com/problems/unique-paths</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>m = 3, n = 7</code></div>
-    <div class="io-card"><div class="label">Output</div><code>28</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>m = 3, n = 2</code></div>
-    <div class="io-card"><div class="label">Output</div><code>3</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">A two-dimensional position needs a two-dimensional state: <code>dp[i][j] = dp[i-1][j] + dp[i][j-1]</code> (paths arriving from above, or from the left). Seed the entire first row and first column to <code>1</code> — there's only one way to walk in a straight line along an edge.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Plain Recursion</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int uniquePathsRec(int i, int j, int m, int n) {
+<div class="complexity">
+<span>Time: <b>O(N)</b> — both DP versions</span>
+<span>Space: <b>O(N)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Tabulation fill for n = 4 (illustrative — 2·dp[i-1] + dp[i-3])</p>
+<table class="dp-grid">
+<tr><th>i</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th></tr>
+<tr><th>dp[i]</th><td class="filled">1</td><td class="filled">1</td><td class="filled">2</td><td class="filled">5</td><td class="hl">11</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(2^N)</td><td>O(N)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(N)</td></tr></table></div></section>
+<section class="problem" id="q4"><h2>Q4. Unique Paths <span class="badge medium">Medium</span> <span class="badge company">LC 62</span> ⭐ classic</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">A robot is located at the top-left corner of an <code>m x n</code> grid. The robot can only move either <b>down</b> or <b>right</b> at any point in time. The robot is trying to reach the bottom-right corner of the grid. Return the number of possible unique paths.</p>
+<a class="lc-link" href="https://leetcode.com/problems/unique-paths/" target="_blank">leetcode.com/problems/unique-paths</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>m = 3, n = 7</code></div>
+<div class="io-card"><div class="label">Output</div><code>28</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>m = 3, n = 2</code></div>
+<div class="io-card"><div class="label">Output</div><code>3</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Robot m × n grid top-left-la, <b>down illa right</b> mattum move. Bottom-right-ku <b>unique paths</b> count.</p><p><b>Input:</b> <code>m = 3, n = 7</code><br/><b>Expected output:</b> <code>28</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">A two-dimensional position needs a two-dimensional state: <code>dp[i][j] = dp[i-1][j] + dp[i][j-1]</code> (paths arriving from above, or from the left). Seed the entire first row and first column to <code>1</code> — there's only one way to walk in a straight line along an edge.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Cell (r, c)-ku mēla irundhō left-la irundhō dhaan varalaam: <code>dp[r][c] = dp[r−1][c] + dp[r][c−1]</code>. First row / column ellam 1.</p><p>Space optimise: oru row array podhum, <code>dp[c] += dp[c−1]</code>. Math: <code>C(m + n − 2, m − 1)</code>.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Plain Recursion</summary><div class="inner"><p class="why"><b>Idea:</b> Recursion down / right: O(2^(m+n)).</p><pre><code class="language-java">static int uniquePathsRec(int i, int j, int m, int n) {
     if (i == m - 1 || j == n - 1) return 1;    // last row or last column — exactly 1 straight path
     return uniquePathsRec(i + 1, j, m, n) + uniquePathsRec(i, j + 1, m, n);
 }
 // call site: uniquePathsRec(0, 0, m, n)</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(2^(M+N))</b></span>
-        <span>Space: <b>O(M+N)</b> (recursion stack)</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Top-Down Memo, Bottom-Up Tabulation, O(N) Space</summary>
-    <div class="inner">
-      <p class="step-label">Final dp[][] grid for m = 3, n = 3 (fill direction: top-left to bottom-right)</p>
-      <table class="dp-grid">
-        <tr><th></th><th>c0</th><th>c1</th><th>c2</th></tr>
-        <tr><th>r0</th><td class="filled">1</td><td class="filled">1</td><td class="filled">1</td></tr>
-        <tr><th>r1</th><td class="filled">1</td><td class="filled">2</td><td class="filled">3</td></tr>
-        <tr><th>r2</th><td class="filled">1</td><td class="filled">3</td><td class="hl">6</td></tr>
-      </table>
-      <pre><code class="language-java">// Top-down memo
+<div class="complexity">
+<span>Time: <b>O(2^(M+N))</b></span>
+<span>Space: <b>O(M+N)</b> (recursion stack)</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Top-Down Memo, Bottom-Up Tabulation, O(N) Space</summary><div class="inner"><p class="why"><b>Why this approach?</b> O(m · n) time, O(n) space (1D row).</p><pre><code class="language-java">// Top-down memo
 class Solution {
     public int uniquePaths(int m, int n) {
         Integer[][] memo = new Integer[m][n];
@@ -484,65 +433,49 @@ class SolutionOptimal {
         return row[n - 1];
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(M · N)</b> — all DP versions</span>
-        <span>Space: <b>O(M · N)</b> memo/tabulation, <b>O(N)</b> row-optimized</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q5">
-  <h2>Q5. Longest Common Subsequence <span class="badge medium">Medium</span> <span class="badge company">LC 1143</span> ⭐ classic</h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">ரெண்டு strings-ஐ ஒரே நேரத்துல compare பண்றதனால state-ல ரெண்டு indices வரும் — state(i,j) = text1[i:], text2[j:]-ஓட LCS length. Characters match ஆனா, ரெண்டு pointers-உம் ஒரே நேரத்துல advance பண்ணி 1 add பண்ணுவோம். Match ஆகலைன்னா, ஒரு pointer-ஐ மட்டும் advance பண்ணி எது periyaவா இருக்குதோ அத எடுத்துக்குவோம்.</div>
-  </details>
-  <p class="statement">Given two strings <code>text1</code> and <code>text2</code>, return the length of their longest common subsequence. If there is no common subsequence, return <code>0</code>. A subsequence is formed by deleting some (or no) characters without changing the relative order of the remaining characters.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/longest-common-subsequence/" target="_blank">leetcode.com/problems/longest-common-subsequence</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>text1 = "abcde", text2 = "ace"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>3</code> ("ace")</div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>text1 = "abc", text2 = "def"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>0</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Two pointers, one per string, define the state: <code>dp[i][j]</code> = LCS length using <code>text1[0..i)</code> and <code>text2[0..j)</code>. If the current characters match, extend from the diagonal: <code>dp[i-1][j-1] + 1</code>. Otherwise take the best of dropping one character from either string: <code>max(dp[i-1][j], dp[i][j-1])</code>.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Plain Recursion</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int lcsRec(String t1, String t2, int i, int j) {
+<div class="complexity">
+<span>Time: <b>O(M · N)</b> — all DP versions</span>
+<span>Space: <b>O(M · N)</b> memo/tabulation, <b>O(N)</b> row-optimized</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Final dp[][] grid for m = 3, n = 3 (fill direction: top-left to bottom-right)</p>
+<table class="dp-grid">
+<tr><th></th><th>c0</th><th>c1</th><th>c2</th></tr>
+<tr><th>r0</th><td class="filled">1</td><td class="filled">1</td><td class="filled">1</td></tr>
+<tr><th>r1</th><td class="filled">1</td><td class="filled">2</td><td class="filled">3</td></tr>
+<tr><th>r2</th><td class="filled">1</td><td class="filled">3</td><td class="hl">6</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(2^(M+N))</td><td>O(M+N)</td></tr><tr><td>Optimal</td><td>O(M · N)</td><td>O(M · N)</td></tr></table></div></section>
+<section class="problem" id="q5"><h2>Q5. Longest Common Subsequence <span class="badge medium">Medium</span> <span class="badge company">LC 1143</span> ⭐ classic</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given two strings <code>text1</code> and <code>text2</code>, return the length of their longest common subsequence. If there is no common subsequence, return <code>0</code>. A subsequence is formed by deleting some (or no) characters without changing the relative order of the remaining characters.</p>
+<a class="lc-link" href="https://leetcode.com/problems/longest-common-subsequence/" target="_blank">leetcode.com/problems/longest-common-subsequence</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>text1 = "abcde", text2 = "ace"</code></div>
+<div class="io-card"><div class="label">Output</div><code>3</code> ("ace")</div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>text1 = "abc", text2 = "def"</code></div>
+<div class="io-card"><div class="label">Output</div><code>0</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Rendu strings-oda <b>Longest Common Subsequence</b> length. Subsequence = sila chars delete panni (order maaraama) varradhu.</p><p><b>Input:</b> <code>"abcde", "ace"</code><br/><b>Expected output:</b> <code>3</code> ("ace")</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Two pointers, one per string, define the state: <code>dp[i][j]</code> = LCS length using <code>text1[0..i)</code> and <code>text2[0..j)</code>. If the current characters match, extend from the diagonal: <code>dp[i-1][j-1] + 1</code>. Otherwise take the best of dropping one character from either string: <code>max(dp[i-1][j], dp[i][j-1])</code>.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p><code>dp[i][j]</code> = text1 mudhal i chars, text2 mudhal j chars LCS.</p><ul><li>Chars match: <code>dp[i][j] = 1 + dp[i−1][j−1]</code>.</li><li>Illana: <code>max(dp[i−1][j], dp[i][j−1])</code> (oru string-la oru char skip).</li></ul><p>2-string DP-oda mother problem: edit distance, interleaving, distinct subsequences ellam idhe grid shape.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Plain Recursion</summary><div class="inner"><p class="why"><b>Idea:</b> Recursion: match illana rendu branches: O(2^(m+n)).</p><pre><code class="language-java">static int lcsRec(String t1, String t2, int i, int j) {
     if (i == t1.length() || j == t2.length()) return 0;
     if (t1.charAt(i) == t2.charAt(j))
         return 1 + lcsRec(t1, t2, i + 1, j + 1);
     return Math.max(lcsRec(t1, t2, i + 1, j), lcsRec(t1, t2, i, j + 1));
 }
 // call site: lcsRec(text1, text2, 0, 0)</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(2^(M+N))</b></span>
-        <span>Space: <b>O(M+N)</b> (recursion stack)</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Top-Down Memo &amp; Bottom-Up Tabulation</summary>
-    <div class="inner">
-      <p class="step-label">dp[][] grid for text1 = "abc", text2 = "ac" (dp[i][j] uses text1[0..i), text2[0..j))</p>
-      <table class="dp-grid">
-        <tr><th></th><th>""</th><th>a</th><th>c</th></tr>
-        <tr><th>""</th><td class="filled">0</td><td class="filled">0</td><td class="filled">0</td></tr>
-        <tr><th>a</th><td class="filled">0</td><td class="filled">1</td><td class="filled">1</td></tr>
-        <tr><th>b</th><td class="filled">0</td><td class="filled">1</td><td class="filled">1</td></tr>
-        <tr><th>c</th><td class="filled">0</td><td class="filled">1</td><td class="hl">2</td></tr>
-      </table>
-      <pre><code class="language-java">// Top-down memo
+<div class="complexity">
+<span>Time: <b>O(2^(M+N))</b></span>
+<span>Space: <b>O(M+N)</b> (recursion stack)</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Top-Down Memo &amp; Bottom-Up Tabulation</summary><div class="inner"><p class="why"><b>Why this approach?</b> O(m · n) time and space (rendu rows vechaa O(n)).</p><pre><code class="language-java">// Top-down memo
 class Solution {
     public int longestCommonSubsequence(String text1, String text2) {
         int m = text1.length(), n = text2.length();
@@ -577,40 +510,39 @@ class SolutionTabulation {
         return dp[m][n];
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(M · N)</b> — both DP versions</span>
-        <span>Space: <b>O(M · N)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q6">
-  <h2>Q6. Best Time to Buy and Sell Stock with Transaction Fee <span class="badge medium">Medium</span> <span class="badge company">LC 714</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">இங்க position மட்டும் இல்ல, "stock வெச்சிருக்கேனா இல்லையான்னு" -ங்குற status-உம் state-ஓட ஒரு பகுதி — state(i, holding). ஒவ்வொரு நாளும் ரெண்டு choice: nothing பண்ணாம இருக்கலாம், அல்லது (holding இல்லைன்னா) buy பண்ணலாம் / (holding-ஆ இருந்தா) sell பண்ணி fee கட்டலாம். Unlimited transactions பண்ணலாம், ஆனா ஒவ்வொரு sell-லயும் fee கட்டணும்.</div>
-  </details>
-  <p class="statement">You are given an array <code>prices</code> where <code>prices[i]</code> is the price of a stock on day <code>i</code>, and an integer <code>fee</code> representing a transaction fee. Find the maximum profit you can achieve. You may complete as many transactions as you like, but you must pay the transaction fee for each transaction (charged once per buy-sell pair), and you may not hold more than one share at a time (must sell before buying again).</p>
-  <a class="lc-link" href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-transaction-fee/" target="_blank">leetcode.com/problems/best-time-to-buy-and-sell-stock-with-transaction-fee</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>prices = [1,3,2,8,4,9], fee = 2</code></div>
-    <div class="io-card"><div class="label">Output</div><code>8</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>prices = [1,3,7,5,10,3], fee = 3</code></div>
-    <div class="io-card"><div class="label">Output</div><code>6</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Track two parallel states: profit when you are <b>not</b> holding a stock, and profit when you <b>are</b> holding one. Buying subtracts the price; selling adds the price and pays the fee once. On every day you either do nothing or take the one legal action for your current state (buy if not holding, sell if holding).</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Plain Recursion with a Boolean Flag</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int maxProfitRec(int[] prices, int fee, int i, boolean holding) {
+<div class="complexity">
+<span>Time: <b>O(M · N)</b> — both DP versions</span>
+<span>Space: <b>O(M · N)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">dp[][] grid for text1 = "abc", text2 = "ac" (dp[i][j] uses text1[0..i), text2[0..j))</p>
+<table class="dp-grid">
+<tr><th></th><th>""</th><th>a</th><th>c</th></tr>
+<tr><th>""</th><td class="filled">0</td><td class="filled">0</td><td class="filled">0</td></tr>
+<tr><th>a</th><td class="filled">0</td><td class="filled">1</td><td class="filled">1</td></tr>
+<tr><th>b</th><td class="filled">0</td><td class="filled">1</td><td class="filled">1</td></tr>
+<tr><th>c</th><td class="filled">0</td><td class="filled">1</td><td class="hl">2</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(2^(M+N))</td><td>O(M+N)</td></tr><tr><td>Optimal</td><td>O(M · N)</td><td>O(M · N)</td></tr></table></div></section>
+<section class="problem" id="q6"><h2>Q6. Best Time to Buy and Sell Stock with Transaction Fee <span class="badge medium">Medium</span> <span class="badge company">LC 714</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">You are given an array <code>prices</code> where <code>prices[i]</code> is the price of a stock on day <code>i</code>, and an integer <code>fee</code> representing a transaction fee. Find the maximum profit you can achieve. You may complete as many transactions as you like, but you must pay the transaction fee for each transaction (charged once per buy-sell pair), and you may not hold more than one share at a time (must sell before buying again).</p>
+<a class="lc-link" href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-transaction-fee/" target="_blank">leetcode.com/problems/best-time-to-buy-and-sell-stock-with-transaction-fee</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>prices = [1,3,2,8,4,9], fee = 2</code></div>
+<div class="io-card"><div class="label">Output</div><code>8</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>prices = [1,3,7,5,10,3], fee = 3</code></div>
+<div class="io-card"><div class="label">Output</div><code>6</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Stock prices + transaction <b>fee</b> (ovvoru sell-kum). Evvalavu transactions-um pannalaam, aana oru nerathula oru stock dhaan. <b>Maximum profit</b>?</p><p><b>Input:</b> <code>[1,3,2,8,4,9], fee = 2</code><br/><b>Expected output:</b> <code>8</code> ((8 − 1 − 2) + (9 − 4 − 2))</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Track two parallel states: profit when you are <b>not</b> holding a stock, and profit when you <b>are</b> holding one. Buying subtracts the price; selling adds the price and pays the fee once. On every day you either do nothing or take the one legal action for your current state (buy if not holding, sell if holding).</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Rendu states ovvoru day-um:</p><ul><li><code>hold</code> = stock kaila irukku: <code>max(hold, cash − price)</code>.</li><li><code>cash</code> = stock illa: <code>max(cash, hold + price − fee)</code>.</li></ul><p>Answer <code>cash</code>. Stock problems ellam indha <b>state machine</b> pattern dhaan, states mattum maarum (cooldown, k transactions...).</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Plain Recursion with a Boolean Flag</summary><div class="inner"><p class="why"><b>Idea:</b> Recursion on (day, holding): ovvoru day buy / sell / skip, O(2ⁿ).</p><pre><code class="language-java">static int maxProfitRec(int[] prices, int fee, int i, boolean holding) {
     if (i == prices.length) return 0;
     int doNothing = maxProfitRec(prices, fee, i + 1, holding);
     int act = holding
@@ -619,24 +551,11 @@ class SolutionTabulation {
     return Math.max(doNothing, act);
 }
 // call site: maxProfitRec(prices, fee, 0, false)</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(2^N)</b></span>
-        <span>Space: <b>O(N)</b> (recursion stack)</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Top-Down Memo, Bottom-Up O(1) Space</summary>
-    <div class="inner">
-      <p class="step-label">state(i, holding) table for prices = [1,3,2,8,4,9], fee = 2 (backward fill)</p>
-      <table class="dp-grid">
-        <tr><th>i</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr>
-        <tr><th>not holding</th><td class="hl">8</td><td class="filled">7</td><td class="filled">7</td><td class="filled">3</td><td class="filled">3</td><td class="filled">0</td><td class="filled">0</td></tr>
-        <tr><th>holding</th><td class="filled">9</td><td class="filled">9</td><td class="filled">9</td><td class="filled">9</td><td class="filled">7</td><td class="filled">7</td><td class="filled">0</td></tr>
-      </table>
-      <p class="step-label">answer = state(0, not holding) = <b>8</b> ✔ matches expected output</p>
-      <pre><code class="language-java">// Top-down memo
+<div class="complexity">
+<span>Time: <b>O(2^N)</b></span>
+<span>Space: <b>O(N)</b> (recursion stack)</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Top-Down Memo, Bottom-Up O(1) Space</summary><div class="inner"><p class="why"><b>Why this approach?</b> O(n) time, O(1) space (rendu variables).</p><pre><code class="language-java">// Top-down memo
 class Solution {
     public int maxProfit(int[] prices, int fee) {
         int n = prices.length;
@@ -668,40 +587,38 @@ class SolutionOptimal {
         return cash;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b> — both DP versions</span>
-        <span>Space: <b>O(N)</b> memo, <b>O(1)</b> rolling variables</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q7">
-  <h2>Q7. Edit Distance <span class="badge medium">Medium</span> <span class="badge company">LC 72</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">ரெண்டு strings-ஐ ஒண்ணா மாத்துறதுக்கு insert/delete/replace மூணு operations இருக்கு. state(i,j) = word1[i:]-ஐ word2[j:]-ஆ மாத்த வேண்டிய min operations. Characters match ஆனா operation தேவையில்ல, அப்படியே advance பண்ணிடலாம். Match ஆகலைன்னா மூணு options-லயும் (insert, delete, replace) எது சின்னதா இருக்குதோ அத எடுத்து +1 பண்ணணும் — Hard problems-ல ஒண்ணு, ஆனா recurrence simple தான்.</div>
-  </details>
-  <p class="statement">Given two strings <code>word1</code> and <code>word2</code>, return the minimum number of operations required to convert <code>word1</code> to <code>word2</code>. You may <b>insert</b> a character, <b>delete</b> a character, or <b>replace</b> a character.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/edit-distance/" target="_blank">leetcode.com/problems/edit-distance</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>word1 = "horse", word2 = "ros"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>3</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>word1 = "intention", word2 = "execution"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>5</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner"><code>dp[i][j]</code> = edit distance between the first <code>i</code> chars of <code>word1</code> and first <code>j</code> chars of <code>word2</code>. If the last characters match, no operation needed — inherit <code>dp[i-1][j-1]</code>. Otherwise take <code>1 + min(insert, delete, replace)</code> where insert = <code>dp[i][j-1]</code>, delete = <code>dp[i-1][j]</code>, replace = <code>dp[i-1][j-1]</code>. Base cases: turning an empty string into a <code>j</code>-length string costs <code>j</code> inserts, and vice versa costs <code>i</code> deletes.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Plain Recursion</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int editDistRec(String w1, String w2, int i, int j) {
+<div class="complexity">
+<span>Time: <b>O(N)</b> — both DP versions</span>
+<span>Space: <b>O(N)</b> memo, <b>O(1)</b> rolling variables</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">state(i, holding) table for prices = [1,3,2,8,4,9], fee = 2 (backward fill)</p>
+<table class="dp-grid">
+<tr><th>i</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr>
+<tr><th>not holding</th><td class="hl">8</td><td class="filled">7</td><td class="filled">7</td><td class="filled">3</td><td class="filled">3</td><td class="filled">0</td><td class="filled">0</td></tr>
+<tr><th>holding</th><td class="filled">9</td><td class="filled">9</td><td class="filled">9</td><td class="filled">9</td><td class="filled">7</td><td class="filled">7</td><td class="filled">0</td></tr>
+</table>
+<p class="step-label">answer = state(0, not holding) = <b>8</b> ✔ matches expected output</p></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(2^N)</td><td>O(N)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(N)</td></tr></table></div></section>
+<section class="problem" id="q7"><h2>Q7. Edit Distance <span class="badge medium">Medium</span> <span class="badge company">LC 72</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given two strings <code>word1</code> and <code>word2</code>, return the minimum number of operations required to convert <code>word1</code> to <code>word2</code>. You may <b>insert</b> a character, <b>delete</b> a character, or <b>replace</b> a character.</p>
+<a class="lc-link" href="https://leetcode.com/problems/edit-distance/" target="_blank">leetcode.com/problems/edit-distance</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>word1 = "horse", word2 = "ros"</code></div>
+<div class="io-card"><div class="label">Output</div><code>3</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>word1 = "intention", word2 = "execution"</code></div>
+<div class="io-card"><div class="label">Output</div><code>5</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p><code>word1</code>-a <code>word2</code>-a maatha <b>minimum operations</b>: insert, delete, replace (ovvonnum 1).</p><p><b>Input:</b> <code>"horse", "ros"</code><br/><b>Expected output:</b> <code>3</code> (h → r, r delete, e delete)</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner"><code>dp[i][j]</code> = edit distance between the first <code>i</code> chars of <code>word1</code> and first <code>j</code> chars of <code>word2</code>. If the last characters match, no operation needed — inherit <code>dp[i-1][j-1]</code>. Otherwise take <code>1 + min(insert, delete, replace)</code> where insert = <code>dp[i][j-1]</code>, delete = <code>dp[i-1][j]</code>, replace = <code>dp[i-1][j-1]</code>. Base cases: turning an empty string into a <code>j</code>-length string costs <code>j</code> inserts, and vice versa costs <code>i</code> deletes.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p><code>dp[i][j]</code> = word1 mudhal i chars → word2 mudhal j chars min ops.</p><ul><li>Chars same: <code>dp[i−1][j−1]</code> (free).</li><li>Illana <code>1 + min(</code>replace <code>dp[i−1][j−1]</code>, delete <code>dp[i−1][j]</code>, insert <code>dp[i][j−1])</code>.</li></ul><p>Base: <code>dp[i][0] = i</code> (ellam delete), <code>dp[0][j] = j</code> (ellam insert).</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Plain Recursion</summary><div class="inner"><p class="why"><b>Idea:</b> Recursion with 3 branches on mismatch: O(3^(m+n)).</p><pre><code class="language-java">static int editDistRec(String w1, String w2, int i, int j) {
     if (i == w1.length()) return w2.length() - j;   // insert remaining chars of w2
     if (j == w2.length()) return w1.length() - i;   // delete remaining chars of w1
     if (w1.charAt(i) == w2.charAt(j))
@@ -713,27 +630,11 @@ class SolutionOptimal {
     return 1 + Math.min(insert, Math.min(delete, replace));
 }
 // call site: editDistRec(word1, word2, 0, 0)</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(3^(M+N))</b></span>
-        <span>Space: <b>O(M+N)</b> (recursion stack)</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Top-Down Memo &amp; Bottom-Up Tabulation</summary>
-    <div class="inner">
-      <p class="step-label">dp[][] grid for word1 = "horse", word2 = "ros"</p>
-      <table class="dp-grid">
-        <tr><th></th><th>""</th><th>r</th><th>o</th><th>s</th></tr>
-        <tr><th>""</th><td class="filled">0</td><td class="filled">1</td><td class="filled">2</td><td class="filled">3</td></tr>
-        <tr><th>h</th><td class="filled">1</td><td class="filled">1</td><td class="filled">2</td><td class="filled">3</td></tr>
-        <tr><th>o</th><td class="filled">2</td><td class="filled">2</td><td class="filled">1</td><td class="filled">2</td></tr>
-        <tr><th>r</th><td class="filled">3</td><td class="filled">2</td><td class="filled">2</td><td class="filled">2</td></tr>
-        <tr><th>s</th><td class="filled">4</td><td class="filled">3</td><td class="filled">3</td><td class="filled">2</td></tr>
-        <tr><th>e</th><td class="filled">5</td><td class="filled">4</td><td class="filled">4</td><td class="hl">3</td></tr>
-      </table>
-      <pre><code class="language-java">// Top-down memo
+<div class="complexity">
+<span>Time: <b>O(3^(M+N))</b></span>
+<span>Space: <b>O(M+N)</b> (recursion stack)</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Top-Down Memo &amp; Bottom-Up Tabulation</summary><div class="inner"><p class="why"><b>Why this approach?</b> O(m · n) time and space.</p><pre><code class="language-java">// Top-down memo
 class Solution {
     public int minDistance(String word1, String word2) {
         int m = word1.length(), n = word2.length();
@@ -777,18 +678,23 @@ class SolutionTabulation {
         return dp[m][n];
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(M · N)</b> — both DP versions</span>
-        <span>Space: <b>O(M · N)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
+<div class="complexity">
+<span>Time: <b>O(M · N)</b> — both DP versions</span>
+<span>Space: <b>O(M · N)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">dp[][] grid for word1 = "horse", word2 = "ros"</p>
+<table class="dp-grid">
+<tr><th></th><th>""</th><th>r</th><th>o</th><th>s</th></tr>
+<tr><th>""</th><td class="filled">0</td><td class="filled">1</td><td class="filled">2</td><td class="filled">3</td></tr>
+<tr><th>h</th><td class="filled">1</td><td class="filled">1</td><td class="filled">2</td><td class="filled">3</td></tr>
+<tr><th>o</th><td class="filled">2</td><td class="filled">2</td><td class="filled">1</td><td class="filled">2</td></tr>
+<tr><th>r</th><td class="filled">3</td><td class="filled">2</td><td class="filled">2</td><td class="filled">2</td></tr>
+<tr><th>s</th><td class="filled">4</td><td class="filled">3</td><td class="filled">3</td><td class="filled">2</td></tr>
+<tr><th>e</th><td class="filled">5</td><td class="filled">4</td><td class="filled">4</td><td class="hl">3</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(3^(M+N))</td><td>O(M+N)</td></tr><tr><td>Optimal</td><td>O(M · N)</td><td>O(M · N)</td></tr></table></div></section>
 </main>
-
 <footer>DSA Interview Notes · Dynamic Programming pattern (Part 2) · Java solutions · LeetCode 75 / Top Interview 150 gap-fill</footer>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>hljs.highlightAll();</script>
 </body>

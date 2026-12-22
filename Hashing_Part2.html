@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Hashing — Part 2 — DSA Interview Notes</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" rel="stylesheet"/>
 <style>
   :root{
     --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
@@ -87,193 +88,171 @@
   .map-viz .kv .k{padding:6px 10px; background:#f7f8fc; font-weight:700; color:var(--accent);}
   .map-viz .kv .v{padding:6px 10px; background:#ffffff; color:var(--text);}
   .map-viz .kv.hl .k{background:rgba(52,84,209,.14);}
+
+  /* new note format */
+  details.idea{background:#f1effd; border-color:#c9c2f2;}
+  details.idea summary{color:#5a3fc0;}
+  details.dry{background:#eef6fb; border-color:#b9d8ea;}
+  details.dry summary{color:#1d6a96;}
+  .step{margin:14px 0;}
+  .step-title{font-weight:700; font-size:15px; margin:4px 0 6px; display:flex; align-items:center; gap:8px;}
+  .step-title .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  details .inner p{margin:8px 0;}
+  details .inner ul{margin:6px 0; padding-left:20px;}
+  details .inner li{margin-bottom:6px;}
+  p.why{background:rgba(255,255,255,.6); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:14px;}
+  table.tcsc{border-collapse:collapse; width:100%; margin:8px 0; font-size:13px;}
+  table.tcsc th, table.tcsc td{border:1px solid var(--card-border); padding:6px 10px; text-align:left;}
+  table.tcsc th{background:#f3f4f8; color:var(--muted);}
+  details.why .inner{font-size:14px;}
 </style>
 </head>
 <body>
-
 <header>
-  <h1>🗂️ Hashing — Part 2 <span style="font-size:16px; color:var(--muted); font-weight:400;">(More from LeetCode 75 / Top Interview 150)</span></h1>
-  <p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Company tags · Continues from <code>Hashing.html</code></p>
-  <details class="tamil">
-    <summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
-    <div class="inner">Part 1-ல frequency counting basics பார்த்தோம் — இப்போ அதே HashMap/HashSet-ஐ வெச்சு ஒரு level மேல போறோம்: rendu string/word pattern ஒரே shape follow பண்றதா-ன்னு check பண்றது (Word Pattern), rendu collection-ஐ compare பண்ணி difference எடுக்குறது (Find Difference of Two Arrays), signature key வெச்சு group பண்றது (Group Anagrams) — இதெல்லாம் ஒரே hashing idea-ஓட வேற வேற application தான்.</div>
-  </details>
+<h1>🗂️ Hashing — Part 2 <span style="font-size:16px; color:var(--muted); font-weight:400;">(More from LeetCode 75 / Top Interview 150)</span></h1>
+<p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Company tags · Continues from <code>Hashing.html</code></p>
+<details class="tamil">
+<summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
+<div class="inner">Part 1-ல frequency counting basics பார்த்தோம் — இப்போ அதே HashMap/HashSet-ஐ வெச்சு ஒரு level மேல போறோம்: rendu string/word pattern ஒரே shape follow பண்றதா-ன்னு check பண்றது (Word Pattern), rendu collection-ஐ compare பண்ணி difference எடுக்குறது (Find Difference of Two Arrays), signature key வெச்சு group பண்றது (Group Anagrams) — இதெல்லாம் ஒரே hashing idea-ஓட வேற வேற application தான்.</div>
+</details>
 </header>
-
 <div class="io-card" style="max-width:900px;margin:16px auto 0;">
   Part 2 extends the core hashing toolkit into three new shapes: <b>two-collection comparison</b> (Find the Difference of Two Arrays, Equal Row and Column Pairs — hash one side, probe it with the other), <b>bijection / pattern-matching</b> (Word Pattern, Determine if Two Strings Are Close — two-way maps or frequency-signature checks), and <b>grouping by a signature key</b> (Group Anagrams — sorted string or count-array as the HashMap key). Same core trade-off as Part 1: spend O(N) extra space to get O(1) average lookup.
 </div>
-
 <nav class="toc">
-  <h2>Problems in this pattern (Part 2)</h2>
-  <ol>
-    <li><a href="#q1">Find the Difference of Two Arrays — LC 2215</a></li>
-    <li><a href="#q2">Unique Number of Occurrences — LC 1207</a></li>
-    <li><a href="#q3">Determine if Two Strings Are Close — LC 1657</a></li>
-    <li><a href="#q4">Equal Row and Column Pairs — LC 2352</a></li>
-    <li><a href="#q5">Ransom Note — LC 383</a></li>
-    <li><a href="#q6">Word Pattern — LC 290</a></li>
-    <li><a href="#q7">Group Anagrams — LC 49</a></li>
-    <li><a href="#q8">Happy Number — LC 202</a></li>
-  </ol>
+<h2>Problems in this pattern (Part 2)</h2>
+<ol>
+<li><a href="#q1">Find the Difference of Two Arrays — LC 2215</a></li>
+<li><a href="#q2">Unique Number of Occurrences — LC 1207</a></li>
+<li><a href="#q3">Determine if Two Strings Are Close — LC 1657</a></li>
+<li><a href="#q4">Equal Row and Column Pairs — LC 2352</a></li>
+<li><a href="#q5">Ransom Note — LC 383</a></li>
+<li><a href="#q6">Word Pattern — LC 290</a></li>
+<li><a href="#q7">Group Anagrams — LC 49</a></li>
+<li><a href="#q8">Happy Number — LC 202</a></li>
+</ol>
 </nav>
-
 <main>
-
-<section class="problem" id="q1">
-  <h2>Q1. Find the Difference of Two Arrays <span class="badge easy">Easy</span> <span class="badge company">LC 2215</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Rendu array-ஐயும் தனித்தனி HashSet-ஆ போட்டுடு. அப்புறம் set1-ல இருந்து set2-ல இல்லாத elements, அதே மாதிரி set2-ல இருந்து set1-ல இல்லாத elements-ஐ <code>contains()</code> வெச்சு எடுத்துட்டா, ரெண்டு direction-உமே O(1) lookup-ல solve ஆயிடும்.</div>
-  </details>
-  <p class="statement">Given two integer arrays <code>nums1</code> and <code>nums2</code>, return a list of two lists: the first containing distinct integers in <code>nums1</code> that are not in <code>nums2</code>, and the second containing distinct integers in <code>nums2</code> that are not in <code>nums1</code>.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/find-the-difference-of-two-arrays/" target="_blank">leetcode.com/problems/find-the-difference-of-two-arrays</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums1 = [1,2,3], nums2 = [2,4,6]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[[1,3],[4,6]]</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums1 = [1,2,3,3], nums2 = [1,1,2,2]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[[3],[]]</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Don't scan one array against the other with nested loops — dump each array into its own <b>HashSet</b> first (this also dedupes for free), then a single pass over each set with <code>!otherSet.contains(x)</code> gives you both output lists in linear time.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Linear Search Per Element</summary>
-    <div class="inner">
-      <pre><code class="language-java">static List<List<Integer>> findDifferenceBrute(int[] nums1, int[] nums2) {
-    List<Integer> onlyIn1 = new ArrayList<>();
+<section class="problem" id="q1"><h2>Q1. Find the Difference of Two Arrays <span class="badge easy">Easy</span> <span class="badge company">LC 2215</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given two integer arrays <code>nums1</code> and <code>nums2</code>, return a list of two lists: the first containing distinct integers in <code>nums1</code> that are not in <code>nums2</code>, and the second containing distinct integers in <code>nums2</code> that are not in <code>nums1</code>.</p>
+<a class="lc-link" href="https://leetcode.com/problems/find-the-difference-of-two-arrays/" target="_blank">leetcode.com/problems/find-the-difference-of-two-arrays</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums1 = [1,2,3], nums2 = [2,4,6]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[[1,3],[4,6]]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums1 = [1,2,3,3], nums2 = [1,1,2,2]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[[3],[]]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Rendu arrays. <code>[nums1-la irukku nums2-la illadha distinct values, nums2-la irukku nums1-la illadha distinct values]</code> return.</p><p><b>Input:</b> <code>[1,2,3], [2,4,6]</code><br/><b>Expected output:</b> <code>[[1,3],[4,6]]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Don't scan one array against the other with nested loops — dump each array into its own <b>HashSet</b> first (this also dedupes for free), then a single pass over each set with <code>!otherSet.contains(x)</code> gives you both output lists in linear time.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Rendu arrays-ayum HashSets-a maathunga (duplicates automatic-a pōgum). set1-la ovvonnum set2-la illana answer[0]; reverse-um.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Linear Search Per Element</summary><div class="inner"><p class="why"><b>Idea:</b> Ovvoru element-kum matha array linear search. O(m · n).</p><pre><code class="language-java">static List&lt;List&lt;Integer&gt;&gt; findDifferenceBrute(int[] nums1, int[] nums2) {
+    List&lt;Integer&gt; onlyIn1 = new ArrayList&lt;&gt;();
     for (int a : nums1) {
         boolean found = false;
         for (int b : nums2) if (a == b) { found = true; break; }
-        if (!found && !onlyIn1.contains(a)) onlyIn1.add(a);
+        if (!found &amp;&amp; !onlyIn1.contains(a)) onlyIn1.add(a);
     }
 
-    List<Integer> onlyIn2 = new ArrayList<>();
+    List&lt;Integer&gt; onlyIn2 = new ArrayList&lt;&gt;();
     for (int b : nums2) {
         boolean found = false;
         for (int a : nums1) if (a == b) { found = true; break; }
-        if (!found && !onlyIn2.contains(b)) onlyIn2.add(b);
+        if (!found &amp;&amp; !onlyIn2.contains(b)) onlyIn2.add(b);
     }
 
-    List<List<Integer>> result = new ArrayList<>();
+    List&lt;List&lt;Integer&gt;&gt; result = new ArrayList&lt;&gt;();
     result.add(onlyIn1);
     result.add(onlyIn2);
     return result;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N·M)</b> — nested membership scans plus dedupe check</span>
-        <span>Space: <b>O(N+M)</b> for the outputs</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Two HashSets</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — nums1 = [1,2,3], nums2 = [2,4,6] → set1 = {1,2,3}, set2 = {2,4,6}</p>
-      <table class="dry-run">
-        <tr><th>from</th><th>check</th><th>result</th></tr>
-        <tr><td>1 (set1)</td><td>not in set2</td><td class="hl">add to onlyIn1</td></tr>
-        <tr><td>2 (set1)</td><td>in set2</td><td>skip</td></tr>
-        <tr><td>3 (set1)</td><td>not in set2</td><td class="hl">add to onlyIn1</td></tr>
-        <tr><td>4 (set2)</td><td>not in set1</td><td class="hl">add to onlyIn2</td></tr>
-        <tr><td>6 (set2)</td><td>not in set1</td><td class="hl">add to onlyIn2</td></tr>
-      </table>
-      <pre><code class="language-java">class Solution {
-    public List<List<Integer>> findDifference(int[] nums1, int[] nums2) {
-        Set<Integer> set1 = new HashSet<>();
+<div class="complexity">
+<span>Time: <b>O(N·M)</b> — nested membership scans plus dedupe check</span>
+<span>Space: <b>O(N+M)</b> for the outputs</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Two HashSets</summary><div class="inner"><p class="why"><b>Why this approach?</b> O(m + n) time and space.</p><pre><code class="language-java">class Solution {
+    public List&lt;List&lt;Integer&gt;&gt; findDifference(int[] nums1, int[] nums2) {
+        Set&lt;Integer&gt; set1 = new HashSet&lt;&gt;();
         for (int n : nums1) set1.add(n);
 
-        Set<Integer> set2 = new HashSet<>();
+        Set&lt;Integer&gt; set2 = new HashSet&lt;&gt;();
         for (int n : nums2) set2.add(n);
 
-        List<Integer> onlyIn1 = new ArrayList<>();
+        List&lt;Integer&gt; onlyIn1 = new ArrayList&lt;&gt;();
         for (int n : set1)
             if (!set2.contains(n)) onlyIn1.add(n);
 
-        List<Integer> onlyIn2 = new ArrayList<>();
+        List&lt;Integer&gt; onlyIn2 = new ArrayList&lt;&gt;();
         for (int n : set2)
             if (!set1.contains(n)) onlyIn2.add(n);
 
-        List<List<Integer>> result = new ArrayList<>();
+        List&lt;List&lt;Integer&gt;&gt; result = new ArrayList&lt;&gt;();
         result.add(onlyIn1);
         result.add(onlyIn2);
         return result;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N + M)</b></span>
-        <span>Space: <b>O(N + M)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q2">
-  <h2>Q2. Unique Number of Occurrences <span class="badge easy">Easy</span> <span class="badge company">LC 1207</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">முதல்ல ஒவ்வொரு element-ஓட frequency-ஐ HashMap-ல count பண்ணு. அப்புறம் அந்த frequency values-ஐ ஒரு வேற HashSet-ல போட்டா — ஏதாவது ரெண்டு frequency same-ஆ இருந்தா <code>add()</code> false திருப்பும், அப்பவே false return பண்ணிடலாம்.</div>
-  </details>
-  <p class="statement">Given an array of integers <code>arr</code>, return <code>true</code> if the number of occurrences of each value in the array is unique — no two distinct values may have the same occurrence count.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/unique-number-of-occurrences/" target="_blank">leetcode.com/problems/unique-number-of-occurrences</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>arr = [1,2,2,1,1,3]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>true</code> (counts: 1→3, 2→2, 3→1, all distinct)</div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>arr = [1,2]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>false</code> (both occur once)</div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Two-map-chain trick: build a frequency <b>HashMap&lt;value, count&gt;</b> first, then throw the <code>count</code> values into a fresh <b>HashSet</b>. If the set's size ends up smaller than the number of distinct keys in the frequency map, two values shared a count.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Compare Every Pair of Counts</summary>
-    <div class="inner">
-      <pre><code class="language-java">static boolean uniqueOccurrencesBrute(int[] arr) {
-    Map<Integer, Integer> freq = new HashMap<>();
+<div class="complexity">
+<span>Time: <b>O(N + M)</b></span>
+<span>Space: <b>O(N + M)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — nums1 = [1,2,3], nums2 = [2,4,6] → set1 = {1,2,3}, set2 = {2,4,6}</p>
+<table class="dry-run">
+<tr><th>from</th><th>check</th><th>result</th></tr>
+<tr><td>1 (set1)</td><td>not in set2</td><td class="hl">add to onlyIn1</td></tr>
+<tr><td>2 (set1)</td><td>in set2</td><td>skip</td></tr>
+<tr><td>3 (set1)</td><td>not in set2</td><td class="hl">add to onlyIn1</td></tr>
+<tr><td>4 (set2)</td><td>not in set1</td><td class="hl">add to onlyIn2</td></tr>
+<tr><td>6 (set2)</td><td>not in set1</td><td class="hl">add to onlyIn2</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N·M)</td><td>O(N+M)</td></tr><tr><td>Optimal</td><td>O(N + M)</td><td>O(N + M)</td></tr></table></div></section>
+<section class="problem" id="q2"><h2>Q2. Unique Number of Occurrences <span class="badge easy">Easy</span> <span class="badge company">LC 1207</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an array of integers <code>arr</code>, return <code>true</code> if the number of occurrences of each value in the array is unique — no two distinct values may have the same occurrence count.</p>
+<a class="lc-link" href="https://leetcode.com/problems/unique-number-of-occurrences/" target="_blank">leetcode.com/problems/unique-number-of-occurrences</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>arr = [1,2,2,1,1,3]</code></div>
+<div class="io-card"><div class="label">Output</div><code>true</code> (counts: 1→3, 2→2, 3→1, all distinct)</div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>arr = [1,2]</code></div>
+<div class="io-card"><div class="label">Output</div><code>false</code> (both occur once)</div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Ovvoru value-oda <b>occurrence count</b>-um unique-aa (rendu values same count-la vara koodaadhu)?</p><p><b>Input:</b> <code>[1,2,2,1,1,3]</code><br/><b>Expected output:</b> <code>true</code> (3, 2, 1 counts)</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Two-map-chain trick: build a frequency <b>HashMap&lt;value, count&gt;</b> first, then throw the <code>count</code> values into a fresh <b>HashSet</b>. If the set's size ends up smaller than the number of distinct keys in the frequency map, two values shared a count.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>HashMap-la frequency. Appuram counts-a HashSet-la add; <code>add</code> false aana duplicate count → false. Illa <code>set.size() == map.size()</code>.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Compare Every Pair of Counts</summary><div class="inner"><p class="why"><b>Idea:</b> Counts list-la ellā pairs compare. O(k²).</p><pre><code class="language-java">static boolean uniqueOccurrencesBrute(int[] arr) {
+    Map&lt;Integer, Integer&gt; freq = new HashMap&lt;&gt;();
     for (int n : arr) freq.put(n, freq.getOrDefault(n, 0) + 1);
 
-    List<Integer> counts = new ArrayList<>(freq.values());
-    for (int i = 0; i < counts.size(); i++)
-        for (int j = i + 1; j < counts.size(); j++)
+    List&lt;Integer&gt; counts = new ArrayList&lt;&gt;(freq.values());
+    for (int i = 0; i &lt; counts.size(); i++)
+        for (int j = i + 1; j &lt; counts.size(); j++)
             if (counts.get(i).equals(counts.get(j))) return false;
 
     return true;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N + K²)</b> — K = number of distinct values</span>
-        <span>Space: <b>O(K)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Frequency HashMap + Uniqueness HashSet</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — arr = [1,2,2,1,1,3] → freq = {1:3, 2:2, 3:1}</p>
-      <div class="map-viz">
-        <div class="kv hl"><div class="k">1</div><div class="v">3</div></div>
-        <div class="kv hl"><div class="k">2</div><div class="v">2</div></div>
-        <div class="kv hl"><div class="k">3</div><div class="v">1</div></div>
-      </div>
-      <p class="step-label">seenCounts = {3, 2, 1} → every add() succeeded → all counts distinct → true</p>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N + K²)</b> — K = number of distinct values</span>
+<span>Space: <b>O(K)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Frequency HashMap + Uniqueness HashSet</summary><div class="inner"><p class="why"><b>Why this approach?</b> O(n) time, O(n) space.</p><pre><code class="language-java">class Solution {
     public boolean uniqueOccurrences(int[] arr) {
-        Map<Integer, Integer> freq = new HashMap<>();
+        Map&lt;Integer, Integer&gt; freq = new HashMap&lt;&gt;();
         for (int n : arr)
             freq.put(n, freq.getOrDefault(n, 0) + 1);
 
-        Set<Integer> seenCounts = new HashSet<>();
+        Set&lt;Integer&gt; seenCounts = new HashSet&lt;&gt;();
         for (int count : freq.values()) {
             if (!seenCounts.add(count))    // add() returns false if count already existed
                 return false;
@@ -281,130 +260,110 @@
         return true;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(K)</b> — K = number of distinct values</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q3">
-  <h2>Q3. Determine if Two Strings Are Close <span class="badge medium">Medium</span> <span class="badge company">LC 1657</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Rendu operation allowed: ஏதாவது ரெண்டு character-ஓட எல்லா occurrences-ஐயும் swap பண்ணலாம், இல்ல ஒரு character-ஓட எல்லா occurrences-ஐயும் வேற character-ஆ மாத்தலாம். இதோட result என்னன்னா — ரெண்டு string-உம் ஒரே set of characters use பண்ணணும், அதே மாதிரி frequency-கள (sorted-ஆ பாத்தா) match ஆகணும். Order matter பண்ணாது, position matter பண்ணாது.</div>
-  </details>
-  <p class="statement">Given two strings <code>word1</code> and <code>word2</code>, determine if they can be made equal using two allowed operations any number of times: swap the occurrences of any two existing characters, or transform every occurrence of one existing character into another existing character.</p>
-  <details class="tamil">
-    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner"><code>word1</code>, <code>word2</code> கொடுத்திருக்காங்க. ரெண்டு operations எத்தனை தடவை வேணும்னாலும் பண்ணலாம்: (1) ஏதாவது ரெண்டு existing characters-ஓட எல்லா occurrences-ஐயும் swap பண்றது, (2) ஒரு existing character-ஓட எல்லா occurrences-ஐயும் இன்னொரு existing character-ஆ மாத்றது. இந்த operations வெச்சு <code>word1</code>-ஐ <code>word2</code>-ஆ மாத்த முடியுமான்னு true/false சொல்லணும்.</div>
-  </details>
-  <a class="lc-link" href="https://leetcode.com/problems/determine-if-two-strings-are-close/" target="_blank">leetcode.com/problems/determine-if-two-strings-are-close</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>word1 = "abc", word2 = "bca"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>true</code> (just reorder, same multiset)</div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>word1 = "cabbba", word2 = "abbccc"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>true</code> (swap b↔a occurrences, then a↔c)</div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Ignore positions entirely and think in frequencies. Build a <b>HashMap&lt;Character, Integer&gt;</b> per string. Two conditions must both hold: (1) the <b>key sets</b> must be identical — you can't invent a character that never appeared; (2) the <b>sorted list of frequency values</b> must be identical — swapping/renaming characters just permutes which character owns which count.</div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — HashMap Frequency Signature Comparison</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — word1 = "cabbba" → {c:1, a:2, b:3}, word2 = "abbccc" → {a:1, b:2, c:3}</p>
-      <div class="map-viz">
-        <div class="kv"><div class="k">c</div><div class="v">1</div></div>
-        <div class="kv"><div class="k">a</div><div class="v">2</div></div>
-        <div class="kv hl"><div class="k">b</div><div class="v">3</div></div>
-      </div>
-      <div class="map-viz">
-        <div class="kv"><div class="k">a</div><div class="v">1</div></div>
-        <div class="kv"><div class="k">b</div><div class="v">2</div></div>
-        <div class="kv hl"><div class="k">c</div><div class="v">3</div></div>
-      </div>
-      <p class="step-label">key sets {a,b,c} == {a,b,c} → sorted counts [1,2,3] == [1,2,3] → true</p>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(K)</b> — K = number of distinct values</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — arr = [1,2,2,1,1,3] → freq = {1:3, 2:2, 3:1}</p>
+<div class="map-viz">
+<div class="kv hl"><div class="k">1</div><div class="v">3</div></div>
+<div class="kv hl"><div class="k">2</div><div class="v">2</div></div>
+<div class="kv hl"><div class="k">3</div><div class="v">1</div></div>
+</div>
+<p class="step-label">seenCounts = {3, 2, 1} → every add() succeeded → all counts distinct → true</p></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N + K²)</td><td>O(K)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(K)</td></tr></table></div></section>
+<section class="problem" id="q3"><h2>Q3. Determine if Two Strings Are Close <span class="badge medium">Medium</span> <span class="badge company">LC 1657</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given two strings <code>word1</code> and <code>word2</code>, determine if they can be made equal using two allowed operations any number of times: swap the occurrences of any two existing characters, or transform every occurrence of one existing character into another existing character.</p>
+<a class="lc-link" href="https://leetcode.com/problems/determine-if-two-strings-are-close/" target="_blank">leetcode.com/problems/determine-if-two-strings-are-close</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>word1 = "abc", word2 = "bca"</code></div>
+<div class="io-card"><div class="label">Output</div><code>true</code> (just reorder, same multiset)</div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>word1 = "cabbba", word2 = "abbccc"</code></div>
+<div class="io-card"><div class="label">Output</div><code>true</code> (swap b↔a occurrences, then a↔c)</div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Rendu operations: (1) endha rendu chars-ayum swap, (2) oru letter-oda ellā occurrences-um matha letter-oda ellā occurrences-um interchange. word1 → word2 maatha mudiyumaa (<b>close</b>)?</p><p><b>Input:</b> <code>"cabbba", "abbccc"</code><br/><b>Expected output:</b> <code>true</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Ignore positions entirely and think in frequencies. Build a <b>HashMap&lt;Character, Integer&gt;</b> per string. Two conditions must both hold: (1) the <b>key sets</b> must be identical — you can't invent a character that never appeared; (2) the <b>sorted list of frequency values</b> must be identical — swapping/renaming characters just permutes which character owns which count.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Operation 1 → order matter illa. Operation 2 → letters-ku counts reassign pannalaam. So conditions:</p><ul><li>Rendu words-layum <b>same set of letters</b>.</li><li><b>Sorted frequency lists</b> same.</li></ul><p>26-size arrays vechu check.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force</summary><div class="inner"><p class="why"><b>Idea:</b> Operations-a BFS-la simulate panni word2 reach aagudhaa: states exponential, practical illa. Invariants (letter set + frequency multiset) dhaan sariyana vazhi.</p></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — HashMap Frequency Signature Comparison</summary><div class="inner"><p class="why"><b>Why this approach?</b> O(n) time (+ 26 log 26 sort), O(1) space.</p><pre><code class="language-java">class Solution {
     public boolean closeStrings(String word1, String word2) {
         if (word1.length() != word2.length()) return false;
 
-        Map<Character, Integer> freq1 = buildFreq(word1);
-        Map<Character, Integer> freq2 = buildFreq(word2);
+        Map&lt;Character, Integer&gt; freq1 = buildFreq(word1);
+        Map&lt;Character, Integer&gt; freq2 = buildFreq(word2);
 
         if (!freq1.keySet().equals(freq2.keySet()))
             return false;                              // must use exactly the same set of characters
 
-        List<Integer> counts1 = new ArrayList<>(freq1.values());
-        List<Integer> counts2 = new ArrayList<>(freq2.values());
+        List&lt;Integer&gt; counts1 = new ArrayList&lt;&gt;(freq1.values());
+        List&lt;Integer&gt; counts2 = new ArrayList&lt;&gt;(freq2.values());
         Collections.sort(counts1);
         Collections.sort(counts2);
 
-        return counts1.equals(counts2);                // same multiset of frequencies -> swappable
+        return counts1.equals(counts2);                // same multiset of frequencies -&gt; swappable
     }
 
-    private Map<Character, Integer> buildFreq(String s) {
-        Map<Character, Integer> freq = new HashMap<>();
+    private Map&lt;Character, Integer&gt; buildFreq(String s) {
+        Map&lt;Character, Integer&gt; freq = new HashMap&lt;&gt;();
         for (char c : s.toCharArray())
             freq.put(c, freq.getOrDefault(c, 0) + 1);
         return freq;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N + K log K)</b> — K = distinct characters (≤ 26)</span>
-        <span>Space: <b>O(K)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="why">
-    <summary>🔍 Why does this actually work?</summary>
-    <div class="inner">Both allowed operations preserve certain invariants, and the check directly tests exactly those invariants. Swapping the occurrences of two characters never changes <b>which</b> characters are used, nor the multiset of their frequencies — it just relabels which count belongs to which letter. So the sorted list of frequency values must match between the two strings; if it does, any frequency-to-frequency mismatch between characters can always be fixed by a sequence of swaps (since swap is its own inverse and can permute character labels arbitrarily). The key-set check (<code>freq1.keySet().equals(freq2.keySet())</code>) is separately necessary because these two operations can never introduce a character that didn't already exist in the string, nor remove one entirely — you're only ever renaming or swapping existing characters, so both strings must draw from the exact same alphabet of characters used.</div>
-  </details>
-</section>
-
-<section class="problem" id="q4">
-  <h2>Q4. Equal Row and Column Pairs <span class="badge medium">Medium</span> <span class="badge company">LC 2352</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">ஒவ்வொரு row-ஐயும் ஒரு "signature string"-ஆ மாத்தி (<code>Arrays.toString</code>), அத key-ஆ வெச்சு HashMap-ல frequency count பண்ணு. அப்புறம் ஒவ்வொரு column-ஐயும் அதே மாதிரி signature-ஆ build பண்ணி, அந்த signature row-map-ல எத்தன தடவை இருக்குன்னு lookup பண்ணி total-ஐ add பண்ணு.</div>
-  </details>
-  <p class="statement">Given an <code>n x n</code> integer matrix <code>grid</code>, return the number of pairs <code>(Ri, Cj)</code> such that row <code>Ri</code> and column <code>Cj</code> are equal (same sequence of elements in the same order).</p>
-  <details class="tamil">
-    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner"><code>n x n</code> size integer matrix <code>grid</code> கொடுத்திருக்காங்க. Row <code>Ri</code>-உம் column <code>Cj</code>-உம் (அதே order-ல அதே sequence of elements) equal ஆகுற <code>(Ri, Cj)</code> pairs எத்தனை இருக்குதோ, அந்த count-ஐ கண்டுபிடிக்கணும்.</div>
-  </details>
-  <a class="lc-link" href="https://leetcode.com/problems/equal-row-and-column-pairs/" target="_blank">leetcode.com/problems/equal-row-and-column-pairs</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>grid = [[3,2,1],[1,7,6],[2,7,7]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>1</code> (row [2,7,7] == column 1: [2,7,7])</div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>grid = [[3,1,2,2],[1,4,4,5],[2,4,2,2],[2,4,2,2]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>3</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Comparing every row against every column directly is O(N³) for an N×N grid. Instead, serialize each row into a single hashable key (e.g. <code>Arrays.toString(row)</code>) and count row-signature frequencies in a <b>HashMap</b>. Then build each column's signature the same way and just look it up — turns a triple-nested comparison into two O(N²) passes.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Compare Every Row Against Every Column</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int equalPairsBrute(int[][] grid) {
+<div class="complexity">
+<span>Time: <b>O(N + K log K)</b> — K = distinct characters (≤ 26)</span>
+<span>Space: <b>O(K)</b></span>
+</div><details class="why">
+<summary>🔍 Why does this actually work?</summary>
+<div class="inner">Both allowed operations preserve certain invariants, and the check directly tests exactly those invariants. Swapping the occurrences of two characters never changes <b>which</b> characters are used, nor the multiset of their frequencies — it just relabels which count belongs to which letter. So the sorted list of frequency values must match between the two strings; if it does, any frequency-to-frequency mismatch between characters can always be fixed by a sequence of swaps (since swap is its own inverse and can permute character labels arbitrarily). The key-set check (<code>freq1.keySet().equals(freq2.keySet())</code>) is separately necessary because these two operations can never introduce a character that didn't already exist in the string, nor remove one entirely — you're only ever renaming or swapping existing characters, so both strings must draw from the exact same alphabet of characters used.</div>
+</details></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — word1 = "cabbba" → {c:1, a:2, b:3}, word2 = "abbccc" → {a:1, b:2, c:3}</p>
+<div class="map-viz">
+<div class="kv"><div class="k">c</div><div class="v">1</div></div>
+<div class="kv"><div class="k">a</div><div class="v">2</div></div>
+<div class="kv hl"><div class="k">b</div><div class="v">3</div></div>
+</div>
+<div class="map-viz">
+<div class="kv"><div class="k">a</div><div class="v">1</div></div>
+<div class="kv"><div class="k">b</div><div class="v">2</div></div>
+<div class="kv hl"><div class="k">c</div><div class="v">3</div></div>
+</div>
+<p class="step-label">key sets {a,b,c} == {a,b,c} → sorted counts [1,2,3] == [1,2,3] → true</p></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>same as optimal</td><td>—</td></tr><tr><td>Optimal</td><td>O(N + K log K)</td><td>O(K)</td></tr></table></div></section>
+<section class="problem" id="q4"><h2>Q4. Equal Row and Column Pairs <span class="badge medium">Medium</span> <span class="badge company">LC 2352</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an <code>n x n</code> integer matrix <code>grid</code>, return the number of pairs <code>(Ri, Cj)</code> such that row <code>Ri</code> and column <code>Cj</code> are equal (same sequence of elements in the same order).</p>
+<a class="lc-link" href="https://leetcode.com/problems/equal-row-and-column-pairs/" target="_blank">leetcode.com/problems/equal-row-and-column-pairs</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>grid = [[3,2,1],[1,7,6],[2,7,7]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>1</code> (row [2,7,7] == column 1: [2,7,7])</div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>grid = [[3,1,2,2],[1,4,4,5],[2,4,2,2],[2,4,2,2]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>3</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>n × n grid. <b>Row i == column j</b> (same elements same order) aagura pairs count.</p><p><b>Input:</b> <code>[[3,2,1],[1,7,6],[2,7,7]]</code><br/><b>Expected output:</b> <code>1</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Comparing every row against every column directly is O(N³) for an N×N grid. Instead, serialize each row into a single hashable key (e.g. <code>Arrays.toString(row)</code>) and count row-signature frequencies in a <b>HashMap</b>. Then build each column's signature the same way and just look it up — turns a triple-nested comparison into two O(N²) passes.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Ovvoru row-ayum string / list key-a HashMap-la count. Appuram ovvoru column-ayum same format key-a build panni map count add.</p><p>Key: <code>Arrays.toString(row)</code> illa List&lt;Integer&gt; (equals/hashCode ready).</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Compare Every Row Against Every Column</summary><div class="inner"><p class="why"><b>Idea:</b> Ovvoru row-um ovvoru column kooda element by element compare. O(n³).</p><pre><code class="language-java">static int equalPairsBrute(int[][] grid) {
     int n = grid.length;
     int pairs = 0;
 
-    for (int r = 0; r < n; r++) {
-        for (int c = 0; c < n; c++) {
+    for (int r = 0; r &lt; n; r++) {
+        for (int c = 0; c &lt; n; c++) {
             boolean equal = true;
-            for (int k = 0; k < n; k++) {
+            for (int k = 0; k &lt; n; k++) {
                 if (grid[r][k] != grid[k][c]) { equal = false; break; }
             }
             if (equal) pairs++;
@@ -412,33 +371,14 @@
     }
     return pairs;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N³)</b></span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — HashMap of Row Signatures</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — grid = [[3,2,1],[1,7,6],[2,7,7]] → rowCount built from row signatures</p>
-      <div class="map-viz">
-        <div class="kv"><div class="k">[3, 2, 1]</div><div class="v">1</div></div>
-        <div class="kv"><div class="k">[1, 7, 6]</div><div class="v">1</div></div>
-        <div class="kv hl"><div class="k">[2, 7, 7]</div><div class="v">1</div></div>
-      </div>
-      <table class="dry-run">
-        <tr><th>column</th><th>values</th><th>signature lookup</th></tr>
-        <tr><td>0</td><td>[3,1,2]</td><td>not in map → +0</td></tr>
-        <tr><td>1</td><td>[2,7,7]</td><td class="hl">matches row 2 → +1</td></tr>
-        <tr><td>2</td><td>[1,6,7]</td><td>not in map → +0</td></tr>
-      </table>
-      <p class="step-label">column 1 = [2,7,7] matches the signature of row 2 → total pairs = 1</p>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N³)</b></span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — HashMap of Row Signatures</summary><div class="inner"><p class="why"><b>Why this approach?</b> O(n²) time, O(n²) space.</p><pre><code class="language-java">class Solution {
     public int equalPairs(int[][] grid) {
         int n = grid.length;
-        Map<String, Integer> rowCount = new HashMap<>();
+        Map&lt;String, Integer&gt; rowCount = new HashMap&lt;&gt;();
 
         for (int[] row : grid) {
             String key = Arrays.toString(row);
@@ -446,9 +386,9 @@
         }
 
         int pairs = 0;
-        for (int c = 0; c < n; c++) {
+        for (int c = 0; c &lt; n; c++) {
             int[] col = new int[n];
-            for (int r = 0; r < n; r++) col[r] = grid[r][c];
+            for (int r = 0; r &lt; n; r++) col[r] = grid[r][c];
 
             String key = Arrays.toString(col);
             pairs += rowCount.getOrDefault(key, 0);
@@ -456,46 +396,48 @@
         return pairs;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N²)</b></span>
-        <span>Space: <b>O(N²)</b> — signature strings plus map</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="why">
-    <summary>🔍 Why does this actually work?</summary>
-    <div class="inner">Two sequences are equal only if every element matches in the same position — which is exactly what serializing a row or column into a string like <code>Arrays.toString(...)</code> captures: two arrays produce the identical string if and only if they're element-wise identical, since the serialization includes both values and their order. That means comparing serialized signatures is equivalent to comparing the actual rows/columns, but now it's a fast hashmap lookup instead of an element-by-element loop. Counting row signature frequencies first, then looking up each column's signature, works because "row Ri equals column Cj" is a boolean fact per pair, and if a column's signature appears <code>k</code> times among the rows, it forms exactly <code>k</code> equal pairs with that column — summing the lookup results over every column therefore gives the exact total pair count, just computed via two O(N²) passes (building signatures) instead of an O(N³) triple-nested comparison.</div>
-  </details>
-</section>
-
-<section class="problem" id="q5">
-  <h2>Q5. Ransom Note <span class="badge easy">Easy</span> <span class="badge company">LC 383</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner"><code>magazine</code>-ல இருக்குற ஒவ்வொரு character-ஓட count-ஐ HashMap-ல வெச்சுக்கோ. அப்புறம் <code>ransomNote</code>-ஐ scan பண்ணும்போது, ஒவ்வொரு character-க்கும் count இருக்கானு check பண்ணி, இருந்தா decrement பண்ணு. எப்பவாவது count zero-ஆ இருந்தா, அந்த character போதாதுன்னு அர்த்தம் — false.</div>
-  </details>
-  <p class="statement">Given two strings <code>ransomNote</code> and <code>magazine</code>, return <code>true</code> if <code>ransomNote</code> can be constructed by using the letters from <code>magazine</code>, with each letter in <code>magazine</code> usable only once.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/ransom-note/" target="_blank">leetcode.com/problems/ransom-note</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>ransomNote = "aa", magazine = "aab"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>true</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>ransomNote = "aa", magazine = "ab"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>false</code> (only one 'a' available)</div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Build a <b>frequency HashMap</b> from <code>magazine</code> once. Then walk <code>ransomNote</code> and try to "spend" one unit from the map per character — if a character's remaining count ever hits zero (or was never present), you're short a letter and can bail out immediately.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Remove-As-You-Go on a Mutable List</summary>
-    <div class="inner">
-      <pre><code class="language-java">static boolean canConstructBrute(String ransomNote, String magazine) {
-    List<Character> pool = new ArrayList<>();
+<div class="complexity">
+<span>Time: <b>O(N²)</b></span>
+<span>Space: <b>O(N²)</b> — signature strings plus map</span>
+</div><details class="why">
+<summary>🔍 Why does this actually work?</summary>
+<div class="inner">Two sequences are equal only if every element matches in the same position — which is exactly what serializing a row or column into a string like <code>Arrays.toString(...)</code> captures: two arrays produce the identical string if and only if they're element-wise identical, since the serialization includes both values and their order. That means comparing serialized signatures is equivalent to comparing the actual rows/columns, but now it's a fast hashmap lookup instead of an element-by-element loop. Counting row signature frequencies first, then looking up each column's signature, works because "row Ri equals column Cj" is a boolean fact per pair, and if a column's signature appears <code>k</code> times among the rows, it forms exactly <code>k</code> equal pairs with that column — summing the lookup results over every column therefore gives the exact total pair count, just computed via two O(N²) passes (building signatures) instead of an O(N³) triple-nested comparison.</div>
+</details></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — grid = [[3,2,1],[1,7,6],[2,7,7]] → rowCount built from row signatures</p>
+<div class="map-viz">
+<div class="kv"><div class="k">[3, 2, 1]</div><div class="v">1</div></div>
+<div class="kv"><div class="k">[1, 7, 6]</div><div class="v">1</div></div>
+<div class="kv hl"><div class="k">[2, 7, 7]</div><div class="v">1</div></div>
+</div>
+<table class="dry-run">
+<tr><th>column</th><th>values</th><th>signature lookup</th></tr>
+<tr><td>0</td><td>[3,1,2]</td><td>not in map → +0</td></tr>
+<tr><td>1</td><td>[2,7,7]</td><td class="hl">matches row 2 → +1</td></tr>
+<tr><td>2</td><td>[1,6,7]</td><td>not in map → +0</td></tr>
+</table>
+<p class="step-label">column 1 = [2,7,7] matches the signature of row 2 → total pairs = 1</p></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N³)</td><td>O(1)</td></tr><tr><td>Optimal</td><td>O(N²)</td><td>O(N²)</td></tr></table></div></section>
+<section class="problem" id="q5"><h2>Q5. Ransom Note <span class="badge easy">Easy</span> <span class="badge company">LC 383</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given two strings <code>ransomNote</code> and <code>magazine</code>, return <code>true</code> if <code>ransomNote</code> can be constructed by using the letters from <code>magazine</code>, with each letter in <code>magazine</code> usable only once.</p>
+<a class="lc-link" href="https://leetcode.com/problems/ransom-note/" target="_blank">leetcode.com/problems/ransom-note</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>ransomNote = "aa", magazine = "aab"</code></div>
+<div class="io-card"><div class="label">Output</div><code>true</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>ransomNote = "aa", magazine = "ab"</code></div>
+<div class="io-card"><div class="label">Output</div><code>false</code> (only one 'a' available)</div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p><code>magazine</code> letters vechu <code>ransomNote</code> ezhudha mudiyumaa? Ovvoru magazine letter oru thadava mattum.</p><p><b>Input:</b> <code>"aa", "aab"</code><br/><b>Expected output:</b> <code>true</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Build a <b>frequency HashMap</b> from <code>magazine</code> once. Then walk <code>ransomNote</code> and try to "spend" one unit from the map per character — if a character's remaining count ever hits zero (or was never present), you're short a letter and can bail out immediately.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Magazine-la 26-size count. Note-la ovvoru char-kum count--; negative aana false.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Remove-As-You-Go on a Mutable List</summary><div class="inner"><p class="why"><b>Idea:</b> Magazine chars mutable list-la, note char ovvonnaiyum thedi remove. O(m · n).</p><pre><code class="language-java">static boolean canConstructBrute(String ransomNote, String magazine) {
+    List&lt;Character&gt; pool = new ArrayList&lt;&gt;();
     for (char c : magazine.toCharArray()) pool.add(c);
 
     for (char c : ransomNote.toCharArray()) {
@@ -504,25 +446,13 @@
     }
     return true;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N·M)</b> — list removal is O(M) per character</span>
-        <span>Space: <b>O(M)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — HashMap Frequency, Spend as You Scan</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — magazine = "aab" → freq = {a:2, b:1}, ransomNote = "aa"</p>
-      <div class="map-viz">
-        <div class="kv hl"><div class="k">a</div><div class="v">2</div></div>
-        <div class="kv"><div class="k">b</div><div class="v">1</div></div>
-      </div>
-      <p class="step-label">spend 'a' → count 1, spend 'a' again → count 0, note never hit an empty count → true</p>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N·M)</b> — list removal is O(M) per character</span>
+<span>Space: <b>O(M)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — HashMap Frequency, Spend as You Scan</summary><div class="inner"><p class="why"><b>Why this approach?</b> O(m + n) time, O(1) space.</p><pre><code class="language-java">class Solution {
     public boolean canConstruct(String ransomNote, String magazine) {
-        Map<Character, Integer> freq = new HashMap<>();
+        Map&lt;Character, Integer&gt; freq = new HashMap&lt;&gt;();
         for (char c : magazine.toCharArray())
             freq.put(c, freq.getOrDefault(c, 0) + 1);
 
@@ -534,65 +464,57 @@
         return true;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N + M)</b></span>
-        <span>Space: <b>O(1)</b> — bounded by lowercase alphabet (26)</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q6">
-  <h2>Q6. Word Pattern <span class="badge easy">Easy</span> <span class="badge company">LC 290</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Isomorphic Strings மாதிரி தான், ஆனா இங்க character ↔ word bijection venum. ரெண்டு map வெச்சுக்கோ — <code>charToWord</code>, <code>wordToChar</code>. ஒவ்வொரு position-லயும் rendu direction-உம் consistent-ஆ இருக்கானு check பண்ணு, ஒரு direction மட்டும் பாத்தா போதாது — "abba" vs "dog cat cat fish" மாதிரி one-way mismatch miss ஆயிடும்.</div>
-  </details>
-  <p class="statement">Given a <code>pattern</code> and a string <code>s</code>, find if <code>s</code> follows the same pattern — there is a bijection (one-to-one mapping) between each letter in <code>pattern</code> and each word in <code>s</code>.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/word-pattern/" target="_blank">leetcode.com/problems/word-pattern</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>pattern = "abba", s = "dog cat cat dog"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>true</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>pattern = "abba", s = "dog cat cat fish"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>false</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>pattern = "aaaa", s = "dog cat cat dog"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>false</code> ('a' would need to map to two different words)</div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">One HashMap isn't enough — you need the mapping to be a true <b>bijection</b>, both directions. Keep <code>Map&lt;Character, String&gt; charToWord</code> and <code>Map&lt;String, Character&gt; wordToChar</code> side by side. At each index, if the character is already mapped it must point to the same word; if the word is already mapped it must point back to the same character; otherwise record both mappings fresh.</div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Two HashMaps, Bijection Check</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — pattern = "abba", s = "dog cat cat dog" → words = [dog, cat, cat, dog]</p>
-      <table class="dry-run">
-        <tr><th>i</th><th>char</th><th>word</th><th>charToWord</th><th>wordToChar</th><th>ok?</th></tr>
-        <tr><td>0</td><td>a</td><td>dog</td><td>new: a→dog</td><td>new: dog→a</td><td class="hl">yes</td></tr>
-        <tr><td>1</td><td>b</td><td>cat</td><td>new: b→cat</td><td>new: cat→b</td><td class="hl">yes</td></tr>
-        <tr><td>2</td><td>b</td><td>cat</td><td>b→cat matches</td><td>cat→b matches</td><td class="hl">yes</td></tr>
-        <tr><td>3</td><td>a</td><td>dog</td><td>a→dog matches</td><td>dog→a matches</td><td class="hl">yes</td></tr>
-      </table>
-      <div class="map-viz">
-        <div class="kv hl"><div class="k">a</div><div class="v">dog</div></div>
-        <div class="kv hl"><div class="k">b</div><div class="v">cat</div></div>
-      </div>
-      <p class="step-label">both maps stay consistent through all 4 positions → bijection holds → true</p>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N + M)</b></span>
+<span>Space: <b>O(1)</b> — bounded by lowercase alphabet (26)</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — magazine = "aab" → freq = {a:2, b:1}, ransomNote = "aa"</p>
+<div class="map-viz">
+<div class="kv hl"><div class="k">a</div><div class="v">2</div></div>
+<div class="kv"><div class="k">b</div><div class="v">1</div></div>
+</div>
+<p class="step-label">spend 'a' → count 1, spend 'a' again → count 0, note never hit an empty count → true</p></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N·M)</td><td>O(M)</td></tr><tr><td>Optimal</td><td>O(N + M)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q6"><h2>Q6. Word Pattern <span class="badge easy">Easy</span> <span class="badge company">LC 290</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given a <code>pattern</code> and a string <code>s</code>, find if <code>s</code> follows the same pattern — there is a bijection (one-to-one mapping) between each letter in <code>pattern</code> and each word in <code>s</code>.</p>
+<a class="lc-link" href="https://leetcode.com/problems/word-pattern/" target="_blank">leetcode.com/problems/word-pattern</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>pattern = "abba", s = "dog cat cat dog"</code></div>
+<div class="io-card"><div class="label">Output</div><code>true</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>pattern = "abba", s = "dog cat cat fish"</code></div>
+<div class="io-card"><div class="label">Output</div><code>false</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>pattern = "aaaa", s = "dog cat cat dog"</code></div>
+<div class="io-card"><div class="label">Output</div><code>false</code> ('a' would need to map to two different words)</div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p><code>pattern</code> letters and <code>s</code> words naduvula <b>bijection</b> (one-to-one) irukkaa?</p><p><b>Input:</b> <code>"abba", "dog cat cat dog"</code><br/><b>Expected output:</b> <code>true</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">One HashMap isn't enough — you need the mapping to be a true <b>bijection</b>, both directions. Keep <code>Map&lt;Character, String&gt; charToWord</code> and <code>Map&lt;String, Character&gt; wordToChar</code> side by side. At each index, if the character is already mapped it must point to the same word; if the word is already mapped it must point back to the same character; otherwise record both mappings fresh.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Isomorphic strings maadhiri dhaan, char ↔ word. Rendu maps (char → word, word → char). Lengths different na udane false.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Check Every Pair of Positions</summary><div class="inner"><p class="why"><b>Idea:</b> Ellā (i, j) pairs-kum <code>pattern[i] == pattern[j]</code> ⇔ <code>words[i].equals(words[j])</code>. O(n² · L).</p><pre><code class="language-java">static boolean wordPatternBrute(String pattern, String s) {
+    String[] w = s.split(" ");
+    if (w.length != pattern.length()) return false;
+    for (int i = 0; i &lt; w.length; i++)
+        for (int j = i + 1; j &lt; w.length; j++)
+            if ((pattern.charAt(i) == pattern.charAt(j)) != w[i].equals(w[j])) return false;
+    return true;
+}</code></pre><div class="complexity"><span>Time: <b>O(n² · L)</b></span><span>Space: <b>O(n)</b></span></div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Two HashMaps, Bijection Check</summary><div class="inner"><p class="why"><b>Why this approach?</b> O(n · L) time, O(n) space.</p><pre><code class="language-java">class Solution {
     public boolean wordPattern(String pattern, String s) {
         String[] words = s.split(" ");
         if (pattern.length() != words.length) return false;
 
-        Map<Character, String> charToWord = new HashMap<>();
-        Map<String, Character> wordToChar = new HashMap<>();
+        Map&lt;Character, String&gt; charToWord = new HashMap&lt;&gt;();
+        Map&lt;String, Character&gt; wordToChar = new HashMap&lt;&gt;();
 
-        for (int i = 0; i < pattern.length(); i++) {
+        for (int i = 0; i &lt; pattern.length(); i++) {
             char c = pattern.charAt(i);
             String w = words[i];
 
@@ -607,50 +529,54 @@
         return true;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b> — N = number of words/pattern length</span>
-        <span>Space: <b>O(N)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q7">
-  <h2>Q7. Group Anagrams <span class="badge medium">Medium</span> <span class="badge company">LC 49</span> ⭐ VVI</h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">ஒவ்வொரு string-ஐயும் sort பண்ணா, anagram-ஆ இருக்குற எல்லா strings-உக்கும் ஒரே sorted key கிடைக்கும் ("eat", "tea", "ate" எல்லாம் sort பண்ணா "aet" தான்). அந்த sorted string-ஐ HashMap key-ஆ வெச்சு, ஒரே key வர்ற strings-ஐ ஒரே list-ல <code>computeIfAbsent</code> வெச்சு group பண்ணிடலாம்.</div>
-  </details>
-  <p class="statement">Given an array of strings <code>strs</code>, group the anagrams together. Two strings are anagrams if one can be rearranged to form the other. Return the groups in any order.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/group-anagrams/" target="_blank">leetcode.com/problems/group-anagrams</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>strs = ["eat","tea","tan","ate","nat","bat"]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[["bat"],["nat","tan"],["ate","eat","tea"]]</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>strs = ["a"]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[["a"]]</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">You need a way to turn "same anagram group" into "same HashMap key" so you never compare strings pairwise. Sorting each string's characters gives a canonical key — every anagram of a word sorts to the identical string. Map that sorted key to a growing <code>List&lt;String&gt;</code> with <code>computeIfAbsent</code>. (Bonus: a 26-length character-count array turned into a string key avoids the sort and gets you O(N·K) instead of O(N·K log K).)</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Compare Every Pair, Union Into Groups</summary>
-    <div class="inner">
-      <pre><code class="language-java">static List<List<String>> groupAnagramsBrute(String[] strs) {
-    List<List<String>> groups = new ArrayList<>();
+<div class="complexity">
+<span>Time: <b>O(N)</b> — N = number of words/pattern length</span>
+<span>Space: <b>O(N)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — pattern = "abba", s = "dog cat cat dog" → words = [dog, cat, cat, dog]</p>
+<table class="dry-run">
+<tr><th>i</th><th>char</th><th>word</th><th>charToWord</th><th>wordToChar</th><th>ok?</th></tr>
+<tr><td>0</td><td>a</td><td>dog</td><td>new: a→dog</td><td>new: dog→a</td><td class="hl">yes</td></tr>
+<tr><td>1</td><td>b</td><td>cat</td><td>new: b→cat</td><td>new: cat→b</td><td class="hl">yes</td></tr>
+<tr><td>2</td><td>b</td><td>cat</td><td>b→cat matches</td><td>cat→b matches</td><td class="hl">yes</td></tr>
+<tr><td>3</td><td>a</td><td>dog</td><td>a→dog matches</td><td>dog→a matches</td><td class="hl">yes</td></tr>
+</table>
+<div class="map-viz">
+<div class="kv hl"><div class="k">a</div><div class="v">dog</div></div>
+<div class="kv hl"><div class="k">b</div><div class="v">cat</div></div>
+</div>
+<p class="step-label">both maps stay consistent through all 4 positions → bijection holds → true</p></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(n² · L)</td><td>O(n)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(N)</td></tr></table></div></section>
+<section class="problem" id="q7"><h2>Q7. Group Anagrams <span class="badge medium">Medium</span> <span class="badge company">LC 49</span> ⭐ VVI</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an array of strings <code>strs</code>, group the anagrams together. Two strings are anagrams if one can be rearranged to form the other. Return the groups in any order.</p>
+<a class="lc-link" href="https://leetcode.com/problems/group-anagrams/" target="_blank">leetcode.com/problems/group-anagrams</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>strs = ["eat","tea","tan","ate","nat","bat"]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[["bat"],["nat","tan"],["ate","eat","tea"]]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>strs = ["a"]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[["a"]]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Strings array-la <b>anagrams-a group</b> pannunga.</p><p><b>Input:</b> <code>["eat","tea","tan","ate","nat","bat"]</code><br/><b>Expected output:</b> <code>[["bat"],["nat","tan"],["ate","eat","tea"]]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">You need a way to turn "same anagram group" into "same HashMap key" so you never compare strings pairwise. Sorting each string's characters gives a canonical key — every anagram of a word sorts to the identical string. Map that sorted key to a growing <code>List&lt;String&gt;</code> with <code>computeIfAbsent</code>. (Bonus: a 26-length character-count array turned into a string key avoids the sort and gets you O(N·K) instead of O(N·K log K).)</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Anagrams-ku <b>sorted string same</b>: "eat", "tea" → "aet". HashMap key = sorted string, value = list. Sort illama 26-count signature (<code>"1#0#0..."</code>) kooda key-a podalaam: O(n · L).</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Compare Every Pair, Union Into Groups</summary><div class="inner"><p class="why"><b>Idea:</b> Ovvoru pair-um anagram-aa check panni groups union. O(n² · L).</p><pre><code class="language-java">static List&lt;List&lt;String&gt;&gt; groupAnagramsBrute(String[] strs) {
+    List&lt;List&lt;String&gt;&gt; groups = new ArrayList&lt;&gt;();
     boolean[] used = new boolean[strs.length];
 
-    for (int i = 0; i < strs.length; i++) {
+    for (int i = 0; i &lt; strs.length; i++) {
         if (used[i]) continue;
-        List<String> group = new ArrayList<>();
+        List&lt;String&gt; group = new ArrayList&lt;&gt;();
         group.add(strs[i]);
         used[i] = true;
 
-        for (int j = i + 1; j < strs.length; j++) {
+        for (int j = i + 1; j &lt; strs.length; j++) {
             if (used[j]) continue;
             if (isAnagram(strs[i], strs[j])) {
                 group.add(strs[j]);
@@ -667,92 +593,78 @@ static boolean isAnagram(String a, String b) {
     Arrays.sort(ca); Arrays.sort(cb);
     return Arrays.equals(ca, cb);
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N² · K log K)</b> — N strings, K = max string length</span>
-        <span>Space: <b>O(N·K)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — HashMap Keyed by Sorted Signature</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — strs = ["eat","tea","tan","ate","nat","bat"]</p>
-      <table class="dry-run">
-        <tr><th>string</th><th>sorted key</th><th>bucket after insert</th></tr>
-        <tr><td>eat</td><td>aet</td><td>aet → [eat]</td></tr>
-        <tr><td>tea</td><td>aet</td><td class="hl">aet → [eat, tea]</td></tr>
-        <tr><td>tan</td><td>ant</td><td>ant → [tan]</td></tr>
-        <tr><td>ate</td><td>aet</td><td class="hl">aet → [eat, tea, ate]</td></tr>
-        <tr><td>nat</td><td>ant</td><td>ant → [tan, nat]</td></tr>
-        <tr><td>bat</td><td>abt</td><td>abt → [bat]</td></tr>
-      </table>
-      <div class="map-viz">
-        <div class="kv hl"><div class="k">aet</div><div class="v">[eat, tea, ate]</div></div>
-        <div class="kv"><div class="k">ant</div><div class="v">[tan, nat]</div></div>
-        <div class="kv"><div class="k">abt</div><div class="v">[bat]</div></div>
-      </div>
-      <p class="step-label">every anagram of "eat" sorts to the same key "aet" → all three land in one bucket</p>
-      <pre><code class="language-java">class Solution {
-    public List<List<String>> groupAnagrams(String[] strs) {
-        Map<String, List<String>> groups = new HashMap<>();
+<div class="complexity">
+<span>Time: <b>O(N² · K log K)</b> — N strings, K = max string length</span>
+<span>Space: <b>O(N·K)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — HashMap Keyed by Sorted Signature</summary><div class="inner"><p class="why"><b>Why this approach?</b> O(n · L log L) time (sort key), O(n · L) space.</p><pre><code class="language-java">class Solution {
+    public List&lt;List&lt;String&gt;&gt; groupAnagrams(String[] strs) {
+        Map&lt;String, List&lt;String&gt;&gt; groups = new HashMap&lt;&gt;();
 
         for (String s : strs) {
             char[] chars = s.toCharArray();
             Arrays.sort(chars);
             String key = new String(chars);            // canonical signature for this anagram group
 
-            groups.computeIfAbsent(key, k -> new ArrayList<>()).add(s);
+            groups.computeIfAbsent(key, k -&gt; new ArrayList&lt;&gt;()).add(s);
         }
-        return new ArrayList<>(groups.values());
+        return new ArrayList&lt;&gt;(groups.values());
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N · K log K)</b> — N strings, K = max string length</span>
-        <span>Space: <b>O(N·K)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q8">
-  <h2>Q8. Happy Number <span class="badge easy">Easy</span> <span class="badge company">LC 202</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">ஒவ்வொரு digit-ஐயும் square பண்ணி add பண்ணிட்டே இருந்தா, ஒண்ணுதான் 1-ஐ போய் சேரும், இல்ல ஒரு loop-ல மாட்டிக்கும். Number-ஐ 1-ஆவது வரைக்கும் அல்லது already seen number-ஐ திரும்ப பாக்குற வரைக்கும் HashSet வெச்சு track பண்ணு — திரும்ப பாத்தா அது cycle, happy இல்ல.</div>
-  </details>
-  <p class="statement">Write an algorithm to determine if a number <code>n</code> is happy. A happy number is defined by: replace the number with the sum of the squares of its digits, repeat until the number equals 1 (happy) or it loops endlessly in a cycle that doesn't include 1 (not happy).</p>
-  <a class="lc-link" href="https://leetcode.com/problems/happy-number/" target="_blank">leetcode.com/problems/happy-number</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>n = 19</code></div>
-    <div class="io-card"><div class="label">Output</div><code>true</code> (19→82→68→100→1)</div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>n = 2</code></div>
-    <div class="io-card"><div class="label">Output</div><code>false</code> (falls into a repeating cycle, never hits 1)</div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">There's no meaningful "brute force" here — you must simulate the digit-square-sum transformation either way. The real question is how to detect that you've fallen into a cycle instead of reaching 1. Simplest: throw every number you visit into a <b>HashSet</b> and stop the moment you see a repeat. (For O(1) space, Floyd's slow/fast pointer cycle detection works too — see the alternative below.)</div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — HashSet to Detect a Repeated Number</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — n = 19 → 19 → 82 → 68 → 100 → 1</p>
-      <div class="map-viz">
-        <div class="kv"><div class="k">19</div><div class="v">seen</div></div>
-        <div class="kv"><div class="k">82</div><div class="v">seen</div></div>
-        <div class="kv"><div class="k">68</div><div class="v">seen</div></div>
-        <div class="kv hl"><div class="k">100</div><div class="v">seen</div></div>
-      </div>
-      <p class="step-label">next transform of 100 → 1²+0+0 = 1 → loop exits, n == 1 → true (never had to reuse the set)</p>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N · K log K)</b> — N strings, K = max string length</span>
+<span>Space: <b>O(N·K)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — strs = ["eat","tea","tan","ate","nat","bat"]</p>
+<table class="dry-run">
+<tr><th>string</th><th>sorted key</th><th>bucket after insert</th></tr>
+<tr><td>eat</td><td>aet</td><td>aet → [eat]</td></tr>
+<tr><td>tea</td><td>aet</td><td class="hl">aet → [eat, tea]</td></tr>
+<tr><td>tan</td><td>ant</td><td>ant → [tan]</td></tr>
+<tr><td>ate</td><td>aet</td><td class="hl">aet → [eat, tea, ate]</td></tr>
+<tr><td>nat</td><td>ant</td><td>ant → [tan, nat]</td></tr>
+<tr><td>bat</td><td>abt</td><td>abt → [bat]</td></tr>
+</table>
+<div class="map-viz">
+<div class="kv hl"><div class="k">aet</div><div class="v">[eat, tea, ate]</div></div>
+<div class="kv"><div class="k">ant</div><div class="v">[tan, nat]</div></div>
+<div class="kv"><div class="k">abt</div><div class="v">[bat]</div></div>
+</div>
+<p class="step-label">every anagram of "eat" sorts to the same key "aet" → all three land in one bucket</p></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N² · K log K)</td><td>O(N·K)</td></tr><tr><td>Optimal</td><td>O(N · K log K)</td><td>O(N·K)</td></tr></table></div></section>
+<section class="problem" id="q8"><h2>Q8. Happy Number <span class="badge easy">Easy</span> <span class="badge company">LC 202</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Write an algorithm to determine if a number <code>n</code> is happy. A happy number is defined by: replace the number with the sum of the squares of its digits, repeat until the number equals 1 (happy) or it loops endlessly in a cycle that doesn't include 1 (not happy).</p>
+<a class="lc-link" href="https://leetcode.com/problems/happy-number/" target="_blank">leetcode.com/problems/happy-number</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>n = 19</code></div>
+<div class="io-card"><div class="label">Output</div><code>true</code> (19→82→68→100→1)</div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>n = 2</code></div>
+<div class="io-card"><div class="label">Output</div><code>false</code> (falls into a repeating cycle, never hits 1)</div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p><b>Happy number</b>: digits squares sum-a repeat pannikitte pōna 1 varumaa? Cycle-la maatikitta false.</p><p><b>Input:</b> <code>19</code><br/><b>Expected output:</b> <code>true</code> (19 → 82 → 68 → 100 → 1)</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">There's no meaningful "brute force" here — you must simulate the digit-square-sum transformation either way. The real question is how to detect that you've fallen into a cycle instead of reaching 1. Simplest: throw every number you visit into a <b>HashSet</b> and stop the moment you see a repeat. (For O(1) space, Floyd's slow/fast pointer cycle detection works too — see the alternative below.)</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Paatha numbers-a HashSet-la. 1 vandhaa true; already paatha number thirumba vandhaa cycle → false.</p><p>O(1) space-ku Floyd slow/fast (linked list cycle maadhiri) use pannalaam.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Iterate a Fixed Number of Times</summary><div class="inner"><p class="why"><b>Idea:</b> Fixed limit (eg 1000 steps) varaikkum iterate panni 1 varalana false nu assume. Work aagum (cycles chinnadhu), aana guess-based.</p><pre><code class="language-java">static boolean isHappyBrute(int n) {
+    for (int step = 0; step &lt; 1000; step++) {      // assume a cycle if 1 never shows up
+        if (n == 1) return true;
+        int sum = 0;
+        while (n &gt; 0) { int d = n % 10; sum += d * d; n /= 10; }
+        n = sum;
+    }
+    return n == 1;
+}</code></pre><div class="complexity"><span>Time: <b>O(1000 · log n)</b></span><span>Space: <b>O(1)</b></span></div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — HashSet to Detect a Repeated Number</summary><div class="inner"><p class="why"><b>Why this approach?</b> Numbers seekiram chinna range-ku vandhidum: practically O(log n) per step, few steps; O(steps) set.</p><pre><code class="language-java">class Solution {
     public boolean isHappy(int n) {
-        Set<Integer> seen = new HashSet<>();
+        Set&lt;Integer&gt; seen = new HashSet&lt;&gt;();
 
-        while (n != 1 && !seen.contains(n)) {
+        while (n != 1 &amp;&amp; !seen.contains(n)) {
             seen.add(n);
             n = sumOfSquares(n);
         }
@@ -761,7 +673,7 @@ static boolean isAnagram(String a, String b) {
 
     private int sumOfSquares(int n) {
         int sum = 0;
-        while (n > 0) {
+        while (n &gt; 0) {
             int digit = n % 10;
             sum += digit * digit;
             n /= 10;
@@ -769,18 +681,11 @@ static boolean isAnagram(String a, String b) {
         return sum;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(log N)</b> per transform, bounded number of transforms until cycle/1</span>
-        <span>Space: <b>O(K)</b> — K = numbers visited before a repeat</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal">
-    <summary>🔁 Alternative — Floyd's Cycle Detection (O(1) Space)</summary>
-    <div class="inner">
-      <p class="step-label">Same idea as detecting a cycle in a linked list — treat "next number" as a pointer, run slow (1 step) and fast (2 steps) pointers, they meet if there's a cycle.</p>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(log N)</b> per transform, bounded number of transforms until cycle/1</span>
+<span>Space: <b>O(K)</b> — K = numbers visited before a repeat</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>🔁 Alternative — Floyd's Cycle Detection (O(1) Space)</summary><div class="inner"><pre><code class="language-java">class Solution {
     public boolean isHappy(int n) {
         int slow = n, fast = n;
 
@@ -794,7 +699,7 @@ static boolean isAnagram(String a, String b) {
 
     private int sumOfSquares(int n) {
         int sum = 0;
-        while (n > 0) {
+        while (n &gt; 0) {
             int digit = n % 10;
             sum += digit * digit;
             n /= 10;
@@ -802,18 +707,24 @@ static boolean isAnagram(String a, String b) {
         return sum;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(log N)</b> per transform, same bound as the HashSet approach</span>
-        <span>Space: <b>O(1)</b> — no extra HashSet needed</span>
-      </div>
-    </div>
-  </details>
-</section>
-
+<div class="complexity">
+<span>Time: <b>O(log N)</b> per transform, same bound as the HashSet approach</span>
+<span>Space: <b>O(1)</b> — no extra HashSet needed</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label"><b>Optimal</b></p>
+<p class="step-label">Dry Run — n = 19 → 19 → 82 → 68 → 100 → 1</p>
+<div class="map-viz">
+<div class="kv"><div class="k">19</div><div class="v">seen</div></div>
+<div class="kv"><div class="k">82</div><div class="v">seen</div></div>
+<div class="kv"><div class="k">68</div><div class="v">seen</div></div>
+<div class="kv hl"><div class="k">100</div><div class="v">seen</div></div>
+</div>
+<p class="step-label">next transform of 100 → 1²+0+0 = 1 → loop exits, n == 1 → true (never had to reuse the set)</p>
+<p class="step-label"><b>🔁 Alternative — Floyd's Cycle Detection (O(1) Space)</b></p>
+<p class="step-label">Same idea as detecting a cycle in a linked list — treat "next number" as a pointer, run slow (1 step) and fast (2 steps) pointers, they meet if there's a cycle.</p></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(1000 · log n)</td><td>O(1)</td></tr><tr><td>Optimal</td><td>O(log N)</td><td>O(K)</td></tr><tr><td>Optimal (variant)</td><td>O(log N)</td><td>O(1)</td></tr></table></div></section>
 </main>
-
 <footer>DSA Interview Notes · Hashing pattern (Part 2) · Java solutions · LeetCode 75 / Top Interview 150 gap-fill</footer>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>hljs.highlightAll();</script>
 </body>

@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Heap / Priority Queue | DSA Interview Notes</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" rel="stylesheet"/>
 <style>
   :root{
     --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
@@ -92,151 +93,142 @@
   ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
   ul.signals li b{color:var(--accent);}
   .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+
+  /* new note format */
+  details.idea{background:#f1effd; border-color:#c9c2f2;}
+  details.idea summary{color:#5a3fc0;}
+  details.dry{background:#eef6fb; border-color:#b9d8ea;}
+  details.dry summary{color:#1d6a96;}
+  .step{margin:14px 0;}
+  .step-title{font-weight:700; font-size:15px; margin:4px 0 6px; display:flex; align-items:center; gap:8px;}
+  .step-title .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  details .inner p{margin:8px 0;}
+  details .inner ul{margin:6px 0; padding-left:20px;}
+  details .inner li{margin-bottom:6px;}
+  p.why{background:rgba(255,255,255,.6); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:14px;}
+  table.tcsc{border-collapse:collapse; width:100%; margin:8px 0; font-size:13px;}
+  table.tcsc th, table.tcsc td{border:1px solid var(--card-border); padding:6px 10px; text-align:left;}
+  table.tcsc th{background:#f3f4f8; color:var(--muted);}
+  details.why .inner{font-size:14px;}
 </style>
 </head>
 <body>
-
 <header>
-  <h1>🌳 Heap / Priority Queue — DSA Interview Notes</h1>
-  <p class="sub">Java solutions · Brute Force → Optimal · TC/SC · New pattern page — built around <code>java.util.PriorityQueue</code></p>
-  <details class="tamil">
-    <summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
-    <div class="inner">Heap-ன்னா ஒரு special tree structure, root-ல எப்பவும் smallest (min-heap) அல்லது largest (max-heap) element தான் இருக்கும். Insert பண்ணுறதும், smallest/largest-ஐ எடுக்கிறதும் ரெண்டுமே O(log N)-ல ஆகிடும். Java-ல இத நேரடியா <code>PriorityQueue</code> class-ஆ கொடுத்திருக்காங்க — "current min அல்லது max எனக்கு fast-ஆ வேணும்" எப்போ தோணுதோ, அப்போ heap தான் first thought ஆக இருக்கணும்.</div>
-  </details>
+<h1>🌳 Heap / Priority Queue — DSA Interview Notes</h1>
+<p class="sub">Java solutions · Brute Force → Optimal · TC/SC · New pattern page — built around <code>java.util.PriorityQueue</code></p>
+<details class="tamil">
+<summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
+<div class="inner">Heap-ன்னா ஒரு special tree structure, root-ல எப்பவும் smallest (min-heap) அல்லது largest (max-heap) element தான் இருக்கும். Insert பண்ணுறதும், smallest/largest-ஐ எடுக்கிறதும் ரெண்டுமே O(log N)-ல ஆகிடும். Java-ல இத நேரடியா <code>PriorityQueue</code> class-ஆ கொடுத்திருக்காங்க — "current min அல்லது max எனக்கு fast-ஆ வேணும்" எப்போ தோணுதோ, அப்போ heap தான் first thought ஆக இருக்கணும்.</div>
+</details>
 </header>
-
 <section class="recognize">
-  <h2>🔍 Pattern Radar — How Do You Know It's a Heap Problem?</h2>
-  <p>Real talk — if a question ever makes you go "I just need the current smallest/largest thing, fast, and it keeps changing as I go," stop thinking sorting and start thinking heap. Sorting is a one-time O(N log N) snapshot; a heap is a living, breathing structure that keeps giving you the min or max in O(log N) as the data keeps flowing in. That's the entire pitch.</p>
-  <ul class="signals">
-    <li><span class="tag">Kth largest / Kth smallest</span> Any phrasing like <b>"find the kth largest element"</b> or "kth smallest" is the textbook intro signal — keep a heap capped at size K instead of sorting the whole array (Kth Largest Element in an Array).</li>
-    <li><span class="tag">Top K / K closest</span> "Top K frequent elements," "K closest points to origin" — same idea, just with a custom comparator instead of raw numeric order. Cap the heap at size K and evict the worst candidate every time it overflows.</li>
-    <li><span class="tag">Always need the current min or max</span> If a problem repeatedly asks "what's the smallest/largest thing available right now" as state changes over time (insertions, removals, add-backs) — that's a live priority queue, not a one-shot sort (Smallest Number in Infinite Set).</li>
-    <li><span class="tag">Running / streaming median or order-statistics</span> Anything about maintaining a median, or the Nth order statistic, as elements stream in — two heaps (one max-heap for the lower half, one min-heap for the upper half) is the go-to move.</li>
-    <li><span class="tag">Greedy + "repeatedly pick the smallest/largest remaining"</span> Classic greedy simulations — "hire the cheapest available worker," "always combine the two smallest piles," "always take the largest remaining task" — scream heap because you're repeatedly extracting an extreme value from a shrinking pool (Total Cost to Hire K Workers).</li>
-    <li><span class="tag">Sort one array, heap the other</span> When you sort by one criterion and need a running best-K window on a second criterion while a value from the sorted criterion decides the final score, that's sort + sliding min-heap (Maximum Subsequence Score).</li>
-  </ul>
-  <p style="margin-top:12px;"><b>Min-heap vs max-heap, the mental model:</b> in Java, <code>new PriorityQueue&lt;&gt;()</code> is a <b>min-heap by default</b> — <code>poll()</code> always hands you the smallest element. Need "always give me the current largest" instead? Flip it with <code>new PriorityQueue&lt;&gt;(Collections.reverseOrder())</code>, or pass a custom <code>Comparator</code> for anything fancier (pairs, custom objects, "smallest by field X"). Rule of thumb: if the problem talks about "largest K," you often still reach for a <b>min-heap of size K</b> (so you can cheaply evict the smallest of your current top-K) — the heap type isn't always the same direction as the word "largest" in the question, so think about what you need to evict, not just what you need to find.</p>
+<h2>🔍 Pattern Radar — How Do You Know It's a Heap Problem?</h2>
+<p>Real talk — if a question ever makes you go "I just need the current smallest/largest thing, fast, and it keeps changing as I go," stop thinking sorting and start thinking heap. Sorting is a one-time O(N log N) snapshot; a heap is a living, breathing structure that keeps giving you the min or max in O(log N) as the data keeps flowing in. That's the entire pitch.</p>
+<ul class="signals">
+<li><span class="tag">Kth largest / Kth smallest</span> Any phrasing like <b>"find the kth largest element"</b> or "kth smallest" is the textbook intro signal — keep a heap capped at size K instead of sorting the whole array (Kth Largest Element in an Array).</li>
+<li><span class="tag">Top K / K closest</span> "Top K frequent elements," "K closest points to origin" — same idea, just with a custom comparator instead of raw numeric order. Cap the heap at size K and evict the worst candidate every time it overflows.</li>
+<li><span class="tag">Always need the current min or max</span> If a problem repeatedly asks "what's the smallest/largest thing available right now" as state changes over time (insertions, removals, add-backs) — that's a live priority queue, not a one-shot sort (Smallest Number in Infinite Set).</li>
+<li><span class="tag">Running / streaming median or order-statistics</span> Anything about maintaining a median, or the Nth order statistic, as elements stream in — two heaps (one max-heap for the lower half, one min-heap for the upper half) is the go-to move.</li>
+<li><span class="tag">Greedy + "repeatedly pick the smallest/largest remaining"</span> Classic greedy simulations — "hire the cheapest available worker," "always combine the two smallest piles," "always take the largest remaining task" — scream heap because you're repeatedly extracting an extreme value from a shrinking pool (Total Cost to Hire K Workers).</li>
+<li><span class="tag">Sort one array, heap the other</span> When you sort by one criterion and need a running best-K window on a second criterion while a value from the sorted criterion decides the final score, that's sort + sliding min-heap (Maximum Subsequence Score).</li>
+</ul>
+<p style="margin-top:12px;"><b>Min-heap vs max-heap, the mental model:</b> in Java, <code>new PriorityQueue&lt;&gt;()</code> is a <b>min-heap by default</b> — <code>poll()</code> always hands you the smallest element. Need "always give me the current largest" instead? Flip it with <code>new PriorityQueue&lt;&gt;(Collections.reverseOrder())</code>, or pass a custom <code>Comparator</code> for anything fancier (pairs, custom objects, "smallest by field X"). Rule of thumb: if the problem talks about "largest K," you often still reach for a <b>min-heap of size K</b> (so you can cheaply evict the smallest of your current top-K) — the heap type isn't always the same direction as the word "largest" in the question, so think about what you need to evict, not just what you need to find.</p>
 </section>
-
 <nav class="toc">
-  <h2>Problems in this pattern</h2>
-  <ol>
-    <li><a href="#q1">Kth Largest Element in an Array — LC 215</a></li>
-    <li><a href="#q2">Smallest Number in Infinite Set — LC 2336</a></li>
-    <li><a href="#q3">Maximum Subsequence Score — LC 2542</a></li>
-    <li><a href="#q4">Total Cost to Hire K Workers — LC 2462</a></li>
-  </ol>
+<h2>Problems in this pattern</h2>
+<ol>
+<li><a href="#q1">Kth Largest Element in an Array — LC 215</a></li>
+<li><a href="#q2">Smallest Number in Infinite Set — LC 2336</a></li>
+<li><a href="#q3">Maximum Subsequence Score — LC 2542</a></li>
+<li><a href="#q4">Total Cost to Hire K Workers — LC 2462</a></li>
+</ol>
 </nav>
-
 <main>
-
-<section class="problem" id="q1">
-  <h2>Q1. Kth Largest Element in an Array <span class="badge medium">Medium</span> <span class="badge company">LC 215</span> ⭐ VVI</h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Bro, இதுல simple logic — K largest element வேணும்னா, size K ஆன ஒரு min-heap வெச்சிக்கோ. ஒவ்வொரு number-ஐயும் heap-ல போட்டு, size K-ஐ தாண்டினா உடனே smallest-ஐ pop பண்ணிடு. கடைசில heap-ல மிச்சம் இருக்குற smallest (root) தான் உன் K-th largest. முழு array-ஐயும் sort பண்ண வேண்டாம், waste of time.</div>
-  </details>
-  <p class="statement">Given an integer array <code>nums</code> and an integer <code>k</code>, return the <code>k</code>th largest element in the array. Note: it means the <code>k</code>th largest element in sorted order, not the <code>k</code>th distinct element.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/kth-largest-element-in-an-array/" target="_blank">leetcode.com/problems/kth-largest-element-in-an-array</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [3,2,1,5,6,4], k = 2</code></div>
-    <div class="io-card"><div class="label">Output</div><code>5</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [3,2,3,1,2,4,5,5,6], k = 4</code></div>
-    <div class="io-card"><div class="label">Output</div><code>4</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Sorting the entire array just to read off one value is overkill. You only ever need to remember the <b>k largest values seen so far</b> — keep a min-heap capped at size <code>k</code>. Every time the heap grows past <code>k</code>, evict the smallest element in it. Whatever survives at the root once you've scanned everything is exactly the kth largest — because everything smaller than it has already been evicted.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Full Sort</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int findKthLargestBrute(int[] nums, int k) {
+<section class="problem" id="q1"><h2>Q1. Kth Largest Element in an Array <span class="badge medium">Medium</span> <span class="badge company">LC 215</span> ⭐ VVI</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an integer array <code>nums</code> and an integer <code>k</code>, return the <code>k</code>th largest element in the array. Note: it means the <code>k</code>th largest element in sorted order, not the <code>k</code>th distinct element.</p>
+<a class="lc-link" href="https://leetcode.com/problems/kth-largest-element-in-an-array/" target="_blank">leetcode.com/problems/kth-largest-element-in-an-array</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [3,2,1,5,6,4], k = 2</code></div>
+<div class="io-card"><div class="label">Output</div><code>5</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [3,2,3,1,2,4,5,5,6], k = 4</code></div>
+<div class="io-card"><div class="label">Output</div><code>4</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Unsorted array-la <b>k-th largest</b> element (sorted order-la k-th, distinct illa) return pannanum.</p><p><b>Input:</b> <code>[3,2,1,5,6,4]</code>, k = 2<br/><b>Expected output:</b> <code>5</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Sorting the entire array just to read off one value is overkill. You only ever need to remember the <b>k largest values seen so far</b> — keep a min-heap capped at size <code>k</code>. Every time the heap grows past <code>k</code>, evict the smallest element in it. Whatever survives at the root once you've scanned everything is exactly the kth largest — because everything smaller than it has already been evicted.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p><b>Size k min-heap</b> vechukonga: ippo varaikkum paatha <b>top k periya values</b> mattum adhula irukkum. Pudhu number add, size k-a thaandina <code>poll()</code> (chinnadhai thookku). Kadaisi-la heap top = k-th largest.</p><p>Yen min-heap? Top k-la <b>chinnadhu</b> dhaan eppovum veliya pōga vendiyadhu, adhu top-la irukkanum. (Sorting page-la Quickselect version-um irukku.)</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Full Sort</summary><div class="inner"><p class="why"><b>Idea:</b> Full array sort panni <code>nums[n − k]</code>. O(n log n).</p><pre><code class="language-java">static int findKthLargestBrute(int[] nums, int k) {
     int[] copy = nums.clone();
     Arrays.sort(copy);                       // ascending sort
     return copy[copy.length - k];            // k-th from the end = k-th largest
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N log N)</b></span>
-        <span>Space: <b>O(N)</b> (copy of the array)</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Min-Heap of Size K</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — nums = [3,2,1,5,6,4], k = 2</p>
-      <table class="dry-run">
-        <tr><th>num processed</th><th>heap after offer</th><th>size &gt; k?</th><th>heap after evict</th></tr>
-        <tr><td>3</td><td>{3}</td><td>no</td><td>{3}</td></tr>
-        <tr><td>2</td><td>{2,3}</td><td>no</td><td>{2,3}</td></tr>
-        <tr><td>1</td><td>{1,2,3}</td><td class="hl">yes → evict 1</td><td>{2,3}</td></tr>
-        <tr><td>5</td><td>{2,3,5}</td><td class="hl">yes → evict 2</td><td>{3,5}</td></tr>
-        <tr><td>6</td><td>{3,5,6}</td><td class="hl">yes → evict 3</td><td>{5,6}</td></tr>
-        <tr><td>4</td><td>{4,5,6}</td><td class="hl">yes → evict 4</td><td>{5,6}</td></tr>
-      </table>
-      <p class="step-label">Final min-heap of size k=2 — root is the answer</p>
-      <div class="heap-viz">
-        <div class="heap-row">
-          <div class="heap-group">
-            <div class="heap-box root">5</div>
-            <div class="heap-label">root = peek()</div>
-          </div>
-          <div class="heap-group">
-            <div class="heap-box">6</div>
-            <div class="heap-label">other kept value</div>
-          </div>
-        </div>
-      </div>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N log N)</b></span>
+<span>Space: <b>O(N)</b> (copy of the array)</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Min-Heap of Size K</summary><div class="inner"><p class="why"><b>Why this approach?</b> Heap size k-ku mēla pōgaadhu: O(n log k) time, O(k) space. k chinnadhaa irundhaa sort-a vida fast, streaming data-kum work aagum.</p><pre><code class="language-java">class Solution {
     public int findKthLargest(int[] nums, int k) {
         PriorityQueue&lt;Integer&gt; minHeap = new PriorityQueue&lt;&gt;();   // min-heap, default in Java
 
         for (int num : nums) {
             minHeap.offer(num);
-            if (minHeap.size() > k) {
+            if (minHeap.size() &gt; k) {
                 minHeap.poll();          // discard current smallest — it can never be the kth largest
             }
         }
         return minHeap.peek();          // root of a size-k min-heap = kth largest overall
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N log K)</b></span>
-        <span>Space: <b>O(K)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q2">
-  <h2>Q2. Smallest Number in Infinite Set <span class="badge medium">Medium</span> <span class="badge company">LC 2336</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Idea ரொம்ப cute — default-ஆ numbers 1,2,3... இப்படி infinite-ஆ போய்கிட்டே இருக்கும், அதனால அத தனியா memory-ல store பண்ண முடியாது. So ஒரு pointer <code>next</code> வெச்சி, யாராவது <code>addBack</code> பண்ணா மட்டும் அத ஒரு min-heap + hashSet-ல போடு. <code>popSmallest()</code> call பண்ணும்போது heap-ல ஏதாவது இருந்தா அத எடு (ஏன்னா அது ஒரு "exception" case), இல்லைனா <code>next</code> pointer-ஐ மட்டும் increment பண்ணி கொடுத்துடு.</div>
-  </details>
-  <p class="statement">Implement the <code>SmallestInfiniteSet</code> class. It initializes containing <b>all</b> positive integers <code>[1, 2, 3, 4, 5, ...]</code>. <code>int popSmallest()</code> removes and returns the smallest integer in the set. <code>void addBack(int num)</code> adds <code>num</code> back into the set, if it is not already present.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/smallest-number-in-infinite-set/" target="_blank">leetcode.com/problems/smallest-number-in-infinite-set</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Calls</div><code>addBack(2), popSmallest(), popSmallest(), popSmallest(), addBack(1), popSmallest(), popSmallest(), popSmallest()</code></div>
-    <div class="io-card"><div class="label">Returns</div><code>null, 1, 2, 3, null, 1, 4, 5</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">You cannot literally store infinity in memory. Track a single counter <code>next</code> for the smallest number that has <b>never</b> been touched — that side of the set is always in perfect ascending order, so no data structure is needed for it. Only numbers that were popped and then <code>addBack</code>'d are "out of order" exceptions — those are few, and that's exactly what a min-heap (plus a hashset to dedupe repeated add-backs) is for.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Boolean Presence Array, Linear Scan</summary>
-    <div class="inner">
-      <pre><code class="language-java">class SmallestInfiniteSetBrute {
+<div class="complexity">
+<span>Time: <b>O(N log K)</b></span>
+<span>Space: <b>O(K)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — nums = [3,2,1,5,6,4], k = 2</p>
+<table class="dry-run">
+<tr><th>num processed</th><th>heap after offer</th><th>size &gt; k?</th><th>heap after evict</th></tr>
+<tr><td>3</td><td>{3}</td><td>no</td><td>{3}</td></tr>
+<tr><td>2</td><td>{2,3}</td><td>no</td><td>{2,3}</td></tr>
+<tr><td>1</td><td>{1,2,3}</td><td class="hl">yes → evict 1</td><td>{2,3}</td></tr>
+<tr><td>5</td><td>{2,3,5}</td><td class="hl">yes → evict 2</td><td>{3,5}</td></tr>
+<tr><td>6</td><td>{3,5,6}</td><td class="hl">yes → evict 3</td><td>{5,6}</td></tr>
+<tr><td>4</td><td>{4,5,6}</td><td class="hl">yes → evict 4</td><td>{5,6}</td></tr>
+</table>
+<p class="step-label">Final min-heap of size k=2 — root is the answer</p>
+<div class="heap-viz">
+<div class="heap-row">
+<div class="heap-group">
+<div class="heap-box root">5</div>
+<div class="heap-label">root = peek()</div>
+</div>
+<div class="heap-group">
+<div class="heap-box">6</div>
+<div class="heap-label">other kept value</div>
+</div>
+</div>
+</div></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N log N)</td><td>O(N)</td></tr><tr><td>Optimal</td><td>O(N log K)</td><td>O(K)</td></tr></table></div></section>
+<section class="problem" id="q2"><h2>Q2. Smallest Number in Infinite Set <span class="badge medium">Medium</span> <span class="badge company">LC 2336</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Implement the <code>SmallestInfiniteSet</code> class. It initializes containing <b>all</b> positive integers <code>[1, 2, 3, 4, 5, ...]</code>. <code>int popSmallest()</code> removes and returns the smallest integer in the set. <code>void addBack(int num)</code> adds <code>num</code> back into the set, if it is not already present.</p>
+<a class="lc-link" href="https://leetcode.com/problems/smallest-number-in-infinite-set/" target="_blank">leetcode.com/problems/smallest-number-in-infinite-set</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Calls</div><code>addBack(2), popSmallest(), popSmallest(), popSmallest(), addBack(1), popSmallest(), popSmallest(), popSmallest()</code></div>
+<div class="io-card"><div class="label">Returns</div><code>null, 1, 2, 3, null, 1, 4, 5</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Set-la start-la ellā positive integers <code>1, 2, 3, ...</code> irukku. <code>popSmallest()</code> = smallest-a remove panni return; <code>addBack(num)</code> = num set-la illana thirumba add.</p><p><b>Input:</b> <code>addBack(2), pop, pop, pop, addBack(1), pop, pop, pop</code><br/><b>Expected output:</b> <code>1, 2, 3, 1, 4, 5</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">You cannot literally store infinity in memory. Track a single counter <code>next</code> for the smallest number that has <b>never</b> been touched — that side of the set is always in perfect ascending order, so no data structure is needed for it. Only numbers that were popped and then <code>addBack</code>'d are "out of order" exceptions — those are few, and that's exactly what a min-heap (plus a hashset to dedupe repeated add-backs) is for.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Infinite set-a store panna mudiyaadhu. Trick: <code>next</code> pointer = "ivlo varaikkum ellam pop aachu, <code>next</code>-la irundhu meedhi ellam irukku".</p><ul><li>Add-back aana numbers (<code>&lt; next</code>) mattum oru <b>min-heap</b>-la + duplicates avoid panna <b>HashSet</b>.</li><li><code>popSmallest</code>: heap empty illana heap-la irundhu (adhu eppovum next-ku chinnadhu), illana <code>next++</code>.</li></ul></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Boolean Presence Array, Linear Scan</summary><div class="inner"><p class="why"><b>Idea:</b> Boolean array (1..1000) presence vechu, ovvoru pop-kum mudhal true index-a scan. Pop O(N).</p><pre><code class="language-java">class SmallestInfiniteSetBrute {
     private final boolean[] present = new boolean[1001];   // constraints: 1 &lt;= num &lt;= 1000
 
     public SmallestInfiniteSetBrute() {
@@ -245,7 +237,7 @@
     }
 
     public int popSmallest() {
-        for (int i = 1; i < present.length; i++) {
+        for (int i = 1; i &lt; present.length; i++) {
             if (present[i]) {
                 present[i] = false;
                 return i;
@@ -258,38 +250,11 @@
         present[num] = true;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: popSmallest <b>O(maxNum)</b> worst case, addBack <b>O(1)</b></span>
-        <span>Space: <b>O(maxNum)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Min-Heap + HashSet for Add-Backs, Pointer for the Rest</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — addBack(2), pop×3, addBack(1), pop×3 (next starts at 1)</p>
-      <table class="dry-run">
-        <tr><th>call</th><th>heap before</th><th>action</th><th>returns</th><th>next after</th></tr>
-        <tr><td>addBack(2)</td><td>{}</td><td class="hl">2 &ge; next(1) → ignored, already un-popped</td><td>—</td><td>1</td></tr>
-        <tr><td>popSmallest()</td><td>{}</td><td class="hl">heap empty → use next</td><td>1</td><td>2</td></tr>
-        <tr><td>popSmallest()</td><td>{}</td><td class="hl">heap empty → use next</td><td>2</td><td>3</td></tr>
-        <tr><td>popSmallest()</td><td>{}</td><td class="hl">heap empty → use next</td><td>3</td><td>4</td></tr>
-        <tr><td>addBack(1)</td><td>{}</td><td class="hl">1 &lt; next(4) → push</td><td>—</td><td>4</td></tr>
-        <tr><td>popSmallest()</td><td>{1}</td><td class="hl">heap non-empty → poll it</td><td>1</td><td>4</td></tr>
-        <tr><td>popSmallest()</td><td>{}</td><td class="hl">heap empty → use next</td><td>4</td><td>5</td></tr>
-        <tr><td>popSmallest()</td><td>{}</td><td class="hl">heap empty → use next</td><td>5</td><td>6</td></tr>
-      </table>
-      <p class="step-label">Heap state right after addBack(1) (before it gets popped)</p>
-      <div class="heap-viz">
-        <div class="heap-row">
-          <div class="heap-group">
-            <div class="heap-box root entering">1</div>
-            <div class="heap-label">only add-back exception</div>
-          </div>
-        </div>
-      </div>
-      <pre><code class="language-java">class SmallestInfiniteSet {
+<div class="complexity">
+<span>Time: popSmallest <b>O(maxNum)</b> worst case, addBack <b>O(1)</b></span>
+<span>Space: <b>O(maxNum)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Min-Heap + HashSet for Add-Backs, Pointer for the Rest</summary><div class="inner"><p class="why"><b>Why this approach?</b> Heap operations O(log m) (m = added-back count), pointer case O(1). Space O(m).</p><pre><code class="language-java">class SmallestInfiniteSet {
     private final PriorityQueue&lt;Integer&gt; minHeap = new PriorityQueue&lt;&gt;();
     private final Set&lt;Integer&gt; inHeap = new HashSet&lt;&gt;();   // avoid duplicate addBack entries
     private int next = 1;                                     // smallest number never popped yet
@@ -304,45 +269,57 @@
     }
 
     public void addBack(int num) {
-        if (num < next && inHeap.add(num)) {                    // only if already popped, and not already queued
+        if (num &lt; next &amp;&amp; inHeap.add(num)) {                    // only if already popped, and not already queued
             minHeap.offer(num);
         }
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(log K)</b> per call (K = numbers currently added back), <b>O(1)</b> amortized fresh pops</span>
-        <span>Space: <b>O(K)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q3">
-  <h2>Q3. Maximum Subsequence Score <span class="badge medium">Medium</span> <span class="badge company">LC 2542</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">இது classic greedy + heap combo. <code>nums2</code>-ஐ descending-ஆ sort பண்ணு, ஏன்னா அப்போ ஒவ்வொரு step-லயும் இதுவரைக்கும் process பண்ணின smallest <code>nums2</code> value தான் current "min factor" ஆ இருக்கும். அதே time-ல size K ஆன min-heap வெச்சி <code>nums1</code> values track பண்ணு, running sum maintain பண்ணு — heap size K-ஐ தாண்டினா smallest <code>nums1</code>-ஐ evict பண்ணி sum-ஐ update பண்ணு.</div>
-  </details>
-  <p class="statement">Given two 0-indexed integer arrays <code>nums1</code> and <code>nums2</code> of equal length <code>n</code>, and a positive integer <code>k</code>. Choose a subsequence of indices from <code>nums1</code> of length <code>k</code>. For chosen indices <code>i0, i1, ..., ik-1</code>, the score is defined as <code>(nums1[i0] + nums1[i1] + ... + nums1[ik-1]) * min(nums2[i0], nums2[i1], ..., nums2[ik-1])</code>. Return the maximum possible score.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/maximum-subsequence-score/" target="_blank">leetcode.com/problems/maximum-subsequence-score</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums1 = [1,3,3,2], nums2 = [2,1,3,4], k = 3</code></div>
-    <div class="io-card"><div class="label">Output</div><code>12</code> (indices 0,2,3 → sum=6, min=2, 6×2=12)</div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums1 = [4,2,3,1,1], nums2 = [7,5,10,9,6], k = 1</code></div>
-    <div class="io-card"><div class="label">Output</div><code>30</code> (index 2 alone → 3×10=30)</div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">The min factor only ever shrinks (or stays the same) as you add more elements to your chosen set, so it pays to <b>fix the min first</b>. Sort indices by <code>nums2</code> descending, then walk through them one at a time — the current element's <code>nums2</code> value is guaranteed to be the smallest <code>nums2</code> among everything you've selected so far. Maintain a min-heap of size <code>k</code> on the <code>nums1</code> values (with a running sum) so you always have the best possible sum for that fixed min.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Try Every Subset of Size K (Backtracking)</summary>
-    <div class="inner">
-      <pre><code class="language-java">class SolutionBrute {
+<div class="complexity">
+<span>Time: <b>O(log K)</b> per call (K = numbers currently added back), <b>O(1)</b> amortized fresh pops</span>
+<span>Space: <b>O(K)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — addBack(2), pop×3, addBack(1), pop×3 (next starts at 1)</p>
+<table class="dry-run">
+<tr><th>call</th><th>heap before</th><th>action</th><th>returns</th><th>next after</th></tr>
+<tr><td>addBack(2)</td><td>{}</td><td class="hl">2 ≥ next(1) → ignored, already un-popped</td><td>—</td><td>1</td></tr>
+<tr><td>popSmallest()</td><td>{}</td><td class="hl">heap empty → use next</td><td>1</td><td>2</td></tr>
+<tr><td>popSmallest()</td><td>{}</td><td class="hl">heap empty → use next</td><td>2</td><td>3</td></tr>
+<tr><td>popSmallest()</td><td>{}</td><td class="hl">heap empty → use next</td><td>3</td><td>4</td></tr>
+<tr><td>addBack(1)</td><td>{}</td><td class="hl">1 &lt; next(4) → push</td><td>—</td><td>4</td></tr>
+<tr><td>popSmallest()</td><td>{1}</td><td class="hl">heap non-empty → poll it</td><td>1</td><td>4</td></tr>
+<tr><td>popSmallest()</td><td>{}</td><td class="hl">heap empty → use next</td><td>4</td><td>5</td></tr>
+<tr><td>popSmallest()</td><td>{}</td><td class="hl">heap empty → use next</td><td>5</td><td>6</td></tr>
+</table>
+<p class="step-label">Heap state right after addBack(1) (before it gets popped)</p>
+<div class="heap-viz">
+<div class="heap-row">
+<div class="heap-group">
+<div class="heap-box root entering">1</div>
+<div class="heap-label">only add-back exception</div>
+</div>
+</div>
+</div></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(maxNum)</td><td>O(maxNum)</td></tr><tr><td>Optimal</td><td>O(log K)</td><td>O(K)</td></tr></table></div></section>
+<section class="problem" id="q3"><h2>Q3. Maximum Subsequence Score <span class="badge medium">Medium</span> <span class="badge company">LC 2542</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given two 0-indexed integer arrays <code>nums1</code> and <code>nums2</code> of equal length <code>n</code>, and a positive integer <code>k</code>. Choose a subsequence of indices from <code>nums1</code> of length <code>k</code>. For chosen indices <code>i0, i1, ..., ik-1</code>, the score is defined as <code>(nums1[i0] + nums1[i1] + ... + nums1[ik-1]) * min(nums2[i0], nums2[i1], ..., nums2[ik-1])</code>. Return the maximum possible score.</p>
+<a class="lc-link" href="https://leetcode.com/problems/maximum-subsequence-score/" target="_blank">leetcode.com/problems/maximum-subsequence-score</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums1 = [1,3,3,2], nums2 = [2,1,3,4], k = 3</code></div>
+<div class="io-card"><div class="label">Output</div><code>12</code> (indices 0,2,3 → sum=6, min=2, 6×2=12)</div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums1 = [4,2,3,1,1], nums2 = [7,5,10,9,6], k = 1</code></div>
+<div class="io-card"><div class="label">Output</div><code>30</code> (index 2 alone → 3×10=30)</div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Rendu arrays <code>nums1</code>, <code>nums2</code>. Size k indices subsequence choose pannunga. Score = (chosen nums1 values <b>sum</b>) × (chosen nums2 values <b>min</b>). Maximum score?</p><p><b>Input:</b> <code>nums1 = [1,3,3,2], nums2 = [2,1,3,4], k = 3</code><br/><b>Expected output:</b> <code>12</code> (indices 0,2,3: sum 6 × min 2)</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">The min factor only ever shrinks (or stays the same) as you add more elements to your chosen set, so it pays to <b>fix the min first</b>. Sort indices by <code>nums2</code> descending, then walk through them one at a time — the current element's <code>nums2</code> value is guaranteed to be the smallest <code>nums2</code> among everything you've selected so far. Maintain a min-heap of size <code>k</code> on the <code>nums1</code> values (with a running sum) so you always have the best possible sum for that fixed min.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Min-a fix panna easy. Pairs-a <b>nums2 descending</b>-la sort pannunga. Index i-la nikkumbodhu, <code>nums2[i]</code> = ippo varaikkum paatha ellāthulayum chinnadhu, so adhu dhaan min (i-a kandippa include pannanum).</p><p>Appuram sum maximize panna, ippo varaikkum paatha nums1 values-la <b>top k</b> venum → size k <b>min-heap</b> + running sum. Heap size k aana ovvoru step-la <code>sum × nums2[i]</code> check.</p><p>Hard-ish greedy: "oru variable-a sort panni fix, matha-a heap vechu optimize" pattern.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Try Every Subset of Size K (Backtracking)</summary><div class="inner"><p class="why"><b>Idea:</b> Ellā size k subsets-um backtracking-la try panni score calculate. O(C(n, k) · k), exponential.</p><pre><code class="language-java">class SolutionBrute {
     private long best = 0;
 
     public long maxScoreBrute(int[] nums1, int[] nums2, int k) {
@@ -356,46 +333,24 @@
             best = Math.max(best, sum * minNums2);
             return;
         }
-        if (nums1.length - start < k - count) return;   // not enough elements left — prune
+        if (nums1.length - start &lt; k - count) return;   // not enough elements left — prune
 
-        for (int i = start; i < nums1.length; i++) {
+        for (int i = start; i &lt; nums1.length; i++) {
             backtrack(nums1, nums2, k, i + 1, count + 1,
                       sum + nums1[i], Math.min(minNums2, nums2[i]));
         }
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(C(N,K) · K)</b> — exponential, explores every k-sized subset</span>
-        <span>Space: <b>O(K)</b> recursion depth</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Sort by nums2 Descending + Min-Heap of Size K on nums1</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — nums1=[1,3,3,2], nums2=[2,1,3,4], k=3 (indices sorted by nums2 desc: 3,2,0,1)</p>
-      <table class="dry-run">
-        <tr><th>index (nums2 desc)</th><th>nums1[i]</th><th>nums2[i]</th><th>heap after offer</th><th>sum</th><th>candidate score</th></tr>
-        <tr><td>3</td><td>2</td><td>4</td><td>{2}</td><td>2</td><td>size&lt;k, skip</td></tr>
-        <tr><td>2</td><td>3</td><td>3</td><td>{2,3}</td><td>5</td><td>size&lt;k, skip</td></tr>
-        <tr><td>0</td><td>1</td><td>2</td><td>{1,2,3}</td><td>6</td><td class="hl">6×2 = 12</td></tr>
-        <tr><td>1</td><td>3</td><td>1</td><td>evict 1 → {2,3,3}</td><td>8</td><td class="hl">8×1 = 8 (worse)</td></tr>
-      </table>
-      <p class="step-label">Min-heap of size k=3 at the winning step (sum=6, min nums2=2)</p>
-      <div class="heap-viz">
-        <div class="heap-row">
-          <div class="heap-group"><div class="heap-box root">1</div><div class="heap-label">smallest nums1 kept</div></div>
-          <div class="heap-group"><div class="heap-box">2</div></div>
-          <div class="heap-group"><div class="heap-box">3</div></div>
-        </div>
-      </div>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(C(N,K) · K)</b> — exponential, explores every k-sized subset</span>
+<span>Space: <b>O(K)</b> recursion depth</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Sort by nums2 Descending + Min-Heap of Size K on nums1</summary><div class="inner"><p class="why"><b>Why this approach?</b> Sort O(n log n) + heap O(n log k): total O(n log n), O(n) space.</p><pre><code class="language-java">class Solution {
     public long maxScore(int[] nums1, int[] nums2, int k) {
         int n = nums1.length;
         Integer[] idx = new Integer[n];
-        for (int i = 0; i < n; i++) idx[i] = i;
-        Arrays.sort(idx, (a, b) -> nums2[b] - nums2[a]);   // descending by nums2
+        for (int i = 0; i &lt; n; i++) idx[i] = i;
+        Arrays.sort(idx, (a, b) -&gt; nums2[b] - nums2[a]);   // descending by nums2
 
         PriorityQueue&lt;Integer&gt; minHeap = new PriorityQueue&lt;&gt;();   // holds chosen nums1 values
         long sum = 0;
@@ -405,7 +360,7 @@
             minHeap.offer(nums1[i]);
             sum += nums1[i];
 
-            if (minHeap.size() > k) {
+            if (minHeap.size() &gt; k) {
                 sum -= minHeap.poll();          // evict smallest nums1 kept so far
             }
 
@@ -416,56 +371,63 @@
         return best;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N log N)</b> — sort dominates, heap ops are O(N log K)</span>
-        <span>Space: <b>O(N)</b> for the index array + <b>O(K)</b> heap</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q4">
-  <h2>Q4. Total Cost to Hire K Workers <span class="badge medium">Medium</span> <span class="badge company">LC 2462</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Front, back இரண்டு windows-இருந்து பாக்கணும் தான் இந்த problem-ல twist. Front side-க்கு ஒரு min-heap, back side-க்கு இன்னொரு min-heap வெச்சி, ஒவ்வொரு round-லயும் இரண்டு heaps-ஓட top (peek)-ஐ compare பண்ணி, எது smaller-ஓ அத hire பண்ணு — tie வந்தா front-ஐ prefer பண்ணு. Hire பண்ணின உடனே அந்த side-ல இருந்து heap-ஐ next worker வெச்சு refill பண்ணிக்கோ.</div>
-  </details>
-  <p class="statement">You are given a 0-indexed integer array <code>costs</code> where <code>costs[i]</code> is the cost of hiring the <code>i</code>th worker, plus integers <code>k</code> and <code>candidates</code>. You want to hire exactly <code>k</code> workers, in <code>k</code> sessions. In each session, choose the worker with the smallest cost from either the first <code>candidates</code> unhired workers or the last <code>candidates</code> unhired workers (ties broken toward the lower index). Return the total cost to hire exactly <code>k</code> workers.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/total-cost-to-hire-k-workers/" target="_blank">leetcode.com/problems/total-cost-to-hire-k-workers</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>costs = [17,12,10,2,7,2,11,20,8], k = 3, candidates = 4</code></div>
-    <div class="io-card"><div class="label">Output</div><code>11</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>costs = [1,2,4,1], k = 3, candidates = 3</code></div>
-    <div class="io-card"><div class="label">Output</div><code>4</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">You're comparing two separate "windows" of at most <code>candidates</code> unhired workers each — one growing from the front, one growing from the back. Keep two min-heaps, one per side, each topped up to size <code>candidates</code> before every comparison. Pull the global cheapest by peeking both heap roots, pop only from the heap that supplied it, then refill that side from its pointer. Stop refilling / comparing a side once the front and back pointers cross (no workers left there).</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Linear Scan Over Both Windows Each Round</summary>
-    <div class="inner">
-      <pre><code class="language-java">static long totalCostBrute(int[] costs, int k, int candidates) {
+<div class="complexity">
+<span>Time: <b>O(N log N)</b> — sort dominates, heap ops are O(N log K)</span>
+<span>Space: <b>O(N)</b> for the index array + <b>O(K)</b> heap</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — nums1=[1,3,3,2], nums2=[2,1,3,4], k=3 (indices sorted by nums2 desc: 3,2,0,1)</p>
+<table class="dry-run">
+<tr><th>index (nums2 desc)</th><th>nums1[i]</th><th>nums2[i]</th><th>heap after offer</th><th>sum</th><th>candidate score</th></tr>
+<tr><td>3</td><td>2</td><td>4</td><td>{2}</td><td>2</td><td>size&lt;k, skip</td></tr>
+<tr><td>2</td><td>3</td><td>3</td><td>{2,3}</td><td>5</td><td>size&lt;k, skip</td></tr>
+<tr><td>0</td><td>1</td><td>2</td><td>{1,2,3}</td><td>6</td><td class="hl">6×2 = 12</td></tr>
+<tr><td>1</td><td>3</td><td>1</td><td>evict 1 → {2,3,3}</td><td>8</td><td class="hl">8×1 = 8 (worse)</td></tr>
+</table>
+<p class="step-label">Min-heap of size k=3 at the winning step (sum=6, min nums2=2)</p>
+<div class="heap-viz">
+<div class="heap-row">
+<div class="heap-group"><div class="heap-box root">1</div><div class="heap-label">smallest nums1 kept</div></div>
+<div class="heap-group"><div class="heap-box">2</div></div>
+<div class="heap-group"><div class="heap-box">3</div></div>
+</div>
+</div></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(C(N,K) · K)</td><td>O(K)</td></tr><tr><td>Optimal</td><td>O(N log N)</td><td>O(N)</td></tr></table></div></section>
+<section class="problem" id="q4"><h2>Q4. Total Cost to Hire K Workers <span class="badge medium">Medium</span> <span class="badge company">LC 2462</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">You are given a 0-indexed integer array <code>costs</code> where <code>costs[i]</code> is the cost of hiring the <code>i</code>th worker, plus integers <code>k</code> and <code>candidates</code>. You want to hire exactly <code>k</code> workers, in <code>k</code> sessions. In each session, choose the worker with the smallest cost from either the first <code>candidates</code> unhired workers or the last <code>candidates</code> unhired workers (ties broken toward the lower index). Return the total cost to hire exactly <code>k</code> workers.</p>
+<a class="lc-link" href="https://leetcode.com/problems/total-cost-to-hire-k-workers/" target="_blank">leetcode.com/problems/total-cost-to-hire-k-workers</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>costs = [17,12,10,2,7,2,11,20,8], k = 3, candidates = 4</code></div>
+<div class="io-card"><div class="label">Output</div><code>11</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>costs = [1,2,4,1], k = 3, candidates = 3</code></div>
+<div class="io-card"><div class="label">Output</div><code>4</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p><code>costs</code> workers. k rounds hire pannanum. Ovvoru round-la mudhal <code>candidates</code> workers and kadaisi <code>candidates</code> workers-la <b>cheapest</b>-a hire (tie-na chinna index). Hire aanavar list-la irundhu pōyiduvaar. Total cost?</p><p><b>Input:</b> <code>costs = [17,12,10,2,7,2,11,20,8], k = 3, candidates = 4</code><br/><b>Expected output:</b> <code>11</code> (2 + 2 + 7)</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">You're comparing two separate "windows" of at most <code>candidates</code> unhired workers each — one growing from the front, one growing from the back. Keep two min-heaps, one per side, each topped up to size <code>candidates</code> before every comparison. Pull the global cheapest by peeking both heap roots, pop only from the heap that supplied it, then refill that side from its pointer. Stop refilling / comparing a side once the front and back pointers cross (no workers left there).</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Rendu <b>min-heaps</b>: front window, back window. Rendu pointers <code>l</code>, <code>r</code> adutha unseen workers-ku.</p><ul><li>Ovvoru round: rendu heap tops-la chinnadhai edunga (tie-na front, adhu chinna index).</li><li>Edutha side heap-a <code>l</code>/<code>r</code> la irundhu refill (<code>l &lt;= r</code> irukkumbodhu mattum, illana overlap).</li></ul></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Linear Scan Over Both Windows Each Round</summary><div class="inner"><p class="why"><b>Idea:</b> Ovvoru round-um rendu windows-ayum linear scan panni min edunga, list-la irundhu remove. O(k · (c + n)).</p><pre><code class="language-java">static long totalCostBrute(int[] costs, int k, int candidates) {
     int n = costs.length;
     List&lt;Integer&gt; front = new ArrayList&lt;&gt;();
     List&lt;Integer&gt; back = new ArrayList&lt;&gt;();
     int i = 0, j = n - 1;
     long total = 0;
 
-    for (int t = 0; t < k; t++) {
-        while (front.size() < candidates && i <= j) front.add(costs[i++]);
-        while (back.size() < candidates && i <= j) back.add(costs[j--]);
+    for (int t = 0; t &lt; k; t++) {
+        while (front.size() &lt; candidates &amp;&amp; i &lt;= j) front.add(costs[i++]);
+        while (back.size() &lt; candidates &amp;&amp; i &lt;= j) back.add(costs[j--]);
 
         int bestFrontIdx = minIndex(front);
         int bestBackIdx = minIndex(back);
         int bestFront = (bestFrontIdx == -1) ? Integer.MAX_VALUE : front.get(bestFrontIdx);
         int bestBack  = (bestBackIdx == -1) ? Integer.MAX_VALUE : back.get(bestBackIdx);
 
-        if (bestFront <= bestBack) {
+        if (bestFront &lt;= bestBack) {
             total += bestFront;
             front.remove(bestFrontIdx);
         } else {
@@ -479,45 +441,15 @@
 private static int minIndex(List&lt;Integer&gt; list) {
     if (list.isEmpty()) return -1;
     int idx = 0;
-    for (int x = 1; x < list.size(); x++)
-        if (list.get(x) < list.get(idx)) idx = x;
+    for (int x = 1; x &lt; list.size(); x++)
+        if (list.get(x) &lt; list.get(idx)) idx = x;
     return idx;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(K · candidates)</b></span>
-        <span>Space: <b>O(candidates)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Two Min-Heaps (Front Window + Back Window)</summary>
-    <div class="inner">
-      <p class="step-label">Round 1 — costs=[17,12,10,2,7,2,11,20,8], candidates=4: front={17,12,10,2}, back={20,11,2,7} (top 4 from each end)</p>
-      <div class="heap-viz">
-        <div class="heap-pair">
-          <div class="heap-group">
-            <div class="heap-row">
-              <div class="heap-box root">2</div><div class="heap-box">12</div><div class="heap-box">10</div><div class="heap-box">17</div>
-            </div>
-            <div class="heap-label">front min-heap (peek=2)</div>
-          </div>
-          <div class="heap-group">
-            <div class="heap-row">
-              <div class="heap-box root">2</div><div class="heap-box">7</div><div class="heap-box">11</div><div class="heap-box">20</div>
-            </div>
-            <div class="heap-label">back min-heap (peek=2)</div>
-          </div>
-        </div>
-      </div>
-      <p class="step-label">Tie on value 2 → front wins (lower index preferred). Hire cost 2 from front, refill front with next unhired worker, repeat for k rounds.</p>
-      <table class="dry-run">
-        <tr><th>round</th><th>front peek</th><th>back peek</th><th>hired from</th><th>cost</th><th>running total</th></tr>
-        <tr><td>1</td><td>2</td><td>2</td><td class="hl">front (tie → prefer front)</td><td>2</td><td>2</td></tr>
-        <tr><td>2</td><td>7 (after refill)</td><td>2</td><td class="hl">back</td><td>2</td><td>4</td></tr>
-        <tr><td>3</td><td>7</td><td>7 (after refill)</td><td class="hl">front (tie → prefer front)</td><td>7</td><td>11</td></tr>
-      </table>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(K · candidates)</b></span>
+<span>Space: <b>O(candidates)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Two Min-Heaps (Front Window + Back Window)</summary><div class="inner"><p class="why"><b>Why this approach?</b> Heaps-la ovvoru round O(log c): total O((k + c) log c), O(c) space.</p><pre><code class="language-java">class Solution {
     public long totalCost(int[] costs, int k, int candidates) {
         int n = costs.length;
         PriorityQueue&lt;Integer&gt; pre = new PriorityQueue&lt;&gt;();   // front window
@@ -525,14 +457,14 @@ private static int minIndex(List&lt;Integer&gt; list) {
         int i = 0, j = n - 1;
         long total = 0;
 
-        for (int t = 0; t < k; t++) {
-            while (pre.size() < candidates && i <= j) pre.offer(costs[i++]);
-            while (suf.size() < candidates && i <= j) suf.offer(costs[j--]);
+        for (int t = 0; t &lt; k; t++) {
+            while (pre.size() &lt; candidates &amp;&amp; i &lt;= j) pre.offer(costs[i++]);
+            while (suf.size() &lt; candidates &amp;&amp; i &lt;= j) suf.offer(costs[j--]);
 
             int a = pre.isEmpty() ? Integer.MAX_VALUE : pre.peek();
             int b = suf.isEmpty() ? Integer.MAX_VALUE : suf.peek();
 
-            if (a <= b) {                 // tie → prefer front (lower index)
+            if (a &lt;= b) {                 // tie → prefer front (lower index)
                 total += a;
                 pre.poll();
             } else {
@@ -543,18 +475,37 @@ private static int minIndex(List&lt;Integer&gt; list) {
         return total;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(K log(candidates))</b></span>
-        <span>Space: <b>O(candidates)</b> (two heaps)</span>
-      </div>
-    </div>
-  </details>
-</section>
-
+<div class="complexity">
+<span>Time: <b>O(K log(candidates))</b></span>
+<span>Space: <b>O(candidates)</b> (two heaps)</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Round 1 — costs=[17,12,10,2,7,2,11,20,8], candidates=4: front={17,12,10,2}, back={20,11,2,7} (top 4 from each end)</p>
+<div class="heap-viz">
+<div class="heap-pair">
+<div class="heap-group">
+<div class="heap-row">
+<div class="heap-box root">2</div><div class="heap-box">12</div><div class="heap-box">10</div><div class="heap-box">17</div>
+</div>
+<div class="heap-label">front min-heap (peek=2)</div>
+</div>
+<div class="heap-group">
+<div class="heap-row">
+<div class="heap-box root">2</div><div class="heap-box">7</div><div class="heap-box">11</div><div class="heap-box">20</div>
+</div>
+<div class="heap-label">back min-heap (peek=2)</div>
+</div>
+</div>
+</div>
+<p class="step-label">Tie on value 2 → front wins (lower index preferred). Hire cost 2 from front, refill front with next unhired worker, repeat for k rounds.</p>
+<table class="dry-run">
+<tr><th>round</th><th>front peek</th><th>back peek</th><th>hired from</th><th>cost</th><th>running total</th></tr>
+<tr><td>1</td><td>2</td><td>2</td><td class="hl">front (tie → prefer front)</td><td>2</td><td>2</td></tr>
+<tr><td>2</td><td>7 (after refill)</td><td>2</td><td class="hl">back</td><td>2</td><td>4</td></tr>
+<tr><td>3</td><td>7</td><td>7 (after refill)</td><td class="hl">front (tie → prefer front)</td><td>7</td><td>11</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(K · candidates)</td><td>O(candidates)</td></tr><tr><td>Optimal</td><td>O(K log(candidates))</td><td>O(candidates)</td></tr></table></div></section>
 </main>
-
 <footer>DSA Interview Notes · Heap / Priority Queue pattern · Java solutions · New pattern page — java.util.PriorityQueue deep dive</footer>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>hljs.highlightAll();</script>
 </body>

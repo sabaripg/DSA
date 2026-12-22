@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Sorting — DSA Interview Notes</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" rel="stylesheet"/>
 <style>
   :root{
     --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
@@ -80,92 +81,83 @@
   ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
   ul.signals li b{color:var(--accent);}
   .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+
+  /* new note format */
+  details.idea{background:#f1effd; border-color:#c9c2f2;}
+  details.idea summary{color:#5a3fc0;}
+  details.dry{background:#eef6fb; border-color:#b9d8ea;}
+  details.dry summary{color:#1d6a96;}
+  .step{margin:14px 0;}
+  .step-title{font-weight:700; font-size:15px; margin:4px 0 6px; display:flex; align-items:center; gap:8px;}
+  .step-title .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  details .inner p{margin:8px 0;}
+  details .inner ul{margin:6px 0; padding-left:20px;}
+  details .inner li{margin-bottom:6px;}
+  p.why{background:rgba(255,255,255,.6); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:14px;}
+  table.tcsc{border-collapse:collapse; width:100%; margin:8px 0; font-size:13px;}
+  table.tcsc th, table.tcsc td{border:1px solid var(--card-border); padding:6px 10px; text-align:left;}
+  table.tcsc th{background:#f3f4f8; color:var(--muted);}
+  details.why .inner{font-size:14px;}
 </style>
 </head>
 <body>
-
 <header>
-  <h1>🔃 Sorting — DSA Interview Notes</h1>
-  <p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Company tags</p>
-  <details class="tamil">
-    <summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
-    <div class="inner">Sorting-ன்னா ஒரு array-ல இருக்குற elements-ஐ ஒரு order-ல (ascending/descending) arrange பண்றது தான். Adjacent elements-ஐ compare பண்ணி, தேவைப்பட்டா swap பண்ணி, இப்படி repeat பண்ணிக்கிட்டே போனா முடிவுல sorted array கிடைக்கும்.</div>
-  </details>
+<h1>🔃 Sorting — DSA Interview Notes</h1>
+<p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Company tags</p>
+<details class="tamil">
+<summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
+<div class="inner">Sorting-ன்னா ஒரு array-ல இருக்குற elements-ஐ ஒரு order-ல (ascending/descending) arrange பண்றது தான். Adjacent elements-ஐ compare பண்ணி, தேவைப்பட்டா swap பண்ணி, இப்படி repeat பண்ணிக்கிட்டே போனா முடிவுல sorted array கிடைக்கும்.</div>
+</details>
 </header>
-
 <section class="recognize">
-  <h2>🔍 Pattern Radar — How Do You Know It's a Sorting Problem?</h2>
-  <p>If the question is basically "put these things in order" — or if putting them in order first makes an ugly problem suddenly trivial — you're in Sorting territory. Half the trick isn't writing the sort, it's spotting where sorting quietly simplifies everything else.</p>
-  <ul class="signals">
-    <li><span class="tag">Direct ask</span> The problem literally says <b>"sort"</b> or "arrange in ascending/descending order" — that's bubble/selection/insertion/merge/quick sort territory, straight up.</li>
-    <li><span class="tag">Kth largest/smallest</span> Phrases like <b>"Kth largest element"</b> scream sorting, but full sorting is overkill — a <b>heap of size K</b> gets you there in O(N log K) instead of O(N log N).</li>
-    <li><span class="tag">Custom ordering</span> When you're comparing <b>objects/strings, not raw numbers</b> (e.g. "arrange numbers to form the largest number"), you need a custom <b>Comparator</b>, not <code>Arrays.sort()</code> out of the box.</li>
-    <li><span class="tag">Bounded values</span> If the array only has a handful of distinct values (like <b>0, 1, 2</b>), you don't need a comparison sort at all — counting sort or a single-pass partition (Dutch National Flag) beats O(N log N).</li>
-    <li><span class="tag">Duplicate detection</span> "Does this array contain a duplicate" is a classic case where <b>sort first, then scan adjacent pairs</b> turns an O(N²) brute force into O(N log N) — though a HashSet often beats even that.</li>
-    <li><span class="tag">Index matters — don't sort</span> Watch for the trap: if the problem cares about <b>original positions/indices</b> (like "duplicate within distance K"), sorting destroys that info — you need a map or sliding window instead.</li>
-  </ul>
-  <p>Practical rule of thumb: if brute force is already correct but painfully slow because the array's in a random order, ask yourself — does sorting first make the rest of this trivial? If yes — sort first, then solve.</p>
+<h2>🔍 Pattern Radar — How Do You Know It's a Sorting Problem?</h2>
+<p>If the question is basically "put these things in order" — or if putting them in order first makes an ugly problem suddenly trivial — you're in Sorting territory. Half the trick isn't writing the sort, it's spotting where sorting quietly simplifies everything else.</p>
+<ul class="signals">
+<li><span class="tag">Direct ask</span> The problem literally says <b>"sort"</b> or "arrange in ascending/descending order" — that's bubble/selection/insertion/merge/quick sort territory, straight up.</li>
+<li><span class="tag">Kth largest/smallest</span> Phrases like <b>"Kth largest element"</b> scream sorting, but full sorting is overkill — a <b>heap of size K</b> gets you there in O(N log K) instead of O(N log N).</li>
+<li><span class="tag">Custom ordering</span> When you're comparing <b>objects/strings, not raw numbers</b> (e.g. "arrange numbers to form the largest number"), you need a custom <b>Comparator</b>, not <code>Arrays.sort()</code> out of the box.</li>
+<li><span class="tag">Bounded values</span> If the array only has a handful of distinct values (like <b>0, 1, 2</b>), you don't need a comparison sort at all — counting sort or a single-pass partition (Dutch National Flag) beats O(N log N).</li>
+<li><span class="tag">Duplicate detection</span> "Does this array contain a duplicate" is a classic case where <b>sort first, then scan adjacent pairs</b> turns an O(N²) brute force into O(N log N) — though a HashSet often beats even that.</li>
+<li><span class="tag">Index matters — don't sort</span> Watch for the trap: if the problem cares about <b>original positions/indices</b> (like "duplicate within distance K"), sorting destroys that info — you need a map or sliding window instead.</li>
+</ul>
+<p>Practical rule of thumb: if brute force is already correct but painfully slow because the array's in a random order, ask yourself — does sorting first make the rest of this trivial? If yes — sort first, then solve.</p>
 </section>
-
 <nav class="toc">
-  <h2>Problems in this pattern</h2>
-  <ol>
-    <li><a href="#q1">Bubble Sort</a></li>
-    <li><a href="#q2">Selection Sort</a></li>
-    <li><a href="#q3">Kth Largest Element in an Array — LC 215</a></li>
-    <li><a href="#q4">Merge Sort</a></li>
-    <li><a href="#q5">Sort Colors — LC 75</a></li>
-    <li><a href="#q6">Largest Number — LC 179</a></li>
-    <li><a href="#q7">Contains Duplicate — LC 217</a></li>
-    <li><a href="#q8">Contains Duplicate II — LC 219</a></li>
-  </ol>
+<h2>Problems in this pattern</h2>
+<ol>
+<li><a href="#q1">Bubble Sort</a></li>
+<li><a href="#q2">Selection Sort</a></li>
+<li><a href="#q3">Kth Largest Element in an Array — LC 215</a></li>
+<li><a href="#q4">Merge Sort</a></li>
+<li><a href="#q5">Sort Colors — LC 75</a></li>
+<li><a href="#q6">Largest Number — LC 179</a></li>
+<li><a href="#q7">Contains Duplicate — LC 217</a></li>
+<li><a href="#q8">Contains Duplicate II — LC 219</a></li>
+</ol>
 </nav>
-
 <main>
-
-<section class="problem" id="q1">
-  <h2>Q1. Bubble Sort <span class="badge easy">Easy</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Pக்கத்து pக்கத்து elements-ஐ compare பண்ணி, order-ல இல்லைன்னா swap பண்றது தான் bubble sort. ஒவ்வொரு pass-லயும் periya value கடைசி வரைக்கும் "bubble" ஆகி போய் settle ஆகிடும்.</div>
-  </details>
-  <p class="statement">Sort an array in ascending order by repeatedly comparing adjacent elements and swapping them if they're out of order.</p>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>arr = [5, 1, 4, 2, 8]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[1, 2, 4, 5, 8]</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Each full pass over the array "bubbles" the largest unsorted element to its correct position at the end. After <code>i</code> passes, the last <code>i</code> elements are guaranteed sorted — so shrink the inner loop each time. If a whole pass makes zero swaps, the array is already sorted — stop early.</div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Solution</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — First Pass on [5, 1, 4, 2, 8]</p>
-      <table class="dry-run">
-        <tr><th>compare</th><th>condition</th><th>action</th><th>array after</th></tr>
-        <tr><td>5, 1</td><td>5 &gt; 1</td><td class="hl">swap</td><td>[1, 5, 4, 2, 8]</td></tr>
-        <tr><td>5, 4</td><td>5 &gt; 4</td><td class="hl">swap</td><td>[1, 4, 5, 2, 8]</td></tr>
-        <tr><td>5, 2</td><td>5 &gt; 2</td><td class="hl">swap</td><td>[1, 4, 2, 5, 8]</td></tr>
-        <tr><td>5, 8</td><td>5 &lt; 8</td><td>no swap</td><td>[1, 4, 2, 5, 8]</td></tr>
-      </table>
-      <div class="array-viz">
-        <div class="cell a">5<span class="ptr">j</span></div>
-        <div class="cell b">1<span class="ptr">j+1</span></div>
-        <div class="cell">4</div>
-        <div class="cell">2</div>
-        <div class="cell">8</div>
-      </div>
-      <p class="step-label">5 &gt; 1 → swap → the largest-so-far keeps "bubbling" right until Pass 1 ends</p>
-      <pre><code class="language-java">class BubbleSort {
+<section class="problem" id="q1"><h2>Q1. Bubble Sort <span class="badge easy">Easy</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Sort an array in ascending order by repeatedly comparing adjacent elements and swapping them if they're out of order.</p>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>arr = [5, 1, 4, 2, 8]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[1, 2, 4, 5, 8]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p><b>Bubble sort</b>: pakkathu pakkathu elements compare panni thappaana order-na swap. Ovvoru pass-um periya element end-ku "bubble" aagi pōgum.</p><p><b>Input:</b> <code>[5, 1, 4, 2, 8]</code><br/><b>Expected output:</b> <code>[1, 2, 4, 5, 8]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Each full pass over the array "bubbles" the largest unsorted element to its correct position at the end. After <code>i</code> passes, the last <code>i</code> elements are guaranteed sorted — so shrink the inner loop each time. If a whole pass makes zero swaps, the array is already sorted — stop early.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Outer loop i = 0..n−2, inner j = 0..n−2−i (kadaisi i elements already sorted). <code>arr[j] &gt; arr[j+1]</code> na swap.</p><p>Optimisation: oru pass-la swap-ae illana array already sorted, break → best case O(n). Stable sort.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force</summary><div class="inner"><p class="why"><b>Idea:</b> Bubble sort-ae oru basic O(n²) sort; idhukku thaniya brute illa. Real code-la <code>Arrays.sort</code> (O(n log n)) use pannunga.</p></div></details>
+<details class="optimal step" open=""><summary>✅ Solution</summary><div class="inner"><p class="why"><b>Why this approach?</b> O(n²) worst / average, O(n) best (swapped flag), O(1) space. Concept purinjikka mattum.</p><pre><code class="language-java">class BubbleSort {
     static void bubbleSort(int[] arr) {
         int n = arr.length;
-        for (int i = 0; i < n - 1; i++) {
+        for (int i = 0; i &lt; n - 1; i++) {
             boolean swapped = false;
-            for (int j = 0; j < n - 1 - i; j++) {   // shrink range: tail is already sorted
-                if (arr[j] > arr[j + 1]) {
+            for (int j = 0; j &lt; n - 1 - i; j++) {   // shrink range: tail is already sorted
+                if (arr[j] &gt; arr[j + 1]) {
                     int temp = arr[j];
                     arr[j] = arr[j + 1];
                     arr[j + 1] = temp;
@@ -176,49 +168,49 @@
         }
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N²)</b> worst/avg, <b>O(N)</b> best (already sorted)</span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q2">
-  <h2>Q2. Selection Sort <span class="badge easy">Easy</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Remaining unsorted part-ல smallest element-ஐ கண்டுபிடிச்சு, அத front-ல வெச்சிடுவோம். இத ஒவ்வொரு index-க்கும் repeat பண்ணா, முழு array-உம் sort ஆயிடும். Bubble sort-க்கு opposite approach.</div>
-  </details>
-  <p class="statement">Sort an array by repeatedly finding the minimum element in the unsorted portion and placing it at the beginning.</p>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>arr = [64, 25, 12, 22, 11]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[11, 12, 22, 25, 64]</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">For index <code>i</code>, scan <code>arr[i..n-1]</code> to find the minimum's index, then swap it into position <code>i</code>. Unlike bubble sort, selection sort does at most <code>N-1</code> swaps total — it just always pays the full O(N) scan cost.</div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Solution</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — arr = [64, 25, 12, 22, 11]</p>
-      <table class="dry-run">
-        <tr><th>window</th><th>min found</th><th>array after swap</th></tr>
-        <tr><td>arr[0..4]</td><td class="hl">11</td><td>[11, 25, 12, 22, 64]</td></tr>
-        <tr><td>arr[1..4]</td><td class="hl">12</td><td>[11, 12, 25, 22, 64]</td></tr>
-        <tr><td>arr[2..4]</td><td class="hl">22</td><td>[11, 12, 22, 25, 64]</td></tr>
-        <tr><td>arr[3..4]</td><td class="hl">25</td><td>[11, 12, 22, 25, 64]</td></tr>
-      </table>
-      <pre><code class="language-java">class SelectionSort {
+<div class="complexity">
+<span>Time: <b>O(N²)</b> worst/avg, <b>O(N)</b> best (already sorted)</span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — First Pass on [5, 1, 4, 2, 8]</p>
+<table class="dry-run">
+<tr><th>compare</th><th>condition</th><th>action</th><th>array after</th></tr>
+<tr><td>5, 1</td><td>5 &gt; 1</td><td class="hl">swap</td><td>[1, 5, 4, 2, 8]</td></tr>
+<tr><td>5, 4</td><td>5 &gt; 4</td><td class="hl">swap</td><td>[1, 4, 5, 2, 8]</td></tr>
+<tr><td>5, 2</td><td>5 &gt; 2</td><td class="hl">swap</td><td>[1, 4, 2, 5, 8]</td></tr>
+<tr><td>5, 8</td><td>5 &lt; 8</td><td>no swap</td><td>[1, 4, 2, 5, 8]</td></tr>
+</table>
+<div class="array-viz">
+<div class="cell a">5<span class="ptr">j</span></div>
+<div class="cell b">1<span class="ptr">j+1</span></div>
+<div class="cell">4</div>
+<div class="cell">2</div>
+<div class="cell">8</div>
+</div>
+<p class="step-label">5 &gt; 1 → swap → the largest-so-far keeps "bubbling" right until Pass 1 ends</p></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>same as optimal</td><td>—</td></tr><tr><td>Optimal</td><td>O(N²)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q2"><h2>Q2. Selection Sort <span class="badge easy">Easy</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Sort an array by repeatedly finding the minimum element in the unsorted portion and placing it at the beginning.</p>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>arr = [64, 25, 12, 22, 11]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[11, 12, 22, 25, 64]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p><b>Selection sort</b>: ovvoru position-kum meedhi unsorted part-la <b>minimum</b>-a kandupidichu andha position-ku swap.</p><p><b>Input:</b> <code>[64, 25, 12, 22, 11]</code><br/><b>Expected output:</b> <code>[11, 12, 22, 25, 64]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">For index <code>i</code>, scan <code>arr[i..n-1]</code> to find the minimum's index, then swap it into position <code>i</code>. Unlike bubble sort, selection sort does at most <code>N-1</code> swaps total — it just always pays the full O(N) scan cost.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>i = 0..n−2: <code>minIdx</code> = i..n−1-la smallest index; <code>swap(i, minIdx)</code>. Ovvoru pass-um oru element-a final position-la fix pannum.</p><p>Swaps max n − 1 (writes costly-na useful), aana comparisons eppovum O(n²). Stable illa.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force</summary><div class="inner"><p class="why"><b>Idea:</b> Selection sort-ae basic O(n²) sort; brute = idhu dhaan.</p></div></details>
+<details class="optimal step" open=""><summary>✅ Solution</summary><div class="inner"><p class="why"><b>Why this approach?</b> O(n²) time always, O(1) space.</p><pre><code class="language-java">class SelectionSort {
     static void selectionSort(int[] arr) {
         int n = arr.length;
-        for (int i = 0; i < n - 1; i++) {
+        for (int i = 0; i &lt; n - 1; i++) {
             int minIdx = i;
-            for (int j = i + 1; j < n; j++) {
-                if (arr[j] < arr[minIdx])
+            for (int j = i + 1; j &lt; n; j++) {
+                if (arr[j] &lt; arr[minIdx])
                     minIdx = j;
             }
             if (minIdx != i) {
@@ -229,119 +221,93 @@
         }
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N²)</b> — every case (always fully scans)</span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q3">
-  <h2>Q3. Kth Largest Element in an Array <span class="badge medium">Medium</span> <span class="badge company">LC 215</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Full array-ஐ sort பண்றது overkill. Size K-ஓட ஒரு min-heap வெச்சு, heap size K-ஐ தாண்டினா smallest-ஐ throw பண்ணிடுவோம் — கடைசில heap-ல மிச்சம் இருக்குறது தான் top K largest, அதுல root தான் Kth largest.</div>
-  </details>
-  <p class="statement">Given an integer array <code>nums</code> and integer <code>k</code>, return the kth largest element in the array — the kth largest in sorted order, not the kth distinct value.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/kth-largest-element-in-an-array/" target="_blank">leetcode.com/problems/kth-largest-element-in-an-array</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [3,2,1,5,6,4], k = 2</code></div>
-    <div class="io-card"><div class="label">Output</div><code>5</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [3,2,3,1,2,4,5,5,6], k = 4</code></div>
-    <div class="io-card"><div class="label">Output</div><code>4</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Full sort is O(N log N) and wastes effort sorting elements you don't need. Instead, maintain a <b>min-heap of size K</b>: push every element, and whenever the heap grows past K, pop the smallest. What survives is the top K largest — and the root of the min-heap is exactly the Kth largest.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Sort the Whole Array</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int findKthLargestBrute(int[] nums, int k) {
+<div class="complexity">
+<span>Time: <b>O(N²)</b> — every case (always fully scans)</span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — arr = [64, 25, 12, 22, 11]</p>
+<table class="dry-run">
+<tr><th>window</th><th>min found</th><th>array after swap</th></tr>
+<tr><td>arr[0..4]</td><td class="hl">11</td><td>[11, 25, 12, 22, 64]</td></tr>
+<tr><td>arr[1..4]</td><td class="hl">12</td><td>[11, 12, 25, 22, 64]</td></tr>
+<tr><td>arr[2..4]</td><td class="hl">22</td><td>[11, 12, 22, 25, 64]</td></tr>
+<tr><td>arr[3..4]</td><td class="hl">25</td><td>[11, 12, 22, 25, 64]</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>same as optimal</td><td>—</td></tr><tr><td>Optimal</td><td>O(N²)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q3"><h2>Q3. Kth Largest Element in an Array <span class="badge medium">Medium</span> <span class="badge company">LC 215</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an integer array <code>nums</code> and integer <code>k</code>, return the kth largest element in the array — the kth largest in sorted order, not the kth distinct value.</p>
+<a class="lc-link" href="https://leetcode.com/problems/kth-largest-element-in-an-array/" target="_blank">leetcode.com/problems/kth-largest-element-in-an-array</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [3,2,1,5,6,4], k = 2</code></div>
+<div class="io-card"><div class="label">Output</div><code>5</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [3,2,3,1,2,4,5,5,6], k = 4</code></div>
+<div class="io-card"><div class="label">Output</div><code>4</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Unsorted array-la <b>k-th largest</b> element.</p><p><b>Input:</b> <code>[3,2,1,5,6,4]</code>, k = 2<br/><b>Expected output:</b> <code>5</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Full sort is O(N log N) and wastes effort sorting elements you don't need. Instead, maintain a <b>min-heap of size K</b>: push every element, and whenever the heap grows past K, pop the smallest. What survives is the top K largest — and the root of the min-heap is exactly the Kth largest.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Size k <b>min-heap</b>: top k periya values mattum vechukonga; size &gt; k na poll. Kadaisi-la top = answer.</p><p>Average O(n) venum na <b>Quickselect</b> (partition, k-th position side-la mattum recurse). Heap page-la idhe problem irukku.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Sort the Whole Array</summary><div class="inner"><p class="why"><b>Idea:</b> Full sort panni <code>nums[n − k]</code>. O(n log n).</p><pre><code class="language-java">static int findKthLargestBrute(int[] nums, int k) {
     int[] copy = nums.clone();
     Arrays.sort(copy);                 // ascending
     return copy[copy.length - k];      // kth from the end
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N log N)</b></span>
-        <span>Space: <b>O(N)</b> (clone)</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Min-Heap of Size K</summary>
-    <div class="inner">
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N log N)</b></span>
+<span>Space: <b>O(N)</b> (clone)</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Min-Heap of Size K</summary><div class="inner"><p class="why"><b>Why this approach?</b> O(n log k) time, O(k) space.</p><pre><code class="language-java">class Solution {
     public int findKthLargest(int[] nums, int k) {
-        PriorityQueue<Integer> minHeap = new PriorityQueue<>();   // Java PQ defaults to min-heap
+        PriorityQueue&lt;Integer&gt; minHeap = new PriorityQueue&lt;&gt;();   // Java PQ defaults to min-heap
 
         for (int num : nums) {                  // O(N)
             minHeap.offer(num);
-            if (minHeap.size() > k)
+            if (minHeap.size() &gt; k)
                 minHeap.poll();                  // O(log K) — discard the current smallest
         }
 
         return minHeap.peek();                   // root = Kth largest element
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N log K)</b></span>
-        <span>Space: <b>O(K)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q4">
-  <h2>Q4. Merge Sort <span class="badge medium">Medium</span> ⭐ VVI</h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Divide and Conquer: array-ஐ single element ஆகுற வரைக்கும் half half-ஆ split பண்றது (Divide), அப்புறம் ரெண்டு sorted halves-ஐ compare பண்ணி ஒண்ணா merge பண்றது (Conquer). Recursion base case: size 1 array — அது already sorted.</div>
-  </details>
-  <p class="statement">Sort an array using the divide-and-conquer strategy: recursively split the array into halves until each piece is a single element, then merge sorted halves back together.</p>
-  <details class="tamil">
-    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Divide-and-conquer strategy வெச்சு ஒரு array-ஐ sort பண்ணணும். Array-ஐ recursively half half-ஆ split பண்ணிக்கிட்டே போய், ஒவ்வொரு piece-உம் single element ஆகும்படி பண்ணணும் (single element already sorted). அப்புறம் அந்த sorted halves-ஐ ஒண்ணா merge பண்ணி, முழு array-ஐயும் sorted-ஆ மாத்தணும்.</div>
-  </details>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>arr = [38, 27, 43, 3, 9, 82, 10]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[3, 9, 10, 27, 38, 43, 82]</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Two phases: <b>Divide</b> — split at <code>mid</code> and recurse on both halves until you hit single elements (already sorted by definition). <b>Conquer</b> — merge two already-sorted halves into one sorted array by repeatedly picking the smaller of the two front elements.</div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Solution — Divide &amp; Conquer</summary>
-    <div class="inner">
-      <p class="step-label">Merge step — combining two already-sorted halves [27, 38] and [3, 43]</p>
-      <div class="array-viz">
-        <div class="cell a">27<span class="ptr">i</span></div>
-        <div class="cell">38</div>
-      </div>
-      <div class="array-viz">
-        <div class="cell b">3<span class="ptr">j</span></div>
-        <div class="cell">43</div>
-      </div>
-      <p class="step-label">compare 27 vs 3 → 3 is smaller → push 3 first, advance j</p>
-      <table class="dry-run">
-        <tr><th>compare</th><th>picked</th><th>merged so far</th></tr>
-        <tr><td>27 vs 3</td><td class="hl">3</td><td>[3]</td></tr>
-        <tr><td>27 vs 43</td><td class="hl">27</td><td>[3, 27]</td></tr>
-        <tr><td>38 vs 43</td><td class="hl">38</td><td>[3, 27, 38]</td></tr>
-        <tr><td>leftover</td><td class="hl">43</td><td>[3, 27, 38, 43]</td></tr>
-      </table>
-      <pre><code class="language-java">class MergeSort {
+<div class="complexity">
+<span>Time: <b>O(N log K)</b></span>
+<span>Space: <b>O(K)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">[3,2,1,5,6,4], k = 2</p>
+<table class="dry-run">
+<tr><th>Add</th><th>Heap (min on top)</th><th>Size &gt; k → poll</th></tr>
+<tr><td>3</td><td>[3]</td><td class="hl">—</td></tr>
+<tr><td>2</td><td>[2, 3]</td><td class="hl">—</td></tr>
+<tr><td>1</td><td>[1, 2, 3]</td><td class="hl">poll 1 → [2, 3]</td></tr>
+<tr><td>5</td><td>[2, 3, 5]</td><td class="hl">poll 2 → [3, 5]</td></tr>
+<tr><td>6</td><td>[3, 5, 6]</td><td class="hl">poll 3 → [5, 6]</td></tr>
+<tr><td>4</td><td>[4, 5, 6]</td><td class="hl">poll 4 → [5, 6] → top 5</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N log N)</td><td>O(N)</td></tr><tr><td>Optimal</td><td>O(N log K)</td><td>O(K)</td></tr></table></div></section>
+<section class="problem" id="q4"><h2>Q4. Merge Sort <span class="badge medium">Medium</span> ⭐ VVI</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Sort an array using the divide-and-conquer strategy: recursively split the array into halves until each piece is a single element, then merge sorted halves back together.</p>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>arr = [38, 27, 43, 3, 9, 82, 10]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[3, 9, 10, 27, 38, 43, 82]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p><b>Merge sort</b>: array-a paadhi paadhi-a split panni, ovvonnaiyum sort panni, rendu sorted halves-a merge.</p><p><b>Input:</b> <code>[38, 27, 43, 3, 9, 82, 10]</code><br/><b>Expected output:</b> <code>[3, 9, 10, 27, 38, 43, 82]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Two phases: <b>Divide</b> — split at <code>mid</code> and recurse on both halves until you hit single elements (already sorted by definition). <b>Conquer</b> — merge two already-sorted halves into one sorted array by repeatedly picking the smaller of the two front elements.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p><b>Divide &amp; conquer</b>: <code>mergeSort(l, r)</code>: mid, left half sort, right half sort, <code>merge</code> (two pointers, temp array).</p><p>Eppovum O(n log n), stable. Linked list sort, inversion count maadhiri problems-la idhe idea.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force</summary><div class="inner"><p class="why"><b>Idea:</b> Bubble / selection sort O(n²) dhaan brute comparison. Merge sort adhai O(n log n) aakkum.</p></div></details>
+<details class="optimal step" open=""><summary>✅ Solution — Divide &amp; Conquer</summary><div class="inner"><p class="why"><b>Why this approach?</b> log n levels × O(n) merge: O(n log n) time, O(n) temp space.</p><pre><code class="language-java">class MergeSort {
     static void mergeSort(int[] arr, int left, int right) {
-        if (left >= right) return;              // base case: single element, already sorted
+        if (left &gt;= right) return;              // base case: single element, already sorted
 
         int mid = left + (right - left) / 2;
         mergeSort(arr, left, mid);               // sort left half
@@ -353,55 +319,61 @@
         int[] temp = new int[right - left + 1];
         int i = left, j = mid + 1, k = 0;
 
-        while (i <= mid && j <= right) {
-            if (arr[i] <= arr[j]) temp[k++] = arr[i++];
+        while (i &lt;= mid &amp;&amp; j &lt;= right) {
+            if (arr[i] &lt;= arr[j]) temp[k++] = arr[i++];
             else temp[k++] = arr[j++];
         }
-        while (i <= mid)   temp[k++] = arr[i++];   // leftover left half
-        while (j <= right) temp[k++] = arr[j++];   // leftover right half
+        while (i &lt;= mid)   temp[k++] = arr[i++];   // leftover left half
+        while (j &lt;= right) temp[k++] = arr[j++];   // leftover right half
 
         System.arraycopy(temp, 0, arr, left, temp.length);
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N log N)</b> — every case</span>
-        <span>Space: <b>O(N)</b> (merge buffer + recursion stack)</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="why">
-    <summary>🔍 Why does this actually work?</summary>
-    <div class="inner">The recursion bottoms out at single-element arrays, which are trivially sorted by definition — that's the base case that guarantees termination and correctness at the smallest scale. The recursive step assumes both halves are already correctly sorted (by induction, since each half was itself fully processed through the same divide step before you merge), so the only remaining job is combining two sorted sequences into one — which the two-pointer merge does correctly by always taking the smaller of the two current front elements, guaranteeing the output stays sorted at every step. Because the array is halved every recursive call, there are exactly <code>log N</code> levels of splitting, and each level does O(N) total work merging — that's the source of the O(N log N) time bound, and it holds in every case (best, worst, average) since the split is always even regardless of the input's initial order.</div>
-  </details>
-</section>
-
-<section class="problem" id="q5">
-  <h2>Q5. Sort Colors <span class="badge medium">Medium</span> <span class="badge company">LC 75</span> ⭐ VVI</h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Values 0, 1, 2 மட்டும் தான் இருக்கு, அதனால முழுசா sort பண்ண தேவையே இல்ல. 0 எல்லாத்தையும் left side-க்கும், 2 எல்லாத்தையும் right side-க்கும் தள்ளிடு, 1 தானா middle-ல settle ஆயிடும் — இது தான் Dutch National Flag algorithm.</div>
-  </details>
-  <p class="statement">Given an array <code>nums</code> with values 0, 1, and 2 representing red, white, and blue, sort them in place so equal colors are adjacent, in the order red, white, blue — without using a library sort.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/sort-colors/" target="_blank">leetcode.com/problems/sort-colors</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [2,0,2,1,1,0]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[0,0,1,1,2,2]</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [2,0,1]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[0,1,2]</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Since values are limited to {0,1,2}, you don't need comparison-based sorting at all. Counting the frequency of each value gets you there in two passes. For one pass, use three pointers — <code>low</code>, <code>mid</code>, <code>high</code> — and push 0s left, 2s right, leaving 1s to settle in the middle by elimination.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Two-Pass Counting</summary>
-    <div class="inner">
-      <pre><code class="language-java">static void sortColorsTwoPass(int[] nums) {
+<div class="complexity">
+<span>Time: <b>O(N log N)</b> — every case</span>
+<span>Space: <b>O(N)</b> (merge buffer + recursion stack)</span>
+</div><details class="why">
+<summary>🔍 Why does this actually work?</summary>
+<div class="inner">The recursion bottoms out at single-element arrays, which are trivially sorted by definition — that's the base case that guarantees termination and correctness at the smallest scale. The recursive step assumes both halves are already correctly sorted (by induction, since each half was itself fully processed through the same divide step before you merge), so the only remaining job is combining two sorted sequences into one — which the two-pointer merge does correctly by always taking the smaller of the two current front elements, guaranteeing the output stays sorted at every step. Because the array is halved every recursive call, there are exactly <code>log N</code> levels of splitting, and each level does O(N) total work merging — that's the source of the O(N log N) time bound, and it holds in every case (best, worst, average) since the split is always even regardless of the input's initial order.</div>
+</details></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Merge step — combining two already-sorted halves [27, 38] and [3, 43]</p>
+<div class="array-viz">
+<div class="cell a">27<span class="ptr">i</span></div>
+<div class="cell">38</div>
+</div>
+<div class="array-viz">
+<div class="cell b">3<span class="ptr">j</span></div>
+<div class="cell">43</div>
+</div>
+<p class="step-label">compare 27 vs 3 → 3 is smaller → push 3 first, advance j</p>
+<table class="dry-run">
+<tr><th>compare</th><th>picked</th><th>merged so far</th></tr>
+<tr><td>27 vs 3</td><td class="hl">3</td><td>[3]</td></tr>
+<tr><td>27 vs 43</td><td class="hl">27</td><td>[3, 27]</td></tr>
+<tr><td>38 vs 43</td><td class="hl">38</td><td>[3, 27, 38]</td></tr>
+<tr><td>leftover</td><td class="hl">43</td><td>[3, 27, 38, 43]</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>same as optimal</td><td>—</td></tr><tr><td>Optimal</td><td>O(N log N)</td><td>O(N)</td></tr></table></div></section>
+<section class="problem" id="q5"><h2>Q5. Sort Colors <span class="badge medium">Medium</span> <span class="badge company">LC 75</span> ⭐ VVI</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an array <code>nums</code> with values 0, 1, and 2 representing red, white, and blue, sort them in place so equal colors are adjacent, in the order red, white, blue — without using a library sort.</p>
+<a class="lc-link" href="https://leetcode.com/problems/sort-colors/" target="_blank">leetcode.com/problems/sort-colors</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [2,0,2,1,1,0]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[0,0,1,1,2,2]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [2,0,1]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[0,1,2]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Array-la 0 (red), 1 (white), 2 (blue) mattum. <b>In-place</b>-a sort pannanum, library sort illama, one pass-la.</p><p><b>Input:</b> <code>[2,0,2,1,1,0]</code><br/><b>Expected output:</b> <code>[0,0,1,1,2,2]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Since values are limited to {0,1,2}, you don't need comparison-based sorting at all. Counting the frequency of each value gets you there in two passes. For one pass, use three pointers — <code>low</code>, <code>mid</code>, <code>high</code> — and push 0s left, 2s right, leaving 1s to settle in the middle by elimination.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p><b>Dutch National Flag</b>: moonu pointers <code>low</code>, <code>mid</code>, <code>high</code>.</p><ul><li><code>nums[mid] == 0</code> → swap(low, mid), low++, mid++.</li><li><code>== 1</code> → mid++.</li><li><code>== 2</code> → swap(mid, high), high-- (mid move pannaadheenga, swap aagi vandha value check pannanum).</li></ul></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Two-Pass Counting</summary><div class="inner"><p class="why"><b>Idea:</b> Two pass: 0, 1, 2 counts edunga, appuram array-a overwrite. O(n), aana rendu pass.</p><pre><code class="language-java">static void sortColorsTwoPass(int[] nums) {
     int countZero = 0, countOne = 0, countTwo = 0;
 
     for (int num : nums) {                 // pass 1: count
@@ -411,43 +383,19 @@
     }
 
     int i = 0;                              // pass 2: overwrite
-    for (int c = 0; c < countZero; c++) nums[i++] = 0;
-    for (int c = 0; c < countOne;  c++) nums[i++] = 1;
-    for (int c = 0; c < countTwo;  c++) nums[i++] = 2;
+    for (int c = 0; c &lt; countZero; c++) nums[i++] = 0;
+    for (int c = 0; c &lt; countOne;  c++) nums[i++] = 1;
+    for (int c = 0; c &lt; countTwo;  c++) nums[i++] = 2;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b> (two passes)</span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — One Pass, Dutch National Flag</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — nums = [2, 0, 2, 1, 1, 0]</p>
-      <div class="array-viz">
-        <div class="cell b">2<span class="ptr">mid</span></div>
-        <div class="cell">0</div>
-        <div class="cell">2</div>
-        <div class="cell">1</div>
-        <div class="cell">1</div>
-        <div class="cell a">0<span class="ptr">high</span></div>
-      </div>
-      <p class="step-label">nums[mid] == 2 → swap(mid, high), high--, mid stays put</p>
-      <table class="dry-run">
-        <tr><th>nums[mid]</th><th>action</th><th>array after</th></tr>
-        <tr><td>2</td><td class="hl">swap(mid,high), high--</td><td>[0,0,2,1,1,2]</td></tr>
-        <tr><td>0</td><td class="hl">swap(low,mid), low++, mid++</td><td>[0,0,2,1,1,2]</td></tr>
-        <tr><td>2</td><td class="hl">swap(mid,high), high--</td><td>[0,0,1,1,2,2]</td></tr>
-        <tr><td>1</td><td>mid++</td><td>[0,0,1,1,2,2]</td></tr>
-        <tr><td>1</td><td>mid++</td><td>[0,0,1,1,2,2] ✔ sorted</td></tr>
-      </table>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N)</b> (two passes)</span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — One Pass, Dutch National Flag</summary><div class="inner"><p class="why"><b>Why this approach?</b> One pass, O(n) time, O(1) space.</p><pre><code class="language-java">class Solution {
     public void sortColors(int[] nums) {
         int low = 0, mid = 0, high = nums.length - 1;
 
-        while (mid <= high) {
+        while (mid &lt;= high) {
             if (nums[mid] == 0) {
                 swap(nums, low++, mid++);      // 0 belongs on the left
             } else if (nums[mid] == 1) {
@@ -464,51 +412,80 @@
         nums[b] = temp;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b> — single pass</span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q6">
-  <h2>Q6. Largest Number <span class="badge medium">Medium</span> <span class="badge company">Microsoft · LC 179</span> ⭐ VVI</h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Normal number sorting இங்க வேலை செய்யாது. ஒவ்வொரு number-ஐயும் String ஆக்கி, இரண்டு strings-ஐ இரண்டு விதமா join பண்ணி (a+b vs b+a) எது periyaவா இருக்குன்னு compare பண்ணி sort பண்ணனும் — இது தான் custom comparator.</div>
-  </details>
-  <p class="statement">Given a list of non-negative integers <code>nums</code>, arrange them to form the largest possible number and return it as a string (result can be too large for an int/long).</p>
-  <a class="lc-link" href="https://leetcode.com/problems/largest-number/" target="_blank">leetcode.com/problems/largest-number</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [10, 2]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>"210"</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [3, 30, 34, 5, 9]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>"9534330"</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Edge case — all zeros</div><code>nums = [0, 0, 0, 0]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>"0"</code> (not "0000")</div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Convert every number to a string, then sort with a custom comparator: for two strings <code>a</code> and <code>b</code>, prefer whichever concatenation is larger — <code>(a+b)</code> vs <code>(b+a)</code>. E.g. "3"+"30"="330" beats "30"+"3"="303", so "3" comes first. After sorting, if the first character is '0', every number was 0 — return "0" instead of a string of zeros.</div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Comparator-Based Sorting</summary>
-    <div class="inner">
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N)</b> — single pass</span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — nums = [2, 0, 2, 1, 1, 0]</p>
+<div class="array-viz">
+<div class="cell b">2<span class="ptr">mid</span></div>
+<div class="cell">0</div>
+<div class="cell">2</div>
+<div class="cell">1</div>
+<div class="cell">1</div>
+<div class="cell a">0<span class="ptr">high</span></div>
+</div>
+<p class="step-label">nums[mid] == 2 → swap(mid, high), high--, mid stays put</p>
+<table class="dry-run">
+<tr><th>nums[mid]</th><th>action</th><th>array after</th></tr>
+<tr><td>2</td><td class="hl">swap(mid,high), high--</td><td>[0,0,2,1,1,2]</td></tr>
+<tr><td>0</td><td class="hl">swap(low,mid), low++, mid++</td><td>[0,0,2,1,1,2]</td></tr>
+<tr><td>2</td><td class="hl">swap(mid,high), high--</td><td>[0,0,1,1,2,2]</td></tr>
+<tr><td>1</td><td>mid++</td><td>[0,0,1,1,2,2]</td></tr>
+<tr><td>1</td><td>mid++</td><td>[0,0,1,1,2,2] ✔ sorted</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N)</td><td>O(1)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q6"><h2>Q6. Largest Number <span class="badge medium">Medium</span> <span class="badge company">Microsoft · LC 179</span> ⭐ VVI</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given a list of non-negative integers <code>nums</code>, arrange them to form the largest possible number and return it as a string (result can be too large for an int/long).</p>
+<a class="lc-link" href="https://leetcode.com/problems/largest-number/" target="_blank">leetcode.com/problems/largest-number</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [10, 2]</code></div>
+<div class="io-card"><div class="label">Output</div><code>"210"</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [3, 30, 34, 5, 9]</code></div>
+<div class="io-card"><div class="label">Output</div><code>"9534330"</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Edge case — all zeros</div><code>nums = [0, 0, 0, 0]</code></div>
+<div class="io-card"><div class="label">Output</div><code>"0"</code> (not "0000")</div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Non-negative integers-a arrange panni form aagra <b>largest number</b> (string-a) return.</p><p><b>Input:</b> <code>[3, 30, 34, 5, 9]</code><br/><b>Expected output:</b> <code>"9534330"</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Convert every number to a string, then sort with a custom comparator: for two strings <code>a</code> and <code>b</code>, prefer whichever concatenation is larger — <code>(a+b)</code> vs <code>(b+a)</code>. E.g. "3"+"30"="330" beats "30"+"3"="303", so "3" comes first. After sorting, if the first character is '0', every number was 0 — return "0" instead of a string of zeros.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Normal numeric sort thappu (30 &gt; 3, aana "330" &gt; "303"). <b>Custom comparator</b>: a, b strings-ku <code>a + b</code> vs <code>b + a</code> compare, periyadhu varra order-la vainga.</p><p>Edge case: ellam 0 na <code>"0"</code> (illa "0000").</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Try Every Permutation</summary><div class="inner"><p class="why"><b>Idea:</b> Ellā permutations-um try panni concatenated string-la max. O(n! · n), n chinnadhaa irundhaa mattum.</p><pre><code class="language-java">static String bestPerm;
+static void permute(String[] s, int idx) {
+    if (idx == s.length) {
+        String cand = String.join("", s);
+        if (bestPerm == null || cand.compareTo(bestPerm) &gt; 0) bestPerm = cand;   // same length, so string compare works
+        return;
+    }
+    for (int i = idx; i &lt; s.length; i++) {
+        String t = s[idx]; s[idx] = s[i]; s[i] = t;
+        permute(s, idx + 1);
+        t = s[idx]; s[idx] = s[i]; s[i] = t;
+    }
+}
+static String largestNumberBrute(int[] nums) {
+    String[] s = new String[nums.length];
+    for (int i = 0; i &lt; nums.length; i++) s[i] = String.valueOf(nums[i]);
+    bestPerm = null;
+    permute(s, 0);
+    return bestPerm.charAt(0) == '0' ? "0" : bestPerm;
+}</code></pre><div class="complexity"><span>Time: <b>O(n! · n)</b></span><span>Space: <b>O(n)</b></span></div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Comparator-Based Sorting</summary><div class="inner"><p class="why"><b>Why this approach?</b> Comparator sort: O(n log n · L) time (L = digits), O(n · L) space.</p><pre><code class="language-java">class Solution {
     public String largestNumber(int[] nums) {
         String[] strs = new String[nums.length];
-        for (int i = 0; i < nums.length; i++)
+        for (int i = 0; i &lt; nums.length; i++)
             strs[i] = String.valueOf(nums[i]);
 
         // place a before b when (a+b) forms a bigger number than (b+a)
-        Arrays.sort(strs, (a, b) -> (b + a).compareTo(a + b));
+        Arrays.sort(strs, (a, b) -&gt; (b + a).compareTo(a + b));
 
         if (strs[0].equals("0"))
             return "0";           // edge case: every value was 0
@@ -518,59 +495,53 @@
         return sb.toString();
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N log N · k)</b> — k = average string length</span>
-        <span>Space: <b>O(N)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q7">
-  <h2>Q7. Contains Duplicate <span class="badge easy">Easy</span> <span class="badge company">Adobe · LC 217</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">HashSet-ல ஒவ்வொரு number-ஐயும் insert பண்ணிகிட்டே போ. Insert பண்ணும்போது அது already set-ல இருந்தா, அது duplicate தான் — உடனே true return பண்ணிடலாம்.</div>
-  </details>
-  <p class="statement">Given an integer array <code>nums</code>, return <code>true</code> if any value appears at least twice, and <code>false</code> if every element is distinct.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/contains-duplicate/" target="_blank">leetcode.com/problems/contains-duplicate</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>[1,2,3,1]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>true</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>[1,2,3,4]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>false</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">A sort-first approach works too: sort the array, then check if any <code>arr[i] == arr[i+1]</code> — O(N log N), O(1) extra space. But a HashSet gets you O(N) time by trading in some space, since duplicates always land on an existing entry.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Nested Loop</summary>
-    <div class="inner">
-      <pre><code class="language-java">static boolean containsDuplicateBrute(int[] nums) {
-    for (int i = 0; i < nums.length; i++)
-        for (int j = i + 1; j < nums.length; j++)
+<div class="complexity">
+<span>Time: <b>O(N log N · k)</b> — k = average string length</span>
+<span>Space: <b>O(N)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">[3, 30, 34, 5, 9]</p>
+<table class="dry-run">
+<tr><th>Compare a, b</th><th>a + b vs b + a</th><th>Order</th></tr>
+<tr><td>3, 30</td><td>"330" vs "303"</td><td class="hl">3 before 30</td></tr>
+<tr><td>3, 34</td><td>"334" vs "343"</td><td class="hl">34 before 3</td></tr>
+<tr><td>5, 34</td><td>"534" vs "345"</td><td class="hl">5 before 34</td></tr>
+<tr><td>9, 5</td><td>"95" vs "59"</td><td class="hl">9 before 5</td></tr>
+<tr><td>sorted</td><td>9, 5, 34, 3, 30</td><td class="hl">"9534330"</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(n! · n)</td><td>O(n)</td></tr><tr><td>Optimal</td><td>O(N log N · k)</td><td>O(N)</td></tr></table></div></section>
+<section class="problem" id="q7"><h2>Q7. Contains Duplicate <span class="badge easy">Easy</span> <span class="badge company">Adobe · LC 217</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an integer array <code>nums</code>, return <code>true</code> if any value appears at least twice, and <code>false</code> if every element is distinct.</p>
+<a class="lc-link" href="https://leetcode.com/problems/contains-duplicate/" target="_blank">leetcode.com/problems/contains-duplicate</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>[1,2,3,1]</code></div>
+<div class="io-card"><div class="label">Output</div><code>true</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>[1,2,3,4]</code></div>
+<div class="io-card"><div class="label">Output</div><code>false</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Array-la edhaavadhu value <b>at least rendu thadava</b> varudhaa?</p><p><b>Input:</b> <code>[1,2,3,1]</code><br/><b>Expected output:</b> <code>true</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">A sort-first approach works too: sort the array, then check if any <code>arr[i] == arr[i+1]</code> — O(N log N), O(1) extra space. But a HashSet gets you O(N) time by trading in some space, since duplicates always land on an existing entry.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>HashSet: ovvoru number-um add pannunga; <code>add()</code> false return panna (already irukku) → true. Loop mudinja false.</p><p>Sort panni pakkathu pakkathu compare-um option (O(n log n), O(1) extra).</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Nested Loop</summary><div class="inner"><p class="why"><b>Idea:</b> Ellā pairs (i, j) compare. O(n²).</p><pre><code class="language-java">static boolean containsDuplicateBrute(int[] nums) {
+    for (int i = 0; i &lt; nums.length; i++)
+        for (int j = i + 1; j &lt; nums.length; j++)
             if (nums[i] == nums[j])
                 return true;
     return false;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N²)</b></span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — HashSet, Single Pass</summary>
-    <div class="inner">
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N²)</b></span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — HashSet, Single Pass</summary><div class="inner"><p class="why"><b>Why this approach?</b> O(n) time, O(n) space.</p><pre><code class="language-java">class Solution {
     public boolean containsDuplicate(int[] nums) {
-        Set<Integer> seen = new HashSet<>();
+        Set&lt;Integer&gt; seen = new HashSet&lt;&gt;();
 
         for (int num : nums) {
             if (!seen.add(num))   // add() returns false if the value was already present
@@ -579,88 +550,76 @@
         return false;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(N)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q8">
-  <h2>Q8. Contains Duplicate II <span class="badge medium">Medium</span> <span class="badge company">Amazon · LC 219</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">இங்க index distance-உம் matter பண்றது, அதனால sort பண்ணா index order மொத்தமா மாறிடும் — sorting use பண்ண முடியாது. அதுக்கு பதிலா, ஒவ்வொரு value-ஓட last seen index-ஐ map-ல வெச்சு track பண்ணனும்.</div>
-  </details>
-  <p class="statement">Given an integer array <code>nums</code> and integer <code>k</code>, return <code>true</code> if there exist two distinct indices <code>i</code> and <code>j</code> such that <code>nums[i] == nums[j]</code> and <code>abs(i - j) &lt;= k</code>.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/contains-duplicate-ii/" target="_blank">leetcode.com/problems/contains-duplicate-ii</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [1,2,3,1], k = 3</code></div>
-    <div class="io-card"><div class="label">Output</div><code>true</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [1,2,3,1,2,3], k = 2</code></div>
-    <div class="io-card"><div class="label">Output</div><code>false</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Sorting is off the table here — the moment you sort, original index positions (and therefore <code>abs(i-j)</code>) are destroyed. Instead, walk the array once and keep a map of <code>value → most recent index</code>. If you see the same value again within <code>k</code> of its last seen index, you're done. (A sliding-window HashSet of size <code>k</code> is an equivalent alternative.)</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Nested Loop</summary>
-    <div class="inner">
-      <pre><code class="language-java">static boolean containsNearbyDuplicateBrute(int[] nums, int k) {
-    for (int i = 0; i < nums.length; i++)
-        for (int j = i + 1; j < nums.length; j++)
-            if (nums[i] == nums[j] && Math.abs(i - j) <= k)
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(N)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">[1,2,3,1]</p>
+<table class="dry-run">
+<tr><th>Num</th><th>Set before</th><th>add() result</th></tr>
+<tr><td>1</td><td>{}</td><td class="hl">true</td></tr>
+<tr><td>2</td><td>{1}</td><td class="hl">true</td></tr>
+<tr><td>3</td><td>{1,2}</td><td class="hl">true</td></tr>
+<tr><td>1</td><td>{1,2,3}</td><td class="hl">false → return true</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N²)</td><td>O(1)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(N)</td></tr></table></div></section>
+<section class="problem" id="q8"><h2>Q8. Contains Duplicate II <span class="badge medium">Medium</span> <span class="badge company">Amazon · LC 219</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an integer array <code>nums</code> and integer <code>k</code>, return <code>true</code> if there exist two distinct indices <code>i</code> and <code>j</code> such that <code>nums[i] == nums[j]</code> and <code>abs(i - j) &lt;= k</code>.</p>
+<a class="lc-link" href="https://leetcode.com/problems/contains-duplicate-ii/" target="_blank">leetcode.com/problems/contains-duplicate-ii</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [1,2,3,1], k = 3</code></div>
+<div class="io-card"><div class="label">Output</div><code>true</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [1,2,3,1,2,3], k = 2</code></div>
+<div class="io-card"><div class="label">Output</div><code>false</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Rendu different indices <code>i, j</code>: <code>nums[i] == nums[j]</code> and <code>|i − j| &lt;= k</code> irukkaa?</p><p><b>Input:</b> <code>[1,2,3,1], k = 3</code><br/><b>Expected output:</b> <code>true</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Sorting is off the table here — the moment you sort, original index positions (and therefore <code>abs(i-j)</code>) are destroyed. Instead, walk the array once and keep a map of <code>value → most recent index</code>. If you see the same value again within <code>k</code> of its last seen index, you're done. (A sliding-window HashSet of size <code>k</code> is an equivalent alternative.)</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>HashMap value → <b>last seen index</b>. Ovvoru i-kum: map-la irundhu <code>i − last &lt;= k</code> na true. Illana map update (latest index dhaan best, adutha matches-ku nerukkam).</p><p>Alternative: size k sliding window HashSet.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Nested Loop</summary><div class="inner"><p class="why"><b>Idea:</b> Ovvoru i-kum next k elements check. O(n · k).</p><pre><code class="language-java">static boolean containsNearbyDuplicateBrute(int[] nums, int k) {
+    for (int i = 0; i &lt; nums.length; i++)
+        for (int j = i + 1; j &lt; nums.length; j++)
+            if (nums[i] == nums[j] &amp;&amp; Math.abs(i - j) &lt;= k)
                 return true;
     return false;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N²)</b></span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — HashMap of Last Seen Index</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — nums = [1, 2, 3, 1], k = 3</p>
-      <table class="dry-run">
-        <tr><th>i</th><th>nums[i]</th><th>map lookup</th><th>result</th></tr>
-        <tr><td>0</td><td>1</td><td>not in map</td><td>put 1→0</td></tr>
-        <tr><td>1</td><td>2</td><td>not in map</td><td>put 2→1</td></tr>
-        <tr><td>2</td><td>3</td><td>not in map</td><td>put 3→2</td></tr>
-        <tr><td>3</td><td>1</td><td>1→0, 3-0=3&le;3</td><td class="hl">return true</td></tr>
-      </table>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N²)</b></span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — HashMap of Last Seen Index</summary><div class="inner"><p class="why"><b>Why this approach?</b> O(n) time, O(n) space (window set-na O(k)).</p><pre><code class="language-java">class Solution {
     public boolean containsNearbyDuplicate(int[] nums, int k) {
-        Map<Integer, Integer> lastIndex = new HashMap<>();   // value -> most recent index
+        Map&lt;Integer, Integer&gt; lastIndex = new HashMap&lt;&gt;();   // value -&gt; most recent index
 
-        for (int i = 0; i < nums.length; i++) {
-            if (lastIndex.containsKey(nums[i]) && i - lastIndex.get(nums[i]) <= k)
+        for (int i = 0; i &lt; nums.length; i++) {
+            if (lastIndex.containsKey(nums[i]) &amp;&amp; i - lastIndex.get(nums[i]) &lt;= k)
                 return true;
             lastIndex.put(nums[i], i);
         }
         return false;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(N)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(N)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — nums = [1, 2, 3, 1], k = 3</p>
+<table class="dry-run">
+<tr><th>i</th><th>nums[i]</th><th>map lookup</th><th>result</th></tr>
+<tr><td>0</td><td>1</td><td>not in map</td><td>put 1→0</td></tr>
+<tr><td>1</td><td>2</td><td>not in map</td><td>put 2→1</td></tr>
+<tr><td>2</td><td>3</td><td>not in map</td><td>put 3→2</td></tr>
+<tr><td>3</td><td>1</td><td>1→0, 3-0=3≤3</td><td class="hl">return true</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N²)</td><td>O(1)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(N)</td></tr></table></div></section>
 </main>
-
 <footer>DSA Interview Notes · Sorting pattern · Java solutions · Source: Tutort Academy DSA batch notes</footer>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>hljs.highlightAll();</script>
 </body>

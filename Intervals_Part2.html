@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Intervals — Part 2 | DSA Interview Notes</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" rel="stylesheet"/>
 <style>
   :root{
     --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
@@ -83,191 +84,181 @@
   .interval-viz .bar{height:16px; border-radius:4px; background:#f7f8fc; border:1px solid var(--card-border); display:flex; align-items:center; justify-content:center; color:var(--text); position:relative;}
   .interval-viz .bar.overlap{background:rgba(198,40,40,.12); border-color:var(--hard); color:var(--hard);}
   .interval-viz .bar.keep{background:rgba(46,125,50,.12); border-color:var(--easy); color:var(--easy);}
+
+  /* new note format */
+  details.idea{background:#f1effd; border-color:#c9c2f2;}
+  details.idea summary{color:#5a3fc0;}
+  details.dry{background:#eef6fb; border-color:#b9d8ea;}
+  details.dry summary{color:#1d6a96;}
+  .step{margin:14px 0;}
+  .step-title{font-weight:700; font-size:15px; margin:4px 0 6px; display:flex; align-items:center; gap:8px;}
+  .step-title .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  details .inner p{margin:8px 0;}
+  details .inner ul{margin:6px 0; padding-left:20px;}
+  details .inner li{margin-bottom:6px;}
+  p.why{background:rgba(255,255,255,.6); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:14px;}
+  table.tcsc{border-collapse:collapse; width:100%; margin:8px 0; font-size:13px;}
+  table.tcsc th, table.tcsc td{border:1px solid var(--card-border); padding:6px 10px; text-align:left;}
+  table.tcsc th{background:#f3f4f8; color:var(--muted);}
+  details.why .inner{font-size:14px;}
 </style>
 </head>
 <body>
-
 <header>
-  <h1>📏 Intervals — Part 2 — DSA Interview Notes</h1>
-  <p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Continuing from Intervals.html with 3 more Top Interview 150 problems</p>
-  <details class="tamil">
-    <summary>💬 இந்த Part 2-ல என்ன இருக்கு? (Tamil-ல)</summary>
-    <div class="inner">Part 1-ல greedy removal/arrows பாத்தோம், இதுல இன்னும் மூணு core interval moves பாக்கப்போறோம் — consecutive numbers-ஐ ranges-ஆ compress பண்றது, overlap ஆகுற intervals-ஐ merge பண்ணி compact list ஆக்குறது, அப்புறம் ஏற்கனவே sorted-ஆ இருக்குற list-க்குள்ள ஒரு புது interval-ஐ full re-sort பண்ணாம smart-ஆ insert பண்றது.</div>
-  </details>
+<h1>📏 Intervals — Part 2 — DSA Interview Notes</h1>
+<p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Continuing from Intervals.html with 3 more Top Interview 150 problems</p>
+<details class="tamil">
+<summary>💬 இந்த Part 2-ல என்ன இருக்கு? (Tamil-ல)</summary>
+<div class="inner">Part 1-ல greedy removal/arrows பாத்தோம், இதுல இன்னும் மூணு core interval moves பாக்கப்போறோம் — consecutive numbers-ஐ ranges-ஆ compress பண்றது, overlap ஆகுற intervals-ஐ merge பண்ணி compact list ஆக்குறது, அப்புறம் ஏற்கனவே sorted-ஆ இருக்குற list-க்குள்ள ஒரு புது interval-ஐ full re-sort பண்ணாம smart-ஆ insert பண்றது.</div>
+</details>
 </header>
-
 <section class="recognize">
-  <h2>🔍 Pattern Radar — Spotting These Interval Variants</h2>
-  <p>All three problems below still live inside the same "sort, then sweep" family as Part 1 — but each one bends the template slightly differently: one compresses numbers into ranges, one fuses overlapping ranges together, and one inserts into a list that's already sorted so you skip the sort entirely.</p>
-  <ul class="signals">
-    <li><span class="tag">Sort by start, then sweep</span> This remains the universal interval strategy — whenever you see <code>[start, end]</code> pairs, the default move is <code>Arrays.sort(intervals, (a,b) -&gt; a[0]-b[0])</code> followed by one linear pass comparing each interval to whatever you're currently holding.</li>
-    <li><span class="tag">"Merge" into a compact form</span> "Merge all overlapping intervals" means: keep a running <code>[start,end]</code>, and every time the next interval's start falls inside (or touches) it, absorb it by extending the end — <code>end = Math.max(end, next[1])</code> — otherwise close it off and start a fresh one.</li>
-    <li><span class="tag">Insert without re-sorting</span> When the problem tells you the list is <b>already sorted and non-overlapping</b>, that's a huge hint — don't append-and-sort. Walk it in three linear phases: intervals fully before the new one, intervals that overlap it (merge them), intervals fully after it.</li>
-    <li><span class="tag">Compressing consecutive numbers</span> "Summarize/compress a sorted array into ranges" is intervals in disguise for 1-D numbers instead of pairs — a "range" starts wherever the previous number wasn't <code>current - 1</code>, and ends wherever the next number isn't <code>current + 1</code>.</li>
-    <li><span class="tag">Already sorted = free lunch</span> If the input guarantees sorted order up front, that's the interviewer telling you an O(N log N) sort is a waste — the optimal solution should be a single O(N) pass.</li>
-  </ul>
+<h2>🔍 Pattern Radar — Spotting These Interval Variants</h2>
+<p>All three problems below still live inside the same "sort, then sweep" family as Part 1 — but each one bends the template slightly differently: one compresses numbers into ranges, one fuses overlapping ranges together, and one inserts into a list that's already sorted so you skip the sort entirely.</p>
+<ul class="signals">
+<li><span class="tag">Sort by start, then sweep</span> This remains the universal interval strategy — whenever you see <code>[start, end]</code> pairs, the default move is <code>Arrays.sort(intervals, (a,b) -&gt; a[0]-b[0])</code> followed by one linear pass comparing each interval to whatever you're currently holding.</li>
+<li><span class="tag">"Merge" into a compact form</span> "Merge all overlapping intervals" means: keep a running <code>[start,end]</code>, and every time the next interval's start falls inside (or touches) it, absorb it by extending the end — <code>end = Math.max(end, next[1])</code> — otherwise close it off and start a fresh one.</li>
+<li><span class="tag">Insert without re-sorting</span> When the problem tells you the list is <b>already sorted and non-overlapping</b>, that's a huge hint — don't append-and-sort. Walk it in three linear phases: intervals fully before the new one, intervals that overlap it (merge them), intervals fully after it.</li>
+<li><span class="tag">Compressing consecutive numbers</span> "Summarize/compress a sorted array into ranges" is intervals in disguise for 1-D numbers instead of pairs — a "range" starts wherever the previous number wasn't <code>current - 1</code>, and ends wherever the next number isn't <code>current + 1</code>.</li>
+<li><span class="tag">Already sorted = free lunch</span> If the input guarantees sorted order up front, that's the interviewer telling you an O(N log N) sort is a waste — the optimal solution should be a single O(N) pass.</li>
+</ul>
 </section>
-
 <nav class="toc">
-  <h2>Problems in this pattern</h2>
-  <ol>
-    <li><a href="#q1">Summary Ranges — LC 228</a></li>
-    <li><a href="#q2">Merge Intervals — LC 56</a></li>
-    <li><a href="#q3">Insert Interval — LC 57</a></li>
-  </ol>
+<h2>Problems in this pattern</h2>
+<ol>
+<li><a href="#q1">Summary Ranges — LC 228</a></li>
+<li><a href="#q2">Merge Intervals — LC 56</a></li>
+<li><a href="#q3">Insert Interval — LC 57</a></li>
+</ol>
 </nav>
-
 <main>
-
-<section class="problem" id="q1">
-  <h2>Q1. Summary Ranges <span class="badge easy">Easy</span> <span class="badge company">LC 228</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Array ஏற்கனவே sorted + unique, அதனால ஒரு pointer வெச்சு forward போயிட்டே இரு — next number, current number + 1 ஆ இருந்தா அதே range தொடரும், இல்லைனா அந்த range-ஐ close பண்ணி result-ல போட்டுட்டு next number-ல இருந்து புது range start பண்ணு.</div>
-  </details>
-  <p class="statement">You are given a sorted unique integer array <code>nums</code>. A "range" is a contiguous block of numbers <code>[a, b]</code> that all appear in <code>nums</code>. Return the smallest sorted list of ranges that cover every number exactly once. Each range should be formatted as <code>"a->b"</code> if <code>a != b</code>, or just <code>"a"</code> if the range is a single number.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/summary-ranges/" target="_blank">leetcode.com/problems/summary-ranges</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [0,1,2,4,5,7]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>["0->2","4->5","7"]</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [0,2,3,4,6,8,9]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>["0","2->4","6","8->9"]</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Since the array is already sorted, a single pointer is enough — no sorting or extra data structure needed. For each new range, remember its <code>start</code> index, then keep advancing while <code>nums[i+1] == nums[i] + 1</code>. The moment that chain breaks, format <code>nums[start]</code> through <code>nums[i]</code> as one range and begin the next range right after.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Re-verify the Whole Run Every Time You Extend It</summary>
-    <div class="inner">
-      <p>Instead of trusting a single forward step, wastefully re-check the ENTIRE span from the current range's start every time you try to extend it by one more index — a helper scans <code>[i..j]</code> from scratch to confirm it's fully consecutive before accepting <code>j</code> as the new end.</p>
-      <pre><code class="language-java">static List&lt;String&gt; summaryRangesBrute(int[] nums) {
+<section class="problem" id="q1"><h2>Q1. Summary Ranges <span class="badge easy">Easy</span> <span class="badge company">LC 228</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">You are given a sorted unique integer array <code>nums</code>. A "range" is a contiguous block of numbers <code>[a, b]</code> that all appear in <code>nums</code>. Return the smallest sorted list of ranges that cover every number exactly once. Each range should be formatted as <code>"a-&gt;b"</code> if <code>a != b</code>, or just <code>"a"</code> if the range is a single number.</p>
+<a class="lc-link" href="https://leetcode.com/problems/summary-ranges/" target="_blank">leetcode.com/problems/summary-ranges</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [0,1,2,4,5,7]</code></div>
+<div class="io-card"><div class="label">Output</div><code>["0-&gt;2","4-&gt;5","7"]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [0,2,3,4,6,8,9]</code></div>
+<div class="io-card"><div class="label">Output</div><code>["0","2-&gt;4","6","8-&gt;9"]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Sorted unique array. Consecutive numbers-a <b>ranges</b>-a summarise: <code>"a-&gt;b"</code>, single-na <code>"a"</code>.</p><p><b>Input:</b> <code>[0,1,2,4,5,7]</code><br/><b>Expected output:</b> <code>["0-&gt;2","4-&gt;5","7"]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Since the array is already sorted, a single pointer is enough — no sorting or extra data structure needed. For each new range, remember its <code>start</code> index, then keep advancing while <code>nums[i+1] == nums[i] + 1</code>. The moment that chain breaks, format <code>nums[start]</code> through <code>nums[i]</code> as one range and begin the next range right after.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Run start <code>i</code>. <code>j</code>-a <code>nums[j+1] == nums[j] + 1</code> irukkura varaikkum extend. Appuram <code>i == j</code> na single, illana range. <code>i = j + 1</code>.</p><p><code>nums[j] + 1</code> overflow (Integer.MAX_VALUE) gavanam.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Re-verify the Whole Run Every Time You Extend It</summary><div class="inner"><p class="why"><b>Idea:</b> Run extend pannum bodhellam full run-a thirumba verify. O(n²).</p><p>Instead of trusting a single forward step, wastefully re-check the ENTIRE span from the current range's start every time you try to extend it by one more index — a helper scans <code>[i..j]</code> from scratch to confirm it's fully consecutive before accepting <code>j</code> as the new end.</p>
+<pre><code class="language-java">static List&lt;String&gt; summaryRangesBrute(int[] nums) {
     List&lt;String&gt; result = new ArrayList&lt;&gt;();
     int n = nums.length;
     int i = 0;
 
-    while (i < n) {
+    while (i &lt; n) {
         int j = i;
         // extend j one step at a time; each step redundantly re-validates
         // the FULL run from i to j+1 instead of trusting the previous check
-        while (j + 1 < n && isConsecutiveRun(nums, i, j + 1)) {
+        while (j + 1 &lt; n &amp;&amp; isConsecutiveRun(nums, i, j + 1)) {
             j++;
         }
-        result.add(nums[i] == nums[j] ? String.valueOf(nums[i]) : nums[i] + "->" + nums[j]);
+        result.add(nums[i] == nums[j] ? String.valueOf(nums[i]) : nums[i] + "-&gt;" + nums[j]);
         i = j + 1;
     }
     return result;
 }
 
 private static boolean isConsecutiveRun(int[] nums, int i, int j) {
-    for (int k = i; k < j; k++) {
+    for (int k = i; k &lt; j; k++) {
         if (nums[k + 1] != nums[k] + 1) return false;
     }
     return true;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N²)</b> worst case — one long consecutive run re-validated on every extension</span>
-        <span>Space: <b>O(1)</b> extra (excluding output)</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Single Pass, Extend While Consecutive</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — nums = [0,1,2,4,5,7]</p>
-      <table class="dry-run">
-        <tr><th>i</th><th>nums[i]</th><th>nums[i+1]</th><th>action</th></tr>
-        <tr><td>0</td><td>0</td><td>1</td><td class="hl">1 == 0+1 → extend, start stays 0</td></tr>
-        <tr><td>1</td><td>1</td><td>2</td><td class="hl">2 == 1+1 → extend, start stays 0</td></tr>
-        <tr><td>2</td><td>2</td><td>4</td><td class="hl">4 != 2+1 → close range "0->2", new start = 4</td></tr>
-        <tr><td>3</td><td>4</td><td>5</td><td class="hl">5 == 4+1 → extend, start stays 4</td></tr>
-        <tr><td>4</td><td>5</td><td>7</td><td class="hl">7 != 5+1 → close range "4->5", new start = 7</td></tr>
-        <tr><td>5</td><td>7</td><td>—</td><td class="hl">end of array → close range "7"</td></tr>
-      </table>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N²)</b> worst case — one long consecutive run re-validated on every extension</span>
+<span>Space: <b>O(1)</b> extra (excluding output)</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Single Pass, Extend While Consecutive</summary><div class="inner"><p class="why"><b>Why this approach?</b> O(n) time, output thavira O(1) space.</p><pre><code class="language-java">class Solution {
     public List&lt;String&gt; summaryRanges(int[] nums) {
         List&lt;String&gt; result = new ArrayList&lt;&gt;();
         int n = nums.length;
         int i = 0;
 
-        while (i < n) {
+        while (i &lt; n) {
             int start = i;
-            while (i + 1 < n && nums[i + 1] == nums[i] + 1) {
+            while (i + 1 &lt; n &amp;&amp; nums[i + 1] == nums[i] + 1) {
                 i++;   // still consecutive, keep extending the current range
             }
-            result.add(start == i ? String.valueOf(nums[start]) : nums[start] + "->" + nums[i]);
+            result.add(start == i ? String.valueOf(nums[start]) : nums[start] + "-&gt;" + nums[i]);
             i++;   // move to the first index of the next potential range
         }
         return result;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b> — each index is visited exactly once</span>
-        <span>Space: <b>O(1)</b> extra (excluding output list)</span>
-      </div>
-
-      <p class="step-label">Number line — before: individual numbers (unit = 24px, offset from x=0)</p>
-      <div class="interval-viz">
-        <div class="track"><div class="bar" style="width:24px; margin-left:0px;">0</div></div>
-        <div class="track"><div class="bar" style="width:24px; margin-left:24px;">1</div></div>
-        <div class="track"><div class="bar" style="width:24px; margin-left:48px;">2</div></div>
-        <div class="track"><div class="bar" style="width:24px; margin-left:96px;">4</div></div>
-        <div class="track"><div class="bar" style="width:24px; margin-left:120px;">5</div></div>
-        <div class="track"><div class="bar" style="width:24px; margin-left:168px;">7</div></div>
-      </div>
-      <p class="step-label">Number line — after: compressed into ranges</p>
-      <div class="interval-viz">
-        <div class="track"><div class="bar keep" style="width:72px; margin-left:0px;">0->2</div></div>
-        <div class="track"><div class="bar overlap" style="width:48px; margin-left:96px;">4->5</div></div>
-        <div class="track"><div class="bar keep" style="width:24px; margin-left:168px;">7</div></div>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q2">
-  <h2>Q2. Merge Intervals <span class="badge medium">Medium</span> <span class="badge company">LC 56</span> ⭐ Classic</h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Overlap ஆகுற எல்லா intervals-ஐயும் ஒண்ணா சேத்து compact ஆக்குறது தான் இந்த problem. Start வெச்சு sort பண்ணிட்டா, ஒவ்வொரு interval-உம் நாம கடைசியா வெச்சிருக்குற merged interval-ஓட overlap ஆகுதான்னு பாத்து — ஆனா அதோட end-ஐ extend பண்ணு (<code>max</code> எடுத்து), இல்லைனா அந்த merged interval-ஐ close பண்ணி புதுசா ஒண்ணு start பண்ணு.</div>
-  </details>
-  <p class="statement">Given an array of intervals where <code>intervals[i] = [starti, endi]</code>, merge all overlapping intervals and return an array of the non-overlapping intervals that cover all the intervals in the input.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/merge-intervals/" target="_blank">leetcode.com/problems/merge-intervals</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>intervals = [[1,3],[2,6],[8,10],[15,18]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[[1,6],[8,10],[15,18]]</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>intervals = [[1,4],[4,5]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[[1,5]]</code> (touching counts as overlap here)</div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Sort by <code>start</code> first — that guarantees once you've moved past an interval, nothing further down the array can overlap it "backwards." Keep a running merged interval; if the next interval's start is <code>&lt;=</code> the running end, absorb it by extending the end to <code>Math.max(runningEnd, next[1])</code>; otherwise push the running interval to the result and start a new one from the next interval.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Repeatedly Scan All Pairs Until Nothing Merges</summary>
-    <div class="inner">
-      <p>Without a clean sort-and-sweep, keep scanning every pair of intervals in the current list; the moment you find two that overlap, fuse them into one and restart the scan. Repeat until a full pass finds no overlapping pair left.</p>
-      <pre><code class="language-java">static List&lt;int[]&gt; mergeBrute(int[][] intervals) {
+<div class="complexity">
+<span>Time: <b>O(N)</b> — each index is visited exactly once</span>
+<span>Space: <b>O(1)</b> extra (excluding output list)</span>
+</div>
+<p class="step-label">Number line — before: individual numbers (unit = 24px, offset from x=0)</p>
+<div class="interval-viz">
+<div class="track"><div class="bar" style="width:24px; margin-left:0px;">0</div></div>
+<div class="track"><div class="bar" style="width:24px; margin-left:24px;">1</div></div>
+<div class="track"><div class="bar" style="width:24px; margin-left:48px;">2</div></div>
+<div class="track"><div class="bar" style="width:24px; margin-left:96px;">4</div></div>
+<div class="track"><div class="bar" style="width:24px; margin-left:120px;">5</div></div>
+<div class="track"><div class="bar" style="width:24px; margin-left:168px;">7</div></div>
+</div>
+<p class="step-label">Number line — after: compressed into ranges</p>
+<div class="interval-viz">
+<div class="track"><div class="bar keep" style="width:72px; margin-left:0px;">0-&gt;2</div></div>
+<div class="track"><div class="bar overlap" style="width:48px; margin-left:96px;">4-&gt;5</div></div>
+<div class="track"><div class="bar keep" style="width:24px; margin-left:168px;">7</div></div>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — nums = [0,1,2,4,5,7]</p>
+<table class="dry-run">
+<tr><th>i</th><th>nums[i]</th><th>nums[i+1]</th><th>action</th></tr>
+<tr><td>0</td><td>0</td><td>1</td><td class="hl">1 == 0+1 → extend, start stays 0</td></tr>
+<tr><td>1</td><td>1</td><td>2</td><td class="hl">2 == 1+1 → extend, start stays 0</td></tr>
+<tr><td>2</td><td>2</td><td>4</td><td class="hl">4 != 2+1 → close range "0-&gt;2", new start = 4</td></tr>
+<tr><td>3</td><td>4</td><td>5</td><td class="hl">5 == 4+1 → extend, start stays 4</td></tr>
+<tr><td>4</td><td>5</td><td>7</td><td class="hl">7 != 5+1 → close range "4-&gt;5", new start = 7</td></tr>
+<tr><td>5</td><td>7</td><td>—</td><td class="hl">end of array → close range "7"</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N²)</td><td>O(1)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q2"><h2>Q2. Merge Intervals <span class="badge medium">Medium</span> <span class="badge company">LC 56</span> ⭐ Classic</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an array of intervals where <code>intervals[i] = [starti, endi]</code>, merge all overlapping intervals and return an array of the non-overlapping intervals that cover all the intervals in the input.</p>
+<a class="lc-link" href="https://leetcode.com/problems/merge-intervals/" target="_blank">leetcode.com/problems/merge-intervals</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>intervals = [[1,3],[2,6],[8,10],[15,18]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[[1,6],[8,10],[15,18]]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>intervals = [[1,4],[4,5]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[[1,5]]</code> (touching counts as overlap here)</div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Overlapping intervals ellathaiyum <b>merge</b> panni non-overlapping list return. Touching (<code>[1,4],[4,5]</code>) kooda merge.</p><p><b>Input:</b> <code>[[1,3],[2,6],[8,10],[15,18]]</code><br/><b>Expected output:</b> <code>[[1,6],[8,10],[15,18]]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Sort by <code>start</code> first — that guarantees once you've moved past an interval, nothing further down the array can overlap it "backwards." Keep a running merged interval; if the next interval's start is <code>&lt;=</code> the running end, absorb it by extending the end to <code>Math.max(runningEnd, next[1])</code>; otherwise push the running interval to the result and start a new one from the next interval.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Start-la sort. Result-oda last interval kooda compare: <code>start &lt;= last.end</code> na <code>last.end = max(last.end, end)</code>; illana pudhu interval add.</p><p>Super common interview question; Insert Interval, Meeting Rooms ellam idhoda variations.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Repeatedly Scan All Pairs Until Nothing Merges</summary><div class="inner"><p class="why"><b>Idea:</b> Ellā pairs-um scan panni overlap irundhaa merge, edhuvum maaradha varaikkum repeat. O(n³) worst.</p><p>Without a clean sort-and-sweep, keep scanning every pair of intervals in the current list; the moment you find two that overlap, fuse them into one and restart the scan. Repeat until a full pass finds no overlapping pair left.</p>
+<pre><code class="language-java">static List&lt;int[]&gt; mergeBrute(int[][] intervals) {
     List&lt;int[]&gt; list = new ArrayList&lt;&gt;(Arrays.asList(intervals));
 
     boolean mergedSomething = true;
     while (mergedSomething) {
         mergedSomething = false;
         outer:
-        for (int i = 0; i < list.size(); i++) {
-            for (int j = i + 1; j < list.size(); j++) {
+        for (int i = 0; i &lt; list.size(); i++) {
+            for (int j = i + 1; j &lt; list.size(); j++) {
                 int[] a = list.get(i), b = list.get(j);
                 // overlap check: each one starts before or when the other ends
-                if (a[0] <= b[1] && b[0] <= a[1]) {
+                if (a[0] &lt;= b[1] &amp;&amp; b[0] &lt;= a[1]) {
                     int[] merged = {Math.min(a[0], b[0]), Math.max(a[1], b[1])};
                     list.remove(j);
                     list.remove(i);
@@ -280,31 +271,17 @@ private static boolean isConsecutiveRun(int[] nums, int i, int j) {
     }
     return list;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N³)</b> worst case — up to N merge rounds, each doing an O(N²) pair scan</span>
-        <span>Space: <b>O(N)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Sort by Start + Single-Pass Merge</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — sorted by start: [1,3], [2,6], [8,10], [15,18]</p>
-      <table class="dry-run">
-        <tr><th>interval</th><th>start</th><th>running end</th><th>action</th></tr>
-        <tr><td>[1,3]</td><td>1</td><td>—</td><td class="hl">first — merged = [1,3]</td></tr>
-        <tr><td>[2,6]</td><td>2</td><td>3</td><td class="hl">2 &lt;= 3 → overlap, extend end = max(3,6) = 6 → [1,6]</td></tr>
-        <tr><td>[8,10]</td><td>8</td><td>6</td><td class="hl">8 &lt;= 6? no → close [1,6], start new [8,10]</td></tr>
-        <tr><td>[15,18]</td><td>15</td><td>10</td><td class="hl">15 &lt;= 10? no → close [8,10], start new [15,18]</td></tr>
-      </table>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N³)</b> worst case — up to N merge rounds, each doing an O(N²) pair scan</span>
+<span>Space: <b>O(N)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Sort by Start + Single-Pass Merge</summary><div class="inner"><p class="why"><b>Why this approach?</b> Sort O(n log n) + one pass.</p><pre><code class="language-java">class Solution {
     public int[][] merge(int[][] intervals) {
-        Arrays.sort(intervals, (a, b) -> a[0] - b[0]);   // sort by start
+        Arrays.sort(intervals, (a, b) -&gt; a[0] - b[0]);   // sort by start
 
         List&lt;int[]&gt; merged = new ArrayList&lt;&gt;();
         for (int[] iv : intervals) {
-            if (merged.isEmpty() || merged.get(merged.size() - 1)[1] < iv[0]) {
+            if (merged.isEmpty() || merged.get(merged.size() - 1)[1] &lt; iv[0]) {
                 merged.add(iv);   // no overlap with the last kept interval
             } else {
                 // overlaps — extend the last kept interval's end
@@ -315,65 +292,63 @@ private static boolean isConsecutiveRun(int[] nums, int i, int j) {
         return merged.toArray(new int[merged.size()][]);
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N log N)</b> — sorting dominates the single O(N) sweep</span>
-        <span>Space: <b>O(N)</b> for the output (plus O(log N) sort stack)</span>
-      </div>
-
-      <p class="step-label">Number line — before: raw intervals (unit = 20px, offset from x=0)</p>
-      <div class="interval-viz">
-        <div class="track"><div class="bar overlap" style="width:40px; margin-left:20px;">[1,3]</div></div>
-        <div class="track"><div class="bar overlap" style="width:80px; margin-left:40px;">[2,6]</div></div>
-        <div class="track"><div class="bar" style="width:40px; margin-left:160px;">[8,10]</div></div>
-        <div class="track"><div class="bar" style="width:60px; margin-left:300px;">[15,18]</div></div>
-      </div>
-      <p class="step-label">Number line — after: merged, non-overlapping</p>
-      <div class="interval-viz">
-        <div class="track"><div class="bar keep" style="width:100px; margin-left:20px;">[1,6]</div></div>
-        <div class="track"><div class="bar keep" style="width:40px; margin-left:160px;">[8,10]</div></div>
-        <div class="track"><div class="bar keep" style="width:60px; margin-left:300px;">[15,18]</div></div>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q3">
-  <h2>Q3. Insert Interval <span class="badge medium">Medium</span> <span class="badge company">LC 57</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">இங்க trick என்னன்னா, list ஏற்கனவே sorted + non-overlapping-ஆ இருக்கு, அதனால முழுசா sort பண்ண வேணாமே கிடையாது. மூணு phase-ஆ walk பண்ணு — முதல்ல newInterval-க்கு முன்னாடியே முடிஞ்சிருக்குற intervals-ஐ அப்படியே copy பண்ணு, அப்புறம் newInterval-ஓட overlap ஆகுற எல்லாத்தையும் ஒண்ணா merge பண்ணு (bounds-ஐ expand பண்ணிக்கிட்டே), கடைசியா மீதி இருக்குறதை அப்படியே copy பண்ணு.</div>
-  </details>
-  <p class="statement">You are given an array of non-overlapping intervals <code>intervals</code> where <code>intervals[i] = [starti, endi]</code>, sorted in ascending order by <code>starti</code>, and a new interval <code>newInterval = [start, end]</code>. Insert <code>newInterval</code> into <code>intervals</code> such that the array remains sorted and non-overlapping (merging as necessary). Return the resulting array.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/insert-interval/" target="_blank">leetcode.com/problems/insert-interval</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>intervals = [[1,3],[6,9]], newInterval = [2,5]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[[1,5],[6,9]]</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>intervals = [[1,2],[3,5],[6,7],[8,10],[12,16]], newInterval = [4,8]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[[1,2],[3,10],[12,16]]</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">You don't need to sort anything — the array is already sorted and disjoint. Split the walk into three linear phases: (1) copy every interval that ends strictly before <code>newInterval</code> starts, (2) while the current interval's start is <code>&lt;= newInterval's end</code>, it overlaps — absorb it by expanding <code>newInterval</code>'s <code>start</code>/<code>end</code> to the min/max, (3) once no more overlaps, push the (possibly expanded) <code>newInterval</code> and copy whatever's left untouched.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Append + Reuse the General Merge-Intervals Routine</summary>
-    <div class="inner">
-      <p>Ignore the fact that <code>intervals</code> is already sorted — just drop <code>newInterval</code> into the list, then run the same general "sort by start, merge overlapping" algorithm from Q2 on the whole thing. Correct, but it throws away the sorted-input guarantee and pays for a full sort.</p>
-      <pre><code class="language-java">static int[][] insertBrute(int[][] intervals, int[] newInterval) {
+<div class="complexity">
+<span>Time: <b>O(N log N)</b> — sorting dominates the single O(N) sweep</span>
+<span>Space: <b>O(N)</b> for the output (plus O(log N) sort stack)</span>
+</div>
+<p class="step-label">Number line — before: raw intervals (unit = 20px, offset from x=0)</p>
+<div class="interval-viz">
+<div class="track"><div class="bar overlap" style="width:40px; margin-left:20px;">[1,3]</div></div>
+<div class="track"><div class="bar overlap" style="width:80px; margin-left:40px;">[2,6]</div></div>
+<div class="track"><div class="bar" style="width:40px; margin-left:160px;">[8,10]</div></div>
+<div class="track"><div class="bar" style="width:60px; margin-left:300px;">[15,18]</div></div>
+</div>
+<p class="step-label">Number line — after: merged, non-overlapping</p>
+<div class="interval-viz">
+<div class="track"><div class="bar keep" style="width:100px; margin-left:20px;">[1,6]</div></div>
+<div class="track"><div class="bar keep" style="width:40px; margin-left:160px;">[8,10]</div></div>
+<div class="track"><div class="bar keep" style="width:60px; margin-left:300px;">[15,18]</div></div>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — sorted by start: [1,3], [2,6], [8,10], [15,18]</p>
+<table class="dry-run">
+<tr><th>interval</th><th>start</th><th>running end</th><th>action</th></tr>
+<tr><td>[1,3]</td><td>1</td><td>—</td><td class="hl">first — merged = [1,3]</td></tr>
+<tr><td>[2,6]</td><td>2</td><td>3</td><td class="hl">2 &lt;= 3 → overlap, extend end = max(3,6) = 6 → [1,6]</td></tr>
+<tr><td>[8,10]</td><td>8</td><td>6</td><td class="hl">8 &lt;= 6? no → close [1,6], start new [8,10]</td></tr>
+<tr><td>[15,18]</td><td>15</td><td>10</td><td class="hl">15 &lt;= 10? no → close [8,10], start new [15,18]</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N³)</td><td>O(N)</td></tr><tr><td>Optimal</td><td>O(N log N)</td><td>O(N)</td></tr></table></div></section>
+<section class="problem" id="q3"><h2>Q3. Insert Interval <span class="badge medium">Medium</span> <span class="badge company">LC 57</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">You are given an array of non-overlapping intervals <code>intervals</code> where <code>intervals[i] = [starti, endi]</code>, sorted in ascending order by <code>starti</code>, and a new interval <code>newInterval = [start, end]</code>. Insert <code>newInterval</code> into <code>intervals</code> such that the array remains sorted and non-overlapping (merging as necessary). Return the resulting array.</p>
+<a class="lc-link" href="https://leetcode.com/problems/insert-interval/" target="_blank">leetcode.com/problems/insert-interval</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>intervals = [[1,3],[6,9]], newInterval = [2,5]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[[1,5],[6,9]]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>intervals = [[1,2],[3,5],[6,7],[8,10],[12,16]], newInterval = [4,8]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[[1,2],[3,10],[12,16]]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Sorted, non-overlapping intervals-la <code>newInterval</code> insert pannanum, thevai-na merge.</p><p><b>Input:</b> <code>[[1,2],[3,5],[6,7],[8,10],[12,16]]</code>, new <code>[4,8]</code><br/><b>Expected output:</b> <code>[[1,2],[3,10],[12,16]]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">You don't need to sort anything — the array is already sorted and disjoint. Split the walk into three linear phases: (1) copy every interval that ends strictly before <code>newInterval</code> starts, (2) while the current interval's start is <code>&lt;= newInterval's end</code>, it overlaps — absorb it by expanding <code>newInterval</code>'s <code>start</code>/<code>end</code> to the min/max, (3) once no more overlaps, push the (possibly expanded) <code>newInterval</code> and copy whatever's left untouched.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Already sorted, so sort theva illa. Moonu phases:</p><ul><li>New-ku munnaadi mudiyura intervals (<code>end &lt; new.start</code>) appadiye add.</li><li>Overlap aagravai (<code>start &lt;= new.end</code>): new-a expand (<code>min start, max end</code>). Appuram new add.</li><li>Meedhi ellam add.</li></ul></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Append + Reuse the General Merge-Intervals Routine</summary><div class="inner"><p class="why"><b>Idea:</b> New interval-a list-la append panni full Merge Intervals (sort + merge) run. O(n log n).</p><p>Ignore the fact that <code>intervals</code> is already sorted — just drop <code>newInterval</code> into the list, then run the same general "sort by start, merge overlapping" algorithm from Q2 on the whole thing. Correct, but it throws away the sorted-input guarantee and pays for a full sort.</p>
+<pre><code class="language-java">static int[][] insertBrute(int[][] intervals, int[] newInterval) {
     List&lt;int[]&gt; all = new ArrayList&lt;&gt;(Arrays.asList(intervals));
     all.add(newInterval);
     int[][] combined = all.toArray(new int[all.size()][]);
 
     // reuse the general merge-intervals routine — ignores that the
     // original array was already sorted and non-overlapping
-    Arrays.sort(combined, (a, b) -> a[0] - b[0]);
+    Arrays.sort(combined, (a, b) -&gt; a[0] - b[0]);
     List&lt;int[]&gt; merged = new ArrayList&lt;&gt;();
     for (int[] iv : combined) {
-        if (merged.isEmpty() || merged.get(merged.size() - 1)[1] < iv[0]) {
+        if (merged.isEmpty() || merged.get(merged.size() - 1)[1] &lt; iv[0]) {
             merged.add(iv);
         } else {
             merged.get(merged.size() - 1)[1] =
@@ -382,40 +357,24 @@ private static boolean isConsecutiveRun(int[] nums, int i, int j) {
     }
     return merged.toArray(new int[merged.size()][]);
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N log N)</b> — dominated by the unnecessary re-sort</span>
-        <span>Space: <b>O(N)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Three-Phase Linear Scan (No Sorting)</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — intervals = [1,2],[3,5],[6,7],[8,10],[12,16], newInterval = [4,8]</p>
-      <table class="dry-run">
-        <tr><th>interval</th><th>phase</th><th>action</th></tr>
-        <tr><td>[1,2]</td><td>1</td><td class="hl">2 &lt; 4 → ends before newInterval starts, copy as-is</td></tr>
-        <tr><td>[3,5]</td><td>2</td><td class="hl">3 &lt;= 8 → overlaps, absorb: start=min(4,3)=3, end=max(8,5)=8</td></tr>
-        <tr><td>[6,7]</td><td>2</td><td class="hl">6 &lt;= 8 → overlaps, absorb: start=3, end=max(8,7)=8</td></tr>
-        <tr><td>[8,10]</td><td>2</td><td class="hl">8 &lt;= 8 → overlaps, absorb: start=3, end=max(8,10)=10</td></tr>
-        <tr><td>—</td><td>2→result</td><td class="hl">12 &lt;= 10? no → push merged [3,10]</td></tr>
-        <tr><td>[12,16]</td><td>3</td><td class="hl">no more overlap → copy as-is</td></tr>
-      </table>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N log N)</b> — dominated by the unnecessary re-sort</span>
+<span>Space: <b>O(N)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Three-Phase Linear Scan (No Sorting)</summary><div class="inner"><p class="why"><b>Why this approach?</b> Linear scan: O(n) time, output O(n).</p><pre><code class="language-java">class Solution {
     public int[][] insert(int[][] intervals, int[] newInterval) {
         List&lt;int[]&gt; result = new ArrayList&lt;&gt;();
         int i = 0, n = intervals.length;
 
         // 1) all intervals ending strictly before newInterval starts — no overlap possible
-        while (i < n && intervals[i][1] < newInterval[0]) {
+        while (i &lt; n &amp;&amp; intervals[i][1] &lt; newInterval[0]) {
             result.add(intervals[i]);
             i++;
         }
 
         // 2) merge every interval that overlaps newInterval
         int start = newInterval[0], end = newInterval[1];
-        while (i < n && intervals[i][0] <= end) {
+        while (i &lt; n &amp;&amp; intervals[i][0] &lt;= end) {
             start = Math.min(start, intervals[i][0]);
             end = Math.max(end, intervals[i][1]);
             i++;
@@ -423,7 +382,7 @@ private static boolean isConsecutiveRun(int[] nums, int i, int j) {
         result.add(new int[]{start, end});
 
         // 3) remaining intervals — all start strictly after newInterval ends
-        while (i < n) {
+        while (i &lt; n) {
             result.add(intervals[i]);
             i++;
         }
@@ -431,34 +390,38 @@ private static boolean isConsecutiveRun(int[] nums, int i, int j) {
         return result.toArray(new int[result.size()][]);
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b> — single linear pass, no sorting needed since input is already sorted</span>
-        <span>Space: <b>O(N)</b> for the output</span>
-      </div>
-
-      <p class="step-label">Number line — before: sorted intervals + newInterval to insert (unit = 16px, offset from x=0)</p>
-      <div class="interval-viz">
-        <div class="track"><div class="bar keep" style="width:16px; margin-left:16px;">[1,2]</div></div>
-        <div class="track"><div class="bar" style="width:32px; margin-left:48px;">[3,5]</div></div>
-        <div class="track"><div class="bar overlap" style="width:64px; margin-left:64px;">new [4,8]</div></div>
-        <div class="track"><div class="bar" style="width:16px; margin-left:96px;">[6,7]</div></div>
-        <div class="track"><div class="bar" style="width:32px; margin-left:128px;">[8,10]</div></div>
-        <div class="track"><div class="bar" style="width:64px; margin-left:192px;">[12,16]</div></div>
-      </div>
-      <p class="step-label">Number line — after: inserted and merged</p>
-      <div class="interval-viz">
-        <div class="track"><div class="bar keep" style="width:16px; margin-left:16px;">[1,2]</div></div>
-        <div class="track"><div class="bar keep" style="width:112px; margin-left:48px;">[3,10]</div></div>
-        <div class="track"><div class="bar keep" style="width:64px; margin-left:192px;">[12,16]</div></div>
-      </div>
-    </div>
-  </details>
-</section>
-
+<div class="complexity">
+<span>Time: <b>O(N)</b> — single linear pass, no sorting needed since input is already sorted</span>
+<span>Space: <b>O(N)</b> for the output</span>
+</div>
+<p class="step-label">Number line — before: sorted intervals + newInterval to insert (unit = 16px, offset from x=0)</p>
+<div class="interval-viz">
+<div class="track"><div class="bar keep" style="width:16px; margin-left:16px;">[1,2]</div></div>
+<div class="track"><div class="bar" style="width:32px; margin-left:48px;">[3,5]</div></div>
+<div class="track"><div class="bar overlap" style="width:64px; margin-left:64px;">new [4,8]</div></div>
+<div class="track"><div class="bar" style="width:16px; margin-left:96px;">[6,7]</div></div>
+<div class="track"><div class="bar" style="width:32px; margin-left:128px;">[8,10]</div></div>
+<div class="track"><div class="bar" style="width:64px; margin-left:192px;">[12,16]</div></div>
+</div>
+<p class="step-label">Number line — after: inserted and merged</p>
+<div class="interval-viz">
+<div class="track"><div class="bar keep" style="width:16px; margin-left:16px;">[1,2]</div></div>
+<div class="track"><div class="bar keep" style="width:112px; margin-left:48px;">[3,10]</div></div>
+<div class="track"><div class="bar keep" style="width:64px; margin-left:192px;">[12,16]</div></div>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — intervals = [1,2],[3,5],[6,7],[8,10],[12,16], newInterval = [4,8]</p>
+<table class="dry-run">
+<tr><th>interval</th><th>phase</th><th>action</th></tr>
+<tr><td>[1,2]</td><td>1</td><td class="hl">2 &lt; 4 → ends before newInterval starts, copy as-is</td></tr>
+<tr><td>[3,5]</td><td>2</td><td class="hl">3 &lt;= 8 → overlaps, absorb: start=min(4,3)=3, end=max(8,5)=8</td></tr>
+<tr><td>[6,7]</td><td>2</td><td class="hl">6 &lt;= 8 → overlaps, absorb: start=3, end=max(8,7)=8</td></tr>
+<tr><td>[8,10]</td><td>2</td><td class="hl">8 &lt;= 8 → overlaps, absorb: start=3, end=max(8,10)=10</td></tr>
+<tr><td>—</td><td>2→result</td><td class="hl">12 &lt;= 10? no → push merged [3,10]</td></tr>
+<tr><td>[12,16]</td><td>3</td><td class="hl">no more overlap → copy as-is</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N log N)</td><td>O(N)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(N)</td></tr></table></div></section>
 </main>
-
 <footer>DSA Interview Notes · Intervals pattern · Part 2 · Java solutions · Top Interview 150 gap-fill</footer>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>hljs.highlightAll();</script>
 </body>

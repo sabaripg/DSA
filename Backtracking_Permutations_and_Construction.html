@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Backtracking — Permutations & Construction | DSA Interview Notes</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Backtracking — Permutations &amp; Construction | DSA Interview Notes</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" rel="stylesheet"/>
 <style>
   :root{
     --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
@@ -92,82 +93,89 @@
   .tree-viz .node{ border:1px solid var(--card-border); display:inline-block; padding:6px 10px; position:relative; border-radius:6px; background:#f7f8fc; font-size:12px; min-width:16px; }
   .tree-viz .node.hl{ background:rgba(52,84,209,.14); border-color:var(--accent); color:var(--accent); font-weight:700; }
   .tree-viz .node.dead{ background:#fdecea; border-color:var(--hard); color:var(--hard); text-decoration:line-through; font-size:11px; }
+
+  /* new note format */
+  details.idea{background:#f1effd; border-color:#c9c2f2;}
+  details.idea summary{color:#5a3fc0;}
+  details.dry{background:#eef6fb; border-color:#b9d8ea;}
+  details.dry summary{color:#1d6a96;}
+  .step{margin:14px 0;}
+  .step-title{font-weight:700; font-size:15px; margin:4px 0 6px; display:flex; align-items:center; gap:8px;}
+  .step-title .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  details .inner p{margin:8px 0;}
+  details .inner ul{margin:6px 0; padding-left:20px;}
+  details .inner li{margin-bottom:6px;}
+  p.why{background:rgba(255,255,255,.6); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:14px;}
+  table.tcsc{border-collapse:collapse; width:100%; margin:8px 0; font-size:13px;}
+  table.tcsc th, table.tcsc td{border:1px solid var(--card-border); padding:6px 10px; text-align:left;}
+  table.tcsc th{background:#f3f4f8; color:var(--muted);}
+  details.why .inner{font-size:14px;}
 </style>
 </head>
 <body>
-
 <header>
-  <h1>🌲 Backtracking — Permutations & Construction</h1>
-  <p class="sub">Java solutions · Build-One-Result-At-A-Time Recursion · Basic → Advanced</p>
-  <details class="tamil">
-    <summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
-    <div class="inner">இந்த sub-pattern-ல ஒரு result-ஐ character-by-character அல்லது position-by-position build பண்றோம் — digit-க்கு letter map பண்ணி string கட்டறதோ, positions-ஐ swap பண்ணி order மாத்தறதோ, அல்லது open/close bracket counter வெச்சு balanced string கட்டறதோ, எல்லாமே "ஒரு பீஸ் வெச்சு, recurse பண்ணி, திரும்ப எடு" logic தான்.</div>
-  </details>
+<h1>🌲 Backtracking — Permutations &amp; Construction</h1>
+<p class="sub">Java solutions · Build-One-Result-At-A-Time Recursion · Basic → Advanced</p>
+<details class="tamil">
+<summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
+<div class="inner">இந்த sub-pattern-ல ஒரு result-ஐ character-by-character அல்லது position-by-position build பண்றோம் — digit-க்கு letter map பண்ணி string கட்டறதோ, positions-ஐ swap பண்ணி order மாத்தறதோ, அல்லது open/close bracket counter வெச்சு balanced string கட்டறதோ, எல்லாமே "ஒரு பீஸ் வெச்சு, recurse பண்ணி, திரும்ப எடு" logic தான்.</div>
+</details>
 </header>
-
 <section class="recognize">
-  <h2>🔍 Pattern Radar — Permutations & Construction Backtracking</h2>
-  <p>This sub-pattern is about <b>constructing</b> a result piece by piece — one letter, one swap, or one bracket at a time — rather than deciding "include or exclude" for a fixed set of elements. The recursion advances by <i>position</i> (which slot am I filling next), and the choices at each position come from a small local set (mapped letters, remaining numbers, or a counter-based rule) rather than a global include/exclude decision.</p>
-  <ul class="signals">
-    <li><span class="tag">Generate all arrangements</span> "Generate all permutations", "all possible letter combinations", "all valid strings of length N" — you need every distinct arrangement/ordering, not just a count or one example.</li>
-    <li><span class="tag">Cartesian-product-style recursion</span> Each position in the output maps to its own small set of candidates (a digit maps to 3-4 letters), and you recurse across positions, combining one candidate per position — classic in Letter Combinations of a Phone Number.</li>
-    <li><span class="tag">Order matters</span> Unlike subsets/combinations, [1,2,3] and [3,2,1] are different answers — this is the signal you're in permutation territory, not combination territory.</li>
-    <li><span class="tag">Swap-based or visited-array tracking</span> To generate permutations you either mark elements used via a <code>visited[]</code>/HashSet check, or swap the current index with every candidate position and swap back afterward — no extra memory needed.</li>
-    <li><span class="tag">Counter-based pruning instead of a visited check</span> Generate Parentheses doesn't track "used" elements at all — it tracks two counters (<code>open</code>, <code>close</code>) and only allows a choice when the counters satisfy a rule (<code>close &lt; open</code>), which prunes invalid branches before they're ever built.</li>
-    <li><span class="tag">Fixed final length</span> The output length is always known upfront (number of digits, N elements, 2N bracket characters) — the base case is simply "position/counter reached that fixed length."</li>
-  </ul>
+<h2>🔍 Pattern Radar — Permutations &amp; Construction Backtracking</h2>
+<p>This sub-pattern is about <b>constructing</b> a result piece by piece — one letter, one swap, or one bracket at a time — rather than deciding "include or exclude" for a fixed set of elements. The recursion advances by <i>position</i> (which slot am I filling next), and the choices at each position come from a small local set (mapped letters, remaining numbers, or a counter-based rule) rather than a global include/exclude decision.</p>
+<ul class="signals">
+<li><span class="tag">Generate all arrangements</span> "Generate all permutations", "all possible letter combinations", "all valid strings of length N" — you need every distinct arrangement/ordering, not just a count or one example.</li>
+<li><span class="tag">Cartesian-product-style recursion</span> Each position in the output maps to its own small set of candidates (a digit maps to 3-4 letters), and you recurse across positions, combining one candidate per position — classic in Letter Combinations of a Phone Number.</li>
+<li><span class="tag">Order matters</span> Unlike subsets/combinations, [1,2,3] and [3,2,1] are different answers — this is the signal you're in permutation territory, not combination territory.</li>
+<li><span class="tag">Swap-based or visited-array tracking</span> To generate permutations you either mark elements used via a <code>visited[]</code>/HashSet check, or swap the current index with every candidate position and swap back afterward — no extra memory needed.</li>
+<li><span class="tag">Counter-based pruning instead of a visited check</span> Generate Parentheses doesn't track "used" elements at all — it tracks two counters (<code>open</code>, <code>close</code>) and only allows a choice when the counters satisfy a rule (<code>close &lt; open</code>), which prunes invalid branches before they're ever built.</li>
+<li><span class="tag">Fixed final length</span> The output length is always known upfront (number of digits, N elements, 2N bracket characters) — the base case is simply "position/counter reached that fixed length."</li>
+</ul>
 </section>
-
 <nav class="toc">
-  <h2>Problems in this pattern</h2>
-  <ol>
-    <li><a href="#q1">Letter Combinations of a Phone Number — LC 17</a></li>
-    <li><a href="#q2">Permutations — LC 46</a></li>
-    <li><a href="#q3">Generate Parentheses — LC 22</a></li>
-  </ol>
+<h2>Problems in this pattern</h2>
+<ol>
+<li><a href="#q1">Letter Combinations of a Phone Number — LC 17</a></li>
+<li><a href="#q2">Permutations — LC 46</a></li>
+<li><a href="#q3">Generate Parentheses — LC 22</a></li>
+</ol>
 </nav>
-
 <main>
-<section class="problem" id="q1">
-  <h2>Q1. Letter Combinations of a Phone Number <span class="badge medium">Medium</span> <span class="badge company">Google · Amazon · Microsoft · LC 17</span> ⭐ classic</h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Old phone keypad-ல ஒவ்வொரு digit-க்கும் (2-9) 3 அல்லது 4 letters mapped இருக்கும் (2 = abc, 7 = pqrs, etc). Ovvoru digit-க்கும், அதுக்கு mapped letters-ல ஒவ்வொன்றையும் try பண்ணு (choose), அடுத்த digit-க்கு recurse பண்ணு (explore), path-ல்ருந்து அந்த letter-ஐ நீக்கு (un-choose) அடுத்த letter try பண்ண. Base case: எல்லா digits-உம் தீர்ந்துடுச்சுன்னா, path ஒரு complete combination.</div>
-  </details>
-  <p class="statement">Given a string <code>digits</code> containing digits from <code>2</code>-<code>9</code> inclusive, return all possible letter combinations that the number could represent, using the standard telephone keypad mapping (2 → "abc", 3 → "def", ..., 9 → "wxyz"). Return the answer in any order. If <code>digits</code> is empty, return an empty list.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/letter-combinations-of-a-phone-number/" target="_blank">leetcode.com/problems/letter-combinations-of-a-phone-number</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>digits = "23"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>["ad","ae","af","bd","be","bf","cd","ce","cf"]</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>digits = "2"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>["a","b","c"]</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>digits = ""</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[]</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Build a lookup array/map for digit → letters (index 0 and 1 unused/empty since they have no letters). Recurse on <code>idx</code> = which digit position you're filling: base case <code>idx == digits.length()</code> means the path is a complete combination — record it. Otherwise loop over every letter mapped to <code>digits.charAt(idx)</code>: append the letter (choose), recurse to <code>idx+1</code> (explore), then delete the last character (un-choose) before trying the next letter. Handle the empty-string edge case explicitly — LeetCode expects <code>[]</code>, not <code>[""]</code>.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Iterative Cartesian-Product Expansion (No Recursion)</summary>
-    <div class="inner">
-      <p>Instead of recursing, build the answer level by level: start with one empty combination, and for every new digit, multiply the current list of combinations by every letter that digit maps to. Same total work, but it materializes every intermediate list in memory instead of building incrementally on one shared path (the backtracking way) — no early pruning is possible either way since every leaf here is valid.</p>
-      <pre><code class="language-java">static List<String> letterCombinationsBrute(String digits) {
-    if (digits == null || digits.length() == 0) return new ArrayList<>();
+<section class="problem" id="q1"><h2>Q1. Letter Combinations of a Phone Number <span class="badge medium">Medium</span> <span class="badge company">Google · Amazon · Microsoft · LC 17</span> ⭐ classic</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given a string <code>digits</code> containing digits from <code>2</code>-<code>9</code> inclusive, return all possible letter combinations that the number could represent, using the standard telephone keypad mapping (2 → "abc", 3 → "def", ..., 9 → "wxyz"). Return the answer in any order. If <code>digits</code> is empty, return an empty list.</p>
+<a class="lc-link" href="https://leetcode.com/problems/letter-combinations-of-a-phone-number/" target="_blank">leetcode.com/problems/letter-combinations-of-a-phone-number</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>digits = "23"</code></div>
+<div class="io-card"><div class="label">Output</div><code>["ad","ae","af","bd","be","bf","cd","ce","cf"]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>digits = "2"</code></div>
+<div class="io-card"><div class="label">Output</div><code>["a","b","c"]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>digits = ""</code></div>
+<div class="io-card"><div class="label">Output</div><code>[]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Digits 2–9 string. Phone keypad mapping (2 → abc, 3 → def...) vechu <b>ellā letter combinations</b>.</p><p><b>Input:</b> <code>"23"</code><br/><b>Expected output:</b> <code>["ad","ae","af","bd","be","bf","cd","ce","cf"]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Build a lookup array/map for digit → letters (index 0 and 1 unused/empty since they have no letters). Recurse on <code>idx</code> = which digit position you're filling: base case <code>idx == digits.length()</code> means the path is a complete combination — record it. Otherwise loop over every letter mapped to <code>digits.charAt(idx)</code>: append the letter (choose), recurse to <code>idx+1</code> (explore), then delete the last character (un-choose) before trying the next letter. Handle the empty-string edge case explicitly — LeetCode expects <code>[]</code>, not <code>[""]</code>.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Ovvoru digit position = oru recursion level. Andha digit-oda letters-la ovvonna StringBuilder-la append → next digit → <code>deleteCharAt</code> (undo). Length == digits length aana record.</p><p>Empty input → empty list (edge case).</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Iterative Cartesian-Product Expansion (No Recursion)</summary><div class="inner"><p class="why"><b>Idea:</b> Iterative: result = [""]; ovvoru digit-kum, result-la ovvoru string-um × digit letters nu pudhu list build. Same output, aana ovvoru level-um intermediate lists.</p><p>Instead of recursing, build the answer level by level: start with one empty combination, and for every new digit, multiply the current list of combinations by every letter that digit maps to. Same total work, but it materializes every intermediate list in memory instead of building incrementally on one shared path (the backtracking way) — no early pruning is possible either way since every leaf here is valid.</p>
+<pre><code class="language-java">static List&lt;String&gt; letterCombinationsBrute(String digits) {
+    if (digits == null || digits.length() == 0) return new ArrayList&lt;&gt;();
     String[] map = {"", "", "abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"};
 
-    List<String> ans = new ArrayList<>();
+    List&lt;String&gt; ans = new ArrayList&lt;&gt;();
     ans.add("");                                      // seed with one empty combination
 
     for (char d : digits.toCharArray()) {
         String letters = map[d - '0'];
-        List<String> next = new ArrayList<>();
+        List&lt;String&gt; next = new ArrayList&lt;&gt;();
         for (String combo : ans)                        // every combination built so far
             for (char c : letters.toCharArray())         // times every letter of this digit
                 next.add(combo + c);
@@ -175,47 +183,11 @@
     }
     return ans;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(4^N · N)</b> — same asymptotic work as recursion</span>
-        <span>Space: <b>O(4^N · N)</b> — every intermediate level list is fully materialized</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Backtrack Over the Keypad Mapping</summary>
-    <div class="inner">
-      <p class="step-label">Decision tree — digits = "23" (every leaf is a valid combination, no pruning needed)</p>
-      <div class="tree-viz">
-        <ul>
-          <li><div class="node">digits = "23"</div>
-            <ul>
-              <li><div class="node">a (digit 2)</div>
-                <ul>
-                  <li><div class="node hl">ad</div></li>
-                  <li><div class="node hl">ae</div></li>
-                  <li><div class="node hl">af</div></li>
-                </ul>
-              </li>
-              <li><div class="node">b (digit 2)</div>
-                <ul>
-                  <li><div class="node hl">bd</div></li>
-                  <li><div class="node hl">be</div></li>
-                  <li><div class="node hl">bf</div></li>
-                </ul>
-              </li>
-              <li><div class="node">c (digit 2)</div>
-                <ul>
-                  <li><div class="node hl">cd</div></li>
-                  <li><div class="node hl">ce</div></li>
-                  <li><div class="node hl">cf</div></li>
-                </ul>
-              </li>
-            </ul>
-          </li>
-        </ul>
-      </div>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(4^N · N)</b> — same asymptotic work as recursion</span>
+<span>Space: <b>O(4^N · N)</b> — every intermediate level list is fully materialized</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Backtrack Over the Keypad Mapping</summary><div class="inner"><p class="why"><b>Why this approach?</b> 4ⁿ combos max, ovvonnum length n: O(n · 4ⁿ) time, O(n) recursion.</p><pre><code class="language-java">class Solution {
     private static final String[] MAP = {
         "",     // 0 (unused)
         "",     // 1 (unused)
@@ -229,65 +201,94 @@
         "wxyz"  // 9
     };
 
-    public List<String> letterCombinations(String digits) {
-        List<String> ans = new ArrayList<>();
+    public List&lt;String&gt; letterCombinations(String digits) {
+        List&lt;String&gt; ans = new ArrayList&lt;&gt;();
         if (digits == null || digits.length() == 0) return ans;   // LC expects [] not [""]
         backtrack(digits, 0, new StringBuilder(), ans);
         return ans;
     }
 
-    private void backtrack(String digits, int idx, StringBuilder path, List<String> ans) {
+    private void backtrack(String digits, int idx, StringBuilder path, List&lt;String&gt; ans) {
         if (idx == digits.length()) {
             ans.add(path.toString());          // one complete combination
             return;
         }
         String letters = MAP[digits.charAt(idx) - '0'];
-        for (int i = 0; i < letters.length(); i++) {
+        for (int i = 0; i &lt; letters.length(); i++) {
             path.append(letters.charAt(i));               // choose
             backtrack(digits, idx + 1, path, ans);         // explore next digit
             path.deleteCharAt(path.length() - 1);          // un-choose
         }
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(4^N · N)</b> — N digits, up to 4 letters each (7 and 9), N to build each String</span>
-        <span>Space: <b>O(N)</b> recursion stack/path, excluding output</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q2">
-  <h2>Q2. Permutations <span class="badge medium">Medium</span> <span class="badge company">Amazon · Microsoft · LC 46</span> ⭐ VVI</h2>
-  <details class="tamil">
-    <summary>💬 Permutations logic-ஐ Tamil-ல பாப்போம்</summary>
-    <div class="inner">இங்க order matter பண்ணும் — [1,2,3] and [3,2,1] ரெண்டும் வேற வேற permutations. ஒவ்வொரு position-க்கும் மீதி இருக்குற numbers-ல் ஒவ்வொன்றையும் try பண்ணணும். Visited array/set வெச்சு already use பண்ணின number-ஐ திரும்ப எடுக்காம இருக்கலாம், இல்லன்னா in-place swap பண்ணி (current index-ஓட எந்த element-ஐயும் swap பண்ணி) extra memory இல்லாம handle பண்ணலாம். path.size() == n ஆகிடும் போது ஒரு complete permutation கிடைச்சுடும்.</div>
-  </details>
-  <p class="statement">Given an array <code>nums</code> of distinct integers, return all the possible permutations. You can return the answer in any order.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/permutations/" target="_blank">leetcode.com/problems/permutations</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [1,2,3]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,2,1],[3,1,2]]</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [0,1]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[[0,1],[1,0]]</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [1]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[[1]]</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">At each recursion depth <code>idx</code>, you're deciding which number goes in position <code>idx</code>. Two common ways to track "already used": (1) a boolean <code>visited[]</code> array or HashSet checked with an O(1) lookup, or (2) <b>swap-in-place</b> — swap the element at <code>idx</code> with each candidate from <code>idx</code> onward, recurse, then swap back to undo. Base case: <code>idx == nums.length</code> means the current array ordering is one full permutation — copy it into the answer. Watch out for a naive brute-force variant that checks "is this number already in the path" via <code>List.contains()</code> — that's an O(N) scan per candidate instead of O(1), which changes the overall complexity.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Track "Used" via O(N) <code>path.contains()</code> Scan</summary>
-    <div class="inner">
-      <p>Functionally identical recursion shape to the optimal version, but instead of an O(1) visited-array/swap check, it asks "is this number already in my path?" by linearly scanning the path list on every candidate — a classic beginner mistake that quietly adds an extra factor of N to the runtime.</p>
-      <pre><code class="language-java">static List&lt;List&lt;Integer&gt;&gt; permuteBrute(int[] nums) {
+<div class="complexity">
+<span>Time: <b>O(4^N · N)</b> — N digits, up to 4 letters each (7 and 9), N to build each String</span>
+<span>Space: <b>O(N)</b> recursion stack/path, excluding output</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">digits = "23"</p>
+<table class="dry-run">
+<tr><th>Level 0 letter</th><th>Level 1 letters</th><th>Recorded</th></tr>
+<tr><td>a</td><td>d, e, f</td><td class="hl">ad, ae, af</td></tr>
+<tr><td>b</td><td>d, e, f</td><td class="hl">bd, be, bf</td></tr>
+<tr><td>c</td><td>d, e, f</td><td class="hl">cd, ce, cf</td></tr>
+</table>
+<p class="step-label"><b>Optimal</b></p>
+<p class="step-label">Decision tree — digits = "23" (every leaf is a valid combination, no pruning needed)</p>
+<div class="tree-viz">
+<ul>
+<li><div class="node">digits = "23"</div>
+<ul>
+<li><div class="node">a (digit 2)</div>
+<ul>
+<li><div class="node hl">ad</div></li>
+<li><div class="node hl">ae</div></li>
+<li><div class="node hl">af</div></li>
+</ul>
+</li>
+<li><div class="node">b (digit 2)</div>
+<ul>
+<li><div class="node hl">bd</div></li>
+<li><div class="node hl">be</div></li>
+<li><div class="node hl">bf</div></li>
+</ul>
+</li>
+<li><div class="node">c (digit 2)</div>
+<ul>
+<li><div class="node hl">cd</div></li>
+<li><div class="node hl">ce</div></li>
+<li><div class="node hl">cf</div></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(4^N · N)</td><td>O(4^N · N)</td></tr><tr><td>Optimal</td><td>O(4^N · N)</td><td>O(N)</td></tr></table></div></section>
+<section class="problem" id="q2"><h2>Q2. Permutations <span class="badge medium">Medium</span> <span class="badge company">Amazon · Microsoft · LC 46</span> ⭐ VVI</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an array <code>nums</code> of distinct integers, return all the possible permutations. You can return the answer in any order.</p>
+<a class="lc-link" href="https://leetcode.com/problems/permutations/" target="_blank">leetcode.com/problems/permutations</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [1,2,3]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,2,1],[3,1,2]]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [0,1]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[[0,1],[1,0]]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [1]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[[1]]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Distinct integers array-oda <b>ellā permutations</b>.</p><p><b>Input:</b> <code>[1,2,3]</code><br/><b>Expected output:</b> 6 permutations</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">At each recursion depth <code>idx</code>, you're deciding which number goes in position <code>idx</code>. Two common ways to track "already used": (1) a boolean <code>visited[]</code> array or HashSet checked with an O(1) lookup, or (2) <b>swap-in-place</b> — swap the element at <code>idx</code> with each candidate from <code>idx</code> onward, recurse, then swap back to undo. Base case: <code>idx == nums.length</code> means the current array ordering is one full permutation — copy it into the answer. Watch out for a naive brute-force variant that checks "is this number already in the path" via <code>List.contains()</code> — that's an O(N) scan per candidate instead of O(1), which changes the overall complexity.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p><b>Swap method</b>: position <code>idx</code>-ku, <code>idx..n−1</code> ovvoru element-ayum swap panni kondu vandhu, <code>idx + 1</code>-ku recurse, appuram swap back (undo). <code>idx == n</code> na current array oru permutation.</p><p>Alternative: <code>used[]</code> boolean array vechu path build.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Track "Used" via O(N) <code>path.contains()</code> Scan</summary><div class="inner"><p class="why"><b>Idea:</b> Path list build, ovvoru step-layum <code>path.contains(x)</code> O(n) scan panni used-aa nu check. Extra O(n) per step.</p><p>Functionally identical recursion shape to the optimal version, but instead of an O(1) visited-array/swap check, it asks "is this number already in my path?" by linearly scanning the path list on every candidate — a classic beginner mistake that quietly adds an extra factor of N to the runtime.</p>
+<pre><code class="language-java">static List&lt;List&lt;Integer&gt;&gt; permuteBrute(int[] nums) {
     List&lt;List&lt;Integer&gt;&gt; ans = new ArrayList&lt;&gt;();
     backtrack(nums, new ArrayList&lt;&gt;(), ans);
     return ans;
@@ -305,44 +306,11 @@ private static void backtrack(int[] nums, List&lt;Integer&gt; path, List&lt;List
         path.remove(path.size() - 1);           // un-choose
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N² · N!)</b> — N! permutations, O(N) candidates per level times O(N) contains-scan each</span>
-        <span>Space: <b>O(N)</b> recursion stack, excluding output</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — In-Place Swap (No Extra Visited Array)</summary>
-    <div class="inner">
-      <p class="step-label">Decision tree fragment — nums = [1,2,3] (swap idx with every position from idx onward)</p>
-      <div class="tree-viz">
-        <ul>
-          <li><div class="node">idx=0 [1,2,3]</div>
-            <ul>
-              <li><div class="node">swap(0,0) → [1,2,3]</div>
-                <ul>
-                  <li><div class="node hl">swap(1,1) → [1,2,3] ✔</div></li>
-                  <li><div class="node hl">swap(1,2) → [1,3,2] ✔</div></li>
-                </ul>
-              </li>
-              <li><div class="node">swap(0,1) → [2,1,3]</div>
-                <ul>
-                  <li><div class="node hl">swap(1,1) → [2,1,3] ✔</div></li>
-                  <li><div class="node hl">swap(1,2) → [2,3,1] ✔</div></li>
-                </ul>
-              </li>
-              <li><div class="node">swap(0,2) → [3,2,1]</div>
-                <ul>
-                  <li><div class="node hl">swap(1,1) → [3,2,1] ✔</div></li>
-                  <li><div class="node hl">swap(1,2) → [3,1,2] ✔</div></li>
-                </ul>
-              </li>
-            </ul>
-          </li>
-        </ul>
-      </div>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N² · N!)</b> — N! permutations, O(N) candidates per level times O(N) contains-scan each</span>
+<span>Space: <b>O(N)</b> recursion stack, excluding output</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — In-Place Swap (No Extra Visited Array)</summary><div class="inner"><p class="why"><b>Why this approach?</b> n! permutations × O(n) copy: O(n · n!) time, O(n) recursion, extra visited illa.</p><pre><code class="language-java">class Solution {
     public List&lt;List&lt;Integer&gt;&gt; permute(int[] nums) {
         List&lt;List&lt;Integer&gt;&gt; ans = new ArrayList&lt;&gt;();
         backtrack(nums, 0, ans);
@@ -367,41 +335,67 @@ private static void backtrack(int[] nums, List&lt;Integer&gt; path, List&lt;List
         int tmp = nums[i]; nums[i] = nums[j]; nums[j] = tmp;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N · N!)</b> — N! permutations, O(N) to copy each into the answer</span>
-        <span>Space: <b>O(N)</b> recursion stack, no extra visited array needed (in-place swaps)</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q3">
-  <h2>Q3. Generate Parentheses <span class="badge medium">Medium</span> <span class="badge company">Facebook · Amazon · LC 22</span> ⭐ VVI</h2>
-  <details class="tamil">
-    <summary>💬 Balanced brackets generate பண்றது Tamil-ல</summary>
-    <div class="inner">n pairs of '(' and ')' வெச்சு valid (balanced) combinations எல்லாம் வேணும். Rule simple — '(' எப்பவும் add பண்ணலாம், open count n-ஐ தாண்டாத வரைக்கும். ')' add பண்ண, close count எப்பவும் open count-ஐ விட குறைவா இருக்கணும் (இல்லன்னா unbalanced ஆயிடும், like ')(' invalid). இந்த ரெண்டு conditions தான் pruning — invalid branch-க்கே போக மாட்டோம், அதனால brute force-ஐ விட நிறைய fast.</div>
-  </details>
-  <p class="statement">Given <code>n</code> pairs of parentheses, write a function to generate all combinations of well-formed (balanced) parentheses.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/generate-parentheses/" target="_blank">leetcode.com/problems/generate-parentheses</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>n = 3</code></div>
-    <div class="io-card"><div class="label">Output</div><code>["((()))","(()())","(())()","()(())","()()()"]</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>n = 1</code></div>
-    <div class="io-card"><div class="label">Output</div><code>["()"]</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Track two counters instead of an index: <code>open</code> (how many <code>'('</code> placed so far) and <code>close</code> (how many <code>')'</code> placed so far). At every step there are up to two choices: add <code>'('</code> if <code>open &lt; n</code>, and add <code>')'</code> only if <code>close &lt; open</code> (never let closing brackets outnumber opening ones — that's what keeps every generated string well-formed by construction, not by validation after the fact). Base case: <code>path.length() == 2*n</code> means both counters are maxed out and the string is complete.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Generate Every Length-2n String of '(' / ')', Validate After</summary>
-    <div class="inner">
-      <p>Build every possible sequence of <code>'('</code> and <code>')'</code> of length <code>2n</code> (like flipping a coin at each position), and only check whether it's balanced once the full string is built. No pruning during construction — invalid prefixes like <code>")))"</code> are still fully explored before being thrown away at the leaf.</p>
-      <pre><code class="language-java">static List&lt;String&gt; generateParenthesisBrute(int n) {
+<div class="complexity">
+<span>Time: <b>O(N · N!)</b> — N! permutations, O(N) to copy each into the answer</span>
+<span>Space: <b>O(N)</b> recursion stack, no extra visited array needed (in-place swaps)</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">[1,2,3]</p>
+<table class="dry-run">
+<tr><th>idx 0 swap</th><th>idx 1 swap</th><th>Recorded</th></tr>
+<tr><td>keep 1 → [1,2,3]</td><td>keep / swap 2↔3</td><td class="hl">[1,2,3], [1,3,2]</td></tr>
+<tr><td>1↔2 → [2,1,3]</td><td>keep / swap</td><td class="hl">[2,1,3], [2,3,1]</td></tr>
+<tr><td>1↔3 → [3,2,1]</td><td>keep / swap</td><td class="hl">[3,2,1], [3,1,2]</td></tr>
+</table>
+<p class="step-label"><b>Optimal</b></p>
+<p class="step-label">Decision tree fragment — nums = [1,2,3] (swap idx with every position from idx onward)</p>
+<div class="tree-viz">
+<ul>
+<li><div class="node">idx=0 [1,2,3]</div>
+<ul>
+<li><div class="node">swap(0,0) → [1,2,3]</div>
+<ul>
+<li><div class="node hl">swap(1,1) → [1,2,3] ✔</div></li>
+<li><div class="node hl">swap(1,2) → [1,3,2] ✔</div></li>
+</ul>
+</li>
+<li><div class="node">swap(0,1) → [2,1,3]</div>
+<ul>
+<li><div class="node hl">swap(1,1) → [2,1,3] ✔</div></li>
+<li><div class="node hl">swap(1,2) → [2,3,1] ✔</div></li>
+</ul>
+</li>
+<li><div class="node">swap(0,2) → [3,2,1]</div>
+<ul>
+<li><div class="node hl">swap(1,1) → [3,2,1] ✔</div></li>
+<li><div class="node hl">swap(1,2) → [3,1,2] ✔</div></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N² · N!)</td><td>O(N)</td></tr><tr><td>Optimal</td><td>O(N · N!)</td><td>O(N)</td></tr></table></div></section>
+<section class="problem" id="q3"><h2>Q3. Generate Parentheses <span class="badge medium">Medium</span> <span class="badge company">Facebook · Amazon · LC 22</span> ⭐ VVI</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given <code>n</code> pairs of parentheses, write a function to generate all combinations of well-formed (balanced) parentheses.</p>
+<a class="lc-link" href="https://leetcode.com/problems/generate-parentheses/" target="_blank">leetcode.com/problems/generate-parentheses</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>n = 3</code></div>
+<div class="io-card"><div class="label">Output</div><code>["((()))","(()())","(())()","()(())","()()()"]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>n = 1</code></div>
+<div class="io-card"><div class="label">Output</div><code>["()"]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>n pairs parentheses-la <b>ellā balanced (well-formed) combinations</b>.</p><p><b>Input:</b> <code>n = 3</code><br/><b>Expected output:</b> <code>["((()))","(()())","(())()","()(())","()()()"]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Track two counters instead of an index: <code>open</code> (how many <code>'('</code> placed so far) and <code>close</code> (how many <code>')'</code> placed so far). At every step there are up to two choices: add <code>'('</code> if <code>open &lt; n</code>, and add <code>')'</code> only if <code>close &lt; open</code> (never let closing brackets outnumber opening ones — that's what keeps every generated string well-formed by construction, not by validation after the fact). Base case: <code>path.length() == 2*n</code> means both counters are maxed out and the string is complete.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Rendu counters: <code>open</code>, <code>close</code> (ippo varaikkum use pannadhu). Rules:</p><ul><li><code>open &lt; n</code> na <code>(</code> podalaam.</li><li><code>close &lt; open</code> na dhaan <code>)</code> podalaam (illana invalid).</li></ul><p>Length 2n aana record. Invalid strings generate-ae aagaadhu, adhaan pruning.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Generate Every Length-2n String of '(' / ')', Validate After</summary><div class="inner"><p class="why"><b>Idea:</b> 2^(2n) strings ellam generate panni, ovvonnum valid-aa nu stack / counter vechu check. Neraya waste.</p><p>Build every possible sequence of <code>'('</code> and <code>')'</code> of length <code>2n</code> (like flipping a coin at each position), and only check whether it's balanced once the full string is built. No pruning during construction — invalid prefixes like <code>")))"</code> are still fully explored before being thrown away at the leaf.</p>
+<pre><code class="language-java">static List&lt;String&gt; generateParenthesisBrute(int n) {
     List&lt;String&gt; ans = new ArrayList&lt;&gt;();
     char[] cur = new char[2 * n];
     generate(cur, 0, ans);
@@ -427,49 +421,11 @@ private static boolean isValid(char[] s) {
     }
     return balance == 0;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(2^(2N) · N)</b> — every binary string of length 2N built, O(N) to validate each</span>
-        <span>Space: <b>O(N)</b> recursion stack, excluding output</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Open/Close Counters as Live Pruning Constraints</summary>
-    <div class="inner">
-      <p class="step-label">Decision tree — n = 2 (invalid branches are pruned before they're ever built)</p>
-      <div class="tree-viz">
-        <ul>
-          <li><div class="node">"" (open=0, close=0)</div>
-            <ul>
-              <li><div class="node">"(" (o=1, c=0)</div>
-                <ul>
-                  <li><div class="node">"((" (o=2, c=0)</div>
-                    <ul>
-                      <li><div class="node">"(()" (o=2, c=1)</div>
-                        <ul>
-                          <li><div class="node hl">"(())" ✔ (o=2, c=2)</div></li>
-                        </ul>
-                      </li>
-                    </ul>
-                  </li>
-                  <li><div class="node">"()" (o=1, c=1)</div>
-                    <ul>
-                      <li><div class="node">"()(" (o=2, c=1)</div>
-                        <ul>
-                          <li><div class="node hl">"()()" ✔ (o=2, c=2)</div></li>
-                        </ul>
-                      </li>
-                      <li><div class="node dead">")" blocked: close(1) not &lt; open(1)</div></li>
-                    </ul>
-                  </li>
-                </ul>
-              </li>
-            </ul>
-          </li>
-        </ul>
-      </div>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(2^(2N) · N)</b> — every binary string of length 2N built, O(N) to validate each</span>
+<span>Space: <b>O(N)</b> recursion stack, excluding output</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Open/Close Counters as Live Pruning Constraints</summary><div class="inner"><p class="why"><b>Why this approach?</b> Catalan number C(n) ≈ 4ⁿ / (n√n) results mattum generate: O(4ⁿ / √n) time, O(n) recursion.</p><pre><code class="language-java">class Solution {
     public List&lt;String&gt; generateParenthesis(int n) {
         List&lt;String&gt; ans = new ArrayList&lt;&gt;();
         backtrack(new StringBuilder(), 0, 0, n, ans);
@@ -478,7 +434,7 @@ private static boolean isValid(char[] s) {
 
     private void backtrack(StringBuilder path, int open, int close, int n, List&lt;String&gt; ans) {
         if (path.length() == 2 * n) {
-            ans.add(path.toString());              // both counters maxed -> complete + balanced
+            ans.add(path.toString());              // both counters maxed -&gt; complete + balanced
             return;
         }
         if (open &lt; n) {
@@ -493,18 +449,54 @@ private static boolean isValid(char[] s) {
         }
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(4^N / √N)</b> — bounded by the Nth Catalan number, the count of valid sequences</span>
-        <span>Space: <b>O(N)</b> recursion depth / path length, excluding output</span>
-      </div>
-    </div>
-  </details>
-</section>
-
+<div class="complexity">
+<span>Time: <b>O(4^N / √N)</b> — bounded by the Nth Catalan number, the count of valid sequences</span>
+<span>Space: <b>O(N)</b> recursion depth / path length, excluding output</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">n = 2</p>
+<table class="dry-run">
+<tr><th>String</th><th>open, close</th><th>Next options</th></tr>
+<tr><td>(</td><td>1, 0</td><td class="hl">( or )</td></tr>
+<tr><td>((</td><td>2, 0</td><td class="hl">only ) → (()) → record</td></tr>
+<tr><td>()</td><td>1, 1</td><td class="hl">only ( </td></tr>
+<tr><td>()(</td><td>2, 1</td><td class="hl">only ) → ()() → record</td></tr>
+</table>
+<p class="step-label"><b>Optimal</b></p>
+<p class="step-label">Decision tree — n = 2 (invalid branches are pruned before they're ever built)</p>
+<div class="tree-viz">
+<ul>
+<li><div class="node">"" (open=0, close=0)</div>
+<ul>
+<li><div class="node">"(" (o=1, c=0)</div>
+<ul>
+<li><div class="node">"((" (o=2, c=0)</div>
+<ul>
+<li><div class="node">"(()" (o=2, c=1)</div>
+<ul>
+<li><div class="node hl">"(())" ✔ (o=2, c=2)</div></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><div class="node">"()" (o=1, c=1)</div>
+<ul>
+<li><div class="node">"()(" (o=2, c=1)</div>
+<ul>
+<li><div class="node hl">"()()" ✔ (o=2, c=2)</div></li>
+</ul>
+</li>
+<li><div class="node dead">")" blocked: close(1) not &lt; open(1)</div></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(2^(2N) · N)</td><td>O(N)</td></tr><tr><td>Optimal</td><td>O(4^N / √N)</td><td>O(N)</td></tr></table></div></section>
 </main>
-
-<footer>DSA Interview Notes · Backtracking pattern · Permutations & Construction · Java solutions · Source: Tutort Academy DSA batch notes</footer>
-
+<footer>DSA Interview Notes · Backtracking pattern · Permutations &amp; Construction · Java solutions · Source: Tutort Academy DSA batch notes</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>hljs.highlightAll();</script>
 </body>

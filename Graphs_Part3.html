@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Graphs — Part 3 | DSA Interview Notes</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" rel="stylesheet"/>
 <style>
   :root{
     --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
@@ -88,85 +89,84 @@
   .graph-viz .gnode .id{width:28px; height:28px; flex-shrink:0; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:50%; font-weight:700; color:var(--accent);}
   .graph-viz .gnode .nbrs{color:var(--muted);}
   .graph-viz .gnode.visited .id{background:rgba(52,84,209,.14); border-color:var(--accent);}
+
+  /* new note format */
+  details.idea{background:#f1effd; border-color:#c9c2f2;}
+  details.idea summary{color:#5a3fc0;}
+  details.dry{background:#eef6fb; border-color:#b9d8ea;}
+  details.dry summary{color:#1d6a96;}
+  .step{margin:14px 0;}
+  .step-title{font-weight:700; font-size:15px; margin:4px 0 6px; display:flex; align-items:center; gap:8px;}
+  .step-title .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  details .inner p{margin:8px 0;}
+  details .inner ul{margin:6px 0; padding-left:20px;}
+  details .inner li{margin-bottom:6px;}
+  p.why{background:rgba(255,255,255,.6); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:14px;}
+  table.tcsc{border-collapse:collapse; width:100%; margin:8px 0; font-size:13px;}
+  table.tcsc th, table.tcsc td{border:1px solid var(--card-border); padding:6px 10px; text-align:left;}
+  table.tcsc th{background:#f3f4f8; color:var(--muted);}
+  details.why .inner{font-size:14px;}
 </style>
 </head>
 <body>
-
 <header>
-  <h1>🕸️ Graphs — Part 3 <span style="font-size:16px;color:var(--muted);font-weight:400;">(More Top Interview 150)</span></h1>
-  <p class="sub">Java solutions · BFS/DFS · TC/SC · Continues from <code>Graphs.html</code> and <code>Graphs_Part2.html</code></p>
-  <details class="tamil">
-    <summary>💬 இந்த Part 3-ல என்ன இருக்கு? (Tamil-ல)</summary>
-    <div class="inner">Part 1, Part 2-ல basics, Union-Find, shortest-path algos, grid multi-source BFS எல்லாம் பாத்தோம். இந்த Part 3-ல Top Interview 150-ஓட இன்னும் 8 classic problems — grid-ஐ flood fill பண்ணி islands count பண்றது (Number of Islands), reverse-thinking flood fill (Surrounded Regions), graph-ஐ deep copy பண்றது ஒரு visited HashMap வெச்சி (Clone Graph), directed graph-ல cycle இருக்கா-ன்னு பாக்குறது course-prerequisite context-ல (Course Schedule, Course Schedule II — topological sort), மற்றும் BFS shortest path-ஐ board games (Snakes and Ladders) மற்றும் word/string transformation problems-க்கு (Word Ladder, Minimum Genetic Mutation) apply பண்றது — இதெல்லாம் cover பண்றோம்.</div>
-  </details>
-  <div class="io-card" style="max-width:900px;margin:16px auto 0;">
+<h1>🕸️ Graphs — Part 3 <span style="font-size:16px;color:var(--muted);font-weight:400;">(More Top Interview 150)</span></h1>
+<p class="sub">Java solutions · BFS/DFS · TC/SC · Continues from <code>Graphs.html</code> and <code>Graphs_Part2.html</code></p>
+<details class="tamil">
+<summary>💬 இந்த Part 3-ல என்ன இருக்கு? (Tamil-ல)</summary>
+<div class="inner">Part 1, Part 2-ல basics, Union-Find, shortest-path algos, grid multi-source BFS எல்லாம் பாத்தோம். இந்த Part 3-ல Top Interview 150-ஓட இன்னும் 8 classic problems — grid-ஐ flood fill பண்ணி islands count பண்றது (Number of Islands), reverse-thinking flood fill (Surrounded Regions), graph-ஐ deep copy பண்றது ஒரு visited HashMap வெச்சி (Clone Graph), directed graph-ல cycle இருக்கா-ன்னு பாக்குறது course-prerequisite context-ல (Course Schedule, Course Schedule II — topological sort), மற்றும் BFS shortest path-ஐ board games (Snakes and Ladders) மற்றும் word/string transformation problems-க்கு (Word Ladder, Minimum Genetic Mutation) apply பண்றது — இதெல்லாம் cover பண்றோம்.</div>
+</details>
+<div class="io-card" style="max-width:900px;margin:16px auto 0;">
     These eight problems cluster into four flavors: <b>grid-as-implicit-graph flood fill</b> where every cell is a node and you sink or seal off connected regions (Number of Islands, Surrounded Regions), <b>graph cloning</b> via a visited <code>HashMap&lt;Node, Node&gt;</code> during DFS/BFS so you never re-clone a node you've already copied (Clone Graph), <b>cycle detection in a directed graph</b> reframed as a prerequisite/course-scheduling problem — solved with DFS 3-coloring or Kahn's BFS topological sort (Course Schedule, Course Schedule II), and <b>BFS shortest path over an implicit graph</b> where each "move" is one edge — a dice roll on a board (Snakes and Ladders) or a single-character change to a string (Minimum Genetic Mutation, Word Ladder).
   </div>
 </header>
-
 <section class="recognize">
-  <h2>🔍 Pattern Radar — Spotting These Graph Flavors</h2>
-  <p>None of these eight problems hand you an adjacency list up front. The skill being tested is recognizing that a grid, a cloning task, a prerequisite list, or a string-mutation rule is secretly a graph — then picking DFS flood fill, a visited-map traversal, topological sort, or BFS shortest path accordingly.</p>
-  <ul class="signals">
-    <li><span class="tag">Grid flood fill</span> "Count regions of connected 1s / land," or "flip everything NOT connected to the border" → treat every cell as a node, 4-directional neighbors as edges, and DFS/BFS to flood-fill each connected component (Number of Islands, Surrounded Regions). Surrounded Regions is the reverse trick: flood fill from the <b>border</b> first to mark what's safe, then sweep and flip whatever was never reached.</li>
-    <li><span class="tag">Clone via visited map</span> "Deep-copy this graph/tree with cycles" → the graph itself already has nodes and edges, so the only new idea is a <code>Map&lt;Node, Node&gt;</code> from original → clone. Check the map before recursing into a neighbor — if it's already there, reuse the clone instead of creating a duplicate (and this is exactly what stops you looping forever on a cycle).</li>
-    <li><span class="tag">Prerequisite / dependency phrasing</span> "Course A requires course B," "task X must run before task Y," "can you finish all of them" → directed graph, and the real question is always <b>"is there a cycle?"</b> Detect it with DFS 3-coloring (unvisited/visiting/done — a back-edge to a "visiting" node means a cycle) or Kahn's BFS (repeatedly strip nodes with in-degree 0; leftover nodes at the end mean a cycle).</li>
-    <li><span class="tag">Topological order, not just yes/no</span> The moment the question upgrades from "can you finish?" to "give me a valid order," you're still doing the same cycle check — just record the order as you go (DFS post-order pushed onto a stack, or Kahn's BFS appending as each node's in-degree hits 0).</li>
-    <li><span class="tag">Board-game shortest path</span> "Fewest dice rolls / moves to reach the last square" on a numbered board → don't simulate every dice sequence. Flatten the board into 1D, and it's plain unweighted-graph BFS where square <code>s</code> has edges to <code>s+1 .. s+6</code> (redirected instantly by any snake/ladder) — BFS level = number of rolls.</li>
-    <li><span class="tag">Word/string transformation</span> "Change one character at a time," "each intermediate word/gene must be valid," "fewest mutations/steps" → an implicit graph where nodes are strings and an edge connects two strings that differ by exactly one character. BFS from the start string; the level at which you first dequeue the target is the shortest transformation length (Minimum Genetic Mutation, Word Ladder).</li>
-  </ul>
-  <p>Bottom line: if you can't literally hand someone an adjacency list, ask "what's a node here, and what's an edge?" Grids, cloning tasks, dependency lists, boards, and strings all answer that question — once you answer it, the BFS/DFS machinery is identical to every other graph problem.</p>
+<h2>🔍 Pattern Radar — Spotting These Graph Flavors</h2>
+<p>None of these eight problems hand you an adjacency list up front. The skill being tested is recognizing that a grid, a cloning task, a prerequisite list, or a string-mutation rule is secretly a graph — then picking DFS flood fill, a visited-map traversal, topological sort, or BFS shortest path accordingly.</p>
+<ul class="signals">
+<li><span class="tag">Grid flood fill</span> "Count regions of connected 1s / land," or "flip everything NOT connected to the border" → treat every cell as a node, 4-directional neighbors as edges, and DFS/BFS to flood-fill each connected component (Number of Islands, Surrounded Regions). Surrounded Regions is the reverse trick: flood fill from the <b>border</b> first to mark what's safe, then sweep and flip whatever was never reached.</li>
+<li><span class="tag">Clone via visited map</span> "Deep-copy this graph/tree with cycles" → the graph itself already has nodes and edges, so the only new idea is a <code>Map&lt;Node, Node&gt;</code> from original → clone. Check the map before recursing into a neighbor — if it's already there, reuse the clone instead of creating a duplicate (and this is exactly what stops you looping forever on a cycle).</li>
+<li><span class="tag">Prerequisite / dependency phrasing</span> "Course A requires course B," "task X must run before task Y," "can you finish all of them" → directed graph, and the real question is always <b>"is there a cycle?"</b> Detect it with DFS 3-coloring (unvisited/visiting/done — a back-edge to a "visiting" node means a cycle) or Kahn's BFS (repeatedly strip nodes with in-degree 0; leftover nodes at the end mean a cycle).</li>
+<li><span class="tag">Topological order, not just yes/no</span> The moment the question upgrades from "can you finish?" to "give me a valid order," you're still doing the same cycle check — just record the order as you go (DFS post-order pushed onto a stack, or Kahn's BFS appending as each node's in-degree hits 0).</li>
+<li><span class="tag">Board-game shortest path</span> "Fewest dice rolls / moves to reach the last square" on a numbered board → don't simulate every dice sequence. Flatten the board into 1D, and it's plain unweighted-graph BFS where square <code>s</code> has edges to <code>s+1 .. s+6</code> (redirected instantly by any snake/ladder) — BFS level = number of rolls.</li>
+<li><span class="tag">Word/string transformation</span> "Change one character at a time," "each intermediate word/gene must be valid," "fewest mutations/steps" → an implicit graph where nodes are strings and an edge connects two strings that differ by exactly one character. BFS from the start string; the level at which you first dequeue the target is the shortest transformation length (Minimum Genetic Mutation, Word Ladder).</li>
+</ul>
+<p>Bottom line: if you can't literally hand someone an adjacency list, ask "what's a node here, and what's an edge?" Grids, cloning tasks, dependency lists, boards, and strings all answer that question — once you answer it, the BFS/DFS machinery is identical to every other graph problem.</p>
 </section>
-
 <nav class="toc">
-  <h2>Problems in this pattern</h2>
-  <ol>
-    <li><a href="#q1">Number of Islands — LC 200</a></li>
-    <li><a href="#q2">Surrounded Regions — LC 130</a></li>
-    <li><a href="#q3">Clone Graph — LC 133</a></li>
-    <li><a href="#q4">Course Schedule — LC 207</a></li>
-    <li><a href="#q5">Course Schedule II — LC 210</a></li>
-    <li><a href="#q6">Snakes and Ladders — LC 909</a></li>
-    <li><a href="#q7">Minimum Genetic Mutation — LC 433</a></li>
-    <li><a href="#q8">Word Ladder — LC 127</a></li>
-  </ol>
+<h2>Problems in this pattern</h2>
+<ol>
+<li><a href="#q1">Number of Islands — LC 200</a></li>
+<li><a href="#q2">Surrounded Regions — LC 130</a></li>
+<li><a href="#q3">Clone Graph — LC 133</a></li>
+<li><a href="#q4">Course Schedule — LC 207</a></li>
+<li><a href="#q5">Course Schedule II — LC 210</a></li>
+<li><a href="#q6">Snakes and Ladders — LC 909</a></li>
+<li><a href="#q7">Minimum Genetic Mutation — LC 433</a></li>
+<li><a href="#q8">Word Ladder — LC 127</a></li>
+</ol>
 </nav>
-
 <main>
-
-<section class="problem" id="q1">
-  <h2>Q1. Number of Islands <span class="badge medium">Medium</span> <span class="badge company">LC 200</span> ⭐ classic</h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Grid-ல '1' land, '0' water. ஒரு island-ன்னா 4-direction-ல connected '1's-ஓட group. ஒவ்வொரு unvisited '1' cell-ஐயும் பாத்ததும், அது ஒரு புது island — DFS/BFS பண்ணி அந்த island-ஓட முழு component-ஐயும் "sink" பண்ணிடு (visited-ஆ mark பண்ணு, இல்ல '0'-ஆ மாத்திடு), count++. கடைசில எத்தனை தடவை fresh DFS start பண்ணோம்னு அது தான் island count.</div>
-  </details>
-  <p class="statement">Given an <code>m x n</code> 2D binary grid <code>grid</code> which represents a map of <code>'1'</code>s (land) and <code>'0'</code>s (water), return the number of islands. An island is surrounded by water and is formed by connecting adjacent lands horizontally or vertically.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/number-of-islands/" target="_blank">leetcode.com/problems/number-of-islands</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>grid = [["1","1","0","0","0"],["1","1","0","0","0"],["0","0","1","0","0"],["0","0","0","1","1"]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>3</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>grid = [["1","1","1","1","0"],["1","1","0","1","0"],["1","1","0","0","0"],["0","0","0","0","0"]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>1</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Scan every cell. The moment you find a <code>'1'</code> you haven't visited, that's the start of a brand-new island — flood-fill outward from it (DFS or BFS, 4 directions) marking every connected <code>'1'</code> as visited so you never count it again, then bump your island counter and keep scanning.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — BFS With a Separate Visited Matrix</summary>
-    <div class="inner">
-      <p class="step-label">grid = [["1","1","0","0","0"],["1","1","0","0","0"],["0","0","1","0","0"],["0","0","0","1","1"]] — 3 islands (blue = land)</p>
-      <table class="matrix-viz">
-        <tr><td class="hl">1</td><td class="hl">1</td><td class="wall">0</td><td class="wall">0</td><td class="wall">0</td></tr>
-        <tr><td class="hl">1</td><td class="hl">1</td><td class="wall">0</td><td class="wall">0</td><td class="wall">0</td></tr>
-        <tr><td class="wall">0</td><td class="wall">0</td><td class="hl">1</td><td class="wall">0</td><td class="wall">0</td></tr>
-        <tr><td class="wall">0</td><td class="wall">0</td><td class="wall">0</td><td class="hl">1</td><td class="hl">1</td></tr>
-      </table>
-      <pre><code class="language-java">import java.util.*;
+<section class="problem" id="q1"><h2>Q1. Number of Islands <span class="badge medium">Medium</span> <span class="badge company">LC 200</span> ⭐ classic</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an <code>m x n</code> 2D binary grid <code>grid</code> which represents a map of <code>'1'</code>s (land) and <code>'0'</code>s (water), return the number of islands. An island is surrounded by water and is formed by connecting adjacent lands horizontally or vertically.</p>
+<a class="lc-link" href="https://leetcode.com/problems/number-of-islands/" target="_blank">leetcode.com/problems/number-of-islands</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>grid = [["1","1","0","0","0"],["1","1","0","0","0"],["0","0","1","0","0"],["0","0","0","1","1"]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>3</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>grid = [["1","1","1","1","0"],["1","1","0","1","0"],["1","1","0","0","0"],["0","0","0","0","0"]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>1</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Grid-la <code>"1"</code> = land, <code>"0"</code> = water. Up/down/left/right-a connect aana land group = oru <b>island</b>. Evvalavu islands?</p><p><b>Input:</b> <code>[["1","1","0","0","0"],["1","1","0","0","0"],["0","0","1","0","0"],["0","0","0","1","1"]]</code><br/><b>Expected output:</b> <code>3</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Scan every cell. The moment you find a <code>'1'</code> you haven't visited, that's the start of a brand-new island — flood-fill outward from it (DFS or BFS, 4 directions) marking every connected <code>'1'</code> as visited so you never count it again, then bump your island counter and keep scanning.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Grid-a graph-a paarunga: ovvoru land cell = node, 4 neighbours = edges. Islands = <b>connected components</b>.</p><p>Ellā cells-um scan; <code>"1"</code> kedaicha <code>count++</code>, angirundhu DFS panni andha island full-a <b>sink</b> pannunga (<code>"0"</code>-a maathunga), thirumba count aagaadhu. Visited array theva illa.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — BFS With a Separate Visited Matrix</summary><div class="inner"><p class="why"><b>Idea:</b> BFS + separate visited matrix: same O(m · n) time, aana extra O(m · n) visited memory. Input maathakoodaadhu na idhu dhaan safe.</p><pre><code class="language-java">import java.util.*;
 
 class Solution {
     public int numIslands(char[][] grid) {
@@ -198,18 +198,11 @@ class Solution {
         return islands;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(rows · cols)</b> — every cell visited once</span>
-        <span>Space: <b>O(rows · cols)</b> — separate visited matrix + BFS queue</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — DFS Sinking the Grid In Place</summary>
-    <div class="inner">
-      <p class="step-label">Mutate the grid itself as the visited tracker — no extra matrix needed</p>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(rows · cols)</b> — every cell visited once</span>
+<span>Space: <b>O(rows · cols)</b> — separate visited matrix + BFS queue</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — DFS Sinking the Grid In Place</summary><div class="inner"><p class="why"><b>Why this approach?</b> In-place sinking visited-a replace pannudhu: O(m · n) time, O(m · n) worst recursion depth (full land grid).</p><pre><code class="language-java">class Solution {
     public int numIslands(char[][] grid) {
         int rows = grid.length, cols = grid[0].length;
         int islands = 0;
@@ -235,47 +228,49 @@ class Solution {
         sink(grid, r, c - 1);
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(rows · cols)</b></span>
-        <span>Space: <b>O(rows · cols)</b> worst-case recursion stack (all-land grid) — but no separate visited matrix</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q2">
-  <h2>Q2. Surrounded Regions <span class="badge medium">Medium</span> <span class="badge company">LC 130</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Board-ல 'X' மற்றும் 'O'. Border-ஐ தொடாத 'O' region-ஐ 'X'-ஆ capture பண்ணனும். Direct-ஆ "இது surrounded-ஆ இருக்கா" செக் பண்றதுக்கு பதிலா, reverse-ஆ யோசி — முதல்ல border-ல இருக்குற 'O's-லேர்ந்தே flood fill பண்ணி safe-ஆ mark பண்ணு, அப்புறம் mark ஆகாத 'O' எல்லாத்தையும் 'X'-ஆ flip பண்ணிடு.</div>
-  </details>
-  <p class="statement">Given an <code>m x n</code> board containing <code>'X'</code> and <code>'O'</code>, capture all regions surrounded by <code>'X'</code> by flipping every enclosed <code>'O'</code> to <code>'X'</code> in place. Any <code>'O'</code> connected to a border cell (directly or through other <code>'O'</code>s) survives.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/surrounded-regions/" target="_blank">leetcode.com/problems/surrounded-regions</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>board = [["X","X","X","X"],["X","O","O","X"],["X","X","O","X"],["X","O","X","X"]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[["X","X","X","X"],["X","X","X","X"],["X","X","X","X"],["X","O","X","X"]]</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>board = [["X"]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[["X"]]</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Don't try to detect "surrounded" directly — flip the direction of thinking. Flood-fill from every border <code>'O'</code> first and mark that whole reachable region as safe (e.g. temporarily <code>'S'</code>). Anything still <code>'O'</code> after that pass was never connected to the border, so flip it to <code>'X'</code>; restore the safe markers back to <code>'O'</code>.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Explore Each Component, Track a Border Flag</summary>
-    <div class="inner">
-      <p class="step-label">board = [["X","X","X","X"],["X","O","O","X"],["X","X","O","X"],["X","O","X","X"]] — interior blob (plain) gets captured, border O (blue) survives</p>
-      <table class="matrix-viz">
-        <tr><td class="wall">X</td><td class="wall">X</td><td class="wall">X</td><td class="wall">X</td></tr>
-        <tr><td class="wall">X</td><td>O</td><td>O</td><td class="wall">X</td></tr>
-        <tr><td class="wall">X</td><td class="wall">X</td><td>O</td><td class="wall">X</td></tr>
-        <tr><td class="wall">X</td><td class="hl">O</td><td class="wall">X</td><td class="wall">X</td></tr>
-      </table>
-      <pre><code class="language-java">import java.util.*;
+<div class="complexity">
+<span>Time: <b>O(rows · cols)</b></span>
+<span>Space: <b>O(rows · cols)</b> worst-case recursion stack (all-land grid) — but no separate visited matrix</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Grid above (row, col)</p>
+<table class="dry-run">
+<tr><th>Scan hits</th><th>Action</th><th>count</th></tr>
+<tr><td>(0,0) = 1</td><td>DFS sinks (0,0),(0,1),(1,0),(1,1)</td><td class="hl">1</td></tr>
+<tr><td>(2,2) = 1</td><td>DFS sinks (2,2)</td><td class="hl">2</td></tr>
+<tr><td>(3,3) = 1</td><td>DFS sinks (3,3),(3,4)</td><td class="hl">3</td></tr>
+<tr><td>rest</td><td>all 0 now</td><td class="hl">3</td></tr>
+</table>
+<p class="step-label"><b>Optimal</b></p>
+<p class="step-label">Mutate the grid itself as the visited tracker — no extra matrix needed</p>
+<p class="step-label"><b>Brute force</b></p>
+<p class="step-label">grid = [["1","1","0","0","0"],["1","1","0","0","0"],["0","0","1","0","0"],["0","0","0","1","1"]] — 3 islands (blue = land)</p>
+<table class="matrix-viz">
+<tr><td class="hl">1</td><td class="hl">1</td><td class="wall">0</td><td class="wall">0</td><td class="wall">0</td></tr>
+<tr><td class="hl">1</td><td class="hl">1</td><td class="wall">0</td><td class="wall">0</td><td class="wall">0</td></tr>
+<tr><td class="wall">0</td><td class="wall">0</td><td class="hl">1</td><td class="wall">0</td><td class="wall">0</td></tr>
+<tr><td class="wall">0</td><td class="wall">0</td><td class="wall">0</td><td class="hl">1</td><td class="hl">1</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(rows · cols)</td><td>O(rows · cols)</td></tr><tr><td>Optimal</td><td>O(rows · cols)</td><td>O(rows · cols)</td></tr></table></div></section>
+<section class="problem" id="q2"><h2>Q2. Surrounded Regions <span class="badge medium">Medium</span> <span class="badge company">LC 130</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an <code>m x n</code> board containing <code>'X'</code> and <code>'O'</code>, capture all regions surrounded by <code>'X'</code> by flipping every enclosed <code>'O'</code> to <code>'X'</code> in place. Any <code>'O'</code> connected to a border cell (directly or through other <code>'O'</code>s) survives.</p>
+<a class="lc-link" href="https://leetcode.com/problems/surrounded-regions/" target="_blank">leetcode.com/problems/surrounded-regions</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>board = [["X","X","X","X"],["X","O","O","X"],["X","X","O","X"],["X","O","X","X"]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[["X","X","X","X"],["X","X","X","X"],["X","X","X","X"],["X","O","X","X"]]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>board = [["X"]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[["X"]]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Board-la <code>X</code>, <code>O</code>. Ellā pakkamum X-aala <b>surround</b> aana O regions-a X-a flip pannunga. Border-oda (direct-a illa matha O vazhiya) connect aana O safe.</p><p><b>Input:</b> <code>[[X,X,X,X],[X,O,O,X],[X,X,O,X],[X,O,X,X]]</code><br/><b>Expected output:</b> naduvula irukkura 3 O → X; bottom row O (border) appadiye.</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Don't try to detect "surrounded" directly — flip the direction of thinking. Flood-fill from every border <code>'O'</code> first and mark that whole reachable region as safe (e.g. temporarily <code>'S'</code>). Anything still <code>'O'</code> after that pass was never connected to the border, so flip it to <code>'X'</code>; restore the safe markers back to <code>'O'</code>.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Reverse thinking: "edhu surround aagirukku" kandupidikkaradhu kashtam, "<b>edhu safe</b>" easy. Border-la irukkura ovvoru O-la irundhum DFS panni connected O-a temporary <code>#</code>-a mark.</p><p>Appuram full board: meedhi irukkura <code>O</code> → <code>X</code> (captured), <code>#</code> → <code>O</code> (restore).</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Explore Each Component, Track a Border Flag</summary><div class="inner"><p class="why"><b>Idea:</b> Ovvoru O component-kum thaniya explore panni border touch aagudhaa nu flag; touch aagalana flip. Rendu pass per component, extra visited.</p><pre><code class="language-java">import java.util.*;
 
 class Solution {
     public void solve(char[][] board) {
@@ -320,18 +315,11 @@ class Solution {
         return touchesBorder;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(rows · cols)</b></span>
-        <span>Space: <b>O(rows · cols)</b> — visited matrix + per-component list + stack</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Flood Fill From the Border First</summary>
-    <div class="inner">
-      <p class="step-label">Only one flood-fill pass needed — starting from all border 'O's instead of every 'O' component</p>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(rows · cols)</b></span>
+<span>Space: <b>O(rows · cols)</b> — visited matrix + per-component list + stack</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Flood Fill From the Border First</summary><div class="inner"><p class="why"><b>Why this approach?</b> Border-la irundhu oru flood fill + oru final pass: O(m · n) time, O(m · n) recursion worst.</p><pre><code class="language-java">class Solution {
     public void solve(char[][] board) {
         int rows = board.length, cols = board[0].length;
         if (rows == 0 || cols == 0) return;
@@ -347,7 +335,7 @@ class Solution {
 
         for (int r = 0; r &lt; rows; r++) {
             for (int c = 0; c &lt; cols; c++) {
-                if (board[r][c] == 'O') board[r][c] = 'X';       // never reached from border -> surrounded
+                if (board[r][c] == 'O') board[r][c] = 'X';       // never reached from border -&gt; surrounded
                 else if (board[r][c] == 'S') board[r][c] = 'O';  // restore safe cells
             }
         }
@@ -362,47 +350,49 @@ class Solution {
         markSafe(board, r, c - 1, rows, cols);
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(rows · cols)</b></span>
-        <span>Space: <b>O(rows · cols)</b> worst-case recursion stack — no visited matrix or per-component lists</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q3">
-  <h2>Q3. Clone Graph <span class="badge medium">Medium</span> <span class="badge company">LC 133</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">ஒரு connected undirected graph-ஓட node கொடுத்திருக்காங்க, முழு graph-ஐயும் deep copy பண்ணனும். Trick: <code>Map&lt;Node, Node&gt;</code> வெச்சி original → clone track பண்ணு. DFS/BFS பண்ணும்போது, ஒரு neighbor-ஐ recurse பண்றத்துக்கு முன்னாடி map-ல check பண்ணு — ஏற்கனவே clone பண்ணிருந்தா அதையே reuse பண்ணு, இல்லாட்டி graph-ல cycle இருந்தா infinite loop-ல மாட்டிக்கலாம்.</div>
-  </details>
-  <p class="statement">Given a reference to a node in a connected undirected graph, return a deep copy (clone) of the graph. Each node contains a value and a list of its neighbors, given as <code>class Node { int val; List&lt;Node&gt; neighbors; }</code>.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/clone-graph/" target="_blank">leetcode.com/problems/clone-graph</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>adjList = [[2,4],[1,3],[2,4],[1,3]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[[2,4],[1,3],[2,4],[1,3]] (deep-copied)</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>adjList = [[]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[[]]</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Keep a <code>Map&lt;Node, Node&gt;</code> from original node → its clone. Whenever you're about to visit a neighbor, first check the map: if it's already there, wire the current clone's neighbor list to that existing clone instead of recursing again. This single check is both your "visited" tracker (handles cycles) and the mechanism that avoids cloning the same node twice.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Alternate Technique — Iterative BFS With the Clone Map</summary>
-    <div class="inner">
-      <p class="step-label">adjList = [[2,4],[1,3],[2,4],[1,3]] — node 1 connects to 2 and 4, etc.</p>
-      <div class="graph-viz">
-        <div class="gnode visited"><span class="id">1</span><span class="nbrs">neighbors: 2, 4</span></div>
-        <div class="gnode visited"><span class="id">2</span><span class="nbrs">neighbors: 1, 3</span></div>
-        <div class="gnode visited"><span class="id">3</span><span class="nbrs">neighbors: 2, 4</span></div>
-        <div class="gnode visited"><span class="id">4</span><span class="nbrs">neighbors: 1, 3</span></div>
-      </div>
-      <pre><code class="language-java">import java.util.*;
+<div class="complexity">
+<span>Time: <b>O(rows · cols)</b></span>
+<span>Space: <b>O(rows · cols)</b> worst-case recursion stack — no visited matrix or per-component lists</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Board above</p>
+<table class="dry-run">
+<tr><th>Step</th><th>What happens</th><th>Board effect</th></tr>
+<tr><td>Border scan</td><td>only (3,1) is a border O</td><td class="hl">DFS marks (3,1) as #</td></tr>
+<tr><td>(3,1) neighbours</td><td>(2,1) is X</td><td class="hl">nothing more</td></tr>
+<tr><td>Final pass</td><td>(1,1),(1,2),(2,2) still O</td><td class="hl">flip to X</td></tr>
+<tr><td>Restore</td><td># → O</td><td class="hl">(3,1) stays O</td></tr>
+</table>
+<p class="step-label"><b>Optimal</b></p>
+<p class="step-label">Only one flood-fill pass needed — starting from all border 'O's instead of every 'O' component</p>
+<p class="step-label"><b>Brute force</b></p>
+<p class="step-label">board = [["X","X","X","X"],["X","O","O","X"],["X","X","O","X"],["X","O","X","X"]] — interior blob (plain) gets captured, border O (blue) survives</p>
+<table class="matrix-viz">
+<tr><td class="wall">X</td><td class="wall">X</td><td class="wall">X</td><td class="wall">X</td></tr>
+<tr><td class="wall">X</td><td>O</td><td>O</td><td class="wall">X</td></tr>
+<tr><td class="wall">X</td><td class="wall">X</td><td>O</td><td class="wall">X</td></tr>
+<tr><td class="wall">X</td><td class="hl">O</td><td class="wall">X</td><td class="wall">X</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(rows · cols)</td><td>O(rows · cols)</td></tr><tr><td>Optimal</td><td>O(rows · cols)</td><td>O(rows · cols)</td></tr></table></div></section>
+<section class="problem" id="q3"><h2>Q3. Clone Graph <span class="badge medium">Medium</span> <span class="badge company">LC 133</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given a reference to a node in a connected undirected graph, return a deep copy (clone) of the graph. Each node contains a value and a list of its neighbors, given as <code>class Node { int val; List&lt;Node&gt; neighbors; }</code>.</p>
+<a class="lc-link" href="https://leetcode.com/problems/clone-graph/" target="_blank">leetcode.com/problems/clone-graph</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>adjList = [[2,4],[1,3],[2,4],[1,3]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[[2,4],[1,3],[2,4],[1,3]] (deep-copied)</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>adjList = [[]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[[]]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Connected undirected graph-la oru node reference kudukkuraanga. Full graph-oda <b>deep copy</b> return pannanum (ovvoru node-um pudhu object, same neighbours structure).</p><p><b>Input:</b> <code>[[2,4],[1,3],[2,4],[1,3]]</code><br/><b>Expected output:</b> same adjacency, aana new nodes.</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Keep a <code>Map&lt;Node, Node&gt;</code> from original node → its clone. Whenever you're about to visit a neighbor, first check the map: if it's already there, wire the current clone's neighbor list to that existing clone instead of recursing again. This single check is both your "visited" tracker (handles cycles) and the mechanism that avoids cloning the same node twice.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Cycles irukkradhaala, already clone panna node-a thirumba clone panna koodaadhu. <b>HashMap original → clone</b>.</p><p>DFS(node): map-la irundhaa adhai return. Illana clone create, <b>udane map-la podunga</b> (neighbours-ku pōradhukku munnaadi, illana cycle-la infinite loop), appuram ovvoru neighbour-kum DFS result-a clone.neighbors-la add.</p></div></details>
+<details class="brute step"><summary>🧩 Alternate Technique — Iterative BFS With the Clone Map</summary><div class="inner"><p class="why"><b>Idea:</b> Iterative BFS with clone map (Brute section code): same O(V + E), recursion illama. Rendum valid.</p><pre><code class="language-java">import java.util.*;
 
 class Solution {
     public Node cloneGraph(Node node) {
@@ -426,25 +416,18 @@ class Solution {
         return visited.get(node);
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(V + E)</b></span>
-        <span>Space: <b>O(V)</b> — clone map + BFS queue</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Recursive DFS With the Clone Map</summary>
-    <div class="inner">
-      <p class="step-label">Check the map BEFORE recursing — that's what stops an infinite loop on the 1↔2↔3↔4 cycle</p>
-      <pre><code class="language-java">import java.util.*;
+<div class="complexity">
+<span>Time: <b>O(V + E)</b></span>
+<span>Space: <b>O(V)</b> — clone map + BFS queue</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Recursive DFS With the Clone Map</summary><div class="inner"><p class="why"><b>Why this approach?</b> Ovvoru node, edge oru thadava: O(V + E) time, O(V) map + stack.</p><pre><code class="language-java">import java.util.*;
 
 class Solution {
     private Map&lt;Node, Node&gt; visited = new HashMap&lt;&gt;();
 
     public Node cloneGraph(Node node) {
         if (node == null) return null;
-        if (visited.containsKey(node)) return visited.get(node);   // already cloned -> reuse, breaks cycles
+        if (visited.containsKey(node)) return visited.get(node);   // already cloned -&gt; reuse, breaks cycles
 
         Node clone = new Node(node.val);
         visited.put(node, clone);
@@ -455,53 +438,56 @@ class Solution {
         return clone;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(V + E)</b> — each node cloned once, each edge walked once</span>
-        <span>Space: <b>O(V)</b> — clone map + recursion stack</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q4">
-  <h2>Q4. Course Schedule <span class="badge medium">Medium</span> <span class="badge company">LC 207</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Course a-ஐ எடுக்கணும்-ன்னா course b முன்னாடி முடிச்சிருக்கணும் — இது directed edge b→a. எல்லா courses-யும் finish பண்ண முடியுமா-ன்னா, graph-ல cycle இருக்கக் கூடாது. DFS 3-coloring (unvisited/visiting/done) வெச்சோ, Kahn's BFS topological sort (in-degree 0 நோட்ஸ்-ஐ ஒவ்வொருத்தா remove பண்றது) வெச்சோ cycle detect பண்ணலாம்.</div>
-  </details>
-  <p class="statement">There are <code>numCourses</code> courses labeled <code>0</code> to <code>numCourses-1</code>. <code>prerequisites[i] = [a, b]</code> means you must take course <code>b</code> before course <code>a</code>. Return <code>true</code> if you can finish all courses.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/course-schedule/" target="_blank">leetcode.com/problems/course-schedule</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>numCourses = 2, prerequisites = [[1,0]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>true</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>numCourses = 2, prerequisites = [[1,0],[0,1]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>false</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Model prerequisite <code>[a, b]</code> as a directed edge <code>b → a</code> ("b must be finished before a"). The question "can you finish all courses" is exactly "does this directed graph have a cycle." Detect it with DFS 3-coloring (a node currently "in progress" that you reach again means a cycle) or with Kahn's algorithm (strip away nodes with in-degree 0 one layer at a time — if any nodes are left over, they're stuck in a cycle).</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Technique 1 — DFS With 3-Coloring (Cycle Detection)</summary>
-    <div class="inner">
-      <p class="step-label">numCourses = 4, prerequisites = [[1,0],[2,1],[3,2],[1,3]] → edges 0→1, 1→2, 2→3, 3→1 — a cycle among {1,2,3}</p>
-      <div class="graph-viz">
-        <div class="gnode visited"><span class="id">0</span><span class="nbrs">→ 1 (source, no prereqs)</span></div>
-        <div class="gnode visited"><span class="id">1</span><span class="nbrs">→ 2 (state: visiting when 3→1 is checked)</span></div>
-        <div class="gnode visited"><span class="id">2</span><span class="nbrs">→ 3</span></div>
-        <div class="gnode visited"><span class="id">3</span><span class="nbrs">→ 1 — back-edge to a "visiting" node → CYCLE!</span></div>
-      </div>
-      <pre><code class="language-java">import java.util.*;
+<div class="complexity">
+<span>Time: <b>O(V + E)</b> — each node cloned once, each edge walked once</span>
+<span>Space: <b>O(V)</b> — clone map + recursion stack</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">4-cycle 1–2–3–4–1</p>
+<table class="dry-run">
+<tr><th>DFS call</th><th>In map?</th><th>Action</th></tr>
+<tr><td>dfs(1)</td><td>no</td><td class="hl">create 1', visit 2</td></tr>
+<tr><td>dfs(2)</td><td>no</td><td class="hl">create 2', visit 1 (in map → 1'), visit 3</td></tr>
+<tr><td>dfs(3)</td><td>no</td><td class="hl">create 3', visit 2 (2'), visit 4</td></tr>
+<tr><td>dfs(4)</td><td>no</td><td class="hl">create 4', neighbours 1', 3' from map</td></tr>
+<tr><td>back up</td><td>—</td><td class="hl">1' gets [2', 4'] → done</td></tr>
+</table>
+<p class="step-label"><b>Optimal</b></p>
+<p class="step-label">Check the map BEFORE recursing — that's what stops an infinite loop on the 1↔2↔3↔4 cycle</p>
+<p class="step-label"><b>Brute force</b></p>
+<p class="step-label">adjList = [[2,4],[1,3],[2,4],[1,3]] — node 1 connects to 2 and 4, etc.</p>
+<div class="graph-viz">
+<div class="gnode visited"><span class="id">1</span><span class="nbrs">neighbors: 2, 4</span></div>
+<div class="gnode visited"><span class="id">2</span><span class="nbrs">neighbors: 1, 3</span></div>
+<div class="gnode visited"><span class="id">3</span><span class="nbrs">neighbors: 2, 4</span></div>
+<div class="gnode visited"><span class="id">4</span><span class="nbrs">neighbors: 1, 3</span></div>
+</div></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(V + E)</td><td>O(V)</td></tr><tr><td>Optimal</td><td>O(V + E)</td><td>O(V)</td></tr></table></div></section>
+<section class="problem" id="q4"><h2>Q4. Course Schedule <span class="badge medium">Medium</span> <span class="badge company">LC 207</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">There are <code>numCourses</code> courses labeled <code>0</code> to <code>numCourses-1</code>. <code>prerequisites[i] = [a, b]</code> means you must take course <code>b</code> before course <code>a</code>. Return <code>true</code> if you can finish all courses.</p>
+<a class="lc-link" href="https://leetcode.com/problems/course-schedule/" target="_blank">leetcode.com/problems/course-schedule</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>numCourses = 2, prerequisites = [[1,0]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>true</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>numCourses = 2, prerequisites = [[1,0],[0,1]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>false</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p><code>numCourses</code> courses. <code>[a, b]</code> = a edukka munnaadi b mudikkanum. <b>Ellā courses-um mudikka mudiyumaa?</b></p><p><b>Input:</b> <code>2, [[1,0],[0,1]]</code><br/><b>Expected output:</b> <code>false</code> (1-ku 0 venum, 0-ku 1 venum: cycle)</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Model prerequisite <code>[a, b]</code> as a directed edge <code>b → a</code> ("b must be finished before a"). The question "can you finish all courses" is exactly "does this directed graph have a cycle." Detect it with DFS 3-coloring (a node currently "in progress" that you reach again means a cycle) or with Kahn's algorithm (strip away nodes with in-degree 0 one layer at a time — if any nodes are left over, they're stuck in a cycle).</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Directed graph <code>b → a</code>. Mudikka mudiyum ⇔ <b>cycle illa</b> ⇔ topological order irukku.</p><p><b>Kahn's BFS</b>: in-degree 0 courses (prerequisite illadhavai) queue-la. Poll panni count++, adhoda dependents-oda in-degree--, 0 aana queue-la. Kadaisi-la <code>count == numCourses</code>-aa?</p><p>DFS 3-coloring (white / gray / black): gray node-a thirumba paatha cycle.</p></div></details>
+<details class="brute step"><summary>🧩 Technique 1 — DFS With 3-Coloring (Cycle Detection)</summary><div class="inner"><p class="why"><b>Idea:</b> DFS 3-coloring (Brute section code): same O(V + E), recursion-based cycle detection. Interview-la rendum theriyanum.</p><pre><code class="language-java">import java.util.*;
 
 class Solution {
     public boolean canFinish(int numCourses, int[][] prerequisites) {
         List&lt;List&lt;Integer&gt;&gt; graph = new ArrayList&lt;&gt;();
         for (int i = 0; i &lt; numCourses; i++) graph.add(new ArrayList&lt;&gt;());
-        for (int[] p : prerequisites) graph.get(p[1]).add(p[0]);   // b -> a (b finishes before a)
+        for (int[] p : prerequisites) graph.get(p[1]).add(p[0]);   // b -&gt; a (b finishes before a)
 
         int[] state = new int[numCourses];   // 0=unvisited, 1=visiting, 2=done
 
@@ -514,25 +500,18 @@ class Solution {
     private boolean hasCycle(List&lt;List&lt;Integer&gt;&gt; graph, int[] state, int node) {
         state[node] = 1;   // currently on the recursion stack
         for (int next : graph.get(node)) {
-            if (state[next] == 1) return true;         // back edge -> cycle
+            if (state[next] == 1) return true;         // back edge -&gt; cycle
             if (state[next] == 0 &amp;&amp; hasCycle(graph, state, next)) return true;
         }
         state[node] = 2;   // fully processed, safe
         return false;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(V + E)</b></span>
-        <span>Space: <b>O(V + E)</b> — adjacency list + recursion stack</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Technique 2 (Preferred) — Kahn's BFS Topological Sort</summary>
-    <div class="inner">
-      <p class="step-label">Strip nodes with in-degree 0 layer by layer — no recursion, avoids stack-depth issues on huge graphs</p>
-      <pre><code class="language-java">import java.util.*;
+<div class="complexity">
+<span>Time: <b>O(V + E)</b></span>
+<span>Space: <b>O(V + E)</b> — adjacency list + recursion stack</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Technique 2 (Preferred) — Kahn's BFS Topological Sort</summary><div class="inner"><p class="why"><b>Why this approach?</b> Kahn's BFS: O(V + E) time, O(V + E) space, recursion illa, order-um kedaikkum (Course Schedule II).</p><pre><code class="language-java">import java.util.*;
 
 class Solution {
     public boolean canFinish(int numCourses, int[][] prerequisites) {
@@ -558,43 +537,53 @@ class Solution {
                 if (--indegree[next] == 0) queue.offer(next);
             }
         }
-        return processed == numCourses;   // fewer than all processed -> a cycle blocked some courses
+        return processed == numCourses;   // fewer than all processed -&gt; a cycle blocked some courses
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(V + E)</b></span>
-        <span>Space: <b>O(V + E)</b> — adjacency list + in-degree array + queue</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q5">
-  <h2>Q5. Course Schedule II <span class="badge medium">Medium</span> <span class="badge company">LC 210</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">இது Course Schedule-ஓட அடுத்த level — இப்போ true/false மட்டும் இல்ல, courses-ஐ எந்த order-ல எடுக்கணும்-ன்னு actual sequence-ஐயும் return பண்ணனும். அதே cycle-detection logic தான், ஆனா order-ஐயும் track பண்றோம் — DFS-ல finish ஆன உடனே stack-ல push பண்ணு (post-order), அல்லது Kahn's BFS-ல process ஆன உடனே result list-ல add பண்ணு.</div>
-  </details>
-  <p class="statement">Return the ordering of courses you should take to finish all <code>numCourses</code> courses, given the same <code>prerequisites</code> format as Course Schedule. If it's impossible to finish, return an empty array. Any valid topological order is accepted.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/course-schedule-ii/" target="_blank">leetcode.com/problems/course-schedule-ii</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>numCourses = 4, prerequisites = [[1,0],[2,0],[3,1],[3,2]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[0,1,2,3] (or [0,2,1,3])</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>numCourses = 1, prerequisites = []</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[0]</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Same cycle-detection skeleton as Course Schedule, but now record the order. With DFS: push a node onto a stack only after all of its descendants have been fully processed (post-order) — popping the stack gives a valid topological order. With Kahn's BFS: simply append each node to the result array the moment it's dequeued (its in-degree just hit 0).</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Technique 1 — DFS Post-Order Onto a Stack</summary>
-    <div class="inner">
-      <pre><code class="language-java">import java.util.*;
+<div class="complexity">
+<span>Time: <b>O(V + E)</b></span>
+<span>Space: <b>O(V + E)</b> — adjacency list + in-degree array + queue</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">4 courses, prereqs [[1,0],[2,0],[3,1],[3,2]]</p>
+<table class="dry-run">
+<tr><th>Poll</th><th>In-degree updates</th><th>Queue after</th><th>count</th></tr>
+<tr><td>start</td><td>indeg [0,1,1,2]</td><td>[0]</td><td class="hl">0</td></tr>
+<tr><td>0</td><td>1 → 0, 2 → 0</td><td>[1, 2]</td><td class="hl">1</td></tr>
+<tr><td>1</td><td>3 → 1</td><td>[2]</td><td class="hl">2</td></tr>
+<tr><td>2</td><td>3 → 0</td><td>[3]</td><td class="hl">3</td></tr>
+<tr><td>3</td><td>—</td><td>[]</td><td class="hl">4 = numCourses → true</td></tr>
+</table>
+<p class="step-label"><b>Optimal</b></p>
+<p class="step-label">Strip nodes with in-degree 0 layer by layer — no recursion, avoids stack-depth issues on huge graphs</p>
+<p class="step-label"><b>Brute force</b></p>
+<p class="step-label">numCourses = 4, prerequisites = [[1,0],[2,1],[3,2],[1,3]] → edges 0→1, 1→2, 2→3, 3→1 — a cycle among {1,2,3}</p>
+<div class="graph-viz">
+<div class="gnode visited"><span class="id">0</span><span class="nbrs">→ 1 (source, no prereqs)</span></div>
+<div class="gnode visited"><span class="id">1</span><span class="nbrs">→ 2 (state: visiting when 3→1 is checked)</span></div>
+<div class="gnode visited"><span class="id">2</span><span class="nbrs">→ 3</span></div>
+<div class="gnode visited"><span class="id">3</span><span class="nbrs">→ 1 — back-edge to a "visiting" node → CYCLE!</span></div>
+</div></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(V + E)</td><td>O(V + E)</td></tr><tr><td>Optimal</td><td>O(V + E)</td><td>O(V + E)</td></tr></table></div></section>
+<section class="problem" id="q5"><h2>Q5. Course Schedule II <span class="badge medium">Medium</span> <span class="badge company">LC 210</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Return the ordering of courses you should take to finish all <code>numCourses</code> courses, given the same <code>prerequisites</code> format as Course Schedule. If it's impossible to finish, return an empty array. Any valid topological order is accepted.</p>
+<a class="lc-link" href="https://leetcode.com/problems/course-schedule-ii/" target="_blank">leetcode.com/problems/course-schedule-ii</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>numCourses = 4, prerequisites = [[1,0],[2,0],[3,1],[3,2]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[0,1,2,3] (or [0,2,1,3])</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>numCourses = 1, prerequisites = []</code></div>
+<div class="io-card"><div class="label">Output</div><code>[0]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Course Schedule maadhiri, aana ippo <b>order</b> return pannanum (endha valid order-um ok). Mudiyaadhu na empty array.</p><p><b>Input:</b> <code>4, [[1,0],[2,0],[3,1],[3,2]]</code><br/><b>Expected output:</b> <code>[0,1,2,3]</code> (or <code>[0,2,1,3]</code>)</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Same cycle-detection skeleton as Course Schedule, but now record the order. With DFS: push a node onto a stack only after all of its descendants have been fully processed (post-order) — popping the stack gives a valid topological order. With Kahn's BFS: simply append each node to the result array the moment it's dequeued (its in-degree just hit 0).</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Kahn's BFS-la poll panra order dhaan topological order. Result array-la append. Kadaisi-la size &lt; numCourses na cycle → empty array.</p><p>DFS version: post-order-la stack-la push, appuram reverse.</p></div></details>
+<details class="brute step"><summary>🧩 Technique 1 — DFS Post-Order Onto a Stack</summary><div class="inner"><p class="why"><b>Idea:</b> DFS post-order onto a stack (Brute section code): O(V + E), cycle-ku 3-coloring venum.</p><pre><code class="language-java">import java.util.*;
 
 class Solution {
     public int[] findOrder(int numCourses, int[][] prerequisites) {
@@ -622,35 +611,15 @@ class Solution {
             if (state[next] == 0 &amp;&amp; !dfs(graph, state, next, order)) return false;
         }
         state[node] = 2;
-        order.push(node);     // pushed only after all descendants are done -> post-order = topo order
+        order.push(node);     // pushed only after all descendants are done -&gt; post-order = topo order
         return true;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(V + E)</b></span>
-        <span>Space: <b>O(V + E)</b> — adjacency list + stack + recursion stack</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Technique 2 (Preferred) — Kahn's BFS, Append as You Dequeue</summary>
-    <div class="inner">
-      <p class="step-label">numCourses = 4, prerequisites = [[1,0],[2,0],[3,1],[3,2]] → edges 0→1, 0→2, 1→3, 2→3</p>
-      <div class="graph-viz">
-        <div class="gnode visited"><span class="id">0</span><span class="nbrs">indegree 0 → starts the queue</span></div>
-        <div class="gnode visited"><span class="id">1</span><span class="nbrs">indegree 1 (from 0)</span></div>
-        <div class="gnode visited"><span class="id">2</span><span class="nbrs">indegree 1 (from 0)</span></div>
-        <div class="gnode visited"><span class="id">3</span><span class="nbrs">indegree 2 (from 1 and 2)</span></div>
-      </div>
-      <table class="dry-run">
-        <tr><th>dequeued</th><th>added to result</th><th>indegree updates</th><th>queue after</th></tr>
-        <tr><td class="hl">0</td><td>[0]</td><td>1→0, 2→0 (both hit 0)</td><td>[1, 2]</td></tr>
-        <tr><td class="hl">1</td><td>[0,1]</td><td>3→1</td><td>[2]</td></tr>
-        <tr><td class="hl">2</td><td>[0,1,2]</td><td>3→0 (hits 0)</td><td>[3]</td></tr>
-        <tr><td class="hl">3</td><td>[0,1,2,3]</td><td>—</td><td>[]</td></tr>
-      </table>
-      <pre><code class="language-java">import java.util.*;
+<div class="complexity">
+<span>Time: <b>O(V + E)</b></span>
+<span>Space: <b>O(V + E)</b> — adjacency list + stack + recursion stack</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Technique 2 (Preferred) — Kahn's BFS, Append as You Dequeue</summary><div class="inner"><p class="why"><b>Why this approach?</b> Kahn's: O(V + E) time and space, order natural-a kedaikkum.</p><pre><code class="language-java">import java.util.*;
 
 class Solution {
     public int[] findOrder(int numCourses, int[][] prerequisites) {
@@ -680,40 +649,45 @@ class Solution {
         return idx == numCourses ? result : new int[0];
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(V + E)</b></span>
-        <span>Space: <b>O(V + E)</b> — adjacency list + in-degree array + queue</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q6">
-  <h2>Q6. Snakes and Ladders <span class="badge medium">Medium</span> <span class="badge company">LC 909</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Board-ல squares boustrophedon (பாம்பு பாத மாதிரி, ஒரு row left-to-right, next row right-to-left) style-ல number ஆகியிருக்கும். Dice 1-6 roll பண்ணி move பண்றோம், snake/ladder இருந்தா அந்த square உடனே redirect ஆகும். இதுக்கு dice roll sequences-ஐ எல்லாம் try பண்ணாம, board-ஐ 1D array-ஆ மாத்தி, ஒவ்வொரு square-ஐயும் ஒரு node-ஆ பாத்து BFS பண்ணா, minimum rolls கிடைக்கும் — BFS level தான் rolls count.</div>
-  </details>
-  <p class="statement">You are given an <code>n x n</code> board, numbered <code>1</code> to <code>n²</code> in boustrophedon style starting at the bottom-left. From square <code>s</code>, a dice roll of <code>1</code>–<code>6</code> moves you to <code>s+1 .. s+6</code> (capped at <code>n²</code>); if that destination has a snake or ladder (<code>board[r][c] != -1</code>), you move to that value instead. Return the minimum number of dice rolls to reach square <code>n²</code>, or <code>-1</code>.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/snakes-and-ladders/" target="_blank">leetcode.com/problems/snakes-and-ladders</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>board = [[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,35,-1,-1,13,-1],[-1,-1,-1,-1,-1,-1],[-1,15,-1,-1,-1,-1]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>4</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>board = [[-1,-1],[-1,3]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>1</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">First flatten the 2D board into a 1D array <code>cells[1..n²]</code> following the boustrophedon order. Then it's a plain unweighted shortest-path problem: from square <code>s</code> you can reach <code>s+1 .. s+6</code> in one move, immediately redirected by any snake/ladder at the landing square. Run BFS from square 1; the level at which you first dequeue <code>n²</code> is the answer.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — DFS Trying Every Dice-Roll Sequence</summary>
-    <div class="inner">
-      <pre><code class="language-java">import java.util.*;
+<div class="complexity">
+<span>Time: <b>O(V + E)</b></span>
+<span>Space: <b>O(V + E)</b> — adjacency list + in-degree array + queue</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">numCourses = 4, prerequisites = [[1,0],[2,0],[3,1],[3,2]] → edges 0→1, 0→2, 1→3, 2→3</p>
+<div class="graph-viz">
+<div class="gnode visited"><span class="id">0</span><span class="nbrs">indegree 0 → starts the queue</span></div>
+<div class="gnode visited"><span class="id">1</span><span class="nbrs">indegree 1 (from 0)</span></div>
+<div class="gnode visited"><span class="id">2</span><span class="nbrs">indegree 1 (from 0)</span></div>
+<div class="gnode visited"><span class="id">3</span><span class="nbrs">indegree 2 (from 1 and 2)</span></div>
+</div>
+<table class="dry-run">
+<tr><th>dequeued</th><th>added to result</th><th>indegree updates</th><th>queue after</th></tr>
+<tr><td class="hl">0</td><td>[0]</td><td>1→0, 2→0 (both hit 0)</td><td>[1, 2]</td></tr>
+<tr><td class="hl">1</td><td>[0,1]</td><td>3→1</td><td>[2]</td></tr>
+<tr><td class="hl">2</td><td>[0,1,2]</td><td>3→0 (hits 0)</td><td>[3]</td></tr>
+<tr><td class="hl">3</td><td>[0,1,2,3]</td><td>—</td><td>[]</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(V + E)</td><td>O(V + E)</td></tr><tr><td>Optimal</td><td>O(V + E)</td><td>O(V + E)</td></tr></table></div></section>
+<section class="problem" id="q6"><h2>Q6. Snakes and Ladders <span class="badge medium">Medium</span> <span class="badge company">LC 909</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">You are given an <code>n x n</code> board, numbered <code>1</code> to <code>n²</code> in boustrophedon style starting at the bottom-left. From square <code>s</code>, a dice roll of <code>1</code>–<code>6</code> moves you to <code>s+1 .. s+6</code> (capped at <code>n²</code>); if that destination has a snake or ladder (<code>board[r][c] != -1</code>), you move to that value instead. Return the minimum number of dice rolls to reach square <code>n²</code>, or <code>-1</code>.</p>
+<a class="lc-link" href="https://leetcode.com/problems/snakes-and-ladders/" target="_blank">leetcode.com/problems/snakes-and-ladders</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>board = [[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,35,-1,-1,13,-1],[-1,-1,-1,-1,-1,-1],[-1,15,-1,-1,-1,-1]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>4</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>board = [[-1,-1],[-1,3]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>1</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>n × n Snakes and Ladders board, numbering bottom-left-la irundhu zigzag (boustrophedon). Dice 1–6. Snake / ladder irundhaa adhoda destination-ku pōganum. Square n²-ku <b>minimum moves</b>?</p><p><b>Input:</b> 6 × 6 board (above)<br/><b>Expected output:</b> <code>4</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">First flatten the 2D board into a 1D array <code>cells[1..n²]</code> following the boustrophedon order. Then it's a plain unweighted shortest-path problem: from square <code>s</code> you can reach <code>s+1 .. s+6</code> in one move, immediately redirected by any snake/ladder at the landing square. Run BFS from square 1; the level at which you first dequeue <code>n²</code> is the answer.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Ovvoru square = node, dice roll 1–6 = edges (snake / ladder follow panna appuram). All moves cost 1, so <b>BFS = shortest path</b>.</p><p>Tricky part: square number → (row, col). <code>r = (s − 1) / n</code> from bottom, <code>c = (s − 1) % n</code>, odd row (bottom-la irundhu) na c reverse. Mudhal-la board-a 1D array-a flatten panna easy.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — DFS Trying Every Dice-Roll Sequence</summary><div class="inner"><p class="why"><b>Idea:</b> DFS ellā dice sequences-um try panni min moves. Exponential.</p><pre><code class="language-java">import java.util.*;
 
 class Solution {
     private int n;
@@ -753,31 +727,11 @@ class Solution {
         onPath[square] = false;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(6^(n²))</b> worst case — explores dice-roll sequences without any shortest-path guarantee until fully searched</span>
-        <span>Space: <b>O(n²)</b> — recursion depth + onPath tracker</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Flatten to 1D, BFS Shortest Path</summary>
-    <div class="inner">
-      <p class="step-label">n=6 board → square 2 has a ladder to 15, square 17 has a snake to 13, square 14 has a ladder to 35</p>
-      <div class="graph-viz">
-        <div class="gnode visited"><span class="id">1</span><span class="nbrs">rolls to 2 → ladder redirects to 15</span></div>
-        <div class="gnode visited"><span class="id">15</span><span class="nbrs">rolls to 17 → snake redirects to 13</span></div>
-        <div class="gnode visited"><span class="id">13</span><span class="nbrs">rolls to 14 → ladder redirects to 35</span></div>
-        <div class="gnode visited"><span class="id">35</span><span class="nbrs">rolls to 36 → goal!</span></div>
-      </div>
-      <table class="dry-run">
-        <tr><th>roll #</th><th>lands on</th><th>redirect?</th><th>ends up at</th></tr>
-        <tr><td>1</td><td>2</td><td>ladder 2→15</td><td class="hl">15</td></tr>
-        <tr><td>2</td><td>17</td><td>snake 17→13</td><td class="hl">13</td></tr>
-        <tr><td>3</td><td>14</td><td>ladder 14→35</td><td class="hl">35</td></tr>
-        <tr><td>4</td><td>36</td><td>none — target!</td><td class="hl">36</td></tr>
-      </table>
-      <pre><code class="language-java">import java.util.*;
+<div class="complexity">
+<span>Time: <b>O(6^(n²))</b> worst case — explores dice-roll sequences without any shortest-path guarantee until fully searched</span>
+<span>Space: <b>O(n²)</b> — recursion depth + onPath tracker</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Flatten to 1D, BFS Shortest Path</summary><div class="inner"><p class="why"><b>Why this approach?</b> BFS ovvoru square-a oru thadava: O(n²) squares × 6 = O(n²) time, O(n²) space.</p><pre><code class="language-java">import java.util.*;
 
 class Solution {
     public int snakesAndLadders(int[][] board) {
@@ -821,40 +775,45 @@ class Solution {
         return -1;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(n²)</b> — each of the n² squares visited once, 6 outgoing moves each</span>
-        <span>Space: <b>O(n²)</b> — visited array + BFS queue</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q7">
-  <h2>Q7. Minimum Genetic Mutation <span class="badge medium">Medium</span> <span class="badge company">LC 433</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Gene strings 8 characters ('A','C','G','T'). ஒரு mutation-ன்னா exactly ஒரு character மாத்துறது, அதுவும் bank-ல இருக்குற valid gene-ஆ மட்டும் தான் இருக்கணும். இது implicit graph — ஒவ்வொரு gene string-மும் node, ஒரு character மாறுற edges. startGene-லேர்ந்து BFS பண்ணு, endGene-ஐ முதல் தடவை queue-ல இருந்து எடுக்கும்போது இருக்குற level தான் answer.</div>
-  </details>
-  <p class="statement">A gene string is length-8 over <code>{'A','C','G','T'}</code>. A mutation changes exactly one character. Given <code>startGene</code>, <code>endGene</code>, and a <code>bank</code> of valid intermediate genes, return the minimum number of mutations needed to transform <code>startGene</code> into <code>endGene</code>, using only genes present in <code>bank</code> at every step. Return <code>-1</code> if impossible.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/minimum-genetic-mutation/" target="_blank">leetcode.com/problems/minimum-genetic-mutation</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>startGene = "AACCGGTT", endGene = "AACCGGTA", bank = ["AACCGGTA"]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>1</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>startGene = "AACCGGTT", endGene = "AAACGGTA", bank = ["AACCGGTA","AACCGCTA","AAACGGTA"]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>2</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Treat every gene string as a graph node; an edge connects two genes that differ in exactly one position, provided the destination gene is in <code>bank</code>. BFS from <code>startGene</code>, level by level — the level at which you dequeue <code>endGene</code> is the minimum mutation count. Generate neighbors by trying all 3 alternate characters at each of the 8 positions rather than comparing every pair in the bank.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — DFS/Backtracking Over All Mutation Paths</summary>
-    <div class="inner">
-      <pre><code class="language-java">import java.util.*;
+<div class="complexity">
+<span>Time: <b>O(n²)</b> — each of the n² squares visited once, 6 outgoing moves each</span>
+<span>Space: <b>O(n²)</b> — visited array + BFS queue</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">n=6 board → square 2 has a ladder to 15, square 17 has a snake to 13, square 14 has a ladder to 35</p>
+<div class="graph-viz">
+<div class="gnode visited"><span class="id">1</span><span class="nbrs">rolls to 2 → ladder redirects to 15</span></div>
+<div class="gnode visited"><span class="id">15</span><span class="nbrs">rolls to 17 → snake redirects to 13</span></div>
+<div class="gnode visited"><span class="id">13</span><span class="nbrs">rolls to 14 → ladder redirects to 35</span></div>
+<div class="gnode visited"><span class="id">35</span><span class="nbrs">rolls to 36 → goal!</span></div>
+</div>
+<table class="dry-run">
+<tr><th>roll #</th><th>lands on</th><th>redirect?</th><th>ends up at</th></tr>
+<tr><td>1</td><td>2</td><td>ladder 2→15</td><td class="hl">15</td></tr>
+<tr><td>2</td><td>17</td><td>snake 17→13</td><td class="hl">13</td></tr>
+<tr><td>3</td><td>14</td><td>ladder 14→35</td><td class="hl">35</td></tr>
+<tr><td>4</td><td>36</td><td>none — target!</td><td class="hl">36</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(6^(n²))</td><td>O(n²)</td></tr><tr><td>Optimal</td><td>O(n²)</td><td>O(n²)</td></tr></table></div></section>
+<section class="problem" id="q7"><h2>Q7. Minimum Genetic Mutation <span class="badge medium">Medium</span> <span class="badge company">LC 433</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">A gene string is length-8 over <code>{'A','C','G','T'}</code>. A mutation changes exactly one character. Given <code>startGene</code>, <code>endGene</code>, and a <code>bank</code> of valid intermediate genes, return the minimum number of mutations needed to transform <code>startGene</code> into <code>endGene</code>, using only genes present in <code>bank</code> at every step. Return <code>-1</code> if impossible.</p>
+<a class="lc-link" href="https://leetcode.com/problems/minimum-genetic-mutation/" target="_blank">leetcode.com/problems/minimum-genetic-mutation</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>startGene = "AACCGGTT", endGene = "AACCGGTA", bank = ["AACCGGTA"]</code></div>
+<div class="io-card"><div class="label">Output</div><code>1</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>startGene = "AACCGGTT", endGene = "AAACGGTA", bank = ["AACCGGTA","AACCGCTA","AAACGGTA"]</code></div>
+<div class="io-card"><div class="label">Output</div><code>2</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Gene = 8 letters (A, C, G, T). Oru mutation = oru letter change, result <code>bank</code>-la irukkanum. <code>startGene</code> → <code>endGene</code> <b>minimum mutations</b>? Mudiyaadhu na −1.</p><p><b>Input:</b> <code>"AACCGGTT" → "AAACGGTA"</code>, bank <code>["AACCGGTA","AACCGCTA","AAACGGTA"]</code><br/><b>Expected output:</b> <code>2</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Treat every gene string as a graph node; an edge connects two genes that differ in exactly one position, provided the destination gene is in <code>bank</code>. BFS from <code>startGene</code>, level by level — the level at which you dequeue <code>endGene</code> is the minimum mutation count. Generate neighbors by trying all 3 alternate characters at each of the 8 positions rather than comparing every pair in the bank.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Genes = nodes, one-letter difference (bank-la irundhaa) = edge. Shortest path → <b>BFS</b> from start.</p><p>Neighbours generate: 8 positions × 4 letters try, bank (HashSet)-la irukkaa + visited illaya. Word Ladder-oda chinna version.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — DFS/Backtracking Over All Mutation Paths</summary><div class="inner"><p class="why"><b>Idea:</b> DFS / backtracking ellā mutation paths-um try panni min. Exponential worst.</p><pre><code class="language-java">import java.util.*;
 
 class Solution {
     private int best = Integer.MAX_VALUE;
@@ -888,28 +847,11 @@ class Solution {
         return diff == 1;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(bank! )</b> worst case — explores mutation orderings without a shortest-path guarantee</span>
-        <span>Space: <b>O(bank)</b> — onPath set + recursion stack</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — BFS Shortest Path Over Mutation Edges</summary>
-    <div class="inner">
-      <p class="step-label">startGene = AACCGGTT, endGene = AAACGGTA, bank = [AACCGGTA, AACCGCTA, AAACGGTA]</p>
-      <div class="graph-viz">
-        <div class="gnode visited"><span class="id">S</span><span class="nbrs">AACCGGTT → mutate pos 8 (T→A) → AACCGGTA</span></div>
-        <div class="gnode visited"><span class="id">M1</span><span class="nbrs">AACCGGTA → mutate pos 3 (C→A) → AAACGGTA (target!)</span></div>
-        <div class="gnode"><span class="id">M2</span><span class="nbrs">AACCGCTA — reachable but not on shortest path</span></div>
-      </div>
-      <table class="dry-run">
-        <tr><th>BFS level</th><th>gene reached</th><th>is target?</th></tr>
-        <tr><td>1</td><td>AACCGGTA</td><td>no</td></tr>
-        <tr><td class="hl">2</td><td class="hl">AAACGGTA</td><td class="hl">yes → return 2</td></tr>
-      </table>
-      <pre><code class="language-java">import java.util.*;
+<div class="complexity">
+<span>Time: <b>O(bank! )</b> worst case — explores mutation orderings without a shortest-path guarantee</span>
+<span>Space: <b>O(bank)</b> — onPath set + recursion stack</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — BFS Shortest Path Over Mutation Edges</summary><div class="inner"><p class="why"><b>Why this approach?</b> BFS: O(B · 8 · 4) time (B = bank size), O(B) space.</p><pre><code class="language-java">import java.util.*;
 
 class Solution {
     public int minMutation(String startGene, String endGene, String[] bank) {
@@ -949,40 +891,42 @@ class Solution {
         return -1;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(bank_size · gene_length · 4)</b> — each bank gene processed once, 4 alternates tried per position</span>
-        <span>Space: <b>O(bank_size · gene_length)</b> — visited set + BFS queue</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q8">
-  <h2>Q8. Word Ladder <span class="badge hard">Hard</span> <span class="badge company">LC 127</span> ⭐ classic</h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Minimum Genetic Mutation-ஓட அதே idea, ஆனா words-க்கு. beginWord-லேர்ந்து endWord-க்கு ஒரு letter மாத்தி மாத்தி போகணும், ஒவ்வொரு intermediate word-மும் wordList-ல இருக்கணும். Words-ஐ nodes-ஆ, ஒரு letter மட்டும் மாறுற word pairs-ஐ edges-ஆ பாத்து BFS பண்ணா shortest transformation sequence கிடைக்கும். N² pairwise comparison பண்ணாம, ஒவ்வொரு position-லயும் a-z முழுசா try பண்ணி neighbors generate பண்றது தான் fast-ஆ இருக்கும்.</div>
-  </details>
-  <p class="statement">Given <code>beginWord</code>, <code>endWord</code>, and a <code>wordList</code>, return the number of words in the shortest transformation sequence from <code>beginWord</code> to <code>endWord</code> such that only one letter changes at a time and every intermediate word must exist in <code>wordList</code>. Return <code>0</code> if no such sequence exists.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/word-ladder/" target="_blank">leetcode.com/problems/word-ladder</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>beginWord = "hit", endWord = "cog", wordList = ["hot","dot","dog","lot","log","cog"]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>5</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>beginWord = "hit", endWord = "cog", wordList = ["hot","dot","dog","lot","log"]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>0</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Same shape as Minimum Genetic Mutation — an implicit graph where nodes are words and edges connect words that differ by exactly one letter. BFS from <code>beginWord</code>, counting the word itself in the level count. To generate neighbors fast, don't compare against every word in the list — for each of the word's positions, try substituting all 26 letters and check a <code>HashSet</code> built from <code>wordList</code>.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Build the Graph by Pairwise Comparison, Then BFS</summary>
-    <div class="inner">
-      <pre><code class="language-java">import java.util.*;
+<div class="complexity">
+<span>Time: <b>O(bank_size · gene_length · 4)</b> — each bank gene processed once, 4 alternates tried per position</span>
+<span>Space: <b>O(bank_size · gene_length)</b> — visited set + BFS queue</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">startGene = AACCGGTT, endGene = AAACGGTA, bank = [AACCGGTA, AACCGCTA, AAACGGTA]</p>
+<div class="graph-viz">
+<div class="gnode visited"><span class="id">S</span><span class="nbrs">AACCGGTT → mutate pos 8 (T→A) → AACCGGTA</span></div>
+<div class="gnode visited"><span class="id">M1</span><span class="nbrs">AACCGGTA → mutate pos 3 (C→A) → AAACGGTA (target!)</span></div>
+<div class="gnode"><span class="id">M2</span><span class="nbrs">AACCGCTA — reachable but not on shortest path</span></div>
+</div>
+<table class="dry-run">
+<tr><th>BFS level</th><th>gene reached</th><th>is target?</th></tr>
+<tr><td>1</td><td>AACCGGTA</td><td>no</td></tr>
+<tr><td class="hl">2</td><td class="hl">AAACGGTA</td><td class="hl">yes → return 2</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(bank! )</td><td>O(bank)</td></tr><tr><td>Optimal</td><td>O(bank_size · gene_length · 4)</td><td>O(bank_size · gene_length)</td></tr></table></div></section>
+<section class="problem" id="q8"><h2>Q8. Word Ladder <span class="badge hard">Hard</span> <span class="badge company">LC 127</span> ⭐ classic</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given <code>beginWord</code>, <code>endWord</code>, and a <code>wordList</code>, return the number of words in the shortest transformation sequence from <code>beginWord</code> to <code>endWord</code> such that only one letter changes at a time and every intermediate word must exist in <code>wordList</code>. Return <code>0</code> if no such sequence exists.</p>
+<a class="lc-link" href="https://leetcode.com/problems/word-ladder/" target="_blank">leetcode.com/problems/word-ladder</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>beginWord = "hit", endWord = "cog", wordList = ["hot","dot","dog","lot","log","cog"]</code></div>
+<div class="io-card"><div class="label">Output</div><code>5</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>beginWord = "hit", endWord = "cog", wordList = ["hot","dot","dog","lot","log"]</code></div>
+<div class="io-card"><div class="label">Output</div><code>0</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p><code>beginWord</code> → <code>endWord</code>, ovvoru step-um oru letter mattum maathalaam, intermediate words <code>wordList</code>-la irukkanum. <b>Shortest sequence-la words count</b> (begin include). Illana 0.</p><p><b>Input:</b> <code>"hit" → "cog"</code>, list <code>["hot","dot","dog","lot","log","cog"]</code><br/><b>Expected output:</b> <code>5</code> (hit → hot → dot → dog → cog)</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Same shape as Minimum Genetic Mutation — an implicit graph where nodes are words and edges connect words that differ by exactly one letter. BFS from <code>beginWord</code>, counting the word itself in the level count. To generate neighbors fast, don't compare against every word in the list — for each of the word's positions, try substituting all 26 letters and check a <code>HashSet</code> built from <code>wordList</code>.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>BFS from beginWord, level = words count. Neighbours: word-oda ovvoru position-layum a–z try panni dictionary (HashSet)-la irukkaa paarunga; irundhaa set-la irundhu remove (visited) panni queue-la.</p><p>Pairwise compare (N² · L) vida idhu (N · L · 26) fast, N periyadhaa irukkumbodhu. Bidirectional BFS innum fast follow-up.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Build the Graph by Pairwise Comparison, Then BFS</summary><div class="inner"><p class="why"><b>Idea:</b> Ellā word pairs-um compare panni graph build (one letter diff na edge), appuram BFS. O(N² · L).</p><pre><code class="language-java">import java.util.*;
 
 class Solution {
     public int ladderLength(String beginWord, String endWord, List&lt;String&gt; wordList) {
@@ -1034,34 +978,11 @@ class Solution {
         return diff == 1;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N² · L)</b> — N words, L word length, pairwise comparison to build the graph</span>
-        <span>Space: <b>O(N²)</b> worst-case adjacency lists + O(N) BFS structures</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — BFS With On-the-Fly Letter-Substitution Neighbors</summary>
-    <div class="inner">
-      <p class="step-label">beginWord = hit, endWord = cog, wordList = [hot,dot,dog,lot,log,cog] — BFS grows level by level</p>
-      <div class="graph-viz">
-        <div class="gnode visited"><span class="id">hit</span><span class="nbrs">→ hot (1 letter diff, in list)</span></div>
-        <div class="gnode visited"><span class="id">hot</span><span class="nbrs">→ dot, lot</span></div>
-        <div class="gnode visited"><span class="id">dot</span><span class="nbrs">→ dog</span></div>
-        <div class="gnode visited"><span class="id">lot</span><span class="nbrs">→ log</span></div>
-        <div class="gnode visited"><span class="id">dog</span><span class="nbrs">→ cog (target!)</span></div>
-        <div class="gnode visited"><span class="id">log</span><span class="nbrs">→ cog (target!)</span></div>
-      </div>
-      <table class="dry-run">
-        <tr><th>level</th><th>frontier</th></tr>
-        <tr><td>1</td><td>hit</td></tr>
-        <tr><td>2</td><td>hot</td></tr>
-        <tr><td>3</td><td>dot, lot</td></tr>
-        <tr><td>4</td><td>dog, log</td></tr>
-        <tr><td class="hl">5</td><td class="hl">cog → return 5</td></tr>
-      </table>
-      <pre><code class="language-java">import java.util.*;
+<div class="complexity">
+<span>Time: <b>O(N² · L)</b> — N words, L word length, pairwise comparison to build the graph</span>
+<span>Space: <b>O(N²)</b> worst-case adjacency lists + O(N) BFS structures</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — BFS With On-the-Fly Letter-Substitution Neighbors</summary><div class="inner"><p class="why"><b>Why this approach?</b> On-the-fly neighbours: O(N · L · 26) time, O(N) space.</p><pre><code class="language-java">import java.util.*;
 
 class Solution {
     public int ladderLength(String beginWord, String endWord, List&lt;String&gt; wordList) {
@@ -1100,18 +1021,30 @@ class Solution {
         return 0;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N · L · 26)</b> — N = word set size, L = word length, 26 candidate letters per position</span>
-        <span>Space: <b>O(N · L)</b> — word set + visited set + BFS queue</span>
-      </div>
-    </div>
-  </details>
-</section>
-
+<div class="complexity">
+<span>Time: <b>O(N · L · 26)</b> — N = word set size, L = word length, 26 candidate letters per position</span>
+<span>Space: <b>O(N · L)</b> — word set + visited set + BFS queue</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">beginWord = hit, endWord = cog, wordList = [hot,dot,dog,lot,log,cog] — BFS grows level by level</p>
+<div class="graph-viz">
+<div class="gnode visited"><span class="id">hit</span><span class="nbrs">→ hot (1 letter diff, in list)</span></div>
+<div class="gnode visited"><span class="id">hot</span><span class="nbrs">→ dot, lot</span></div>
+<div class="gnode visited"><span class="id">dot</span><span class="nbrs">→ dog</span></div>
+<div class="gnode visited"><span class="id">lot</span><span class="nbrs">→ log</span></div>
+<div class="gnode visited"><span class="id">dog</span><span class="nbrs">→ cog (target!)</span></div>
+<div class="gnode visited"><span class="id">log</span><span class="nbrs">→ cog (target!)</span></div>
+</div>
+<table class="dry-run">
+<tr><th>level</th><th>frontier</th></tr>
+<tr><td>1</td><td>hit</td></tr>
+<tr><td>2</td><td>hot</td></tr>
+<tr><td>3</td><td>dot, lot</td></tr>
+<tr><td>4</td><td>dog, log</td></tr>
+<tr><td class="hl">5</td><td class="hl">cog → return 5</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N² · L)</td><td>O(N²)</td></tr><tr><td>Optimal</td><td>O(N · L · 26)</td><td>O(N · L)</td></tr></table></div></section>
 </main>
-
 <footer>DSA Interview Notes · Graphs pattern (Part 3) · Java solutions · Top Interview 150</footer>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>hljs.highlightAll();</script>
 </body>

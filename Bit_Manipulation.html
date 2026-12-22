@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Bit Manipulation | DSA Interview Notes</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" rel="stylesheet"/>
 <style>
   :root{
     --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
@@ -94,117 +95,116 @@
   .bit-legend i.set{background:rgba(52,84,209,.15); border-color:var(--accent);}
   .bit-legend i.flip{background:rgba(198,40,40,.15); border-color:var(--hard);}
   .bit-legend i.carry{background:rgba(168,107,0,.15); border-color:var(--medium);}
+
+  /* new note format */
+  details.idea{background:#f1effd; border-color:#c9c2f2;}
+  details.idea summary{color:#5a3fc0;}
+  details.dry{background:#eef6fb; border-color:#b9d8ea;}
+  details.dry summary{color:#1d6a96;}
+  .step{margin:14px 0;}
+  .step-title{font-weight:700; font-size:15px; margin:4px 0 6px; display:flex; align-items:center; gap:8px;}
+  .step-title .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  details .inner p{margin:8px 0;}
+  details .inner ul{margin:6px 0; padding-left:20px;}
+  details .inner li{margin-bottom:6px;}
+  p.why{background:rgba(255,255,255,.6); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:14px;}
+  table.tcsc{border-collapse:collapse; width:100%; margin:8px 0; font-size:13px;}
+  table.tcsc th, table.tcsc td{border:1px solid var(--card-border); padding:6px 10px; text-align:left;}
+  table.tcsc th{background:#f3f4f8; color:var(--muted);}
+  details.why .inner{font-size:14px;}
 </style>
 </head>
 <body>
-
 <header>
-  <h1>🧮 Bit Manipulation — DSA Interview Notes</h1>
-  <p class="sub">Java solutions · Brute Force → Optimal · TC/SC · A brand new pattern page covering binary arithmetic and bitwise tricks in Java</p>
-  <details class="tamil">
-    <summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
-    <div class="inner">Bit manipulation-ல நாம directly number-ஓட binary representation-ஐயே வெச்சு operate பண்றோம் — add, XOR, shift எல்லாம் bit level-ல நடக்கும். Loop-போட்டு element-by-element calculate பண்ணுறதுக்கு பதிலா, hardware ரொம்ப fast-ஆ செய்யுற trick-ஐ use பண்றோம், அதனால இது ரொம்ப optimal-ஆ இருக்கும் — பல problems O(N) time-ஐ O(1) extra space-ஓட solve பண்ணிடலாம்.</div>
-  </details>
+<h1>🧮 Bit Manipulation — DSA Interview Notes</h1>
+<p class="sub">Java solutions · Brute Force → Optimal · TC/SC · A brand new pattern page covering binary arithmetic and bitwise tricks in Java</p>
+<details class="tamil">
+<summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
+<div class="inner">Bit manipulation-ல நாம directly number-ஓட binary representation-ஐயே வெச்சு operate பண்றோம் — add, XOR, shift எல்லாம் bit level-ல நடக்கும். Loop-போட்டு element-by-element calculate பண்ணுறதுக்கு பதிலா, hardware ரொம்ப fast-ஆ செய்யுற trick-ஐ use பண்றோம், அதனால இது ரொம்ப optimal-ஆ இருக்கும் — பல problems O(N) time-ஐ O(1) extra space-ஓட solve பண்ணிடலாம்.</div>
+</details>
 </header>
-
 <section class="recognize">
-  <h2>🔍 Pattern Radar — How Do You Know It's a Bit Manipulation Problem?</h2>
-  <p>Real talk — bit manipulation questions don't look scary once you stop thinking in decimal and start thinking in <b>columns of 0s and 1s</b>. The moment a problem mentions binary, "without using +", parity of bit counts, or a shared prefix across a range — that's your cue to stop reaching for loops-and-conditionals and start reaching for <code>&amp;</code>, <code>^</code>, and shifts. Here's the radar, tuned to the 5 problems below:</p>
-  <ul class="signals">
-    <li><span class="tag">Add without + / binary string addition</span> Phrases like <b>"add two numbers without using the + operator"</b> or <b>"binary string addition"</b> are begging you to simulate school-book addition digit-by-digit, tracking a <code>carry</code> the way you would with pen and paper — just in base 2 (Add Binary). Fun fact: this same carry-propagation idea is literally how full-adder circuits work in real CPUs.</li>
-    <li><span class="tag">Reverse the bits / population count</span> <b>"Reverse the bits of an integer"</b> or <b>"count the number of set bits" (Hamming weight / population count)</b> both scream bit-by-bit manipulation with shifts — peel one bit off with <code>&amp; 1</code> or a mask, then shift the rest with <code>&lt;&lt;</code> / <code>&gt;&gt;&gt;</code> and repeat 32 times (Reverse Bits, Number of 1 Bits).</li>
-    <li><span class="tag">Every element appears N times except one</span> This is the upgraded cousin of the classic pairwise-XOR trick. <b>"Every element appears three times except for one"</b> means plain XOR won't cancel triples cleanly — you generalize by counting how many numbers have each bit position set and taking that count <code>mod 3</code> (or the slicker two-variable bitmask state machine) to isolate the odd one out (Single Number II).</li>
-    <li><span class="tag">Range of numbers, common prefix</span> <b>"Bitwise AND of all numbers in range [left, right]"</b> is a dead giveaway for the "find the common binary prefix" trick — any bit that differs somewhere inside the range gets AND'ed down to 0, so the answer is just the shared prefix of <code>left</code> and <code>right</code>, found by right-shifting both until they match, then shifting back (Bitwise AND of Numbers Range).</li>
-    <li><span class="tag">O(1) extra space, fixed 32/64-bit width</span> If the constraints mention a fixed-width integer and demand O(1) or O(log N) space with no auxiliary array, that's a strong signal the intended solution operates directly on bits instead of building a hash set or frequency map.</li>
-  </ul>
-  <p><b>Java bit operators, quick refresher:</b> <code>&amp;</code> (AND — both bits 1), <code>|</code> (OR — either bit 1), <code>^</code> (XOR — bits differ), <code>~</code> (NOT — flips every bit), <code>&lt;&lt;</code> (left shift — multiply by 2ⁿ), <code>&gt;&gt;</code> (signed/arithmetic right shift — preserves sign bit, good for negative numbers), <code>&gt;&gt;&gt;</code> (unsigned right shift — always fills with 0, the one you want when you're treating an <code>int</code> as a raw 32-bit pattern instead of a signed value).</p>
+<h2>🔍 Pattern Radar — How Do You Know It's a Bit Manipulation Problem?</h2>
+<p>Real talk — bit manipulation questions don't look scary once you stop thinking in decimal and start thinking in <b>columns of 0s and 1s</b>. The moment a problem mentions binary, "without using +", parity of bit counts, or a shared prefix across a range — that's your cue to stop reaching for loops-and-conditionals and start reaching for <code>&amp;</code>, <code>^</code>, and shifts. Here's the radar, tuned to the 5 problems below:</p>
+<ul class="signals">
+<li><span class="tag">Add without + / binary string addition</span> Phrases like <b>"add two numbers without using the + operator"</b> or <b>"binary string addition"</b> are begging you to simulate school-book addition digit-by-digit, tracking a <code>carry</code> the way you would with pen and paper — just in base 2 (Add Binary). Fun fact: this same carry-propagation idea is literally how full-adder circuits work in real CPUs.</li>
+<li><span class="tag">Reverse the bits / population count</span> <b>"Reverse the bits of an integer"</b> or <b>"count the number of set bits" (Hamming weight / population count)</b> both scream bit-by-bit manipulation with shifts — peel one bit off with <code>&amp; 1</code> or a mask, then shift the rest with <code>&lt;&lt;</code> / <code>&gt;&gt;&gt;</code> and repeat 32 times (Reverse Bits, Number of 1 Bits).</li>
+<li><span class="tag">Every element appears N times except one</span> This is the upgraded cousin of the classic pairwise-XOR trick. <b>"Every element appears three times except for one"</b> means plain XOR won't cancel triples cleanly — you generalize by counting how many numbers have each bit position set and taking that count <code>mod 3</code> (or the slicker two-variable bitmask state machine) to isolate the odd one out (Single Number II).</li>
+<li><span class="tag">Range of numbers, common prefix</span> <b>"Bitwise AND of all numbers in range [left, right]"</b> is a dead giveaway for the "find the common binary prefix" trick — any bit that differs somewhere inside the range gets AND'ed down to 0, so the answer is just the shared prefix of <code>left</code> and <code>right</code>, found by right-shifting both until they match, then shifting back (Bitwise AND of Numbers Range).</li>
+<li><span class="tag">O(1) extra space, fixed 32/64-bit width</span> If the constraints mention a fixed-width integer and demand O(1) or O(log N) space with no auxiliary array, that's a strong signal the intended solution operates directly on bits instead of building a hash set or frequency map.</li>
+</ul>
+<p><b>Java bit operators, quick refresher:</b> <code>&amp;</code> (AND — both bits 1), <code>|</code> (OR — either bit 1), <code>^</code> (XOR — bits differ), <code>~</code> (NOT — flips every bit), <code>&lt;&lt;</code> (left shift — multiply by 2ⁿ), <code>&gt;&gt;</code> (signed/arithmetic right shift — preserves sign bit, good for negative numbers), <code>&gt;&gt;&gt;</code> (unsigned right shift — always fills with 0, the one you want when you're treating an <code>int</code> as a raw 32-bit pattern instead of a signed value).</p>
 </section>
-
 <nav class="toc">
-  <h2>Problems in this pattern</h2>
-  <ol>
-    <li><a href="#q1">Add Binary — LC 67</a></li>
-    <li><a href="#q2">Reverse Bits — LC 190</a></li>
-    <li><a href="#q3">Number of 1 Bits — LC 191</a></li>
-    <li><a href="#q4">Single Number II — LC 137</a></li>
-    <li><a href="#q5">Bitwise AND of Numbers Range — LC 201</a></li>
-  </ol>
+<h2>Problems in this pattern</h2>
+<ol>
+<li><a href="#q1">Add Binary — LC 67</a></li>
+<li><a href="#q2">Reverse Bits — LC 190</a></li>
+<li><a href="#q3">Number of 1 Bits — LC 191</a></li>
+<li><a href="#q4">Single Number II — LC 137</a></li>
+<li><a href="#q5">Bitwise AND of Numbers Range — LC 201</a></li>
+</ol>
 </nav>
-
 <main>
-
-<section class="problem" id="q1">
-  <h2>Q1. Add Binary <span class="badge easy">Easy</span> <span class="badge company">LC 67</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">இது simple-ஆ school-ல கத்துக்கிட்ட addition தான், ஆனா binary-ல. Right side (LSB) side-ல இருந்து start பண்ணி, ஒவ்வொரு bit-ஐயும் add பண்ணி, carry generate ஆனா அத next position-க்கு கொண்டு போகணும் — exactly decimal addition மாதிரி தான், base 2-ல மட்டும்.</div>
-  </details>
-  <p class="statement">Given two binary strings <code>a</code> and <code>b</code>, return their sum as a binary string.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/add-binary/" target="_blank">leetcode.com/problems/add-binary</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>a = "1010", b = "1011"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>"10101"</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>a = "11", b = "1"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>"100"</code></div>
-  </div>
-
-  <p class="step-label">Visual — adding 1010 + 1011, carry propagates from position 1 and position 3</p>
-  <div class="bit-legend"><span><i class="carry"></i>carry generated</span><span><i class="set"></i>result bit</span></div>
-  <div class="bit-viz-row"><span class="row-label">carry-in</span>
-    <div class="bit-viz">
-      <div class="bit carry">1</div><div class="bit">0</div><div class="bit carry">1</div><div class="bit">0</div><div class="bit">0</div>
-    </div>
-  </div>
-  <div class="bit-viz-row"><span class="row-label">a</span>
-    <div class="bit-viz">
-      <div class="bit">0</div><div class="bit">1</div><div class="bit">0</div><div class="bit">1</div><div class="bit">0</div>
-    </div>
-  </div>
-  <div class="bit-viz-row"><span class="row-label">b</span>
-    <div class="bit-viz">
-      <div class="bit">0</div><div class="bit">1</div><div class="bit">0</div><div class="bit">1</div><div class="bit">1</div>
-    </div>
-  </div>
-  <div class="bit-viz-row"><span class="row-label">result</span>
-    <div class="bit-viz">
-      <div class="bit set">1</div><div class="bit">0</div><div class="bit set">1</div><div class="bit">0</div><div class="bit set">1</div>
-    </div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Simulate addition exactly like you did in school — just base 2 instead of base 10. Walk both strings from the last character backward with two pointers, track a <code>carry</code> variable, and keep going until both pointers are exhausted <b>and</b> the carry is zero (a leftover carry needs its own new leading digit).</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Convert to BigInteger, Add, Convert Back</summary>
-    <div class="inner">
-      <pre><code class="language-java">static String addBinaryBrute(String a, String b) {
+<section class="problem" id="q1"><h2>Q1. Add Binary <span class="badge easy">Easy</span> <span class="badge company">LC 67</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given two binary strings <code>a</code> and <code>b</code>, return their sum as a binary string.</p>
+<a class="lc-link" href="https://leetcode.com/problems/add-binary/" target="_blank">leetcode.com/problems/add-binary</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>a = "1010", b = "1011"</code></div>
+<div class="io-card"><div class="label">Output</div><code>"10101"</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>a = "11", b = "1"</code></div>
+<div class="io-card"><div class="label">Output</div><code>"100"</code></div>
+</div>
+<p class="step-label">Visual — adding 1010 + 1011, carry propagates from position 1 and position 3</p>
+<div class="bit-legend"><span><i class="carry"></i>carry generated</span><span><i class="set"></i>result bit</span></div>
+<div class="bit-viz-row"><span class="row-label">carry-in</span>
+<div class="bit-viz">
+<div class="bit carry">1</div><div class="bit">0</div><div class="bit carry">1</div><div class="bit">0</div><div class="bit">0</div>
+</div>
+</div>
+<div class="bit-viz-row"><span class="row-label">a</span>
+<div class="bit-viz">
+<div class="bit">0</div><div class="bit">1</div><div class="bit">0</div><div class="bit">1</div><div class="bit">0</div>
+</div>
+</div>
+<div class="bit-viz-row"><span class="row-label">b</span>
+<div class="bit-viz">
+<div class="bit">0</div><div class="bit">1</div><div class="bit">0</div><div class="bit">1</div><div class="bit">1</div>
+</div>
+</div>
+<div class="bit-viz-row"><span class="row-label">result</span>
+<div class="bit-viz">
+<div class="bit set">1</div><div class="bit">0</div><div class="bit set">1</div><div class="bit">0</div><div class="bit set">1</div>
+</div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Rendu <b>binary strings</b>-a add panni sum-a binary string-a return.</p><p><b>Input:</b> <code>a = "1010", b = "1011"</code><br/><b>Expected output:</b> <code>"10101"</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Simulate addition exactly like you did in school — just base 2 instead of base 10. Walk both strings from the last character backward with two pointers, track a <code>carry</code> variable, and keep going until both pointers are exhausted <b>and</b> the carry is zero (a leftover carry needs its own new leading digit).</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Decimal addition maadhiri, base 2: rendu strings-oda end-la irundhu <code>sum = bitA + bitB + carry</code>, append <code>sum % 2</code>, <code>carry = sum / 2</code>. Kadaisi carry-um. StringBuilder reverse.</p><p>Linked list "Add Two Numbers" idhe pattern dhaan.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Convert to BigInteger, Add, Convert Back</summary><div class="inner"><p class="why"><b>Idea:</b> BigInteger(a, 2) + BigInteger(b, 2), appuram toString(2). Work aagum, aana library dependency; interview-la idhu accept aagaadhu.</p><pre><code class="language-java">static String addBinaryBrute(String a, String b) {
     java.math.BigInteger x = new java.math.BigInteger(a, 2);
     java.math.BigInteger y = new java.math.BigInteger(b, 2);
     return x.add(y).toString(2);
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b> — BigInteger parsing/addition is roughly linear in digit count</span>
-        <span>Space: <b>O(N)</b> — BigInteger internal storage + output string</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Digit-by-Digit Simulation with Carry</summary>
-    <div class="inner">
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N)</b> — BigInteger parsing/addition is roughly linear in digit count</span>
+<span>Space: <b>O(N)</b> — BigInteger internal storage + output string</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Digit-by-Digit Simulation with Carry</summary><div class="inner"><p class="why"><b>Why this approach?</b> O(max(m, n)) time, output thavira O(1) space.</p><pre><code class="language-java">class Solution {
     public String addBinary(String a, String b) {
         StringBuilder result = new StringBuilder();
         int i = a.length() - 1, j = b.length() - 1, carry = 0;
 
-        while (i >= 0 || j >= 0 || carry != 0) {
+        while (i &gt;= 0 || j &gt;= 0 || carry != 0) {
             int sum = carry;
-            if (i >= 0) sum += a.charAt(i--) - '0';
-            if (j >= 0) sum += b.charAt(j--) - '0';
+            if (i &gt;= 0) sum += a.charAt(i--) - '0';
+            if (j &gt;= 0) sum += b.charAt(j--) - '0';
 
             result.append(sum % 2);   // this bit of the result
             carry = sum / 2;          // 0 or 1, carried to the next position
@@ -212,214 +212,196 @@
         return result.reverse().toString();
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(max(N, M))</b></span>
-        <span>Space: <b>O(max(N, M))</b> for the result string</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q2">
-  <h2>Q2. Reverse Bits <span class="badge easy">Easy</span> <span class="badge company">LC 190</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">32-bit number-ஓட bits-ஐ முழுசா reverse பண்ணனும் — first bit last-ஆவும், last bit first-ஆவும் மாறணும். ஒவ்வொரு iteration-லயும் result-ஐ left shift பண்ணி, n-ஓட lowest bit-ஐ அதுல add பண்ணி, n-ஐ (unsigned) right shift பண்ணிக்கிட்டே போனா, bits எல்லாம் reverse order-ல result-ல சேரும்.</div>
-  </details>
-  <p class="statement">Reverse the bits of a given 32-bit unsigned integer.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/reverse-bits/" target="_blank">leetcode.com/problems/reverse-bits</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>n = 00000010100101000001111010011100</code></div>
-    <div class="io-card"><div class="label">Output</div><code>00111001011110000010100101000000</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>n = 11111111111111111111111111111101</code></div>
-    <div class="io-card"><div class="label">Output</div><code>10111111111111111111111111111111</code></div>
-  </div>
-
-  <p class="step-label">Visual — showing 8 of the 32 bits for clarity: the three 1-bits mirror from the LSB side to the MSB side</p>
-  <div class="bit-legend"><span><i class="set"></i>1-bit before reversal</span><span><i class="flip"></i>same 1-bit, now mirrored</span></div>
-  <div class="bit-viz-row"><span class="row-label">original</span>
-    <div class="bit-viz">
-      <div class="bit">0</div><div class="bit">0</div><div class="bit">0</div><div class="bit set">1</div><div class="bit">0</div><div class="bit set">1</div><div class="bit set">1</div><div class="bit">1</div>
-    </div>
-  </div>
-  <div class="bit-viz-row"><span class="row-label">reversed</span>
-    <div class="bit-viz">
-      <div class="bit">1</div><div class="bit flip">1</div><div class="bit flip">1</div><div class="bit">0</div><div class="bit flip">1</div><div class="bit">0</div><div class="bit">0</div><div class="bit">0</div>
-    </div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Build the result one bit at a time. Each of 32 iterations: shift <code>result</code> left to make room for a new bit, OR in <code>n</code>'s current lowest bit (<code>n &amp; 1</code>), then unsigned-right-shift <code>n</code> (<code>&gt;&gt;&gt;</code>, not <code>&gt;&gt;</code> — you don't want sign extension) to expose the next bit. After 32 rounds, <code>result</code> holds <code>n</code>'s bits in reverse order.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Build a Padded Binary String, Reverse It, Parse Back</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int reverseBitsBrute(int n) {
+<div class="complexity">
+<span>Time: <b>O(max(N, M))</b></span>
+<span>Space: <b>O(max(N, M))</b> for the result string</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">a = "1010", b = "1011"</p>
+<table class="dry-run">
+<tr><th>Position (from right)</th><th>bitA + bitB + carry</th><th>Append</th><th>carry</th></tr>
+<tr><td>0</td><td>0 + 1 + 0 = 1</td><td>1</td><td class="hl">0</td></tr>
+<tr><td>1</td><td>1 + 1 + 0 = 2</td><td>0</td><td class="hl">1</td></tr>
+<tr><td>2</td><td>0 + 0 + 1 = 1</td><td>1</td><td class="hl">0</td></tr>
+<tr><td>3</td><td>1 + 1 + 0 = 2</td><td>0</td><td class="hl">1</td></tr>
+<tr><td>end</td><td>carry 1</td><td>1</td><td class="hl">reverse → "10101"</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N)</td><td>O(N)</td></tr><tr><td>Optimal</td><td>O(max(N, M))</td><td>O(max(N, M))</td></tr></table></div></section>
+<section class="problem" id="q2"><h2>Q2. Reverse Bits <span class="badge easy">Easy</span> <span class="badge company">LC 190</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Reverse the bits of a given 32-bit unsigned integer.</p>
+<a class="lc-link" href="https://leetcode.com/problems/reverse-bits/" target="_blank">leetcode.com/problems/reverse-bits</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>n = 00000010100101000001111010011100</code></div>
+<div class="io-card"><div class="label">Output</div><code>00111001011110000010100101000000</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>n = 11111111111111111111111111111101</code></div>
+<div class="io-card"><div class="label">Output</div><code>10111111111111111111111111111111</code></div>
+</div>
+<p class="step-label">Visual — showing 8 of the 32 bits for clarity: the three 1-bits mirror from the LSB side to the MSB side</p>
+<div class="bit-legend"><span><i class="set"></i>1-bit before reversal</span><span><i class="flip"></i>same 1-bit, now mirrored</span></div>
+<div class="bit-viz-row"><span class="row-label">original</span>
+<div class="bit-viz">
+<div class="bit">0</div><div class="bit">0</div><div class="bit">0</div><div class="bit set">1</div><div class="bit">0</div><div class="bit set">1</div><div class="bit set">1</div><div class="bit">1</div>
+</div>
+</div>
+<div class="bit-viz-row"><span class="row-label">reversed</span>
+<div class="bit-viz">
+<div class="bit">1</div><div class="bit flip">1</div><div class="bit flip">1</div><div class="bit">0</div><div class="bit flip">1</div><div class="bit">0</div><div class="bit">0</div><div class="bit">0</div>
+</div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>32-bit unsigned integer-oda <b>bits-a reverse</b> pannanum (bit 0 ↔ bit 31...).</p><p><b>Input:</b> <code>00000010100101000001111010011100</code><br/><b>Expected output:</b> <code>00111001011110000010100101000000</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Build the result one bit at a time. Each of 32 iterations: shift <code>result</code> left to make room for a new bit, OR in <code>n</code>'s current lowest bit (<code>n &amp; 1</code>), then unsigned-right-shift <code>n</code> (<code>&gt;&gt;&gt;</code>, not <code>&gt;&gt;</code> — you don't want sign extension) to expose the next bit. After 32 rounds, <code>result</code> holds <code>n</code>'s bits in reverse order.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>32 thadava: <code>result = (result &lt;&lt; 1) | (n &amp; 1)</code>; <code>n &gt;&gt;&gt;= 1</code>. n-oda lowest bit result-la highest-a pōgum.</p><p>Java-la unsigned shift <code>&gt;&gt;&gt;</code> use pannunga (<code>&gt;&gt;</code> sign bit-a copy pannum).</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Build a Padded Binary String, Reverse It, Parse Back</summary><div class="inner"><p class="why"><b>Idea:</b> Binary string-a 32 length pad panni, reverse panni, parse back. String ops, slow.</p><pre><code class="language-java">static int reverseBitsBrute(int n) {
     String bin = Integer.toBinaryString(n);
-    while (bin.length() < 32) bin = "0" + bin;        // left-pad to a fixed 32-bit width
+    while (bin.length() &lt; 32) bin = "0" + bin;        // left-pad to a fixed 32-bit width
 
     String reversed = new StringBuilder(bin).reverse().toString();
     long result = Long.parseLong(reversed, 2);        // use long - top bit could look "negative" as int
     return (int) result;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(1)</b> — always exactly 32 fixed-width characters to build/reverse/parse</span>
-        <span>Space: <b>O(1)</b> — 32-character strings regardless of input</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Bit-by-Bit Shift and Set</summary>
-    <div class="inner">
-      <pre><code class="language-java">public class Solution {
+<div class="complexity">
+<span>Time: <b>O(1)</b> — always exactly 32 fixed-width characters to build/reverse/parse</span>
+<span>Space: <b>O(1)</b> — 32-character strings regardless of input</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Bit-by-Bit Shift and Set</summary><div class="inner"><p class="why"><b>Why this approach?</b> Fixed 32 iterations: O(1) time, O(1) space.</p><pre><code class="language-java">public class Solution {
     public int reverseBits(int n) {
         int result = 0;
-        for (int i = 0; i < 32; i++) {
-            result <<= 1;            // make room for the next bit at the low end
-            result |= (n & 1);       // copy n's current lowest bit into result's lowest bit
-            n >>>= 1;                // unsigned shift - drop the bit we just consumed
+        for (int i = 0; i &lt; 32; i++) {
+            result &lt;&lt;= 1;            // make room for the next bit at the low end
+            result |= (n &amp; 1);       // copy n's current lowest bit into result's lowest bit
+            n &gt;&gt;&gt;= 1;                // unsigned shift - drop the bit we just consumed
         }
         return result;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(1)</b> — fixed 32 iterations</span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q3">
-  <h2>Q3. Number of 1 Bits <span class="badge easy">Easy</span> <span class="badge company">LC 191</span> ⭐ VVI</h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">n-ல எத்தனை 1-bits இருக்குன்னு (Hamming weight) கேக்குறாங்க. Brian Kernighan trick: <code>n &amp; (n-1)</code> பண்ணா, n-ஓட rightmost set bit clear ஆயிடும். இத n பூர்த்தியா 0 ஆகுற வரைக்கும் repeat பண்ணா, எத்தனை தடவை பண்ணோமோ, அது தான் answer — set bits எத்தனை இருக்குதோ அத்தனை iterations தான் run ஆகும், 32 இல்ல.</div>
-  </details>
-  <p class="statement">Given a positive integer <code>n</code>, write a function that returns the number of set bits it has (also known as the Hamming weight).</p>
-  <a class="lc-link" href="https://leetcode.com/problems/number-of-1-bits/" target="_blank">leetcode.com/problems/number-of-1-bits</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>n = 11 (00000000000000000000000000001011)</code></div>
-    <div class="io-card"><div class="label">Output</div><code>3</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>n = 128 (00000000000000000000000010000000)</code></div>
-    <div class="io-card"><div class="label">Output</div><code>1</code></div>
-  </div>
-
-  <p class="step-label">Visual — Brian Kernighan's trick on n = 44 (00101100): n &amp; (n-1) clears the rightmost set bit</p>
-  <div class="bit-legend"><span><i class="set"></i>rightmost set bit of n</span><span><i class="flip"></i>bits that changed in n-1 / result</span></div>
-  <div class="bit-viz-row"><span class="row-label">n = 44</span>
-    <div class="bit-viz">
-      <div class="bit">0</div><div class="bit">0</div><div class="bit">1</div><div class="bit">0</div><div class="bit">1</div><div class="bit set">1</div><div class="bit">0</div><div class="bit">0</div>
-    </div>
-  </div>
-  <div class="bit-viz-row"><span class="row-label">n-1 = 43</span>
-    <div class="bit-viz">
-      <div class="bit">0</div><div class="bit">0</div><div class="bit">1</div><div class="bit">0</div><div class="bit">1</div><div class="bit flip">0</div><div class="bit flip">1</div><div class="bit flip">1</div>
-    </div>
-  </div>
-  <div class="bit-viz-row"><span class="row-label">n &amp; (n-1)</span>
-    <div class="bit-viz">
-      <div class="bit">0</div><div class="bit">0</div><div class="bit">1</div><div class="bit">0</div><div class="bit">1</div><div class="bit flip">0</div><div class="bit">0</div><div class="bit">0</div>
-    </div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Instead of checking all 32 positions one by one, use <code>n &amp; (n-1)</code> — it always clears exactly the lowest (rightmost) set bit of <code>n</code>, no matter how many trailing zeros follow it. Keep applying it and counting how many times you did so until <code>n</code> becomes 0; that count is the number of 1 bits.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Check Every Bit Position</summary>
-    <div class="inner">
-      <pre><code class="language-java">public int hammingWeightBrute(int n) {
+<div class="complexity">
+<span>Time: <b>O(1)</b> — fixed 32 iterations</span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Last 4 bits of n = ...1100 (first 4 iterations)</p>
+<table class="dry-run">
+<tr><th>Iteration</th><th>n &amp; 1</th><th>result (low bits)</th></tr>
+<tr><td>1</td><td>0</td><td class="hl">0</td></tr>
+<tr><td>2</td><td>0</td><td class="hl">00</td></tr>
+<tr><td>3</td><td>1</td><td class="hl">001</td></tr>
+<tr><td>4</td><td>1</td><td class="hl">0011 → these end up as the top bits after 32 shifts</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(1)</td><td>O(1)</td></tr><tr><td>Optimal</td><td>O(1)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q3"><h2>Q3. Number of 1 Bits <span class="badge easy">Easy</span> <span class="badge company">LC 191</span> ⭐ VVI</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given a positive integer <code>n</code>, write a function that returns the number of set bits it has (also known as the Hamming weight).</p>
+<a class="lc-link" href="https://leetcode.com/problems/number-of-1-bits/" target="_blank">leetcode.com/problems/number-of-1-bits</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>n = 11 (00000000000000000000000000001011)</code></div>
+<div class="io-card"><div class="label">Output</div><code>3</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>n = 128 (00000000000000000000000010000000)</code></div>
+<div class="io-card"><div class="label">Output</div><code>1</code></div>
+</div>
+<p class="step-label">Visual — Brian Kernighan's trick on n = 44 (00101100): n &amp; (n-1) clears the rightmost set bit</p>
+<div class="bit-legend"><span><i class="set"></i>rightmost set bit of n</span><span><i class="flip"></i>bits that changed in n-1 / result</span></div>
+<div class="bit-viz-row"><span class="row-label">n = 44</span>
+<div class="bit-viz">
+<div class="bit">0</div><div class="bit">0</div><div class="bit">1</div><div class="bit">0</div><div class="bit">1</div><div class="bit set">1</div><div class="bit">0</div><div class="bit">0</div>
+</div>
+</div>
+<div class="bit-viz-row"><span class="row-label">n-1 = 43</span>
+<div class="bit-viz">
+<div class="bit">0</div><div class="bit">0</div><div class="bit">1</div><div class="bit">0</div><div class="bit">1</div><div class="bit flip">0</div><div class="bit flip">1</div><div class="bit flip">1</div>
+</div>
+</div>
+<div class="bit-viz-row"><span class="row-label">n &amp; (n-1)</span>
+<div class="bit-viz">
+<div class="bit">0</div><div class="bit">0</div><div class="bit">1</div><div class="bit">0</div><div class="bit">1</div><div class="bit flip">0</div><div class="bit">0</div><div class="bit">0</div>
+</div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Number-oda binary-la evvalavu <b>1 bits</b> (Hamming weight)?</p><p><b>Input:</b> <code>11</code> (1011)<br/><b>Expected output:</b> <code>3</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Instead of checking all 32 positions one by one, use <code>n &amp; (n-1)</code> — it always clears exactly the lowest (rightmost) set bit of <code>n</code>, no matter how many trailing zeros follow it. Keep applying it and counting how many times you did so until <code>n</code> becomes 0; that count is the number of 1 bits.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p><b>Brian Kernighan</b>: <code>n &amp; (n − 1)</code> lowest set bit-a clear pannum. Adhai n zero aagura varaikkum repeat; iterations = set bits count.</p><p><code>n − 1</code> lowest 1-a 0 aakki adhukku keela ellam 1 aakkum, AND pannaa andha 1 mattum pōgum.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Check Every Bit Position</summary><div class="inner"><p class="why"><b>Idea:</b> 32 positions-um check: <code>(n &gt;&gt;&gt; i) &amp; 1</code>. Eppovum 32 steps.</p><pre><code class="language-java">public int hammingWeightBrute(int n) {
     int count = 0;
-    for (int i = 0; i < 32; i++) {
-        if (((n >>> i) & 1) == 1) count++;
+    for (int i = 0; i &lt; 32; i++) {
+        if (((n &gt;&gt;&gt; i) &amp; 1) == 1) count++;
     }
     return count;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(1)</b> — fixed 32 iterations</span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Brian Kernighan's Algorithm</summary>
-    <div class="inner">
-      <pre><code class="language-java">public class Solution {
+<div class="complexity">
+<span>Time: <b>O(1)</b> — fixed 32 iterations</span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Brian Kernighan's Algorithm</summary><div class="inner"><p class="why"><b>Why this approach?</b> Set bits count thadava mattum loop: O(k), O(1) space.</p><pre><code class="language-java">public class Solution {
     public int hammingWeight(int n) {
         int count = 0;
         while (n != 0) {
-            n &= (n - 1);   // clears the lowest set bit of n
+            n &amp;= (n - 1);   // clears the lowest set bit of n
             count++;
         }
         return count;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(k)</b> where k = number of set bits (at most 32)</span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q4">
-  <h2>Q4. Single Number II <span class="badge medium">Medium</span> <span class="badge company">LC 137</span> ⭐ VVI</h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">இங்க normal pairwise XOR trick work ஆகாது, ஏன்னா elements 3 தடவை repeat ஆகுது, 2 இல்ல. அதனால ஒவ்வொரு bit position-க்கும் "எத்தனை numbers-ல இந்த bit set ஆயிருக்கு" ன்னு count பண்ணி, அத 3-ஆல mod பண்ணா, unique number-ஓட bit மட்டும் தான் மிச்சம் நிக்கும் — மத்தவங்க எல்லாம் 3-ஆ divide ஆகி exact-ஆ 0 ஆயிடும்.</div>
-  </details>
-  <p class="statement">Given an integer array <code>nums</code> where every element appears exactly three times except for one, which appears exactly once, find that single element. Solve it without using extra space beyond O(1).</p>
-  <a class="lc-link" href="https://leetcode.com/problems/single-number-ii/" target="_blank">leetcode.com/problems/single-number-ii</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [2,2,3,2]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>3</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [0,1,0,1,0,1,99]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>99</code></div>
-  </div>
-
-  <p class="step-label">Visual — nums = [2,2,3,2] (binary: 010, 010, 011, 010), sum each bit column, then mod 3</p>
-  <div class="bit-legend"><span><i class="set"></i>result bit (sum mod 3 != 0)</span></div>
-  <div class="bit-viz-row"><span class="row-label">2</span>
-    <div class="bit-viz"><div class="bit">0</div><div class="bit">1</div><div class="bit">0</div></div>
-  </div>
-  <div class="bit-viz-row"><span class="row-label">2</span>
-    <div class="bit-viz"><div class="bit">0</div><div class="bit">1</div><div class="bit">0</div></div>
-  </div>
-  <div class="bit-viz-row"><span class="row-label">3</span>
-    <div class="bit-viz"><div class="bit">0</div><div class="bit">1</div><div class="bit">1</div></div>
-  </div>
-  <div class="bit-viz-row"><span class="row-label">2</span>
-    <div class="bit-viz"><div class="bit">0</div><div class="bit">1</div><div class="bit">0</div></div>
-  </div>
-  <div class="bit-viz-row"><span class="row-label">Σ bits</span>
-    <div class="bit-viz"><div class="bit">0</div><div class="bit">4</div><div class="bit">1</div></div>
-  </div>
-  <div class="bit-viz-row"><span class="row-label">mod 3</span>
-    <div class="bit-viz"><div class="bit">0</div><div class="bit set">1</div><div class="bit set">1</div></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Regular XOR cancels pairs, but here every duplicate appears 3 times, so plain XOR doesn't isolate anything. Instead, for each of the 32 bit positions, count how many numbers in the array have that bit set. If the count isn't divisible by 3, the unique number must have a 1 at that bit — build the answer bit by bit that way. (There's also a slicker O(1)-space two-variable bitmask state machine that tracks "seen once" / "seen twice" without the 32-pass loop — same idea, less obvious code.)</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — HashMap Frequency Count</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int singleNumberBrute(int[] nums) {
+<div class="complexity">
+<span>Time: <b>O(k)</b> where k = number of set bits (at most 32)</span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">n = 11 (1011)</p>
+<table class="dry-run">
+<tr><th>n</th><th>n − 1</th><th>n &amp; (n − 1)</th><th>count</th></tr>
+<tr><td>1011</td><td>1010</td><td>1010</td><td class="hl">1</td></tr>
+<tr><td>1010</td><td>1001</td><td>1000</td><td class="hl">2</td></tr>
+<tr><td>1000</td><td>0111</td><td>0000</td><td class="hl">3 → stop</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(1)</td><td>O(1)</td></tr><tr><td>Optimal</td><td>O(k)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q4"><h2>Q4. Single Number II <span class="badge medium">Medium</span> <span class="badge company">LC 137</span> ⭐ VVI</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an integer array <code>nums</code> where every element appears exactly three times except for one, which appears exactly once, find that single element. Solve it without using extra space beyond O(1).</p>
+<a class="lc-link" href="https://leetcode.com/problems/single-number-ii/" target="_blank">leetcode.com/problems/single-number-ii</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [2,2,3,2]</code></div>
+<div class="io-card"><div class="label">Output</div><code>3</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [0,1,0,1,0,1,99]</code></div>
+<div class="io-card"><div class="label">Output</div><code>99</code></div>
+</div>
+<p class="step-label">Visual — nums = [2,2,3,2] (binary: 010, 010, 011, 010), sum each bit column, then mod 3</p>
+<div class="bit-legend"><span><i class="set"></i>result bit (sum mod 3 != 0)</span></div>
+<div class="bit-viz-row"><span class="row-label">2</span>
+<div class="bit-viz"><div class="bit">0</div><div class="bit">1</div><div class="bit">0</div></div>
+</div>
+<div class="bit-viz-row"><span class="row-label">2</span>
+<div class="bit-viz"><div class="bit">0</div><div class="bit">1</div><div class="bit">0</div></div>
+</div>
+<div class="bit-viz-row"><span class="row-label">3</span>
+<div class="bit-viz"><div class="bit">0</div><div class="bit">1</div><div class="bit">1</div></div>
+</div>
+<div class="bit-viz-row"><span class="row-label">2</span>
+<div class="bit-viz"><div class="bit">0</div><div class="bit">1</div><div class="bit">0</div></div>
+</div>
+<div class="bit-viz-row"><span class="row-label">Σ bits</span>
+<div class="bit-viz"><div class="bit">0</div><div class="bit">4</div><div class="bit">1</div></div>
+</div>
+<div class="bit-viz-row"><span class="row-label">mod 3</span>
+<div class="bit-viz"><div class="bit">0</div><div class="bit set">1</div><div class="bit set">1</div></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Array-la ovvoru number-um <b>moonu thadava</b>, oru number mattum <b>oru thadava</b>. Adhai O(n) time, O(1) space-la kandupidi.</p><p><b>Input:</b> <code>[2,2,3,2]</code><br/><b>Expected output:</b> <code>3</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Regular XOR cancels pairs, but here every duplicate appears 3 times, so plain XOR doesn't isolate anything. Instead, for each of the 32 bit positions, count how many numbers in the array have that bit set. If the count isn't divisible by 3, the unique number must have a 1 at that bit — build the answer bit by bit that way. (There's also a slicker O(1)-space two-variable bitmask state machine that tracks "seen once" / "seen twice" without the 32-pass loop — same idea, less obvious code.)</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Ovvoru bit position-kum (0–31) ellā numbers-layum set aana count edunga. Triple numbers count 3-oda multiple-a contribute pannum. So <code>count % 3 == 1</code> na andha bit single number-la set.</p><p>Negative numbers-um work aagum (bit 31 set aana result negative).</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — HashMap Frequency Count</summary><div class="inner"><p class="why"><b>Idea:</b> HashMap frequency, count 1 irukkura key. O(n) time, aana O(n) space.</p><pre><code class="language-java">static int singleNumberBrute(int[] nums) {
     Map&lt;Integer, Integer&gt; freq = new HashMap&lt;&gt;();
     for (int n : nums) freq.merge(n, 1, Integer::sum);
 
@@ -428,27 +410,21 @@
 
     throw new IllegalArgumentException("No single number found");
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(N)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Bit-Count Per Position, Mod 3</summary>
-    <div class="inner">
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(N)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Bit-Count Per Position, Mod 3</summary><div class="inner"><p class="why"><b>Why this approach?</b> 32 × n: O(n) time, O(1) space.</p><pre><code class="language-java">class Solution {
     public int singleNumber(int[] nums) {
         int result = 0;
 
-        for (int bit = 0; bit < 32; bit++) {
+        for (int bit = 0; bit &lt; 32; bit++) {
             int sumOfBit = 0;
             for (int num : nums)
-                sumOfBit += (num >> bit) & 1;
+                sumOfBit += (num &gt;&gt; bit) &amp; 1;
 
             if (sumOfBit % 3 != 0)
-                result |= (1 << bit);     // this bit belongs to the unique number
+                result |= (1 &lt;&lt; bit);     // this bit belongs to the unique number
         }
         return result;
     }
@@ -461,98 +437,92 @@ class SolutionBitmask {
     public int singleNumber(int[] nums) {
         int ones = 0, twos = 0;
         for (int num : nums) {
-            ones = (ones ^ num) & ~twos;
-            twos = (twos ^ num) & ~ones;
+            ones = (ones ^ num) &amp; ~twos;
+            twos = (twos ^ num) &amp; ~ones;
         }
         return ones;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b> — 32·N for the bit-count version, still O(N) asymptotically</span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q5">
-  <h2>Q5. Bitwise AND of Numbers Range <span class="badge medium">Medium</span> <span class="badge company">LC 201</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">left முதல் right வரைக்கும் இருக்குற எல்லா numbers-ஐயும் AND பண்ணா, எங்கயோ ஒரு bit மாறுற இடத்துல அந்த position 0 ஆயிடும். அதனால முழு range-ஐயும் loop போட்டு AND பண்ணுறதுக்கு பதிலா, left, right ரெண்டையும் ஒரே மாதிரி value ஆகுற வரைக்கும் right shift பண்ணி, அப்புறம் அதே எண்ணிக்கை மறுபடியும் left shift பண்ணா — matching common prefix bits மட்டும் இருக்குற answer கிடைக்கும்.</div>
-  </details>
-  <p class="statement">Given two integers <code>left</code> and <code>right</code>, return the bitwise AND of all numbers in the inclusive range <code>[left, right]</code>.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/bitwise-and-of-numbers-range/" target="_blank">leetcode.com/problems/bitwise-and-of-numbers-range</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>left = 5, right = 7</code></div>
-    <div class="io-card"><div class="label">Output</div><code>4</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>left = 1, right = 2147483647</code></div>
-    <div class="io-card"><div class="label">Output</div><code>0</code></div>
-  </div>
-
-  <p class="step-label">Visual — left = 5 (0101), right = 7 (0111): common prefix "01" survives, the differing tail zeroes out</p>
-  <div class="bit-legend"><span><i class="set"></i>common prefix bit</span><span><i class="flip"></i>bits that differ across the range</span></div>
-  <div class="bit-viz-row"><span class="row-label">left = 5</span>
-    <div class="bit-viz"><div class="bit set">0</div><div class="bit set">1</div><div class="bit flip">0</div><div class="bit flip">1</div></div>
-  </div>
-  <div class="bit-viz-row"><span class="row-label">right = 7</span>
-    <div class="bit-viz"><div class="bit set">0</div><div class="bit set">1</div><div class="bit flip">1</div><div class="bit flip">1</div></div>
-  </div>
-  <div class="bit-viz-row"><span class="row-label">AND = 4</span>
-    <div class="bit-viz"><div class="bit set">0</div><div class="bit set">1</div><div class="bit">0</div><div class="bit">0</div></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Brute-forcing by AND-ing every number in <code>[left, right]</code> works but degrades badly for huge ranges. Notice that any bit position where <code>left</code> and <code>right</code> differ will get zeroed out by some number in between (since every value from 0 to 2ᵏ-1 appears in that tail once you go far enough) — so the answer is just the common binary prefix of <code>left</code> and <code>right</code>. Right-shift both until they're equal, counting the shifts, then left-shift the result back by that same count.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — AND Every Number in the Range</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int rangeBitwiseAndBrute(int left, int right) {
+<div class="complexity">
+<span>Time: <b>O(N)</b> — 32·N for the bit-count version, still O(N) asymptotically</span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">[2,2,3,2] (2 = 10, 3 = 11)</p>
+<table class="dry-run">
+<tr><th>Bit</th><th>Count of set bits</th><th>count % 3</th><th>Result bit</th></tr>
+<tr><td>0</td><td>1 (only 3)</td><td>1</td><td class="hl">1</td></tr>
+<tr><td>1</td><td>4 (2,2,3,2)</td><td>1</td><td class="hl">1</td></tr>
+<tr><td>2..31</td><td>0</td><td>0</td><td class="hl">0 → result 11 = 3</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N)</td><td>O(N)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q5"><h2>Q5. Bitwise AND of Numbers Range <span class="badge medium">Medium</span> <span class="badge company">LC 201</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given two integers <code>left</code> and <code>right</code>, return the bitwise AND of all numbers in the inclusive range <code>[left, right]</code>.</p>
+<a class="lc-link" href="https://leetcode.com/problems/bitwise-and-of-numbers-range/" target="_blank">leetcode.com/problems/bitwise-and-of-numbers-range</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>left = 5, right = 7</code></div>
+<div class="io-card"><div class="label">Output</div><code>4</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>left = 1, right = 2147483647</code></div>
+<div class="io-card"><div class="label">Output</div><code>0</code></div>
+</div>
+<p class="step-label">Visual — left = 5 (0101), right = 7 (0111): common prefix "01" survives, the differing tail zeroes out</p>
+<div class="bit-legend"><span><i class="set"></i>common prefix bit</span><span><i class="flip"></i>bits that differ across the range</span></div>
+<div class="bit-viz-row"><span class="row-label">left = 5</span>
+<div class="bit-viz"><div class="bit set">0</div><div class="bit set">1</div><div class="bit flip">0</div><div class="bit flip">1</div></div>
+</div>
+<div class="bit-viz-row"><span class="row-label">right = 7</span>
+<div class="bit-viz"><div class="bit set">0</div><div class="bit set">1</div><div class="bit flip">1</div><div class="bit flip">1</div></div>
+</div>
+<div class="bit-viz-row"><span class="row-label">AND = 4</span>
+<div class="bit-viz"><div class="bit set">0</div><div class="bit set">1</div><div class="bit">0</div><div class="bit">0</div></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p><code>[left, right]</code> range-la irukkura ellā numbers-oda <b>bitwise AND</b>.</p><p><b>Input:</b> <code>left = 5, right = 7</code><br/><b>Expected output:</b> <code>4</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Brute-forcing by AND-ing every number in <code>[left, right]</code> works but degrades badly for huge ranges. Notice that any bit position where <code>left</code> and <code>right</code> differ will get zeroed out by some number in between (since every value from 0 to 2ᵏ-1 appears in that tail once you go far enough) — so the answer is just the common binary prefix of <code>left</code> and <code>right</code>. Right-shift both until they're equal, counting the shifts, then left-shift the result back by that same count.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Range-la endha bit-aavadhu oru number-la 0 aanaalum AND-la 0. Result = left, right rendukkum <b>common binary prefix</b>, meedhi zeros.</p><p>left ≠ right varaikkum rendaiyum right shift, shifts count. Appuram <code>left &lt;&lt; shifts</code>.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — AND Every Number in the Range</summary><div class="inner"><p class="why"><b>Idea:</b> left to right ellā numbers-um AND. Range 2³¹ varaikkum pōgalaam: TLE.</p><pre><code class="language-java">static int rangeBitwiseAndBrute(int left, int right) {
     int result = left;
-    for (int i = left + 1; i <= right; i++) {
-        result &= i;
+    for (int i = left + 1; i &lt;= right; i++) {
+        result &amp;= i;
         if (result == 0) break;   // AND only ever shrinks toward 0 - bail out early
     }
     return result;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(right - left)</b> worst case</span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Shift Right to Common Prefix, Shift Back</summary>
-    <div class="inner">
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(right - left)</b> worst case</span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Shift Right to Common Prefix, Shift Back</summary><div class="inner"><p class="why"><b>Why this approach?</b> Max 32 shifts: O(1) time, O(1) space.</p><pre><code class="language-java">class Solution {
     public int rangeBitwiseAnd(int left, int right) {
         int shift = 0;
         while (left != right) {
-            left >>= 1;
-            right >>= 1;
+            left &gt;&gt;= 1;
+            right &gt;&gt;= 1;
             shift++;
         }
-        return left << shift;   // restore the trailing zeros that got AND'ed away
+        return left &lt;&lt; shift;   // restore the trailing zeros that got AND'ed away
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(log(right))</b> — at most 32 shifts</span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
+<div class="complexity">
+<span>Time: <b>O(log(right))</b> — at most 32 shifts</span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">left = 5 (101), right = 7 (111)</p>
+<table class="dry-run">
+<tr><th>left</th><th>right</th><th>shifts</th></tr>
+<tr><td>101</td><td>111</td><td class="hl">0</td></tr>
+<tr><td>10</td><td>11</td><td class="hl">1</td></tr>
+<tr><td>1</td><td>1</td><td class="hl">2 → equal</td></tr>
+<tr><td>result</td><td>1 &lt;&lt; 2</td><td class="hl">100 = 4</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(right - left)</td><td>O(1)</td></tr><tr><td>Optimal</td><td>O(log(right))</td><td>O(1)</td></tr></table></div></section>
 </main>
-
 <footer>DSA Interview Notes · Bit Manipulation pattern · Java solutions · LeetCode Top Interview 150 gap-fill</footer>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>hljs.highlightAll();</script>
 </body>

@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Graphs — Part 4 (Advanced Graphs) | DSA Interview Notes</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" rel="stylesheet"/>
 <style>
   :root{
     --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
@@ -77,73 +78,79 @@
   ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
   ul.signals li b{color:var(--accent);}
   .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+
+  /* new note format */
+  details.idea{background:#f1effd; border-color:#c9c2f2;}
+  details.idea summary{color:#5a3fc0;}
+  details.dry{background:#eef6fb; border-color:#b9d8ea;}
+  details.dry summary{color:#1d6a96;}
+  .step{margin:14px 0;}
+  .step-title{font-weight:700; font-size:15px; margin:4px 0 6px; display:flex; align-items:center; gap:8px;}
+  .step-title .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  details .inner p{margin:8px 0;}
+  details .inner ul{margin:6px 0; padding-left:20px;}
+  details .inner li{margin-bottom:6px;}
+  p.why{background:rgba(255,255,255,.6); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:14px;}
+  table.tcsc{border-collapse:collapse; width:100%; margin:8px 0; font-size:13px;}
+  table.tcsc th, table.tcsc td{border:1px solid var(--card-border); padding:6px 10px; text-align:left;}
+  table.tcsc th{background:#f3f4f8; color:var(--muted);}
+  details.why .inner{font-size:14px;}
 </style>
 </head>
 <body>
-
 <header>
-  <h1>🕸️ Graphs — Part 4: Advanced Graphs</h1>
-  <p class="sub">Java solutions · Brute Force → Optimal · TC/SC · The NeetCode 150 "Advanced Graphs" section: Dijkstra, Bellman-Ford with a stop limit, Prim's MST, topological sort from word order, Eulerian path (Hierholzer), and minimax Dijkstra on a grid. Graphs.html has these algorithms on their own; this part applies them to real interview problems.</p>
-  <details class="tamil">
-    <summary>💬 இந்த part-ல என்ன இருக்கு?</summary>
-    <div class="inner">Graphs.html-ல Dijkstra, Bellman-Ford, Kruskal-ஐ algorithms-ஆ மட்டும் பார்த்தோம். Interview-ல அவங்க "Dijkstra எழுது"ன்னு கேக்க மாட்டாங்க. Problem-ஐ குடுப்பாங்க, அது Dijkstra problem-ன்னு நீ கண்டுபிடிக்கணும். இந்த part-ல அந்த ஆறு classic problems: network delay (Dijkstra), K stops flights (Bellman-Ford), connect points (Prim MST), alien dictionary (topological sort), itinerary (Eulerian path), swim in rising water (minimax Dijkstra).</div>
-  </details>
+<h1>🕸️ Graphs — Part 4: Advanced Graphs</h1>
+<p class="sub">Java solutions · Brute Force → Optimal · TC/SC · The NeetCode 150 "Advanced Graphs" section: Dijkstra, Bellman-Ford with a stop limit, Prim's MST, topological sort from word order, Eulerian path (Hierholzer), and minimax Dijkstra on a grid. Graphs.html has these algorithms on their own; this part applies them to real interview problems.</p>
+<details class="tamil">
+<summary>💬 இந்த part-ல என்ன இருக்கு?</summary>
+<div class="inner">Graphs.html-ல Dijkstra, Bellman-Ford, Kruskal-ஐ algorithms-ஆ மட்டும் பார்த்தோம். Interview-ல அவங்க "Dijkstra எழுது"ன்னு கேக்க மாட்டாங்க. Problem-ஐ குடுப்பாங்க, அது Dijkstra problem-ன்னு நீ கண்டுபிடிக்கணும். இந்த part-ல அந்த ஆறு classic problems: network delay (Dijkstra), K stops flights (Bellman-Ford), connect points (Prim MST), alien dictionary (topological sort), itinerary (Eulerian path), swim in rising water (minimax Dijkstra).</div>
+</details>
 </header>
-
 <section class="recognize">
-  <h2>🔍 Pattern Radar — Which Graph Algorithm Is Hiding Here?</h2>
-  <p>Advanced graph questions are mostly about <b>recognition</b>: once you have named the algorithm, the code is a template you already know from Graphs.html. Read the constraint words carefully, they pick the algorithm for you.</p>
-  <ul class="signals">
-    <li><span class="tag">"Minimum time / cost from one source", weights ≥ 0</span> <b>Dijkstra</b> with a PriorityQueue of {node, dist}, skipping stale entries. "Time for the signal to reach all nodes" = the maximum of the shortest distances (Network Delay Time).</li>
-    <li><span class="tag">"At most K stops / K edges"</span> Plain Dijkstra breaks because a cheaper path may use too many edges. Use <b>Bellman-Ford limited to K+1 rounds</b>, copying the distance array each round so one round adds at most one edge (Cheapest Flights Within K Stops).</li>
-    <li><span class="tag">"Connect all points with minimum total cost"</span> That is a <b>Minimum Spanning Tree</b>. Sparse edge list → Kruskal + Union-Find. Complete graph where every pair is an edge → <b>Prim's O(V²) array version</b>, no heap needed (Min Cost to Connect All Points).</li>
-    <li><span class="tag">"Order / dependency / which comes before which"</span> Build a directed graph and run <b>topological sort</b> (Kahn's BFS with indegrees). A leftover node means a cycle, which means "invalid" (Alien Dictionary, same family as Course Schedule II).</li>
-    <li><span class="tag">"Use every edge exactly once"</span> That is an <b>Eulerian path</b>, solved with <b>Hierholzer's algorithm</b>: DFS, and append a node to the answer only when it has no unused edges left, then reverse (Reconstruct Itinerary).</li>
-    <li><span class="tag">"Minimise the maximum along a path"</span> A <b>minimax path</b>: Dijkstra where the path cost is <code>max(cost, cell)</code> instead of <code>cost + weight</code>. Binary search on the answer + BFS also works (Swim in Rising Water, Path With Minimum Effort).</li>
-  </ul>
-  <p style="margin-top:12px;"><b>Interview habit:</b> before coding, say the algorithm, its complexity, and why the simpler one fails. For example: "Dijkstra fails with a stop limit because it keeps the cheapest path even when that path uses too many stops, so I'll use Bellman-Ford capped at K+1 rounds." That one sentence is what separates a senior answer from a memorised one.</p>
+<h2>🔍 Pattern Radar — Which Graph Algorithm Is Hiding Here?</h2>
+<p>Advanced graph questions are mostly about <b>recognition</b>: once you have named the algorithm, the code is a template you already know from Graphs.html. Read the constraint words carefully, they pick the algorithm for you.</p>
+<ul class="signals">
+<li><span class="tag">"Minimum time / cost from one source", weights ≥ 0</span> <b>Dijkstra</b> with a PriorityQueue of {node, dist}, skipping stale entries. "Time for the signal to reach all nodes" = the maximum of the shortest distances (Network Delay Time).</li>
+<li><span class="tag">"At most K stops / K edges"</span> Plain Dijkstra breaks because a cheaper path may use too many edges. Use <b>Bellman-Ford limited to K+1 rounds</b>, copying the distance array each round so one round adds at most one edge (Cheapest Flights Within K Stops).</li>
+<li><span class="tag">"Connect all points with minimum total cost"</span> That is a <b>Minimum Spanning Tree</b>. Sparse edge list → Kruskal + Union-Find. Complete graph where every pair is an edge → <b>Prim's O(V²) array version</b>, no heap needed (Min Cost to Connect All Points).</li>
+<li><span class="tag">"Order / dependency / which comes before which"</span> Build a directed graph and run <b>topological sort</b> (Kahn's BFS with indegrees). A leftover node means a cycle, which means "invalid" (Alien Dictionary, same family as Course Schedule II).</li>
+<li><span class="tag">"Use every edge exactly once"</span> That is an <b>Eulerian path</b>, solved with <b>Hierholzer's algorithm</b>: DFS, and append a node to the answer only when it has no unused edges left, then reverse (Reconstruct Itinerary).</li>
+<li><span class="tag">"Minimise the maximum along a path"</span> A <b>minimax path</b>: Dijkstra where the path cost is <code>max(cost, cell)</code> instead of <code>cost + weight</code>. Binary search on the answer + BFS also works (Swim in Rising Water, Path With Minimum Effort).</li>
+</ul>
+<p style="margin-top:12px;"><b>Interview habit:</b> before coding, say the algorithm, its complexity, and why the simpler one fails. For example: "Dijkstra fails with a stop limit because it keeps the cheapest path even when that path uses too many stops, so I'll use Bellman-Ford capped at K+1 rounds." That one sentence is what separates a senior answer from a memorised one.</p>
 </section>
-
 <nav class="toc">
-  <h2>Problems in this pattern</h2>
-  <ol>
-    <li><a href="#q1">Network Delay Time — LC 743</a></li>
-    <li><a href="#q2">Cheapest Flights Within K Stops — LC 787</a></li>
-    <li><a href="#q3">Min Cost to Connect All Points — LC 1584</a></li>
-    <li><a href="#q4">Alien Dictionary — LC 269</a></li>
-    <li><a href="#q5">Reconstruct Itinerary — LC 332</a></li>
-    <li><a href="#q6">Swim in Rising Water — LC 778</a></li>
-  </ol>
+<h2>Problems in this pattern</h2>
+<ol>
+<li><a href="#q1">Network Delay Time — LC 743</a></li>
+<li><a href="#q2">Cheapest Flights Within K Stops — LC 787</a></li>
+<li><a href="#q3">Min Cost to Connect All Points — LC 1584</a></li>
+<li><a href="#q4">Alien Dictionary — LC 269</a></li>
+<li><a href="#q5">Reconstruct Itinerary — LC 332</a></li>
+<li><a href="#q6">Swim in Rising Water — LC 778</a></li>
+</ol>
 </nav>
-
 <main>
-
-<section class="problem" id="q1">
-  <h2>Q1. Network Delay Time <span class="badge medium">Medium</span> <span class="badge company">LC 743</span> ⭐ VVI</h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Node <code>k</code>-ல இருந்து signal அனுப்புறோம், எல்லா nodes-க்கும் போய் சேர எவ்வளவு நேரம் ஆகும்? ஒவ்வொரு node-க்கும் shortest time கண்டுபிடிச்சு, அதுல <b>maximum</b> தான் answer. Weights எல்லாம் positive, single source, so இது நேரடியா <b>Dijkstra</b>. ஏதாவது node-க்கு போக முடியலன்னா <code>-1</code>.</div>
-  </details>
-  <p class="statement">You are given a network of <code>n</code> nodes labelled 1 to n and a list <code>times[i] = (u, v, w)</code> of directed travel times. A signal is sent from node <code>k</code>. Return the minimum time for all <code>n</code> nodes to receive it, or <code>-1</code> if some node can never receive it.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/network-delay-time/" target="_blank">leetcode.com/problems/network-delay-time</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>times = [[2,1,1],[2,3,1],[3,4,1]], n = 4, k = 2</code></div>
-    <div class="io-card"><div class="label">Output</div><code>2</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>times = [[1,2,1]], n = 2, k = 2</code></div>
-    <div class="io-card"><div class="label">Output</div><code>-1</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Every node receives the signal at its <b>shortest-path distance</b> from <code>k</code>, and all nodes have it once the slowest one does, so the answer is <code>max(dist)</code>. Weights are non-negative and there is one source, which is exactly Dijkstra. Use a min-heap of <code>{node, dist}</code> and skip any polled entry whose distance is larger than the best already recorded (a stale entry).</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Bellman-Ford (Relax Every Edge n−1 Times)</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int networkDelayTimeBrute(int[][] times, int n, int k) {
+<section class="problem" id="q1"><h2>Q1. Network Delay Time <span class="badge medium">Medium</span> <span class="badge company">LC 743</span> ⭐ VVI</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">You are given a network of <code>n</code> nodes labelled 1 to n and a list <code>times[i] = (u, v, w)</code> of directed travel times. A signal is sent from node <code>k</code>. Return the minimum time for all <code>n</code> nodes to receive it, or <code>-1</code> if some node can never receive it.</p>
+<a class="lc-link" href="https://leetcode.com/problems/network-delay-time/" target="_blank">leetcode.com/problems/network-delay-time</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>times = [[2,1,1],[2,3,1],[3,4,1]], n = 4, k = 2</code></div>
+<div class="io-card"><div class="label">Output</div><code>2</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>times = [[1,2,1]], n = 2, k = 2</code></div>
+<div class="io-card"><div class="label">Output</div><code>-1</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>n nodes, directed edges <code>(u, v, w)</code> = travel time. Node <code>k</code>-la irundhu signal anuppurom. <b>Ellā nodes-um signal receive panna minimum time</b>? Edhaavadhu reach aagalana −1.</p><p><b>Input:</b> <code>times = [[2,1,1],[2,3,1],[3,4,1]], n = 4, k = 2</code><br/><b>Expected output:</b> <code>2</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Every node receives the signal at its <b>shortest-path distance</b> from <code>k</code>, and all nodes have it once the slowest one does, so the answer is <code>max(dist)</code>. Weights are non-negative and there is one source, which is exactly Dijkstra. Use a min-heap of <code>{node, dist}</code> and skip any polled entry whose distance is larger than the best already recorded (a stale entry).</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Signal ellā direction-um parallel-a pōgum, so ovvoru node-kum shortest time = <b>Dijkstra</b> from k. Answer = <b>max of all shortest distances</b> (kadaisi-a reach aagra node). INF irundhaa −1.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Bellman-Ford (Relax Every Edge n−1 Times)</summary><div class="inner"><p class="why"><b>Idea:</b> Bellman-Ford: ellā edges-um n − 1 thadava relax. O(n · E).</p><pre><code class="language-java">static int networkDelayTimeBrute(int[][] times, int n, int k) {
     final int INF = Integer.MAX_VALUE;
     int[] dist = new int[n + 1];
     Arrays.fill(dist, INF);
@@ -168,25 +175,11 @@
     }
     return max;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(V · E)</b> — up to V−1 rounds over every edge</span>
-        <span>Space: <b>O(V)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Dijkstra with a Min-Heap</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — times=[[2,1,1],[2,3,1],[3,4,1]], n=4, k=2</p>
-      <table class="dry-run">
-        <tr><th>poll {node,d}</th><th>relax</th><th>dist[1..4]</th><th>heap after</th></tr>
-        <tr><td>{2,0}</td><td>1 → 1, 3 → 1</td><td>[1, 0, 1, ∞]</td><td class="hl">{1,1} {3,1}</td></tr>
-        <tr><td>{1,1}</td><td>no edges</td><td>[1, 0, 1, ∞]</td><td class="hl">{3,1}</td></tr>
-        <tr><td>{3,1}</td><td>4 → 2</td><td>[1, 0, 1, 2]</td><td class="hl">{4,2}</td></tr>
-        <tr><td>{4,2}</td><td>no edges</td><td>max = 2</td><td class="hl">empty → answer 2</td></tr>
-      </table>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(V · E)</b> — up to V−1 rounds over every edge</span>
+<span>Space: <b>O(V)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Dijkstra with a Min-Heap</summary><div class="inner"><p class="why"><b>Why this approach?</b> Dijkstra min-heap: O(E log n) time, O(n + E) space.</p><pre><code class="language-java">class Solution {
     public int networkDelayTime(int[][] times, int n, int k) {
         List&lt;List&lt;int[]&gt;&gt; adj = new ArrayList&lt;&gt;();
         for (int i = 0; i &lt;= n; i++) adj.add(new ArrayList&lt;&gt;());
@@ -220,40 +213,39 @@
         return max;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(E log V)</b> — each edge can push one heap entry</span>
-        <span>Space: <b>O(V + E)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q2">
-  <h2>Q2. Cheapest Flights Within K Stops <span class="badge medium">Medium</span> <span class="badge company">LC 787</span> ⭐ VVI</h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">இங்க Dijkstra நேரடியா work ஆகாது. ஏன்னா cheapest path-ல stops அதிகமா இருக்கலாம், அப்ப அது invalid. அதனால <b>Bellman-Ford</b>-ஐ <code>k + 1</code> rounds மட்டும் ஓட்டு (k stops = k+1 flights). முக்கியமான trick: ஒவ்வொரு round-லயும் <code>cost</code> array-ஓட <b>copy</b>-ல எழுது, பழைய array-ல இருந்து படி. இல்லன்னா ஒரே round-ல ரெண்டு மூணு edges போயிடும்.</div>
-  </details>
-  <p class="statement">There are <code>n</code> cities connected by flights <code>flights[i] = [from, to, price]</code>. Given <code>src</code>, <code>dst</code> and <code>k</code>, return the cheapest price from <code>src</code> to <code>dst</code> with at most <code>k</code> stops (intermediate cities), or <code>-1</code> if there is no such route.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/cheapest-flights-within-k-stops/" target="_blank">leetcode.com/problems/cheapest-flights-within-k-stops</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>n = 4, flights = [[0,1,100],[1,2,100],[2,0,100],[1,3,600],[2,3,200]], src = 0, dst = 3, k = 1</code></div>
-    <div class="io-card"><div class="label">Output</div><code>700</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>n = 3, flights = [[0,1,100],[1,2,100],[0,2,500]], src = 0, dst = 2, k = 0</code></div>
-    <div class="io-card"><div class="label">Output</div><code>500</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Standard Dijkstra keeps only the cheapest way to reach each city and can discard a slightly more expensive path that used fewer stops. Instead, run <b>Bellman-Ford for exactly k + 1 rounds</b>. Round <code>i</code> computes the cheapest cost using at most <code>i</code> flights. Read from the previous round's array and write into a <b>copy</b>, so a single round can never chain two flights.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — DFS Over Every Route with ≤ k+1 Flights</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int findCheapestPriceBrute(int n, int[][] flights, int src, int dst, int k) {
+<div class="complexity">
+<span>Time: <b>O(E log V)</b> — each edge can push one heap entry</span>
+<span>Space: <b>O(V + E)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — times=[[2,1,1],[2,3,1],[3,4,1]], n=4, k=2</p>
+<table class="dry-run">
+<tr><th>poll {node,d}</th><th>relax</th><th>dist[1..4]</th><th>heap after</th></tr>
+<tr><td>{2,0}</td><td>1 → 1, 3 → 1</td><td>[1, 0, 1, ∞]</td><td class="hl">{1,1} {3,1}</td></tr>
+<tr><td>{1,1}</td><td>no edges</td><td>[1, 0, 1, ∞]</td><td class="hl">{3,1}</td></tr>
+<tr><td>{3,1}</td><td>4 → 2</td><td>[1, 0, 1, 2]</td><td class="hl">{4,2}</td></tr>
+<tr><td>{4,2}</td><td>no edges</td><td>max = 2</td><td class="hl">empty → answer 2</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(V · E)</td><td>O(V)</td></tr><tr><td>Optimal</td><td>O(E log V)</td><td>O(V + E)</td></tr></table></div></section>
+<section class="problem" id="q2"><h2>Q2. Cheapest Flights Within K Stops <span class="badge medium">Medium</span> <span class="badge company">LC 787</span> ⭐ VVI</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">There are <code>n</code> cities connected by flights <code>flights[i] = [from, to, price]</code>. Given <code>src</code>, <code>dst</code> and <code>k</code>, return the cheapest price from <code>src</code> to <code>dst</code> with at most <code>k</code> stops (intermediate cities), or <code>-1</code> if there is no such route.</p>
+<a class="lc-link" href="https://leetcode.com/problems/cheapest-flights-within-k-stops/" target="_blank">leetcode.com/problems/cheapest-flights-within-k-stops</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>n = 4, flights = [[0,1,100],[1,2,100],[2,0,100],[1,3,600],[2,3,200]], src = 0, dst = 3, k = 1</code></div>
+<div class="io-card"><div class="label">Output</div><code>700</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>n = 3, flights = [[0,1,100],[1,2,100],[0,2,500]], src = 0, dst = 2, k = 0</code></div>
+<div class="io-card"><div class="label">Output</div><code>500</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Flights <code>[from, to, price]</code>. <code>src</code>-la irundhu <code>dst</code>-ku <b>at most k stops</b>-la cheapest price? Illana −1.</p><p><b>Input:</b> <code>n = 4, flights = [[0,1,100],[1,2,100],[2,0,100],[1,3,600],[2,3,200]], src 0, dst 3, k = 1</code><br/><b>Expected output:</b> <code>700</code> (0 → 1 → 3)</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Standard Dijkstra keeps only the cheapest way to reach each city and can discard a slightly more expensive path that used fewer stops. Instead, run <b>Bellman-Ford for exactly k + 1 rounds</b>. Round <code>i</code> computes the cheapest cost using at most <code>i</code> flights. Read from the previous round's array and write into a <b>copy</b>, so a single round can never chain two flights.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Stops limit irukkradhaala plain Dijkstra thappu (cheap aana long path-a eduthudum). <b>Bellman-Ford k + 1 rounds</b>: round i mudinja, ≤ i flights-la reach panna cheapest prices.</p><p>Trick: ovvoru round-um <b>previous round copy</b>-la irundhu dhaan relax pannanum, illana oru round-la rendu flights chain aagidum.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — DFS Over Every Route with ≤ k+1 Flights</summary><div class="inner"><p class="why"><b>Idea:</b> DFS ellā routes (≤ k + 1 flights) try panni min. Exponential.</p><pre><code class="language-java">static int findCheapestPriceBrute(int n, int[][] flights, int src, int dst, int k) {
     List&lt;List&lt;int[]&gt;&gt; adj = new ArrayList&lt;&gt;();
     for (int i = 0; i &lt; n; i++) adj.add(new ArrayList&lt;&gt;());
     for (int[] f : flights) adj.get(f[0]).add(new int[]{f[1], f[2]});
@@ -271,25 +263,11 @@ static void dfsFlights(List&lt;List&lt;int[]&gt;&gt; adj, int u, int dst, int fl
         dfsFlights(adj, e[0], dst, flightsLeft - 1, cost + e[1], best);
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(V^(k+1))</b> — every route of up to k+1 flights in the worst case</span>
-        <span>Space: <b>O(k) recursion depth</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Bellman-Ford Capped at k+1 Rounds</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — n=4, src=0, dst=3, k=1 → 2 rounds</p>
-      <table class="dry-run">
-        <tr><th>round</th><th>relaxations (read old cost[])</th><th>cost[0..3] after round</th></tr>
-        <tr><td>start</td><td>—</td><td class="hl">[0, ∞, ∞, ∞]</td></tr>
-        <tr><td>0 (1 flight)</td><td>0→1 = 100</td><td class="hl">[0, 100, ∞, ∞]</td></tr>
-        <tr><td>1 (2 flights)</td><td>1→2 = 200, 1→3 = 700, (2→3 skipped: old cost[2] = ∞)</td><td class="hl">[0, 100, 200, 700] → 700</td></tr>
-      </table>
-      <p class="step-label">The cheaper route 0→1→2→3 = 400 needs 2 stops, so it is correctly never found within 2 rounds.</p>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(V^(k+1))</b> — every route of up to k+1 flights in the worst case</span>
+<span>Space: <b>O(k) recursion depth</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Bellman-Ford Capped at k+1 Rounds</summary><div class="inner"><p class="why"><b>Why this approach?</b> O(k · E) time, O(n) space.</p><pre><code class="language-java">class Solution {
     public int findCheapestPrice(int n, int[][] flights, int src, int dst, int k) {
         final int INF = Integer.MAX_VALUE;
         int[] cost = new int[n];
@@ -309,40 +287,39 @@ static void dfsFlights(List&lt;List&lt;int[]&gt;&gt; adj, int u, int dst, int fl
         return cost[dst] == INF ? -1 : cost[dst];
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(k · E)</b> — k + 1 rounds over every flight</span>
-        <span>Space: <b>O(V)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q3">
-  <h2>Q3. Min Cost to Connect All Points <span class="badge medium">Medium</span> <span class="badge company">LC 1584</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">"எல்லா points-ஐயும் minimum total cost-ல connect பண்ணு" = <b>Minimum Spanning Tree</b>. ஒவ்வொரு pair-உம் ஒரு edge (Manhattan distance), so இது dense graph, கிட்டத்தட்ட n² edges. Kruskal-க்கு எல்லா edges-ஐயும் sort பண்ணணும். <b>Prim</b>-ல ஒரு simple array வெச்சு, ஒவ்வொரு step-லயும் tree-க்கு closest-ஆ இருக்குற point-ஐ சேர்த்தா போதும். O(n²), heap கூட தேவையில்ல.</div>
-  </details>
-  <p class="statement">You are given <code>points[i] = [xi, yi]</code>. The cost of connecting two points is their Manhattan distance <code>|xi - xj| + |yi - yj|</code>. Return the minimum cost to make all points connected, where there is exactly one simple path between any two points.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/min-cost-to-connect-all-points/" target="_blank">leetcode.com/problems/min-cost-to-connect-all-points</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>points = [[0,0],[2,2],[3,10],[5,2],[7,0]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>20</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>points = [[3,12],[-2,5],[-4,1]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>18</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">"Connect everything with one path between any two nodes at minimum cost" is a <b>Minimum Spanning Tree</b>. Kruskal (sort all edges + Union-Find) works but must build all n² edges. For a <b>complete graph</b>, Prim's array version is better: keep <code>minDist[i]</code> = cheapest edge from the current tree to point <code>i</code>, add the closest point, update the others. O(n²) with O(n) memory.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Kruskal: Build All n² Edges, Sort, Union-Find</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int minCostConnectPointsBrute(int[][] points) {
+<div class="complexity">
+<span>Time: <b>O(k · E)</b> — k + 1 rounds over every flight</span>
+<span>Space: <b>O(V)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — n=4, src=0, dst=3, k=1 → 2 rounds</p>
+<table class="dry-run">
+<tr><th>round</th><th>relaxations (read old cost[])</th><th>cost[0..3] after round</th></tr>
+<tr><td>start</td><td>—</td><td class="hl">[0, ∞, ∞, ∞]</td></tr>
+<tr><td>0 (1 flight)</td><td>0→1 = 100</td><td class="hl">[0, 100, ∞, ∞]</td></tr>
+<tr><td>1 (2 flights)</td><td>1→2 = 200, 1→3 = 700, (2→3 skipped: old cost[2] = ∞)</td><td class="hl">[0, 100, 200, 700] → 700</td></tr>
+</table>
+<p class="step-label">The cheaper route 0→1→2→3 = 400 needs 2 stops, so it is correctly never found within 2 rounds.</p></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(V^(k+1))</td><td>O(k) recursion depth</td></tr><tr><td>Optimal</td><td>O(k · E)</td><td>O(V)</td></tr></table></div></section>
+<section class="problem" id="q3"><h2>Q3. Min Cost to Connect All Points <span class="badge medium">Medium</span> <span class="badge company">LC 1584</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">You are given <code>points[i] = [xi, yi]</code>. The cost of connecting two points is their Manhattan distance <code>|xi - xj| + |yi - yj|</code>. Return the minimum cost to make all points connected, where there is exactly one simple path between any two points.</p>
+<a class="lc-link" href="https://leetcode.com/problems/min-cost-to-connect-all-points/" target="_blank">leetcode.com/problems/min-cost-to-connect-all-points</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>points = [[0,0],[2,2],[3,10],[5,2],[7,0]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>20</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>points = [[3,12],[-2,5],[-4,1]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>18</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Points 2D-la. Rendu points connect panna cost = <b>Manhattan distance</b>. Ellā points-um connect aaga minimum total cost (MST)?</p><p><b>Input:</b> <code>[[0,0],[2,2],[3,10],[5,2],[7,0]]</code><br/><b>Expected output:</b> <code>20</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">"Connect everything with one path between any two nodes at minimum cost" is a <b>Minimum Spanning Tree</b>. Kruskal (sort all edges + Union-Find) works but must build all n² edges. For a <b>complete graph</b>, Prim's array version is better: keep <code>minDist[i]</code> = cheapest edge from the current tree to point <code>i</code>, add the closest point, update the others. O(n²) with O(n) memory.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Complete graph (ovvoru pair-kum edge) MST. Dense graph-ku <b>Prim's O(n²) array version</b> best:</p><ul><li><code>minDist[i]</code> = tree-ku point i-oda cheapest connection.</li><li>Ovvoru round: tree-la illadha min minDist point-a add, cost add, adhai vechu matha points-oda minDist update.</li></ul><p>Heap / edge list theva illa.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Kruskal: Build All n² Edges, Sort, Union-Find</summary><div class="inner"><p class="why"><b>Idea:</b> Kruskal: n² edges build, sort, Union-Find. O(n² log n) time, O(n²) edges memory.</p><pre><code class="language-java">static int minCostConnectPointsBrute(int[][] points) {
     int n = points.length;
     List&lt;int[]&gt; edges = new ArrayList&lt;&gt;();                 // {cost, i, j}
     for (int i = 0; i &lt; n; i++)
@@ -376,26 +353,11 @@ static int findRoot(int[] parent, int x) {
     }
     return x;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(n² log n)</b> — sorting n²/2 edges</span>
-        <span>Space: <b>O(n²) (the edge list)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Prim's Algorithm, O(n²) Array Version</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — points p0(0,0) p1(2,2) p2(3,10) p3(5,2) p4(7,0), start from p0</p>
-      <table class="dry-run">
-        <tr><th>pick</th><th>cost added</th><th>total</th><th>minDist[p1..p4] after update</th></tr>
-        <tr><td>p0</td><td>0</td><td>0</td><td class="hl">[4, 13, 7, 7]</td></tr>
-        <tr><td>p1</td><td>4</td><td>4</td><td class="hl">[—, 9, 3, 7]</td></tr>
-        <tr><td>p3</td><td>3</td><td>7</td><td class="hl">[—, 9, —, 4]</td></tr>
-        <tr><td>p4</td><td>4</td><td>11</td><td class="hl">[—, 9, —, —]</td></tr>
-        <tr><td>p2</td><td>9</td><td>20</td><td class="hl">all in tree → 20</td></tr>
-      </table>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(n² log n)</b> — sorting n²/2 edges</span>
+<span>Space: <b>O(n²) (the edge list)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Prim's Algorithm, O(n²) Array Version</summary><div class="inner"><p class="why"><b>Why this approach?</b> Prim's array: O(n²) time, O(n) space.</p><pre><code class="language-java">class Solution {
     public int minCostConnectPoints(int[][] points) {
         int n = points.length;
         boolean[] inTree = new boolean[n];
@@ -423,40 +385,40 @@ static int findRoot(int[] parent, int x) {
         return total;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(n²)</b> — n picks, each scanning n points</span>
-        <span>Space: <b>O(n)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q4">
-  <h2>Q4. Alien Dictionary <span class="badge hard">Hard</span> <span class="badge company">LC 269</span> ⭐ VVI</h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Alien language-ல words sorted order-ல குடுத்திருக்காங்க. பக்கத்து பக்கத்து words-ஐ compare பண்ணு. <b>முதல் different character</b> தான் ஒரு rule குடுக்கும்: <code>x</code> comes before <code>y</code>, அதாவது edge <code>x → y</code>. எல்லா edges-உம் கிடைச்சதும் <b>topological sort</b> (Kahn's BFS). Cycle இருந்தா அல்லது "abc" "ab"-க்கு முன்னாடி வந்தா invalid, <code>""</code> return பண்ணு. (LeetCode Premium. Free version: LintCode 892.)</div>
-  </details>
-  <p class="statement">A new alien language uses the English lowercase letters in an unknown order. You are given a list of <code>words</code> sorted lexicographically by that language's rules. Return a string of its unique letters in the correct order. If the order is invalid, return <code>""</code>. If several orders are valid, return any of them.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/alien-dictionary/" target="_blank">leetcode.com/problems/alien-dictionary</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>words = ["wrt","wrf","er","ett","rftt"]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>"wertf"</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>words = ["z","x","z"]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>""  (z &lt; x and x &lt; z is a cycle)</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Compare each pair of <b>adjacent</b> words only. Walk to the first position where they differ: that pair of letters is one ordering rule, an edge <code>a[j] → b[j]</code>. Stop there, later letters say nothing. Two traps: if the longer word comes first and the shorter is its prefix ("abc" before "ab"), the input is invalid; and letters that never appear in a rule must still be in the output. Then run Kahn's topological sort. If not every letter is output, there was a cycle.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Try Every Permutation of the Letters</summary>
-    <div class="inner">
-      <pre><code class="language-java">static String alienOrderBrute(String[] words) {
+<div class="complexity">
+<span>Time: <b>O(n²)</b> — n picks, each scanning n points</span>
+<span>Space: <b>O(n)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — points p0(0,0) p1(2,2) p2(3,10) p3(5,2) p4(7,0), start from p0</p>
+<table class="dry-run">
+<tr><th>pick</th><th>cost added</th><th>total</th><th>minDist[p1..p4] after update</th></tr>
+<tr><td>p0</td><td>0</td><td>0</td><td class="hl">[4, 13, 7, 7]</td></tr>
+<tr><td>p1</td><td>4</td><td>4</td><td class="hl">[—, 9, 3, 7]</td></tr>
+<tr><td>p3</td><td>3</td><td>7</td><td class="hl">[—, 9, —, 4]</td></tr>
+<tr><td>p4</td><td>4</td><td>11</td><td class="hl">[—, 9, —, —]</td></tr>
+<tr><td>p2</td><td>9</td><td>20</td><td class="hl">all in tree → 20</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(n² log n)</td><td>O(n²) (the edge list)</td></tr><tr><td>Optimal</td><td>O(n²)</td><td>O(n)</td></tr></table></div></section>
+<section class="problem" id="q4"><h2>Q4. Alien Dictionary <span class="badge hard">Hard</span> <span class="badge company">LC 269</span> ⭐ VVI</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">A new alien language uses the English lowercase letters in an unknown order. You are given a list of <code>words</code> sorted lexicographically by that language's rules. Return a string of its unique letters in the correct order. If the order is invalid, return <code>""</code>. If several orders are valid, return any of them.</p>
+<a class="lc-link" href="https://leetcode.com/problems/alien-dictionary/" target="_blank">leetcode.com/problems/alien-dictionary</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>words = ["wrt","wrf","er","ett","rftt"]</code></div>
+<div class="io-card"><div class="label">Output</div><code>"wertf"</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>words = ["z","x","z"]</code></div>
+<div class="io-card"><div class="label">Output</div><code>""  (z &lt; x and x &lt; z is a cycle)</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Alien language English letters use pannudhu, aana order theriyaadhu. Words list alien order-la sorted. Letters-oda <b>correct order</b> string return; invalid na <code>""</code>.</p><p><b>Input:</b> <code>["wrt","wrf","er","ett","rftt"]</code><br/><b>Expected output:</b> <code>"wertf"</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Compare each pair of <b>adjacent</b> words only. Walk to the first position where they differ: that pair of letters is one ordering rule, an edge <code>a[j] → b[j]</code>. Stop there, later letters say nothing. Two traps: if the longer word comes first and the shorter is its prefix ("abc" before "ab"), the input is invalid; and letters that never appear in a rule must still be in the output. Then run Kahn's topological sort. If not every letter is output, there was a cycle.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Adjacent words pair-la <b>mudhal different letter</b> oru rule kudukkum: <code>wrt</code> vs <code>wrf</code> → <code>t &lt; f</code> (edge t → f).</p><p>Ellā rules-um graph edges, appuram <b>Kahn's topological sort</b>. Cycle irundhaa <code>""</code>. Edge case: <code>"abc"</code> munnaadi <code>"ab"</code> vandhaa (prefix longer first) invalid.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Try Every Permutation of the Letters</summary><div class="inner"><p class="why"><b>Idea:</b> Letters-oda ellā permutations-um try panni, words order-a satisfy pannudhaa nu check. O(26!) practically impossible.</p><pre><code class="language-java">static String alienOrderBrute(String[] words) {
     Set&lt;Character&gt; letters = new TreeSet&lt;&gt;();
     for (String w : words) for (char c : w.toCharArray()) letters.add(c);
     char[] order = new char[letters.size()];
@@ -492,25 +454,11 @@ static boolean sortedUnder(char[] order, String[] words) {
 }
 
 static void swapChars(char[] a, int i, int j) { char t = a[i]; a[i] = a[j]; a[j] = t; }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(L! · total chars)</b> — L = number of distinct letters, up to 26!</span>
-        <span>Space: <b>O(L)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Build Edges from Adjacent Words + Kahn's Topological Sort</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — words=["wrt","wrf","er","ett","rftt"]</p>
-      <table class="dry-run">
-        <tr><th>pair</th><th>first difference</th><th>edge</th><th>Kahn step: queue → output</th></tr>
-        <tr><td>wrt / wrf</td><td>t vs f</td><td>t → f</td><td class="hl">indegree 0: w → output "w"</td></tr>
-        <tr><td>wrf / er</td><td>w vs e</td><td>w → e</td><td class="hl">e drops to 0 → "we"</td></tr>
-        <tr><td>er / ett</td><td>r vs t</td><td>r → t</td><td class="hl">r drops to 0 → "wer"</td></tr>
-        <tr><td>ett / rftt</td><td>e vs r</td><td>e → r</td><td class="hl">t, then f → "wertf"</td></tr>
-      </table>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(L! · total chars)</b> — L = number of distinct letters, up to 26!</span>
+<span>Space: <b>O(L)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Build Edges from Adjacent Words + Kahn's Topological Sort</summary><div class="inner"><p class="why"><b>Why this approach?</b> O(C) time (C = total characters) + O(26 + edges) topo sort.</p><pre><code class="language-java">class Solution {
     public String alienOrder(String[] words) {
         Map&lt;Character, Set&lt;Character&gt;&gt; adj = new HashMap&lt;&gt;();
         Map&lt;Character, Integer&gt; indegree = new HashMap&lt;&gt;();
@@ -549,40 +497,39 @@ static void swapChars(char[] a, int i, int j) { char t = a[i]; a[i] = a[j]; a[j]
         return sb.length() == indegree.size() ? sb.toString() : "";   // leftovers = cycle
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(C)</b> — C = total characters across all words; the graph has at most 26 nodes</span>
-        <span>Space: <b>O(1) (at most 26 letters and 26² edges)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q5">
-  <h2>Q5. Reconstruct Itinerary <span class="badge hard">Hard</span> <span class="badge company">LC 332</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">ஒவ்வொரு ticket-உம் ஒரு edge, எல்லா tickets-ஐயும் exactly ஒரு தடவை use பண்ணணும். அதாவது <b>Eulerian path</b>. Lexically smallest route வேணும், so ஒவ்வொரு airport-ஓட destinations-ஐ ஒரு min-heap-ல வெச்சுக்கோ. <b>Hierholzer trick</b>: DFS போ, ஒரு airport-ல இருந்து போக tickets இல்லாதப்ப தான் அதை route-ல சேர்ப்பாங்க. கடைசியில route-ஐ reverse பண்ணு. Greedy-ஆ smallest-க்கு போனா dead-end-ல மாட்டலாம், இந்த trick அதை auto-ஆ fix பண்ணும்.</div>
-  </details>
-  <p class="statement">You are given airline <code>tickets[i] = [from, to]</code>. Reconstruct the itinerary in order, starting from <code>"JFK"</code> and using every ticket exactly once. If there are several valid itineraries, return the one that is smallest in lexical order. At least one valid itinerary is guaranteed.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/reconstruct-itinerary/" target="_blank">leetcode.com/problems/reconstruct-itinerary</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>tickets = [["MUC","LHR"],["JFK","MUC"],["SFO","SJC"],["LHR","SFO"]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>["JFK","MUC","LHR","SFO","SJC"]</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>tickets = [["JFK","KUL"],["JFK","NRT"],["NRT","JFK"]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>["JFK","NRT","JFK","KUL"]</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Using every edge exactly once is an <b>Eulerian path</b>. Always flying to the smallest destination first can strand you (JFK→KUL is a dead end in example 2). Hierholzer's algorithm fixes that: keep each airport's destinations in a <b>min-heap</b>, DFS with an explicit stack, and only when an airport has <i>no unused tickets left</i> pop it and put it at the <b>front</b> of the route. A dead end gets placed last, which is exactly where it belongs.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Backtracking in Lexical Order</summary>
-    <div class="inner">
-      <pre><code class="language-java">static List&lt;String&gt; findItineraryBrute(List&lt;List&lt;String&gt;&gt; tickets) {
+<div class="complexity">
+<span>Time: <b>O(C)</b> — C = total characters across all words; the graph has at most 26 nodes</span>
+<span>Space: <b>O(1) (at most 26 letters and 26² edges)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — words=["wrt","wrf","er","ett","rftt"]</p>
+<table class="dry-run">
+<tr><th>pair</th><th>first difference</th><th>edge</th><th>Kahn step: queue → output</th></tr>
+<tr><td>wrt / wrf</td><td>t vs f</td><td>t → f</td><td class="hl">indegree 0: w → output "w"</td></tr>
+<tr><td>wrf / er</td><td>w vs e</td><td>w → e</td><td class="hl">e drops to 0 → "we"</td></tr>
+<tr><td>er / ett</td><td>r vs t</td><td>r → t</td><td class="hl">r drops to 0 → "wer"</td></tr>
+<tr><td>ett / rftt</td><td>e vs r</td><td>e → r</td><td class="hl">t, then f → "wertf"</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(L! · total chars)</td><td>O(L)</td></tr><tr><td>Optimal</td><td>O(C)</td><td>O(1) (at most 26 letters and 26² edges)</td></tr></table></div></section>
+<section class="problem" id="q5"><h2>Q5. Reconstruct Itinerary <span class="badge hard">Hard</span> <span class="badge company">LC 332</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">You are given airline <code>tickets[i] = [from, to]</code>. Reconstruct the itinerary in order, starting from <code>"JFK"</code> and using every ticket exactly once. If there are several valid itineraries, return the one that is smallest in lexical order. At least one valid itinerary is guaranteed.</p>
+<a class="lc-link" href="https://leetcode.com/problems/reconstruct-itinerary/" target="_blank">leetcode.com/problems/reconstruct-itinerary</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>tickets = [["MUC","LHR"],["JFK","MUC"],["SFO","SJC"],["LHR","SFO"]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>["JFK","MUC","LHR","SFO","SJC"]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>tickets = [["JFK","KUL"],["JFK","NRT"],["NRT","JFK"]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>["JFK","NRT","JFK","KUL"]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Airline tickets <code>[from, to]</code>. "JFK"-la start panni <b>ellā tickets-um exactly oru thadava</b> use panra itinerary. Neraya irundhaa lexical-a smallest.</p><p><b>Input:</b> <code>[["MUC","LHR"],["JFK","MUC"],["SFO","SJC"],["LHR","SFO"]]</code><br/><b>Expected output:</b> <code>["JFK","MUC","LHR","SFO","SJC"]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Using every edge exactly once is an <b>Eulerian path</b>. Always flying to the smallest destination first can strand you (JFK→KUL is a dead end in example 2). Hierholzer's algorithm fixes that: keep each airport's destinations in a <b>min-heap</b>, DFS with an explicit stack, and only when an airport has <i>no unused tickets left</i> pop it and put it at the <b>front</b> of the route. A dead end gets placed last, which is exactly where it belongs.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Ellā edges-um oru thadava = <b>Eulerian path</b>. <b>Hierholzer</b>: ovvoru airport-kum destinations min-heap (lexical order). DFS: heap-la irundhu smallest poll panni recurse; airport-oda heap empty aana, adhai result list-oda <b>front</b>-la add (post-order).</p><p>Post-order yen? Dead-end-la maatikitta airport kadaisi-la varanum, adhu automatic-a handle aagum.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Backtracking in Lexical Order</summary><div class="inner"><p class="why"><b>Idea:</b> Backtracking: lexical order-la tickets try, dead end-na undo. Worst exponential.</p><pre><code class="language-java">static List&lt;String&gt; findItineraryBrute(List&lt;List&lt;String&gt;&gt; tickets) {
     Map&lt;String, List&lt;String&gt;&gt; adj = new HashMap&lt;&gt;();
     for (List&lt;String&gt; t : tickets) adj.computeIfAbsent(t.get(0), x -&gt; new ArrayList&lt;&gt;()).add(t.get(1));
     for (List&lt;String&gt; dests : adj.values()) Collections.sort(dests);
@@ -606,26 +553,11 @@ static boolean backtrackItinerary(String from, Map&lt;String, List&lt;String&gt;
     }
     return false;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(E!) worst case</b> — can explore many dead-end orderings</span>
-        <span>Space: <b>O(E)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Hierholzer's Algorithm with Min-Heaps</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — tickets=[[JFK,KUL],[JFK,NRT],[NRT,JFK]]</p>
-      <table class="dry-run">
-        <tr><th>stack (top at right)</th><th>action</th><th>route</th></tr>
-        <tr><td>[JFK]</td><td>JFK has {KUL, NRT}: push KUL</td><td class="hl">[]</td></tr>
-        <tr><td>[JFK, KUL]</td><td>KUL has no tickets: pop to front</td><td class="hl">[KUL]</td></tr>
-        <tr><td>[JFK]</td><td>JFK has {NRT}: push NRT</td><td class="hl">[KUL]</td></tr>
-        <tr><td>[JFK, NRT]</td><td>NRT has {JFK}: push JFK</td><td class="hl">[KUL]</td></tr>
-        <tr><td>[JFK, NRT, JFK]</td><td>all exhausted: pop JFK, NRT, JFK</td><td class="hl">[JFK, NRT, JFK, KUL]</td></tr>
-      </table>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(E!) worst case</b> — can explore many dead-end orderings</span>
+<span>Space: <b>O(E)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Hierholzer's Algorithm with Min-Heaps</summary><div class="inner"><p class="why"><b>Why this approach?</b> O(E log E) time (heap ops), O(E) space.</p><pre><code class="language-java">class Solution {
     public List&lt;String&gt; findItinerary(List&lt;List&lt;String&gt;&gt; tickets) {
         Map&lt;String, PriorityQueue&lt;String&gt;&gt; adj = new HashMap&lt;&gt;();
         for (List&lt;String&gt; t : tickets) {
@@ -647,40 +579,40 @@ static boolean backtrackItinerary(String from, Map&lt;String, List&lt;String&gt;
         return route;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(E log E)</b> — every ticket is pushed and polled from a heap once</span>
-        <span>Space: <b>O(E)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q6">
-  <h2>Q6. Swim in Rising Water <span class="badge hard">Hard</span> <span class="badge company">LC 778</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Time <code>t</code>-ல height ≤ t உள்ள cells-ல மட்டும் swim பண்ணலாம். Top-left-ல இருந்து bottom-right போக minimum t என்ன? ஒரு path-ஓட cost = அந்த path-ல இருக்குற <b>maximum height</b>. அந்த maximum-ஐ minimize பண்ணணும் (minimax). <b>Dijkstra</b> மாதிரியே min-heap வெச்சு, ஆனா cost-ஐ add பண்ணாம <code>max(cost, height)</code> எடு. Corner-ஐ poll பண்ணும்போது அதுதான் answer.</div>
-  </details>
-  <p class="statement">You are given an <code>n x n</code> grid where <code>grid[i][j]</code> is the elevation (all values distinct, from 0 to n²−1). At time <code>t</code> the water depth everywhere is <code>t</code>, and you can swim between 4-directionally adjacent squares if both have elevation ≤ <code>t</code>. Return the least time until you can reach <code>(n-1, n-1)</code> from <code>(0, 0)</code>.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/swim-in-rising-water/" target="_blank">leetcode.com/problems/swim-in-rising-water</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>grid = [[0,2],[1,3]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>3</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>grid = [[0,1,2,3,4],[24,23,22,21,5],[12,13,14,15,16],[11,17,18,19,20],[10,9,8,7,6]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>16</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">The time a path needs is the <b>highest cell on it</b>, so you want the path whose maximum is smallest. That is Dijkstra with a different combine step: the key of a neighbour is <code>max(currentKey, grid[nr][nc])</code>. Keys come out of the min-heap in non-decreasing order, so the first time you poll the bottom-right cell, its key is the answer. Alternative: binary search on <code>t</code> with a BFS check, O(n² log n).</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Try t = 0, 1, 2, … with a BFS Each Time</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int swimInWaterBrute(int[][] grid) {
+<div class="complexity">
+<span>Time: <b>O(E log E)</b> — every ticket is pushed and polled from a heap once</span>
+<span>Space: <b>O(E)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — tickets=[[JFK,KUL],[JFK,NRT],[NRT,JFK]]</p>
+<table class="dry-run">
+<tr><th>stack (top at right)</th><th>action</th><th>route</th></tr>
+<tr><td>[JFK]</td><td>JFK has {KUL, NRT}: push KUL</td><td class="hl">[]</td></tr>
+<tr><td>[JFK, KUL]</td><td>KUL has no tickets: pop to front</td><td class="hl">[KUL]</td></tr>
+<tr><td>[JFK]</td><td>JFK has {NRT}: push NRT</td><td class="hl">[KUL]</td></tr>
+<tr><td>[JFK, NRT]</td><td>NRT has {JFK}: push JFK</td><td class="hl">[KUL]</td></tr>
+<tr><td>[JFK, NRT, JFK]</td><td>all exhausted: pop JFK, NRT, JFK</td><td class="hl">[JFK, NRT, JFK, KUL]</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(E!) worst case</td><td>O(E)</td></tr><tr><td>Optimal</td><td>O(E log E)</td><td>O(E)</td></tr></table></div></section>
+<section class="problem" id="q6"><h2>Q6. Swim in Rising Water <span class="badge hard">Hard</span> <span class="badge company">LC 778</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">You are given an <code>n x n</code> grid where <code>grid[i][j]</code> is the elevation (all values distinct, from 0 to n²−1). At time <code>t</code> the water depth everywhere is <code>t</code>, and you can swim between 4-directionally adjacent squares if both have elevation ≤ <code>t</code>. Return the least time until you can reach <code>(n-1, n-1)</code> from <code>(0, 0)</code>.</p>
+<a class="lc-link" href="https://leetcode.com/problems/swim-in-rising-water/" target="_blank">leetcode.com/problems/swim-in-rising-water</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>grid = [[0,2],[1,3]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>3</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>grid = [[0,1,2,3,4],[24,23,22,21,5],[12,13,14,15,16],[11,17,18,19,20],[10,9,8,7,6]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>16</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>n × n grid, ovvoru cell-um elevation. Time t-la water level t; rendu cells elevation ≤ t na swim pannalaam. (0,0)-la irundhu (n−1, n−1) reach panna <b>minimum t</b>?</p><p><b>Input:</b> <code>[[0,2],[1,3]]</code><br/><b>Expected output:</b> <code>3</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">The time a path needs is the <b>highest cell on it</b>, so you want the path whose maximum is smallest. That is Dijkstra with a different combine step: the key of a neighbour is <code>max(currentKey, grid[nr][nc])</code>. Keys come out of the min-heap in non-decreasing order, so the first time you poll the bottom-right cell, its key is the answer. Alternative: binary search on <code>t</code> with a BFS check, O(n² log n).</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Path cost = path-la irukkura <b>max elevation</b>. Adhai minimize pannanum → <b>minimax Dijkstra</b>: heap-la <code>(maxSoFar, r, c)</code>, neighbour-ku <code>max(maxSoFar, grid[nr][nc])</code>. Destination poll aana udane answer.</p><p>Alternative: t-la binary search + BFS check.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Try t = 0, 1, 2, … with a BFS Each Time</summary><div class="inner"><p class="why"><b>Idea:</b> t = 0, 1, 2... ovvonnukkum BFS panni reach aagudhaa check. O(n² · n²) = O(n⁴).</p><pre><code class="language-java">static int swimInWaterBrute(int[][] grid) {
     for (int t = grid[0][0]; ; t++) {               // first t that lets us reach the corner
         if (canReach(grid, t)) return t;
     }
@@ -706,25 +638,11 @@ static boolean canReach(int[][] grid, int t) {
     }
     return false;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(n⁴)</b> — up to n² values of t, each a BFS over n² cells</span>
-        <span>Space: <b>O(n²)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Minimax Dijkstra on the Grid</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — grid=[[0,2],[1,3]]</p>
-      <table class="dry-run">
-        <tr><th>poll {key, cell}</th><th>push neighbours with max(key, height)</th><th>heap after</th></tr>
-        <tr><td>{0, (0,0)}</td><td>(0,1) → 2, (1,0) → 1</td><td class="hl">{1,(1,0)} {2,(0,1)}</td></tr>
-        <tr><td>{1, (1,0)}</td><td>(1,1) → max(1,3) = 3</td><td class="hl">{2,(0,1)} {3,(1,1)}</td></tr>
-        <tr><td>{2, (0,1)}</td><td>(1,1) already seen</td><td class="hl">{3,(1,1)}</td></tr>
-        <tr><td>{3, (1,1)}</td><td>reached the corner</td><td class="hl">answer 3</td></tr>
-      </table>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(n⁴)</b> — up to n² values of t, each a BFS over n² cells</span>
+<span>Space: <b>O(n²)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Minimax Dijkstra on the Grid</summary><div class="inner"><p class="why"><b>Why this approach?</b> Dijkstra on grid: O(n² log n) time, O(n²) space.</p><pre><code class="language-java">class Solution {
     public int swimInWater(int[][] grid) {
         int n = grid.length;
         boolean[][] seen = new boolean[n][n];
@@ -749,18 +667,21 @@ static boolean canReach(int[][] grid, int t) {
         return -1;   // unreachable for valid input
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(n² log n)</b> — each of the n² cells enters the heap once</span>
-        <span>Space: <b>O(n²)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
+<div class="complexity">
+<span>Time: <b>O(n² log n)</b> — each of the n² cells enters the heap once</span>
+<span>Space: <b>O(n²)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — grid=[[0,2],[1,3]]</p>
+<table class="dry-run">
+<tr><th>poll {key, cell}</th><th>push neighbours with max(key, height)</th><th>heap after</th></tr>
+<tr><td>{0, (0,0)}</td><td>(0,1) → 2, (1,0) → 1</td><td class="hl">{1,(1,0)} {2,(0,1)}</td></tr>
+<tr><td>{1, (1,0)}</td><td>(1,1) → max(1,3) = 3</td><td class="hl">{2,(0,1)} {3,(1,1)}</td></tr>
+<tr><td>{2, (0,1)}</td><td>(1,1) already seen</td><td class="hl">{3,(1,1)}</td></tr>
+<tr><td>{3, (1,1)}</td><td>reached the corner</td><td class="hl">answer 3</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(n⁴)</td><td>O(n²)</td></tr><tr><td>Optimal</td><td>O(n² log n)</td><td>O(n²)</td></tr></table></div></section>
 </main>
-
 <footer>DSA Interview Notes · Graphs pattern · Part 4 (Advanced Graphs) · Java solutions · NeetCode 150 gap-fill</footer>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>hljs.highlightAll();</script>
 </body>

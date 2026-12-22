@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Linked Lists — Part 3 | DSA Interview Notes</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" rel="stylesheet"/>
 <style>
   :root{
     --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
@@ -88,107 +89,112 @@
   .list-viz .node.hl .val{background:rgba(52,84,209,.14); color:var(--accent); font-weight:700;}
   .list-viz .arrow{color:var(--muted); font-size:16px; padding:0 2px;}
   .list-viz .null{padding:8px 12px; border:1px dashed var(--card-border); border-radius:6px; color:var(--muted); font-size:12px;}
+
+  /* new note format */
+  details.idea{background:#f1effd; border-color:#c9c2f2;}
+  details.idea summary{color:#5a3fc0;}
+  details.dry{background:#eef6fb; border-color:#b9d8ea;}
+  details.dry summary{color:#1d6a96;}
+  .step{margin:14px 0;}
+  .step-title{font-weight:700; font-size:15px; margin:4px 0 6px; display:flex; align-items:center; gap:8px;}
+  .step-title .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  details .inner p{margin:8px 0;}
+  details .inner ul{margin:6px 0; padding-left:20px;}
+  details .inner li{margin-bottom:6px;}
+  p.why{background:rgba(255,255,255,.6); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:14px;}
+  table.tcsc{border-collapse:collapse; width:100%; margin:8px 0; font-size:13px;}
+  table.tcsc th, table.tcsc td{border:1px solid var(--card-border); padding:6px 10px; text-align:left;}
+  table.tcsc th{background:#f3f4f8; color:var(--muted);}
+  details.why .inner{font-size:14px;}
 </style>
 </head>
 <body>
-
 <header>
-  <h1>🔗 Linked Lists — Part 3 <span style="font-size:16px;color:var(--muted);font-weight:400;">(Top Interview 150)</span></h1>
-  <p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Continues from <code>Linked_Lists.html</code> and <code>Linked_Lists_Part2.html</code></p>
-  <details class="tamil">
-    <summary>💬 இந்த Part 3-ல என்ன இருக்கு? (Tamil-ல)</summary>
-    <div class="inner">Part 1, Part 2-ல basic traversal, reverse, cycle, middle, odd-even split எல்லாம் பார்த்தாச்சு. இந்த Part 3-ல LeetCode-ஓட "Top Interview 150" study plan-ல இருக்குற இன்னும் 7 classic linked list problems-ஐ பார்க்கப் போறோம் — digit-by-digit addition, merging, deep copy with random pointers, in-place duplicate removal, rotate/partition மாதிரி pointer-relinking problems, கடைசியா HashMap + doubly linked list கலந்து ஒரு O(1) LRU Cache design பண்றது. இதுவும் அதே "no unnecessary extra space, pointer surgery first" spirit-ஐயே தொடர்ந்து follow பண்றது.</div>
-  </details>
+<h1>🔗 Linked Lists — Part 3 <span style="font-size:16px;color:var(--muted);font-weight:400;">(Top Interview 150)</span></h1>
+<p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Continues from <code>Linked_Lists.html</code> and <code>Linked_Lists_Part2.html</code></p>
+<details class="tamil">
+<summary>💬 இந்த Part 3-ல என்ன இருக்கு? (Tamil-ல)</summary>
+<div class="inner">Part 1, Part 2-ல basic traversal, reverse, cycle, middle, odd-even split எல்லாம் பார்த்தாச்சு. இந்த Part 3-ல LeetCode-ஓட "Top Interview 150" study plan-ல இருக்குற இன்னும் 7 classic linked list problems-ஐ பார்க்கப் போறோம் — digit-by-digit addition, merging, deep copy with random pointers, in-place duplicate removal, rotate/partition மாதிரி pointer-relinking problems, கடைசியா HashMap + doubly linked list கலந்து ஒரு O(1) LRU Cache design பண்றது. இதுவும் அதே "no unnecessary extra space, pointer surgery first" spirit-ஐயே தொடர்ந்து follow பண்றது.</div>
+</details>
 </header>
-
 <section class="recognize">
-  <h2>🔍 Pattern Radar — Spotting These Linked List Variants</h2>
-  <p>These 7 problems don't add new pointer tricks so much as they combine the ones you already know (dummy heads, pointer relinking, fast/slow) with one new ingredient — a <b>HashMap</b> that maps something about a node (its identity, its value, its recency) to something you need to look up in O(1). Once you spot that combination, the rest is bookkeeping.</p>
-  <ul class="signals">
-    <li><span class="tag">Arithmetic</span> "add two numbers represented as linked lists" → treat it as <b>digit-by-digit addition with a carry</b> — walk both lists together, <code>sum = x + y + carry</code>, new node gets <code>sum % 10</code>, carry becomes <code>sum / 10</code>, keep going while either list or the carry is still alive.</li>
-    <li><span class="tag">Merge</span> "merge two sorted lists into one sorted list" → the <b>dummy-head technique</b> — a placeholder node before the result so you never special-case "what's the first node," then always attach the smaller of the two current heads.</li>
-    <li><span class="tag">Deep Copy</span> "copy a list that also has a random/extra pointer to any other node" → you can't wire <code>random</code> until every node's copy already exists, so build a <b>HashMap of old node → new node</b> first, then a second pass wires <code>next</code> and <code>random</code> by looking up the map.</li>
-    <li><span class="tag">Dedup</span> "remove nodes that have duplicates" (not just "keep one copy") → dummy head + a <code>prev</code> that only advances once you're sure the current run of values is unique — the lookahead has to skip the <b>entire</b> duplicate run before reconnecting.</li>
-    <li><span class="tag">Rotate / Partition</span> "rotate the list by k" or "partition around a value x" → pure <b>pointer relinking</b>, no extra data structure needed — find the right spots (new tail, or the two group boundaries) and re-point a handful of <code>next</code> references.</li>
-    <li><span class="tag">Design / Cache</span> "design a data structure with O(1) get and put, with eviction" → <b>HashMap for O(1) lookup + doubly linked list for O(1) reordering</b> — the map gets you straight to a node, the list (with sentinel head/tail) tracks recency so eviction is just "remove the node before the tail sentinel."</li>
-  </ul>
+<h2>🔍 Pattern Radar — Spotting These Linked List Variants</h2>
+<p>These 7 problems don't add new pointer tricks so much as they combine the ones you already know (dummy heads, pointer relinking, fast/slow) with one new ingredient — a <b>HashMap</b> that maps something about a node (its identity, its value, its recency) to something you need to look up in O(1). Once you spot that combination, the rest is bookkeeping.</p>
+<ul class="signals">
+<li><span class="tag">Arithmetic</span> "add two numbers represented as linked lists" → treat it as <b>digit-by-digit addition with a carry</b> — walk both lists together, <code>sum = x + y + carry</code>, new node gets <code>sum % 10</code>, carry becomes <code>sum / 10</code>, keep going while either list or the carry is still alive.</li>
+<li><span class="tag">Merge</span> "merge two sorted lists into one sorted list" → the <b>dummy-head technique</b> — a placeholder node before the result so you never special-case "what's the first node," then always attach the smaller of the two current heads.</li>
+<li><span class="tag">Deep Copy</span> "copy a list that also has a random/extra pointer to any other node" → you can't wire <code>random</code> until every node's copy already exists, so build a <b>HashMap of old node → new node</b> first, then a second pass wires <code>next</code> and <code>random</code> by looking up the map.</li>
+<li><span class="tag">Dedup</span> "remove nodes that have duplicates" (not just "keep one copy") → dummy head + a <code>prev</code> that only advances once you're sure the current run of values is unique — the lookahead has to skip the <b>entire</b> duplicate run before reconnecting.</li>
+<li><span class="tag">Rotate / Partition</span> "rotate the list by k" or "partition around a value x" → pure <b>pointer relinking</b>, no extra data structure needed — find the right spots (new tail, or the two group boundaries) and re-point a handful of <code>next</code> references.</li>
+<li><span class="tag">Design / Cache</span> "design a data structure with O(1) get and put, with eviction" → <b>HashMap for O(1) lookup + doubly linked list for O(1) reordering</b> — the map gets you straight to a node, the list (with sentinel head/tail) tracks recency so eviction is just "remove the node before the tail sentinel."</li>
+</ul>
 </section>
-
 <nav class="toc">
-  <h2>Problems in this pattern</h2>
-  <ol>
-    <li><a href="#q1">Add Two Numbers — LC 2</a></li>
-    <li><a href="#q2">Merge Two Sorted Lists — LC 21</a></li>
-    <li><a href="#q3">Copy List with Random Pointer — LC 138</a></li>
-    <li><a href="#q4">Remove Duplicates from Sorted List II — LC 82</a></li>
-    <li><a href="#q5">Rotate List — LC 61</a></li>
-    <li><a href="#q6">Partition List — LC 86</a></li>
-    <li><a href="#q7">LRU Cache — LC 146</a></li>
-  </ol>
+<h2>Problems in this pattern</h2>
+<ol>
+<li><a href="#q1">Add Two Numbers — LC 2</a></li>
+<li><a href="#q2">Merge Two Sorted Lists — LC 21</a></li>
+<li><a href="#q3">Copy List with Random Pointer — LC 138</a></li>
+<li><a href="#q4">Remove Duplicates from Sorted List II — LC 82</a></li>
+<li><a href="#q5">Rotate List — LC 61</a></li>
+<li><a href="#q6">Partition List — LC 86</a></li>
+<li><a href="#q7">LRU Cache — LC 146</a></li>
+</ol>
 </nav>
-
 <main>
-
-<section class="problem" id="q1">
-  <h2>Q1. Add Two Numbers <span class="badge medium">Medium</span> <span class="badge company">LC 2</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">ஒவ்வொரு node-உம் ஒரு digit தான், ஆனா already reverse order-ல இருக்கு (ones digit முதல் node-ல) — அதனால school-ல கத்துக்கிட்ட addition algorithm-ஐயே direct-ஆ apply பண்ணலாம். இரண்டு lists-ஐயும் ஒரே நேரத்துல walk பண்ணி, ஒவ்வொரு step-லயும் x + y + carry கூட்டி, sum % 10-ஐ new node-ஆ வெச்சு, sum / 10-ஐ next carry-ஆ வெச்சுக்கோ. இரண்டு lists வெவ்வேறு length-ஆ இருந்தா, முடிஞ்ச list-ஓட digit-ஐ 0-ஆ treat பண்ணு; கடைசி carry இருந்தா ஒரு extra node வேணும் (எ.கா 5+5=10).</div>
-  </details>
-  <p class="statement">You are given two non-empty linked lists representing two non-negative integers. The digits are stored in <b>reverse order</b>, and each node contains a single digit. Add the two numbers and return the sum as a linked list, in the same reverse-digit format.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/add-two-numbers/description/" target="_blank">leetcode.com/problems/add-two-numbers</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>l1 = [2,4,3], l2 = [5,6,4]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[7,0,8]</code> (342 + 465 = 807)</div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>l1 = [0], l2 = [0]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[0]</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>l1 = [9,9,9,9,9,9,9], l2 = [9,9,9,9]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[8,9,9,9,0,0,0,1]</code> (carry ripples all the way out to a brand-new leading node)</div>
-  </div>
-
-  <p class="step-label">l1 = 342, l2 = 465</p>
-  <div class="list-viz">
-    <div class="node"><span class="val">2</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">4</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">3</span></div>
-    <span class="arrow">→</span>
-    <div class="null">null</div>
-  </div>
-  <div class="list-viz">
-    <div class="node"><span class="val">5</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">6</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">4</span></div>
-    <span class="arrow">→</span>
-    <div class="null">null</div>
-  </div>
-  <p class="step-label">Result — digit-by-digit with carry (807)</p>
-  <div class="list-viz">
-    <div class="node hl"><span class="val">7</span><span class="nptr">carry 0</span></div>
-    <span class="arrow">→</span>
-    <div class="node hl"><span class="val">0</span><span class="nptr">carry 1</span></div>
-    <span class="arrow">→</span>
-    <div class="node hl"><span class="val">8</span><span class="nptr">carry 0</span></div>
-    <span class="arrow">→</span>
-    <div class="null">null</div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Loop while <code>l1 != null || l2 != null || carry != 0</code> — that last condition is the one people forget, and it's exactly what handles the "carry overflows into a brand-new digit" case (like 9999999 + 9999). Treat a finished list's current digit as 0 instead of special-casing unequal lengths.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Convert to Numbers, Add, Convert Back</summary>
-    <div class="inner">
-      <pre><code class="language-java">class Solution {
+<section class="problem" id="q1"><h2>Q1. Add Two Numbers <span class="badge medium">Medium</span> <span class="badge company">LC 2</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">You are given two non-empty linked lists representing two non-negative integers. The digits are stored in <b>reverse order</b>, and each node contains a single digit. Add the two numbers and return the sum as a linked list, in the same reverse-digit format.</p>
+<a class="lc-link" href="https://leetcode.com/problems/add-two-numbers/description/" target="_blank">leetcode.com/problems/add-two-numbers</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>l1 = [2,4,3], l2 = [5,6,4]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[7,0,8]</code> (342 + 465 = 807)</div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>l1 = [0], l2 = [0]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[0]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>l1 = [9,9,9,9,9,9,9], l2 = [9,9,9,9]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[8,9,9,9,0,0,0,1]</code> (carry ripples all the way out to a brand-new leading node)</div>
+</div>
+<p class="step-label">l1 = 342, l2 = 465</p>
+<div class="list-viz">
+<div class="node"><span class="val">2</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">4</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">3</span></div>
+<span class="arrow">→</span>
+<div class="null">null</div>
+</div>
+<div class="list-viz">
+<div class="node"><span class="val">5</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">6</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">4</span></div>
+<span class="arrow">→</span>
+<div class="null">null</div>
+</div>
+<p class="step-label">Result — digit-by-digit with carry (807)</p>
+<div class="list-viz">
+<div class="node hl"><span class="val">7</span><span class="nptr">carry 0</span></div>
+<span class="arrow">→</span>
+<div class="node hl"><span class="val">0</span><span class="nptr">carry 1</span></div>
+<span class="arrow">→</span>
+<div class="node hl"><span class="val">8</span><span class="nptr">carry 0</span></div>
+<span class="arrow">→</span>
+<div class="null">null</div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Rendu linked lists, ovvonnum oru number-oda digits-a <b>reverse order</b>-la vechirukku (units digit first). Rendu numbers-ayum add panni, result-ayum same reverse format list-a return pannanum.</p><p><b>Input:</b> <code>l1 = [2,4,3], l2 = [5,6,4]</code> (342 + 465)<br/><b>Expected output:</b> <code>[7,0,8]</code> (807)</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Loop while <code>l1 != null || l2 != null || carry != 0</code> — that last condition is the one people forget, and it's exactly what handles the "carry overflows into a brand-new digit" case (like 9999999 + 9999). Treat a finished list's current digit as 0 instead of special-casing unequal lengths.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>School-la paper-la add panra maadhiri dhaan: units digit-la irundhu start, <code>sum = x + y + carry</code>, node value = <code>sum % 10</code>, <code>carry = sum / 10</code>.</p><p>Loop condition <code>l1 != null || l2 != null || carry != 0</code>: oru list chinnadhaa irundhaa adhukku 0 eduthukonga, kadaisi carry-kum oru new node. Dummy head use panna tail handle easy.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Convert to Numbers, Add, Convert Back</summary><div class="inner"><p class="why"><b>Idea:</b> Rendu lists-ayum numbers-a convert panni add panni thirumba list-a maathunga. Chinna inputs-ku work aagum, aana 100 digits-ku long overflow aagidum (BigInteger venum).</p><pre><code class="language-java">class Solution {
     public ListNode addTwoNumbersBrute(ListNode l1, ListNode l2) {
         StringBuilder sb1 = new StringBuilder();
         for (ListNode t = l1; t != null; t = t.next) sb1.append(t.val);   // digits are already least-significant first
@@ -203,24 +209,18 @@
         String sum = num1.add(num2).toString();       // extra BigInteger arithmetic, avoids overflow entirely
 
         ListNode dummy = new ListNode(-1), tail = dummy;
-        for (int i = sum.length() - 1; i >= 0; i--) {  // rebuild in reverse (least significant digit first)
+        for (int i = sum.length() - 1; i &gt;= 0; i--) {  // rebuild in reverse (least significant digit first)
             tail.next = new ListNode(sum.charAt(i) - '0');
             tail = tail.next;
         }
         return dummy.next;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N + M)</b> (build strings + BigInteger add, roughly linear in digit count)</span>
-        <span>Space: <b>O(N + M)</b> (strings + BigInteger + result list)</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Digit-by-Digit Addition with Carry, Single Pass</summary>
-    <div class="inner">
-      <pre><code class="language-java">class ListNode {
+<div class="complexity">
+<span>Time: <b>O(N + M)</b> (build strings + BigInteger add, roughly linear in digit count)</span>
+<span>Space: <b>O(N + M)</b> (strings + BigInteger + result list)</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Digit-by-Digit Addition with Carry, Single Pass</summary><div class="inner"><p class="why"><b>Why this approach?</b> Digit by digit add panradhaala overflow problem illa, ovvoru digit-um oru thadava: O(max(m, n)) time, output thavira O(1) space.</p><pre><code class="language-java">class ListNode {
     int val;
     ListNode next;
     ListNode(int val) { this.val = val; }
@@ -247,84 +247,78 @@ class Solution {
         return dummy.next;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(max(N, M))</b></span>
-        <span>Space: <b>O(max(N, M))</b> for the result list (unavoidable — that's the output), <b>O(1)</b> extra</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q2">
-  <h2>Q2. Merge Two Sorted Lists <span class="badge easy">Easy</span> <span class="badge company">LC 21</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">இரண்டு sorted lists-ஐயும் merge பண்ணணும்னா, ஒரு dummy node வெச்சுக்கிட்டு, இரண்டு lists-லயும் எது smaller-ஆ இருக்கோ அத தேர்ந்து tail-ல attach பண்ணிக்கிட்டே போ. ஒரு list முடிஞ்சாலும் பரவாயில்ல — மீதி இருக்குற list-ஐ அப்படியே tail-ல attach பண்ணிடலாம், அது already sorted தான் இல்ல?</div>
-  </details>
-  <p class="statement">You are given the heads of two sorted linked lists. Merge them into one sorted list by splicing together the existing nodes, and return the head of the merged list.</p>
-  <details class="tamil">
-    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">இரண்டு sorted linked lists-ஓட heads கொடுத்திருக்காங்க. இருக்குற nodes-ஐயே re-link பண்ணி (புது nodes create பண்ணாம), ரெண்டையும் merge பண்ணி ஒரே sorted list-ஆ மாத்தி, அதோட head-ஐ return பண்ணணும்.</div>
-  </details>
-  <a class="lc-link" href="https://leetcode.com/problems/merge-two-sorted-lists/description/" target="_blank">leetcode.com/problems/merge-two-sorted-lists</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>l1 = [1,2,4], l2 = [1,3,4]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[1,1,2,3,4,4]</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>l1 = [], l2 = []</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[]</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>l1 = [], l2 = [0]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[0]</code></div>
-  </div>
-
-  <p class="step-label">Before</p>
-  <div class="list-viz">
-    <div class="node"><span class="val">1</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">2</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">4</span></div>
-    <span class="arrow">→</span>
-    <div class="null">null</div>
-  </div>
-  <div class="list-viz">
-    <div class="node"><span class="val">1</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">3</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">4</span></div>
-    <span class="arrow">→</span>
-    <div class="null">null</div>
-  </div>
-  <p class="step-label">After — merged via dummy head</p>
-  <div class="list-viz">
-    <div class="node hl"><span class="val">1</span></div>
-    <span class="arrow">→</span>
-    <div class="node hl"><span class="val">1</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">2</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">3</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">4</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">4</span></div>
-    <span class="arrow">→</span>
-    <div class="null">null</div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">A <code>dummy</code> node before the result means you never need an "is this the first node?" special case — just always attach to <code>tail.next</code> and move <code>tail</code> forward. When one list runs out, stop comparing and attach whatever's left of the other list in one shot — it's already sorted.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Dump Values, Sort, Rebuild</summary>
-    <div class="inner">
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(max(N, M))</b></span>
+<span>Space: <b>O(max(N, M))</b> for the result list (unavoidable — that's the output), <b>O(1)</b> extra</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">l1 = [2,4,3], l2 = [5,6,4]</p>
+<table class="dry-run">
+<tr><th>Step</th><th>x + y + carry</th><th>New node</th><th>carry</th></tr>
+<tr><td>1</td><td>2 + 5 + 0 = 7</td><td>7</td><td class="hl">0</td></tr>
+<tr><td>2</td><td>4 + 6 + 0 = 10</td><td>0</td><td class="hl">1</td></tr>
+<tr><td>3</td><td>3 + 4 + 1 = 8</td><td>8</td><td class="hl">0</td></tr>
+<tr><td>end</td><td>all null, carry 0</td><td>—</td><td class="hl">result 7 → 0 → 8</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N + M)</td><td>O(N + M)</td></tr><tr><td>Optimal</td><td>O(max(N, M))</td><td>O(max(N, M))</td></tr></table></div></section>
+<section class="problem" id="q2"><h2>Q2. Merge Two Sorted Lists <span class="badge easy">Easy</span> <span class="badge company">LC 21</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">You are given the heads of two sorted linked lists. Merge them into one sorted list by splicing together the existing nodes, and return the head of the merged list.</p>
+<a class="lc-link" href="https://leetcode.com/problems/merge-two-sorted-lists/description/" target="_blank">leetcode.com/problems/merge-two-sorted-lists</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>l1 = [1,2,4], l2 = [1,3,4]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[1,1,2,3,4,4]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>l1 = [], l2 = []</code></div>
+<div class="io-card"><div class="label">Output</div><code>[]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>l1 = [], l2 = [0]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[0]</code></div>
+</div>
+<p class="step-label">Before</p>
+<div class="list-viz">
+<div class="node"><span class="val">1</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">2</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">4</span></div>
+<span class="arrow">→</span>
+<div class="null">null</div>
+</div>
+<div class="list-viz">
+<div class="node"><span class="val">1</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">3</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">4</span></div>
+<span class="arrow">→</span>
+<div class="null">null</div>
+</div>
+<p class="step-label">After — merged via dummy head</p>
+<div class="list-viz">
+<div class="node hl"><span class="val">1</span></div>
+<span class="arrow">→</span>
+<div class="node hl"><span class="val">1</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">2</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">3</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">4</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">4</span></div>
+<span class="arrow">→</span>
+<div class="null">null</div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Rendu <b>sorted</b> linked lists-a merge panni oru sorted list-a return pannanum. Pudhu nodes create pannama existing nodes-ae link pannanum.</p><p><b>Input:</b> <code>l1 = [1,2,4], l2 = [1,3,4]</code><br/><b>Expected output:</b> <code>[1,1,2,3,4,4]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">A <code>dummy</code> node before the result means you never need an "is this the first node?" special case — just always attach to <code>tail.next</code> and move <code>tail</code> forward. When one list runs out, stop comparing and attach whatever's left of the other list in one shot — it's already sorted.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Dummy head + <code>tail</code> pointer. Rendu heads-la chinnadhai <code>tail.next</code>-la attach panni, adha list-la oru step munnaadi pōnga.</p><p>Oru list mudinjaa, matha list-oda meedhi part already sorted, so <code>tail.next = l1 != null ? l1 : l2</code> nu direct-a attach. Merge sort-oda merge step idhu dhaan.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Dump Values, Sort, Rebuild</summary><div class="inner"><p class="why"><b>Idea:</b> Ellā values-ayum oru list-la potu sort panni pudhu list build pannunga. O((m + n) log(m + n)) time, O(m + n) space.</p><pre><code class="language-java">class Solution {
     public ListNode mergeTwoListsBrute(ListNode l1, ListNode l2) {
         List&lt;Integer&gt; vals = new ArrayList&lt;&gt;();
         for (ListNode t = l1; t != null; t = t.next) vals.add(t.val);
@@ -339,23 +333,17 @@ class Solution {
         return dummy.next;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O((N + M) log(N + M))</b></span>
-        <span>Space: <b>O(N + M)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Dummy-Head Merge, Single Pass</summary>
-    <div class="inner">
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O((N + M) log(N + M))</b></span>
+<span>Space: <b>O(N + M)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Dummy-Head Merge, Single Pass</summary><div class="inner"><p class="why"><b>Why this approach?</b> Rendum already sorted, so oru pass-la merge mudiyum: O(m + n) time, O(1) extra space (nodes reuse).</p><pre><code class="language-java">class Solution {
     public ListNode mergeTwoLists(ListNode l1, ListNode l2) {
         ListNode dummy = new ListNode(-1);
         ListNode tail = dummy;
 
-        while (l1 != null && l2 != null) {
-            if (l1.val <= l2.val) {
+        while (l1 != null &amp;&amp; l2 != null) {
+            if (l1.val &lt;= l2.val) {
                 tail.next = l1;
                 l1 = l1.next;
             } else {
@@ -368,82 +356,76 @@ class Solution {
         return dummy.next;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N + M)</b></span>
-        <span>Space: <b>O(1)</b> extra (reuses existing nodes)</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="why">
-    <summary>🔍 Why does this actually work?</summary>
-    <div class="inner">The dummy node exists purely so that "attaching the very first node" never needs different code from "attaching every subsequent node" — <code>tail</code> always has a valid <code>.next</code> slot to write into, even before any real node has been chosen. Since both input lists are already individually sorted, at any point in the merge the smallest not-yet-used value across both lists must be at one of the two current heads (<code>l1</code> or <code>l2</code>) — never buried deeper in either list — so comparing just the two fronts and taking the smaller is guaranteed correct at every step, no lookahead needed. The moment one list is exhausted, everything remaining in the other list is, by the sortedness invariant, already in correct order and already greater than or equal to everything merged so far, so attaching it wholesale in one shot is valid without further comparisons.</div>
-  </details>
-</section>
-
-<section class="problem" id="q3">
-  <h2>Q3. Copy List with Random Pointer <span class="badge medium">Medium</span> <span class="badge company">LC 138</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Deep copy பண்ணணும்னா, ஒவ்வொரு old node-க்கும் அதோட copy node-ஐ ஒரு HashMap-ல (old → new) map பண்ணு. அப்புறம் ஒரு second pass-ல, அந்த map வெச்சு copy-ஓட next, random pointers-ஐ set பண்ணு — old node-ஓட next/random எதை point பண்றதோ, அதோட copy-ஐ map-ல lookup பண்ணா நேர்ல கிடைக்கும். O(1) extra space venும்னா, copy nodes-ஐ original nodes-க்கு நடுவுல interleave பண்ணி (A→A'→B→B'...) பிறகு பிரிச்சுடலாம் — map தேவையே இல்ல.</div>
-  </details>
-  <p class="statement">A linked list is given where each node has an extra <code>random</code> pointer which could point to any node in the list, or <code>null</code>. Construct a <b>deep copy</b> of the list — every new node's value, next, and random pointer must mirror the original, but no new node should point back into the original list.</p>
-  <details class="tamil">
-    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">ஒரு linked list கொடுத்திருக்காங்க, ஒவ்வொரு node-க்கும் ஒரு extra <code>random</code> pointer இருக்கு — அது list-ல எந்த node-ஐயும் point பண்ணலாம் அல்லது <code>null</code>-ஆ இருக்கலாம். இந்த list-ஓட <b>deep copy</b>-ஐ construct பண்ணணும் — புது node-ஓட value, next, random எல்லாமே original-ஐ mirror பண்ணணும், ஆனா எந்த புது node-உம் திரும்ப original list-ஐ point பண்ணக்கூடாது.</div>
-  </details>
-  <a class="lc-link" href="https://leetcode.com/problems/copy-list-with-random-pointer/description/" target="_blank">leetcode.com/problems/copy-list-with-random-pointer</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>head: 1(rand→3) → 2(rand→null) → 3(rand→1) → null</code></div>
-    <div class="io-card"><div class="label">Output</div><code>a deep copy with the same values and the same random-pointer shape, but every node is a brand-new object</code></div>
-  </div>
-
-  <p class="step-label">Before — original list with random pointers noted</p>
-  <div class="list-viz">
-    <div class="node hl"><span class="val">1</span><span class="nptr">rand→3</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">2</span><span class="nptr">rand→null</span></div>
-    <span class="arrow">→</span>
-    <div class="node hl"><span class="val">3</span><span class="nptr">rand→1</span></div>
-    <span class="arrow">→</span>
-    <div class="null">null</div>
-  </div>
-  <p class="step-label">Interleaving trick — copies woven right after their originals</p>
-  <div class="list-viz">
-    <div class="node"><span class="val">1</span></div>
-    <span class="arrow">→</span>
-    <div class="node hl"><span class="val">1'</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">2</span></div>
-    <span class="arrow">→</span>
-    <div class="node hl"><span class="val">2'</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">3</span></div>
-    <span class="arrow">→</span>
-    <div class="node hl"><span class="val">3'</span></div>
-    <span class="arrow">→</span>
-    <div class="null">null</div>
-  </div>
-  <p class="step-label">After unweaving — the deep copy, separated back out</p>
-  <div class="list-viz">
-    <div class="node hl"><span class="val">1'</span><span class="nptr">rand→3'</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">2'</span><span class="nptr">rand→null</span></div>
-    <span class="arrow">→</span>
-    <div class="node hl"><span class="val">3'</span><span class="nptr">rand→1'</span></div>
-    <span class="arrow">→</span>
-    <div class="null">null</div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">The tricky part is that <code>random</code> can point <b>forward</b> to a node whose copy doesn't exist yet if you try to build next/random in one single pass. Either (a) build all the copy nodes first and remember old→new in a map, then wire pointers in a second pass, or (b) skip the map entirely by physically interleaving each copy right after its original — then <code>curr.random.next</code> IS the copy of <code>curr.random</code>, no lookup needed.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — HashMap of Old Node → New Node</summary>
-    <div class="inner">
-      <pre><code class="language-java">class Node {
+<div class="complexity">
+<span>Time: <b>O(N + M)</b></span>
+<span>Space: <b>O(1)</b> extra (reuses existing nodes)</span>
+</div><details class="why">
+<summary>🔍 Why does this actually work?</summary>
+<div class="inner">The dummy node exists purely so that "attaching the very first node" never needs different code from "attaching every subsequent node" — <code>tail</code> always has a valid <code>.next</code> slot to write into, even before any real node has been chosen. Since both input lists are already individually sorted, at any point in the merge the smallest not-yet-used value across both lists must be at one of the two current heads (<code>l1</code> or <code>l2</code>) — never buried deeper in either list — so comparing just the two fronts and taking the smaller is guaranteed correct at every step, no lookahead needed. The moment one list is exhausted, everything remaining in the other list is, by the sortedness invariant, already in correct order and already greater than or equal to everything merged so far, so attaching it wholesale in one shot is valid without further comparisons.</div>
+</details></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">l1 = [1,2,4], l2 = [1,3,4]</p>
+<table class="dry-run">
+<tr><th>Step</th><th>Compare</th><th>Attach</th><th>Merged so far</th></tr>
+<tr><td>1</td><td>1 vs 1</td><td>l1 → 1</td><td class="hl">1</td></tr>
+<tr><td>2</td><td>2 vs 1</td><td>l2 → 1</td><td class="hl">1,1</td></tr>
+<tr><td>3</td><td>2 vs 3</td><td>l1 → 2</td><td class="hl">1,1,2</td></tr>
+<tr><td>4</td><td>4 vs 3</td><td>l2 → 3</td><td class="hl">1,1,2,3</td></tr>
+<tr><td>5</td><td>4 vs 4</td><td>l1 → 4</td><td class="hl">1,1,2,3,4</td></tr>
+<tr><td>6</td><td>l1 empty</td><td>rest of l2</td><td class="hl">1,1,2,3,4,4</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O((N + M) log(N + M))</td><td>O(N + M)</td></tr><tr><td>Optimal</td><td>O(N + M)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q3"><h2>Q3. Copy List with Random Pointer <span class="badge medium">Medium</span> <span class="badge company">LC 138</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">A linked list is given where each node has an extra <code>random</code> pointer which could point to any node in the list, or <code>null</code>. Construct a <b>deep copy</b> of the list — every new node's value, next, and random pointer must mirror the original, but no new node should point back into the original list.</p>
+<a class="lc-link" href="https://leetcode.com/problems/copy-list-with-random-pointer/description/" target="_blank">leetcode.com/problems/copy-list-with-random-pointer</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>head: 1(rand→3) → 2(rand→null) → 3(rand→1) → null</code></div>
+<div class="io-card"><div class="label">Output</div><code>a deep copy with the same values and the same random-pointer shape, but every node is a brand-new object</code></div>
+</div>
+<p class="step-label">Before — original list with random pointers noted</p>
+<div class="list-viz">
+<div class="node hl"><span class="val">1</span><span class="nptr">rand→3</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">2</span><span class="nptr">rand→null</span></div>
+<span class="arrow">→</span>
+<div class="node hl"><span class="val">3</span><span class="nptr">rand→1</span></div>
+<span class="arrow">→</span>
+<div class="null">null</div>
+</div>
+<p class="step-label">Interleaving trick — copies woven right after their originals</p>
+<div class="list-viz">
+<div class="node"><span class="val">1</span></div>
+<span class="arrow">→</span>
+<div class="node hl"><span class="val">1'</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">2</span></div>
+<span class="arrow">→</span>
+<div class="node hl"><span class="val">2'</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">3</span></div>
+<span class="arrow">→</span>
+<div class="node hl"><span class="val">3'</span></div>
+<span class="arrow">→</span>
+<div class="null">null</div>
+</div>
+<p class="step-label">After unweaving — the deep copy, separated back out</p>
+<div class="list-viz">
+<div class="node hl"><span class="val">1'</span><span class="nptr">rand→3'</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">2'</span><span class="nptr">rand→null</span></div>
+<span class="arrow">→</span>
+<div class="node hl"><span class="val">3'</span><span class="nptr">rand→1'</span></div>
+<span class="arrow">→</span>
+<div class="null">null</div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Ovvoru node-kum <code>next</code> thavira oru <code>random</code> pointer irukku (endha node-kum, illa null-kum point pannalaam). Indha list-oda <b>deep copy</b> venum: ellā nodes-um pudhusu, aana next / random structure same-a irukkanum.</p><p><b>Input:</b> <code>1(rand→3) → 2(rand→null) → 3(rand→1)</code><br/><b>Expected output:</b> Same shape, ellā nodes-um new objects.</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">The tricky part is that <code>random</code> can point <b>forward</b> to a node whose copy doesn't exist yet if you try to build next/random in one single pass. Either (a) build all the copy nodes first and remember old→new in a map, then wire pointers in a second pass, or (b) skip the map entirely by physically interleaving each copy right after its original — then <code>curr.random.next</code> IS the copy of <code>curr.random</code>, no lookup needed.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Problem enna na: copy panum bodhu <code>random</code> point panra node-oda copy innum create aagirukkaadhu. Rendu vazhi:</p><ul><li><b>HashMap</b> old → new (brute).</li><li><b>Interleave trick</b> (O(1) space): ovvoru original-kum udane pinnaadi adhoda copy podunga <code>A → A' → B → B'</code>. Ippo <code>copy.random = orig.random.next</code> (random-oda copy adhoda pakkathula dhaan irukku!). Kadaisi-la rendu lists-a pirichidunga.</li></ul></div></details>
+<details class="brute step"><summary>🧩 Brute Force — HashMap of Old Node → New Node</summary><div class="inner"><p class="why"><b>Idea:</b> Mudhal pass-la ovvoru old node-kum new node create panni HashMap-la podunga. Second pass-la <code>map.get(old).next = map.get(old.next)</code>, random-kum same. Easy, aana O(n) extra map.</p><pre><code class="language-java">class Node {
     int val;
     Node next;
     Node random;
@@ -460,7 +442,7 @@ class Solution {
 
         Map&lt;Node, Node&gt; oldToNew = new HashMap&lt;&gt;();
 
-        // pass 1: create every new node (value only), map old -> new
+        // pass 1: create every new node (value only), map old -&gt; new
         for (Node t = head; t != null; t = t.next) {
             oldToNew.put(t, new Node(t.val));
         }
@@ -474,21 +456,15 @@ class Solution {
         return oldToNew.get(head);
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(N)</b> (hashmap of every node)</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Interleave Copies In-Place, O(1) Extra Space</summary>
-    <div class="inner">
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(N)</b> (hashmap of every node)</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Interleave Copies In-Place, O(1) Extra Space</summary><div class="inner"><p class="why"><b>Why this approach?</b> Copy-a original pakkathulaye vechaa, map-oda vela andha position-ae pannidum. O(n) time, O(1) extra space (output thavira).</p><pre><code class="language-java">class Solution {
     public Node copyRandomList(Node head) {
         if (head == null) return null;
 
-        // step 1: weave a copy node right after each original -> A -> A' -> B -> B' -> ...
+        // step 1: weave a copy node right after each original -&gt; A -&gt; A' -&gt; B -&gt; B' -&gt; ...
         Node curr = head;
         while (curr != null) {
             Node copy = new Node(curr.val);
@@ -520,78 +496,69 @@ class Solution {
         return dummy.next;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b> (three linear passes)</span>
-        <span>Space: <b>O(1)</b> extra (no hashmap — HashMap approach above is the simpler O(N)/O(N) alternative)</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="why">
-    <summary>🔍 Why does this actually work?</summary>
-    <div class="inner">The fundamental problem is that <code>random</code> pointers can point forward to nodes whose copies don't exist yet during a naive single pass. The HashMap approach solves this by decoupling node creation from pointer wiring: after pass 1, every old node has a corresponding new node reachable via <code>oldToNew.get(...)</code>, so pass 2 can safely resolve <b>any</b> pointer (forward, backward, or null, since <code>map.get(null)</code> returns null) regardless of order. The interleaving approach achieves the same guarantee without a map by exploiting position instead of a lookup table: once every copy is woven immediately after its original (<code>A → A' → B → B' → ...</code>), the copy of any node <code>X</code> is always exactly <code>X.next</code> — so <code>curr.random.next</code> directly IS the copy of <code>curr.random</code>, with no separate data structure needed. The final unweave pass is safe because step 2 already finished reading all the original <code>next</code> pointers it needed (via the interleaved structure) before step 3 starts overwriting them to restore the original list.</div>
-  </details>
-</section>
-
-<section class="problem" id="q4">
-  <h2>Q4. Remove Duplicates from Sorted List II <span class="badge medium">Medium</span> <span class="badge company">LC 82</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">இது simple "remove duplicates" இல்ல — duplicate value வெச்ச எல்லா nodes-ஐயும் முழுசா தள்ளணும், ஒரு copy கூட வெச்சுக்காம. dummy head வெச்சு, <code>prev</code>-ஐ last-confirmed-unique node-ல வெச்சு, <code>curr.val == curr.next.val</code>-னா அந்த value முழுக்க skip பண்ணி, <code>prev.next</code>-ஐ direct-ஆ அந்த duplicate run முடிஞ்ச இடத்துக்கு point பண்ணிடு.</div>
-  </details>
-  <p class="statement">Given the head of a <b>sorted</b> linked list, delete all nodes that have duplicate numbers, leaving only the distinct numbers from the original list. Return the linked list, still sorted.</p>
-  <details class="tamil">
-    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Sorted linked list-ஓட head கொடுத்திருக்காங்க. Duplicate number வெச்ச எல்லா nodes-ஐயும் (ஒரு copy கூட வெச்சுக்காம) முழுசா delete பண்ணி, original list-ல ஒரே ஒரு தடவை மட்டும் வர்ற numbers மட்டும் மீதி வெச்சு return பண்ணணும் (still sorted-ஆ இருக்கணும்).</div>
-  </details>
-  <a class="lc-link" href="https://leetcode.com/problems/remove-duplicates-from-sorted-list-ii/description/" target="_blank">leetcode.com/problems/remove-duplicates-from-sorted-list-ii</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>head = [1,2,3,3,4,4,5]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[1,2,5]</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>head = [1,1,1,2,3]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[2,3]</code></div>
-  </div>
-
-  <p class="step-label">Before — duplicate runs highlighted</p>
-  <div class="list-viz">
-    <div class="node"><span class="val">1</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">2</span></div>
-    <span class="arrow">→</span>
-    <div class="node hl"><span class="val">3</span></div>
-    <span class="arrow">→</span>
-    <div class="node hl"><span class="val">3</span></div>
-    <span class="arrow">→</span>
-    <div class="node hl"><span class="val">4</span></div>
-    <span class="arrow">→</span>
-    <div class="node hl"><span class="val">4</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">5</span></div>
-    <span class="arrow">→</span>
-    <div class="null">null</div>
-  </div>
-  <p class="step-label">After — entire 3,3 and 4,4 runs removed</p>
-  <div class="list-viz">
-    <div class="node"><span class="val">1</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">2</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">5</span></div>
-    <span class="arrow">→</span>
-    <div class="null">null</div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Use a dummy node before <code>head</code> so a duplicate run starting at the very first node doesn't need special-casing. At each <code>curr</code>, peek at <code>curr.next</code>: if the values match, remember the value and keep advancing <code>curr</code> past every node with that value before reconnecting <code>prev.next = curr</code>. Only advance <code>prev</code> when you're sure <code>curr</code>'s value appeared exactly once.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Frequency Map, Then Rebuild Keeping Count-1 Values</summary>
-    <div class="inner">
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N)</b> (three linear passes)</span>
+<span>Space: <b>O(1)</b> extra (no hashmap — HashMap approach above is the simpler O(N)/O(N) alternative)</span>
+</div><details class="why">
+<summary>🔍 Why does this actually work?</summary>
+<div class="inner">The fundamental problem is that <code>random</code> pointers can point forward to nodes whose copies don't exist yet during a naive single pass. The HashMap approach solves this by decoupling node creation from pointer wiring: after pass 1, every old node has a corresponding new node reachable via <code>oldToNew.get(...)</code>, so pass 2 can safely resolve <b>any</b> pointer (forward, backward, or null, since <code>map.get(null)</code> returns null) regardless of order. The interleaving approach achieves the same guarantee without a map by exploiting position instead of a lookup table: once every copy is woven immediately after its original (<code>A → A' → B → B' → ...</code>), the copy of any node <code>X</code> is always exactly <code>X.next</code> — so <code>curr.random.next</code> directly IS the copy of <code>curr.random</code>, with no separate data structure needed. The final unweave pass is safe because step 2 already finished reading all the original <code>next</code> pointers it needed (via the interleaved structure) before step 3 starts overwriting them to restore the original list.</div>
+</details></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">1(r→3) → 2(r→null) → 3(r→1)</p>
+<table class="dry-run">
+<tr><th>Phase</th><th>What happens</th><th>List state</th></tr>
+<tr><td>1 weave</td><td>copy after each node</td><td class="hl">1 → 1' → 2 → 2' → 3 → 3'</td></tr>
+<tr><td>2 random</td><td>1'.r = 1.r.next = 3', 2'.r = null, 3'.r = 3.r.next = 1'</td><td class="hl">randoms set on copies</td></tr>
+<tr><td>3 unweave</td><td>split alternate nodes</td><td class="hl">original 1 → 2 → 3, copy 1' → 2' → 3'</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N)</td><td>O(N)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q4"><h2>Q4. Remove Duplicates from Sorted List II <span class="badge medium">Medium</span> <span class="badge company">LC 82</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given the head of a <b>sorted</b> linked list, delete all nodes that have duplicate numbers, leaving only the distinct numbers from the original list. Return the linked list, still sorted.</p>
+<a class="lc-link" href="https://leetcode.com/problems/remove-duplicates-from-sorted-list-ii/description/" target="_blank">leetcode.com/problems/remove-duplicates-from-sorted-list-ii</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>head = [1,2,3,3,4,4,5]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[1,2,5]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>head = [1,1,1,2,3]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[2,3]</code></div>
+</div>
+<p class="step-label">Before — duplicate runs highlighted</p>
+<div class="list-viz">
+<div class="node"><span class="val">1</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">2</span></div>
+<span class="arrow">→</span>
+<div class="node hl"><span class="val">3</span></div>
+<span class="arrow">→</span>
+<div class="node hl"><span class="val">3</span></div>
+<span class="arrow">→</span>
+<div class="node hl"><span class="val">4</span></div>
+<span class="arrow">→</span>
+<div class="node hl"><span class="val">4</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">5</span></div>
+<span class="arrow">→</span>
+<div class="null">null</div>
+</div>
+<p class="step-label">After — entire 3,3 and 4,4 runs removed</p>
+<div class="list-viz">
+<div class="node"><span class="val">1</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">2</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">5</span></div>
+<span class="arrow">→</span>
+<div class="null">null</div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Sorted list-la <b>duplicate aana values-a full-a remove</b> pannanum (oru copy kooda vechukka koodaadhu). Distinct-a irukkura values mattum.</p><p><b>Input:</b> <code>[1,2,3,3,4,4,5]</code><br/><b>Expected output:</b> <code>[1,2,5]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Use a dummy node before <code>head</code> so a duplicate run starting at the very first node doesn't need special-casing. At each <code>curr</code>, peek at <code>curr.next</code>: if the values match, remember the value and keep advancing <code>curr</code> past every node with that value before reconnecting <code>prev.next = curr</code>. Only advance <code>prev</code> when you're sure <code>curr</code>'s value appeared exactly once.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Head-ae delete aagalaam, so <b>dummy</b> node venum. <code>prev</code> = kadaisi safe node, <code>curr</code> = check panra node.</p><ul><li><code>curr.val == curr.next.val</code> na, andha value-oda full run-a skip panni <code>prev.next = curr</code> (run-ku appuram).</li><li>Illana <code>prev</code>, <code>curr</code> rendaiyum oru step munnaadi.</li></ul></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Frequency Map, Then Rebuild Keeping Count-1 Values</summary><div class="inner"><p class="why"><b>Idea:</b> Frequency map-la ovvoru value count pannunga, count == 1 values mattum vechu pudhu list build pannunga. O(n) extra space.</p><pre><code class="language-java">class Solution {
     public ListNode deleteDuplicatesBrute(ListNode head) {
         Map&lt;Integer, Integer&gt; freq = new HashMap&lt;&gt;();
         for (ListNode t = head; t != null; t = t.next) {
@@ -608,26 +575,20 @@ class Solution {
         return dummy.next;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(N)</b> (hashmap + new nodes)</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Dummy Head + Lookahead, Skip the Whole Duplicate Run</summary>
-    <div class="inner">
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(N)</b> (hashmap + new nodes)</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Dummy Head + Lookahead, Skip the Whole Duplicate Run</summary><div class="inner"><p class="why"><b>Why this approach?</b> List sorted, so duplicates pakkathu pakkathula dhaan irukkum, lookahead podhum. O(n) time, O(1) space.</p><pre><code class="language-java">class Solution {
     public ListNode deleteDuplicates(ListNode head) {
         ListNode dummy = new ListNode(-1);
         dummy.next = head;
         ListNode prev = dummy, curr = head;
 
         while (curr != null) {
-            if (curr.next != null && curr.val == curr.next.val) {
+            if (curr.next != null &amp;&amp; curr.val == curr.next.val) {
                 int dupVal = curr.val;
-                while (curr != null && curr.val == dupVal) {   // skip every node with this value
+                while (curr != null &amp;&amp; curr.val == dupVal) {   // skip every node with this value
                     curr = curr.next;
                 }
                 prev.next = curr;    // splice prev straight past the whole duplicate run
@@ -639,78 +600,71 @@ class Solution {
         return dummy.next;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="why">
-    <summary>🔍 Why does this actually work?</summary>
-    <div class="inner">Because the list is sorted, every copy of a duplicated value forms one contiguous run — so detecting a duplicate at <code>curr</code> (by peeking at <code>curr.next</code>) is enough to know the entire run needs removing, not just the first pair. The inner while-loop skips <code>curr</code> forward past <b>every</b> node sharing that value, not just one, which is what distinguishes this from a naive "keep one copy" dedup — here the whole run, including what would normally be the single surviving copy, must be discarded. Only advancing <code>prev</code> when a node is confirmed unique (i.e., the else branch, where <code>curr.next</code> either doesn't exist or has a different value) guarantees <code>prev</code> always points to the last node known to survive in the final answer, so <code>prev.next = curr</code> after skipping a run correctly splices over the entire deleted block in one link update. The dummy head handles the edge case where the very first node(s) are part of a duplicate run, avoiding a separate check for "is the head itself being deleted."</div>
-  </details>
-</section>
-
-<section class="problem" id="q5">
-  <h2>Q5. Rotate List <span class="badge medium">Medium</span> <span class="badge company">LC 61</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">List-ஐ k positions right rotate பண்ணணும். முதல்ல length கண்டுபிடிச்சு, <code>k mod length</code> பண்ணிக்கோ (k, length-ஐ விட பெருசா இருந்தா wrap ஆகி அர்த்தமுள்ள சின்ன k கிடைக்கும்). அப்புறம் <code>tail.next = head</code>-ன்னு list-ஐ circular ஆக்கிடு, <code>(length - k)</code>th node-ல break பண்ணி, அந்த next node-ஐ new head-ஆ return பண்ணிடு.</div>
-  </details>
-  <p class="statement">Given the head of a linked list, rotate the list to the right by <code>k</code> places.</p>
-  <details class="tamil">
-    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Linked list-ஓட head கொடுத்திருக்காங்க. அதை <code>k</code> positions right-ஆ rotate பண்ணணும் (list-ஓட கடைசி <code>k</code> nodes front-க்கு வரணும்).</div>
-  </details>
-  <a class="lc-link" href="https://leetcode.com/problems/rotate-list/description/" target="_blank">leetcode.com/problems/rotate-list</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>head = [1,2,3,4,5], k = 2</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[4,5,1,2,3]</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>head = [0,1,2], k = 4</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[2,0,1]</code> (k = 4 mod 3 = 1 effective rotation)</div>
-  </div>
-
-  <p class="step-label">Before — k = 2</p>
-  <div class="list-viz">
-    <div class="node"><span class="val">1</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">2</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">3</span></div>
-    <span class="arrow">→</span>
-    <div class="node hl"><span class="val">4</span><span class="nptr">new head</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">5</span></div>
-    <span class="arrow">→</span>
-    <div class="null">null</div>
-  </div>
-  <p class="step-label">After — circular join, then break before the new head</p>
-  <div class="list-viz">
-    <div class="node hl"><span class="val">4</span></div>
-    <span class="arrow">→</span>
-    <div class="node hl"><span class="val">5</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">1</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">2</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">3</span><span class="nptr">new tail</span></div>
-    <span class="arrow">→</span>
-    <div class="null">null</div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Find the length and the current tail in one pass, reduce <code>k</code> with <code>k %= length</code> (handles <code>k &gt; length</code> and <code>k == 0</code>), then connect <code>tail.next = head</code> to form a ring. Walk <code>length - k - 1</code> steps from <code>head</code> to land on the new tail, its <code>.next</code> is the new head — then break the ring there.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Collect Values, Rebuild in Rotated Order</summary>
-    <div class="inner">
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(1)</b></span>
+</div><details class="why">
+<summary>🔍 Why does this actually work?</summary>
+<div class="inner">Because the list is sorted, every copy of a duplicated value forms one contiguous run — so detecting a duplicate at <code>curr</code> (by peeking at <code>curr.next</code>) is enough to know the entire run needs removing, not just the first pair. The inner while-loop skips <code>curr</code> forward past <b>every</b> node sharing that value, not just one, which is what distinguishes this from a naive "keep one copy" dedup — here the whole run, including what would normally be the single surviving copy, must be discarded. Only advancing <code>prev</code> when a node is confirmed unique (i.e., the else branch, where <code>curr.next</code> either doesn't exist or has a different value) guarantees <code>prev</code> always points to the last node known to survive in the final answer, so <code>prev.next = curr</code> after skipping a run correctly splices over the entire deleted block in one link update. The dummy head handles the edge case where the very first node(s) are part of a duplicate run, avoiding a separate check for "is the head itself being deleted."</div>
+</details></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">[1,2,3,3,4,4,5]</p>
+<table class="dry-run">
+<tr><th>curr</th><th>Duplicate?</th><th>Action</th><th>Result so far</th></tr>
+<tr><td>1</td><td>no</td><td>prev = 1</td><td class="hl">1</td></tr>
+<tr><td>2</td><td>no</td><td>prev = 2</td><td class="hl">1,2</td></tr>
+<tr><td>3</td><td>yes (3,3)</td><td>skip run, prev.next = 4</td><td class="hl">1,2</td></tr>
+<tr><td>4</td><td>yes (4,4)</td><td>skip run, prev.next = 5</td><td class="hl">1,2</td></tr>
+<tr><td>5</td><td>no</td><td>prev = 5</td><td class="hl">1,2,5</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N)</td><td>O(N)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q5"><h2>Q5. Rotate List <span class="badge medium">Medium</span> <span class="badge company">LC 61</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given the head of a linked list, rotate the list to the right by <code>k</code> places.</p>
+<a class="lc-link" href="https://leetcode.com/problems/rotate-list/description/" target="_blank">leetcode.com/problems/rotate-list</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>head = [1,2,3,4,5], k = 2</code></div>
+<div class="io-card"><div class="label">Output</div><code>[4,5,1,2,3]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>head = [0,1,2], k = 4</code></div>
+<div class="io-card"><div class="label">Output</div><code>[2,0,1]</code> (k = 4 mod 3 = 1 effective rotation)</div>
+</div>
+<p class="step-label">Before — k = 2</p>
+<div class="list-viz">
+<div class="node"><span class="val">1</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">2</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">3</span></div>
+<span class="arrow">→</span>
+<div class="node hl"><span class="val">4</span><span class="nptr">new head</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">5</span></div>
+<span class="arrow">→</span>
+<div class="null">null</div>
+</div>
+<p class="step-label">After — circular join, then break before the new head</p>
+<div class="list-viz">
+<div class="node hl"><span class="val">4</span></div>
+<span class="arrow">→</span>
+<div class="node hl"><span class="val">5</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">1</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">2</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">3</span><span class="nptr">new tail</span></div>
+<span class="arrow">→</span>
+<div class="null">null</div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>List-a <b>right side-la k places rotate</b> pannanum: kadaisi k nodes munnaadi varanum.</p><p><b>Input:</b> <code>[1,2,3,4,5]</code>, <code>k = 2</code><br/><b>Expected output:</b> <code>[4,5,1,2,3]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Find the length and the current tail in one pass, reduce <code>k</code> with <code>k %= length</code> (handles <code>k &gt; length</code> and <code>k == 0</code>), then connect <code>tail.next = head</code> to form a ring. Walk <code>length - k - 1</code> steps from <code>head</code> to land on the new tail, its <code>.next</code> is the new head — then break the ring there.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Steps:</p><ul><li>Length <code>len</code> and tail kandupidi.</li><li><code>k = k % len</code> (k periya number-a irukkalaam). 0 na appadiye return.</li><li><code>tail.next = head</code> panni <b>ring</b> aakkunga.</li><li>Head-la irundhu <code>len − k</code> nodes nadandhaa new tail. <code>newHead = newTail.next</code>, <code>newTail.next = null</code> (ring udachidunga).</li></ul></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Collect Values, Rebuild in Rotated Order</summary><div class="inner"><p class="why"><b>Idea:</b> Values-a list-la eduthu rotated order-la pudhu list build pannunga (illa oru oru step-a k thadava rotate). O(n) extra space, illa O(n·k) time.</p><pre><code class="language-java">class Solution {
     public ListNode rotateRightBrute(ListNode head, int k) {
         if (head == null || head.next == null) return head;
 
@@ -733,17 +687,11 @@ class Solution {
         return dummy.next;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(N)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Find Length, Make It Circular, Break at the New Tail</summary>
-    <div class="inner">
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(N)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Find Length, Make It Circular, Break at the New Tail</summary><div class="inner"><p class="why"><b>Why this approach?</b> Ring panni correct idathula udaicha oru pass + konjam steps: O(n) time, O(1) space.</p><pre><code class="language-java">class Solution {
     public ListNode rotateRight(ListNode head, int k) {
         if (head == null || head.next == null || k == 0) return head;
 
@@ -756,99 +704,92 @@ class Solution {
         }
 
         k = k % len;
-        if (k == 0) return head;   // rotating by a full multiple of length -> no visible change
+        if (k == 0) return head;   // rotating by a full multiple of length -&gt; no visible change
 
         tail.next = head;          // form a ring
 
         int stepsToNewTail = len - k;
         ListNode newTail = head;
-        for (int i = 1; i < stepsToNewTail; i++) newTail = newTail.next;
+        for (int i = 1; i &lt; stepsToNewTail; i++) newTail = newTail.next;
 
         ListNode newHead = newTail.next;
         newTail.next = null;       // break the ring
         return newHead;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="why">
-    <summary>🔍 Why does this actually work?</summary>
-    <div class="inner">Rotating right by <code>k</code> is equivalent to rotating right by <code>k mod length</code>, since a full rotation by exactly <code>length</code> positions returns the list to its original order — that's why reducing <code>k</code> first both handles <code>k &gt; length</code> correctly and avoids wasted work. Joining <code>tail.next = head</code> turns the list into a ring, which is what makes "rotate right by k" reducible to "pick a different starting point k steps earlier" — the new head is simply the node that's <code>k</code> positions before the old tail, equivalently <code>length - k</code> steps after the old head. Walking <code>length - k - 1</code> steps from the original head lands exactly on the node that should become the new tail (one before the new head); breaking the ring there by setting its <code>.next = null</code> is what converts the conceptually-rotated ring back into a proper linear list, with the correct new head returned.</div>
-  </details>
-</section>
-
-<section class="problem" id="q6">
-  <h2>Q6. Partition List <span class="badge medium">Medium</span> <span class="badge company">LC 86</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner"><code>x</code>-ஐ விட குறைவான values ஒரு பக்கமும், <code>x</code>-ஐ விட அதிகமோ சமமோ values இன்னொரு பக்கமும் போகணும் — ஆனா ஒவ்வொரு group-க்குள்ளயும் original relative order maintain ஆகணும். இரண்டு dummy lists (<code>less</code>, <code>greaterOrEqual</code>) வெச்சு, ஒரே pass-ல ஒவ்வொரு node-ஐயும் தகுந்த dummy-ஓட tail-ல attach பண்ணிக்கிட்டே போய், கடைசில <code>less</code> list-ஓட tail-ஐ <code>greaterOrEqual</code> list-ஓட head-க்கு connect பண்ணிடு.</div>
-  </details>
-  <p class="statement">Given the head of a linked list and a value <code>x</code>, partition it such that all nodes <b>less than</b> <code>x</code> come before all nodes <b>greater than or equal to</b> <code>x</code>. The original relative order of the nodes within each partition should stay preserved.</p>
-  <details class="tamil">
-    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Linked list-ஓட head-உம், ஒரு value <code>x</code>-உம் கொடுத்திருக்காங்க. <code>x</code>-ஐ விட <b>குறைவான</b> values-ஐ முதல்ல வெச்சு, <code>x</code>-ஐ விட <b>அதிகமோ சமமோ</b> ஆன values-ஐ அப்புறம் வெச்சு, list-ஐ partition பண்ணணும். ஒவ்வொரு group-க்குள்ளயும் original relative order preserve ஆகணும்.</div>
-  </details>
-  <a class="lc-link" href="https://leetcode.com/problems/partition-list/description/" target="_blank">leetcode.com/problems/partition-list</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>head = [1,4,3,2,5,2], x = 3</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[1,2,2,4,3,5]</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>head = [2,1], x = 2</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[1,2]</code></div>
-  </div>
-
-  <p class="step-label">Before — x = 3, less-than nodes highlighted</p>
-  <div class="list-viz">
-    <div class="node hl"><span class="val">1</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">4</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">3</span></div>
-    <span class="arrow">→</span>
-    <div class="node hl"><span class="val">2</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">5</span></div>
-    <span class="arrow">→</span>
-    <div class="node hl"><span class="val">2</span></div>
-    <span class="arrow">→</span>
-    <div class="null">null</div>
-  </div>
-  <p class="step-label">After — less-than-x group, then greater-or-equal-x group, both order-preserved</p>
-  <div class="list-viz">
-    <div class="node hl"><span class="val">1</span></div>
-    <span class="arrow">→</span>
-    <div class="node hl"><span class="val">2</span></div>
-    <span class="arrow">→</span>
-    <div class="node hl"><span class="val">2</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">4</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">3</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">5</span></div>
-    <span class="arrow">→</span>
-    <div class="null">null</div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Keep two separate dummy-headed chains as you make a single pass over the original list — one collecting nodes <code>&lt; x</code>, the other collecting nodes <code>&gt;= x</code>. At the end, join <code>lessTail.next = greaterDummy.next</code> and don't forget <code>greaterTail.next = null</code>, or you can accidentally leave a cycle from whatever the original tail used to point to.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Two Value Lists, Rebuild with New Nodes</summary>
-    <div class="inner">
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(1)</b></span>
+</div><details class="why">
+<summary>🔍 Why does this actually work?</summary>
+<div class="inner">Rotating right by <code>k</code> is equivalent to rotating right by <code>k mod length</code>, since a full rotation by exactly <code>length</code> positions returns the list to its original order — that's why reducing <code>k</code> first both handles <code>k &gt; length</code> correctly and avoids wasted work. Joining <code>tail.next = head</code> turns the list into a ring, which is what makes "rotate right by k" reducible to "pick a different starting point k steps earlier" — the new head is simply the node that's <code>k</code> positions before the old tail, equivalently <code>length - k</code> steps after the old head. Walking <code>length - k - 1</code> steps from the original head lands exactly on the node that should become the new tail (one before the new head); breaking the ring there by setting its <code>.next = null</code> is what converts the conceptually-rotated ring back into a proper linear list, with the correct new head returned.</div>
+</details></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">[1,2,3,4,5], k = 2</p>
+<table class="dry-run">
+<tr><th>Step</th><th>Value</th><th>State</th></tr>
+<tr><td>length</td><td>len = 5, tail = 5</td><td class="hl">—</td></tr>
+<tr><td>k % len</td><td>k = 2</td><td class="hl">—</td></tr>
+<tr><td>ring</td><td>tail.next = head</td><td class="hl">1 → … → 5 → 1</td></tr>
+<tr><td>walk len − k = 3</td><td>newTail = 3</td><td class="hl">newHead = 4</td></tr>
+<tr><td>break</td><td>3.next = null</td><td class="hl">4 → 5 → 1 → 2 → 3</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N)</td><td>O(N)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q6"><h2>Q6. Partition List <span class="badge medium">Medium</span> <span class="badge company">LC 86</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given the head of a linked list and a value <code>x</code>, partition it such that all nodes <b>less than</b> <code>x</code> come before all nodes <b>greater than or equal to</b> <code>x</code>. The original relative order of the nodes within each partition should stay preserved.</p>
+<a class="lc-link" href="https://leetcode.com/problems/partition-list/description/" target="_blank">leetcode.com/problems/partition-list</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>head = [1,4,3,2,5,2], x = 3</code></div>
+<div class="io-card"><div class="label">Output</div><code>[1,2,2,4,3,5]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>head = [2,1], x = 2</code></div>
+<div class="io-card"><div class="label">Output</div><code>[1,2]</code></div>
+</div>
+<p class="step-label">Before — x = 3, less-than nodes highlighted</p>
+<div class="list-viz">
+<div class="node hl"><span class="val">1</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">4</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">3</span></div>
+<span class="arrow">→</span>
+<div class="node hl"><span class="val">2</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">5</span></div>
+<span class="arrow">→</span>
+<div class="node hl"><span class="val">2</span></div>
+<span class="arrow">→</span>
+<div class="null">null</div>
+</div>
+<p class="step-label">After — less-than-x group, then greater-or-equal-x group, both order-preserved</p>
+<div class="list-viz">
+<div class="node hl"><span class="val">1</span></div>
+<span class="arrow">→</span>
+<div class="node hl"><span class="val">2</span></div>
+<span class="arrow">→</span>
+<div class="node hl"><span class="val">2</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">4</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">3</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">5</span></div>
+<span class="arrow">→</span>
+<div class="null">null</div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p><code>x</code>-ku chinna nodes ellam munnaadi, <code>x</code>-ku samam illa periya nodes ellam pinnaadi varanum. Ovvoru group-kulla original order maarakoodaadhu.</p><p><b>Input:</b> <code>[1,4,3,2,5,2]</code>, <code>x = 3</code><br/><b>Expected output:</b> <code>[1,2,2,4,3,5]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Keep two separate dummy-headed chains as you make a single pass over the original list — one collecting nodes <code>&lt; x</code>, the other collecting nodes <code>&gt;= x</code>. At the end, join <code>lessTail.next = greaterDummy.next</code> and don't forget <code>greaterTail.next = null</code>, or you can accidentally leave a cycle from whatever the original tail used to point to.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Rendu dummy lists: <code>less</code> and <code>greater</code>. Original list-a walk panni ovvoru node-ayum correct list tail-la attach pannunga (order automatic-a preserve aagum).</p><p>Kadaisi-la <code>greaterTail.next = null</code> (illana pazhaya link-aala cycle varum!), <code>lessTail.next = greaterDummy.next</code>.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Two Value Lists, Rebuild with New Nodes</summary><div class="inner"><p class="why"><b>Idea:</b> Rendu value lists eduthu (less, greater-or-equal), new nodes vechu pudhu list build pannunga. O(n) extra space.</p><pre><code class="language-java">class Solution {
     public ListNode partitionBrute(ListNode head, int x) {
         List&lt;Integer&gt; less = new ArrayList&lt;&gt;(), greaterOrEqual = new ArrayList&lt;&gt;();
         for (ListNode t = head; t != null; t = t.next) {
-            if (t.val < x) less.add(t.val);
+            if (t.val &lt; x) less.add(t.val);
             else greaterOrEqual.add(t.val);
         }
 
@@ -858,23 +799,17 @@ class Solution {
         return dummy.next;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(N)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Two Dummy Lists, Splice Together in One Pass</summary>
-    <div class="inner">
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(N)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Two Dummy Lists, Splice Together in One Pass</summary><div class="inner"><p class="why"><b>Why this approach?</b> Existing nodes-ae rendu chains-la relink pannrom: O(n) time, O(1) space.</p><pre><code class="language-java">class Solution {
     public ListNode partition(ListNode head, int x) {
         ListNode lessDummy = new ListNode(-1), greaterDummy = new ListNode(-1);
         ListNode lessTail = lessDummy, greaterTail = greaterDummy;
 
         for (ListNode t = head; t != null; t = t.next) {
-            if (t.val < x) {
+            if (t.val &lt; x) {
                 lessTail.next = t;
                 lessTail = lessTail.next;
             } else {
@@ -883,72 +818,66 @@ class Solution {
             }
         }
         greaterTail.next = null;                 // avoid an accidental cycle from the original tail
-        lessTail.next = greaterDummy.next;        // splice: less-chain -> greaterOrEqual-chain
+        lessTail.next = greaterDummy.next;        // splice: less-chain -&gt; greaterOrEqual-chain
         return lessDummy.next;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(1)</b> extra (two dummy nodes, reuses existing nodes)</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="why">
-    <summary>🔍 Why does this actually work?</summary>
-    <div class="inner">Building two separate chains, each with its own dummy head and tail pointer, and appending each node to the appropriate chain <b>in the order encountered</b>, is exactly what preserves relative order within each partition — a node's position relative to other nodes headed for the same chain never changes, since you're never reordering within a chain, just routing each node to one of two destinations as you scan left to right. Because every original node is visited exactly once and appended to exactly one of the two chains, all N nodes are accounted for with no duplication or loss. The final splice (<code>lessTail.next = greaterDummy.next</code>) correctly joins the two partitions in the required order, and explicitly nulling <code>greaterTail.next</code> is essential because that node's original <code>next</code> pointer might still point to some node that got routed into the "less than" chain — without clearing it, the result could contain a cycle or an incorrect tail.</div>
-  </details>
-</section>
-
-<section class="problem" id="q7">
-  <h2>Q7. LRU Cache <span class="badge medium">Medium</span> <span class="badge company">LC 146</span> ⭐ VVI</h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">LRU Cache-ல <code>get</code>, <code>put</code> ரெண்டையும் O(1)-ல பண்ணணும் — அதனால ஒரு HashMap (key → node) வெச்சு O(1) lookup பண்ணி, அந்த node-ஐ ஒரு doubly linked list-ல வெச்சு recency order maintain பண்றோம். எந்த node-ஐ access பண்ணாலும் அதை front-க்கு (most recently used) move பண்ணிடு; capacity full-ஆ இருந்தா tail-க்கு முன்ன இருக்குற node (least recently used)-ஐ evict பண்ணிடு. Doubly linked list-ஆவதால <code>prev</code> pointer இருக்கு, அதனால எந்த node-ஐயும் O(1)-ல remove பண்ணலாம் — position தேடி தேடி போக வேண்டியதில்ல.</div>
-  </details>
-  <p class="statement">Design a data structure that follows the constraints of a <b>Least Recently Used (LRU) cache</b>. Implement the <code>LRUCache</code> class with a fixed <code>capacity</code>: <code>get(key)</code> returns the value if present (else <code>-1</code>) and marks it as recently used; <code>put(key, value)</code> inserts or updates the value, and if the cache exceeds capacity, evicts the least recently used key before inserting. Both operations must run in <b>O(1)</b> average time.</p>
-  <details class="tamil">
-    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Fixed <code>capacity</code>-ஓட <b>LRU (Least Recently Used) Cache</b> design பண்ணணும். <code>get(key)</code> — key இருந்தா value return பண்ணி, அத recently used-ஆ mark பண்ணணும் (இல்லைனா -1). <code>put(key, value)</code> — insert அல்லது update பண்ணணும், capacity தாண்டினா insert பண்ணுறத்துக்கு முன்னாடி least recently used key-ஐ evict பண்ணணும். ரெண்டு operations-உம் O(1) average time-ல வேலை செய்யணும்.</div>
-  </details>
-  <a class="lc-link" href="https://leetcode.com/problems/lru-cache/description/" target="_blank">leetcode.com/problems/lru-cache</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>LRUCache(2); put(1,1); put(2,2); get(1); put(3,3); get(2); put(4,4); get(1); get(3); get(4)</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[null,null,null,1,null,-1,null,-1,3,4]</code> — putting 3 evicts key 2 (least recently used at that point)</div>
-  </div>
-
-  <p class="step-label">State after put(1,1), put(2,2), get(1) — recency order, most-recent on the left</p>
-  <div class="list-viz">
-    <div class="null">head (MRU end)</div>
-    <span class="arrow">→</span>
-    <div class="node hl"><span class="val">k1:v1</span><span class="nptr">just used</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">k2:v2</span></div>
-    <span class="arrow">→</span>
-    <div class="null">tail (LRU end)</div>
-  </div>
-  <p class="step-label">After put(3,3) — capacity 2 exceeded, key 2 (node right before tail) evicted, 3 inserted at the front</p>
-  <div class="list-viz">
-    <div class="null">head (MRU end)</div>
-    <span class="arrow">→</span>
-    <div class="node hl"><span class="val">k3:v3</span><span class="nptr">newest</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">k1:v1</span></div>
-    <span class="arrow">→</span>
-    <div class="null">tail (LRU end) — k2 evicted</div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Two requirements fight each other: O(1) lookup by key (→ HashMap) and O(1) "move to front / remove from anywhere" (→ doubly linked list, because you need <code>prev</code> to unlink a node without scanning). Combine them: <code>Map&lt;Integer, Node&gt;</code> for lookup, and a doubly linked list with <b>sentinel head and tail nodes</b> so insert-at-front and remove-before-tail never need null checks. On <code>get</code>, remove-then-reinsert-at-front. On <code>put</code> at capacity, evict <code>tail.prev</code> first.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — ArrayList Scan, O(N) per Operation</summary>
-    <div class="inner">
-      <pre><code class="language-java">class LRUCacheBrute {
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(1)</b> extra (two dummy nodes, reuses existing nodes)</span>
+</div><details class="why">
+<summary>🔍 Why does this actually work?</summary>
+<div class="inner">Building two separate chains, each with its own dummy head and tail pointer, and appending each node to the appropriate chain <b>in the order encountered</b>, is exactly what preserves relative order within each partition — a node's position relative to other nodes headed for the same chain never changes, since you're never reordering within a chain, just routing each node to one of two destinations as you scan left to right. Because every original node is visited exactly once and appended to exactly one of the two chains, all N nodes are accounted for with no duplication or loss. The final splice (<code>lessTail.next = greaterDummy.next</code>) correctly joins the two partitions in the required order, and explicitly nulling <code>greaterTail.next</code> is essential because that node's original <code>next</code> pointer might still point to some node that got routed into the "less than" chain — without clearing it, the result could contain a cycle or an incorrect tail.</div>
+</details></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">[1,4,3,2,5,2], x = 3</p>
+<table class="dry-run">
+<tr><th>Node</th><th>&lt; 3?</th><th>less chain</th><th>greater chain</th></tr>
+<tr><td>1</td><td>yes</td><td>1</td><td class="hl">—</td></tr>
+<tr><td>4</td><td>no</td><td>1</td><td class="hl">4</td></tr>
+<tr><td>3</td><td>no</td><td>1</td><td class="hl">4,3</td></tr>
+<tr><td>2</td><td>yes</td><td>1,2</td><td class="hl">4,3</td></tr>
+<tr><td>5</td><td>no</td><td>1,2</td><td class="hl">4,3,5</td></tr>
+<tr><td>2</td><td>yes</td><td>1,2,2</td><td class="hl">4,3,5 → join: 1,2,2,4,3,5</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N)</td><td>O(N)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q7"><h2>Q7. LRU Cache <span class="badge medium">Medium</span> <span class="badge company">LC 146</span> ⭐ VVI</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Design a data structure that follows the constraints of a <b>Least Recently Used (LRU) cache</b>. Implement the <code>LRUCache</code> class with a fixed <code>capacity</code>: <code>get(key)</code> returns the value if present (else <code>-1</code>) and marks it as recently used; <code>put(key, value)</code> inserts or updates the value, and if the cache exceeds capacity, evicts the least recently used key before inserting. Both operations must run in <b>O(1)</b> average time.</p>
+<a class="lc-link" href="https://leetcode.com/problems/lru-cache/description/" target="_blank">leetcode.com/problems/lru-cache</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>LRUCache(2); put(1,1); put(2,2); get(1); put(3,3); get(2); put(4,4); get(1); get(3); get(4)</code></div>
+<div class="io-card"><div class="label">Output</div><code>[null,null,null,1,null,-1,null,-1,3,4]</code> — putting 3 evicts key 2 (least recently used at that point)</div>
+</div>
+<p class="step-label">State after put(1,1), put(2,2), get(1) — recency order, most-recent on the left</p>
+<div class="list-viz">
+<div class="null">head (MRU end)</div>
+<span class="arrow">→</span>
+<div class="node hl"><span class="val">k1:v1</span><span class="nptr">just used</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">k2:v2</span></div>
+<span class="arrow">→</span>
+<div class="null">tail (LRU end)</div>
+</div>
+<p class="step-label">After put(3,3) — capacity 2 exceeded, key 2 (node right before tail) evicted, 3 inserted at the front</p>
+<div class="list-viz">
+<div class="null">head (MRU end)</div>
+<span class="arrow">→</span>
+<div class="node hl"><span class="val">k3:v3</span><span class="nptr">newest</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">k1:v1</span></div>
+<span class="arrow">→</span>
+<div class="null">tail (LRU end) — k2 evicted</div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Fixed capacity-oda <b>LRU cache</b> design pannanum. <code>get(key)</code>: value return (illana −1), adhai recently used-a mark pannanum. <code>put(key, value)</code>: insert / update; capacity thaandina, <b>least recently used</b> key-a evict pannanum. Rendum O(1) average.</p><p><b>Input:</b> <code>cap 2; put(1,1); put(2,2); get(1); put(3,3); get(2)</code><br/><b>Expected output:</b> <code>get(1) = 1</code>, <code>get(2) = -1</code> (put(3) key 2-a evict pannidichu)</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Two requirements fight each other: O(1) lookup by key (→ HashMap) and O(1) "move to front / remove from anywhere" (→ doubly linked list, because you need <code>prev</code> to unlink a node without scanning). Combine them: <code>Map&lt;Integer, Node&gt;</code> for lookup, and a doubly linked list with <b>sentinel head and tail nodes</b> so insert-at-front and remove-before-tail never need null checks. On <code>get</code>, remove-then-reinsert-at-front. On <code>put</code> at capacity, evict <code>tail.prev</code> first.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Rendu data structures combine:</p><ul><li><b>HashMap</b> key → node: O(1) lookup.</li><li><b>Doubly linked list</b>: front = most recently used, back = least recently used. Node-a remove / front-la insert O(1) (prev pointer irukkradhaala).</li></ul><p>Head, tail sentinel nodes vechaa null checks theva illa. get / update = remove + insertAtFront. Full aana, <code>tail.prev</code>-a remove panni map-la irundhum delete (adhukku dhaan node-la key store pannrom).</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — ArrayList Scan, O(N) per Operation</summary><div class="inner"><p class="why"><b>Idea:</b> ArrayList-la (key, value) pairs vechu, ovvoru operation-kum list scan panni, use pannadhai end-ku move pannunga. Ovvoru op-um O(N).</p><pre><code class="language-java">class LRUCacheBrute {
     private final int capacity;
-    private final List&lt;int[]&gt; cache;   // each entry: [key, value], ordered oldest -> most recently used
+    private final List&lt;int[]&gt; cache;   // each entry: [key, value], ordered oldest -&gt; most recently used
 
     public LRUCacheBrute(int capacity) {
         this.capacity = capacity;
@@ -956,7 +885,7 @@ class Solution {
     }
 
     public int get(int key) {
-        for (int i = 0; i < cache.size(); i++) {
+        for (int i = 0; i &lt; cache.size(); i++) {
             if (cache.get(i)[0] == key) {
                 int[] entry = cache.remove(i);   // O(N) removal from the middle
                 cache.add(entry);                // move to the "most recently used" end
@@ -967,7 +896,7 @@ class Solution {
     }
 
     public void put(int key, int value) {
-        for (int i = 0; i < cache.size(); i++) {
+        for (int i = 0; i &lt; cache.size(); i++) {
             if (cache.get(i)[0] == key) {
                 cache.remove(i);                 // O(N) removal
                 break;
@@ -979,17 +908,11 @@ class Solution {
         cache.add(new int[]{key, value});
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b> per <code>get</code>/<code>put</code> (linear scan + shifting)</span>
-        <span>Space: <b>O(capacity)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — HashMap + Doubly Linked List, True O(1)</summary>
-    <div class="inner">
-      <pre><code class="language-java">class LRUCache {
+<div class="complexity">
+<span>Time: <b>O(N)</b> per <code>get</code>/<code>put</code> (linear scan + shifting)</span>
+<span>Space: <b>O(capacity)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — HashMap + Doubly Linked List, True O(1)</summary><div class="inner"><p class="why"><b>Why this approach?</b> HashMap direct-a node kudukkum, DLL andha node-a O(1)-la move / remove pannum. So get, put rendum true O(1). Java-la LinkedHashMap ulla idhe dhaan.</p><pre><code class="language-java">class LRUCache {
     class Node {
         int key, value;
         Node prev, next;
@@ -1050,16 +973,16 @@ class Solution {
         head.next = node;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(1)</b> for both <code>get</code> and <code>put</code></span>
-        <span>Space: <b>O(capacity)</b></span>
-      </div>
-      <p class="step-label">Bonus — Java's LinkedHashMap already does this internally</p>
-      <pre><code class="language-java">class LRUCacheBonus extends LinkedHashMap&lt;Integer, Integer&gt; {
+<div class="complexity">
+<span>Time: <b>O(1)</b> for both <code>get</code> and <code>put</code></span>
+<span>Space: <b>O(capacity)</b></span>
+</div>
+<p class="step-label">Bonus — Java's LinkedHashMap already does this internally</p>
+<pre><code class="language-java">class LRUCacheBonus extends LinkedHashMap&lt;Integer, Integer&gt; {
     private final int capacity;
 
     public LRUCacheBonus(int capacity) {
-        super(capacity, 0.75f, true);   // accessOrder = true -> get() moves an entry to the end
+        super(capacity, 0.75f, true);   // accessOrder = true -&gt; get() moves an entry to the end
         this.capacity = capacity;
     }
 
@@ -1073,22 +996,26 @@ class Solution {
 
     @Override
     protected boolean removeEldestEntry(Map.Entry&lt;Integer, Integer&gt; eldest) {
-        return size() > capacity;   // auto-evict the LRU entry once we're over capacity
+        return size() &gt; capacity;   // auto-evict the LRU entry once we're over capacity
     }
-}</code></pre>
-    </div>
-  </details>
-
-  <details class="why">
-    <summary>🔍 Why does this actually work?</summary>
-    <div class="inner">O(1) lookup by key and O(1) "reposition to most-recently-used" are two different requirements that no single structure satisfies alone — a HashMap gives O(1) lookup but no ordering; an array/ArrayList gives ordering but O(N) removal from the middle. A doubly linked list solves the reordering half because each node holds both <code>prev</code> and <code>next</code>, so unlinking any node (given a direct reference to it, which the HashMap supplies) is a constant number of pointer updates — no scanning required to find its neighbors. Sentinel <code>head</code>/<code>tail</code> nodes (rather than real boundary tracking) eliminate null checks for "inserting into an empty list" or "removing the only node," since there's always a real node on both sides to relink against. Every <code>get</code> or <code>put</code> that touches a key moves it to the front (right after <code>head</code>), so the list's order always reflects true recency; consequently the least recently used entry is always exactly <code>tail.prev</code>, making eviction a fixed O(1) lookup rather than a search. The bonus LinkedHashMap solution works identically in spirit — its internal implementation already maintains a doubly linked list of entries in access order when constructed with <code>accessOrder=true</code>, so <code>removeEldestEntry</code> hooks into the same "oldest entry is always at one end" invariant.</div>
-  </details>
-</section>
-
+}</code></pre><details class="why">
+<summary>🔍 Why does this actually work?</summary>
+<div class="inner">O(1) lookup by key and O(1) "reposition to most-recently-used" are two different requirements that no single structure satisfies alone — a HashMap gives O(1) lookup but no ordering; an array/ArrayList gives ordering but O(N) removal from the middle. A doubly linked list solves the reordering half because each node holds both <code>prev</code> and <code>next</code>, so unlinking any node (given a direct reference to it, which the HashMap supplies) is a constant number of pointer updates — no scanning required to find its neighbors. Sentinel <code>head</code>/<code>tail</code> nodes (rather than real boundary tracking) eliminate null checks for "inserting into an empty list" or "removing the only node," since there's always a real node on both sides to relink against. Every <code>get</code> or <code>put</code> that touches a key moves it to the front (right after <code>head</code>), so the list's order always reflects true recency; consequently the least recently used entry is always exactly <code>tail.prev</code>, making eviction a fixed O(1) lookup rather than a search. The bonus LinkedHashMap solution works identically in spirit — its internal implementation already maintains a doubly linked list of entries in access order when constructed with <code>accessOrder=true</code>, so <code>removeEldestEntry</code> hooks into the same "oldest entry is always at one end" invariant.</div>
+</details></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">capacity 2 (list shown MRU → LRU)</p>
+<table class="dry-run">
+<tr><th>Operation</th><th>Result</th><th>List after</th></tr>
+<tr><td>put(1,1)</td><td>—</td><td class="hl">1</td></tr>
+<tr><td>put(2,2)</td><td>—</td><td class="hl">2, 1</td></tr>
+<tr><td>get(1)</td><td>1</td><td class="hl">1, 2</td></tr>
+<tr><td>put(3,3)</td><td>full → evict 2</td><td class="hl">3, 1</td></tr>
+<tr><td>get(2)</td><td>-1</td><td class="hl">3, 1</td></tr>
+<tr><td>put(4,4)</td><td>full → evict 1</td><td class="hl">4, 3</td></tr>
+<tr><td>get(1)</td><td>-1</td><td class="hl">4, 3</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N)</td><td>O(capacity)</td></tr><tr><td>Optimal</td><td>O(1)</td><td>O(capacity)</td></tr></table></div></section>
 </main>
-
 <footer>DSA Interview Notes · Linked Lists pattern (Part 3) · Java solutions · Top Interview 150</footer>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>hljs.highlightAll();</script>
 </body>

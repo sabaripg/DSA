@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Backtracking — Grid & Board | DSA Interview Notes</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Backtracking — Grid &amp; Board | DSA Interview Notes</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" rel="stylesheet"/>
 <style>
   :root{
     --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
@@ -92,73 +93,79 @@
   .tree-viz .node{ border:1px solid var(--card-border); display:inline-block; padding:6px 10px; position:relative; border-radius:6px; background:#f7f8fc; font-size:12px; min-width:16px; }
   .tree-viz .node.hl{ background:rgba(52,84,209,.14); border-color:var(--accent); color:var(--accent); font-weight:700; }
   .tree-viz .node.dead{ background:#fdecea; border-color:var(--hard); color:var(--hard); text-decoration:line-through; font-size:11px; }
+
+  /* new note format */
+  details.idea{background:#f1effd; border-color:#c9c2f2;}
+  details.idea summary{color:#5a3fc0;}
+  details.dry{background:#eef6fb; border-color:#b9d8ea;}
+  details.dry summary{color:#1d6a96;}
+  .step{margin:14px 0;}
+  .step-title{font-weight:700; font-size:15px; margin:4px 0 6px; display:flex; align-items:center; gap:8px;}
+  .step-title .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  details .inner p{margin:8px 0;}
+  details .inner ul{margin:6px 0; padding-left:20px;}
+  details .inner li{margin-bottom:6px;}
+  p.why{background:rgba(255,255,255,.6); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:14px;}
+  table.tcsc{border-collapse:collapse; width:100%; margin:8px 0; font-size:13px;}
+  table.tcsc th, table.tcsc td{border:1px solid var(--card-border); padding:6px 10px; text-align:left;}
+  table.tcsc th{background:#f3f4f8; color:var(--muted);}
+  details.why .inner{font-size:14px;}
 </style>
 </head>
 <body>
-
 <header>
-  <h1>🌲 Backtracking — Grid & Board</h1>
-  <p class="sub">Java solutions · Mark-Explore-Unmark on a 2D Grid · Basic → Advanced</p>
-  <details class="tamil">
-    <summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
-    <div class="inner">Grid/board-ல backtracking-ன்னா: ஒரு cell-ல நின்னு, அதை visited-ஆ mark பண்ணு, 4 (அல்லது 8) neighbor directions-க்கு recurse பண்ணி போ, path dead-end ஆனா அந்த cell-ஐ திரும்ப unmark பண்ணி (backtrack) வேற direction/starting point try பண்ணு — board முழுக்க இது தான் ஒரே pattern, cell mark/unmark செய்யுற logic மட்டும் problem-க்கு problem மாறும்.</div>
-  </details>
+<h1>🌲 Backtracking — Grid &amp; Board</h1>
+<p class="sub">Java solutions · Mark-Explore-Unmark on a 2D Grid · Basic → Advanced</p>
+<details class="tamil">
+<summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
+<div class="inner">Grid/board-ல backtracking-ன்னா: ஒரு cell-ல நின்னு, அதை visited-ஆ mark பண்ணு, 4 (அல்லது 8) neighbor directions-க்கு recurse பண்ணி போ, path dead-end ஆனா அந்த cell-ஐ திரும்ப unmark பண்ணி (backtrack) வேற direction/starting point try பண்ணு — board முழுக்க இது தான் ஒரே pattern, cell mark/unmark செய்யுற logic மட்டும் problem-க்கு problem மாறும்.</div>
+</details>
 </header>
-
 <section class="recognize">
-  <h2>🔍 Pattern Radar — How Do You Know It's a Grid/Board Backtracking Problem?</h2>
-  <p>If the problem hands you a 2D grid or a chessboard and asks you to find a path, check reachability, place non-attacking pieces, or collect the best value across all possible routes — and the natural approach means walking cell-by-cell while making sure you never reuse a cell mid-path — you're in grid/board backtracking territory. The core trick is always the same: touch a cell, explore outward from it, then restore it exactly as it was before moving on.</p>
-  <ul class="signals">
-    <li><span class="tag">Mark → Explore → Unmark</span> The universal template for this sub-pattern: mark the current cell visited (flip a bit, zero it out, or overwrite it with a sentinel), recurse into 4 (or 8) neighbor directions, then unmark it before returning — so a different path or a different starting cell can still walk through that same cell.</li>
-    <li><span class="tag">Path / reachability on a grid</span> "Find all paths from source to destination", "does a path exist", "find a word by walking adjacent cells" — Rat in a Maze and Word Search both reduce to DFS with a visited-marking backtrack step at every cell.</li>
-    <li><span class="tag">Multiple starting points, restore between them</span> Path with Maximum Gold looks greedy at first glance — but "start anywhere" and "never revisit" mean you must actually explore every path from every gold cell and take the max, not just walk downhill toward the biggest neighbor. The restore-on-backtrack step is what makes every starting point's search see a clean, unmodified grid.</li>
-    <li><span class="tag">Constraint satisfaction across rows/columns/diagonals</span> N-Queens is the hardest tier here: instead of validating only once the whole board is filled, you validate each placement immediately (same column? same diagonal?) before ever recursing deeper — invalid placements get pruned on the spot instead of wasting a full recursion branch.</li>
-    <li><span class="tag">Directions list, not a single fixed move</span> Wherever you see "4-directionally adjacent" or "8 neighbors" language, expect a small loop over direction deltas (or four hardcoded recursive calls) inside the same choose → recurse → un-choose skeleton.</li>
-  </ul>
-  <p>The template is always the same, at every cell: <b>(1) mark the current cell visited, (2) recurse into each neighbor direction, (3) unmark the cell on the way back out, before returning to the caller.</b> Everything else — what "mark" means, what counts as a valid move, when to stop — is problem-specific detail on top of that skeleton.</p>
+<h2>🔍 Pattern Radar — How Do You Know It's a Grid/Board Backtracking Problem?</h2>
+<p>If the problem hands you a 2D grid or a chessboard and asks you to find a path, check reachability, place non-attacking pieces, or collect the best value across all possible routes — and the natural approach means walking cell-by-cell while making sure you never reuse a cell mid-path — you're in grid/board backtracking territory. The core trick is always the same: touch a cell, explore outward from it, then restore it exactly as it was before moving on.</p>
+<ul class="signals">
+<li><span class="tag">Mark → Explore → Unmark</span> The universal template for this sub-pattern: mark the current cell visited (flip a bit, zero it out, or overwrite it with a sentinel), recurse into 4 (or 8) neighbor directions, then unmark it before returning — so a different path or a different starting cell can still walk through that same cell.</li>
+<li><span class="tag">Path / reachability on a grid</span> "Find all paths from source to destination", "does a path exist", "find a word by walking adjacent cells" — Rat in a Maze and Word Search both reduce to DFS with a visited-marking backtrack step at every cell.</li>
+<li><span class="tag">Multiple starting points, restore between them</span> Path with Maximum Gold looks greedy at first glance — but "start anywhere" and "never revisit" mean you must actually explore every path from every gold cell and take the max, not just walk downhill toward the biggest neighbor. The restore-on-backtrack step is what makes every starting point's search see a clean, unmodified grid.</li>
+<li><span class="tag">Constraint satisfaction across rows/columns/diagonals</span> N-Queens is the hardest tier here: instead of validating only once the whole board is filled, you validate each placement immediately (same column? same diagonal?) before ever recursing deeper — invalid placements get pruned on the spot instead of wasting a full recursion branch.</li>
+<li><span class="tag">Directions list, not a single fixed move</span> Wherever you see "4-directionally adjacent" or "8 neighbors" language, expect a small loop over direction deltas (or four hardcoded recursive calls) inside the same choose → recurse → un-choose skeleton.</li>
+</ul>
+<p>The template is always the same, at every cell: <b>(1) mark the current cell visited, (2) recurse into each neighbor direction, (3) unmark the cell on the way back out, before returning to the caller.</b> Everything else — what "mark" means, what counts as a valid move, when to stop — is problem-specific detail on top of that skeleton.</p>
 </section>
-
 <nav class="toc">
-  <h2>Problems in this pattern</h2>
-  <ol>
-    <li><a href="#q1">Rat in a Maze — All Paths</a></li>
-    <li><a href="#q2">Word Search — LC 79</a></li>
-    <li><a href="#q3">Path with Maximum Gold — LC 1219</a></li>
-    <li><a href="#q4">N-Queens — LC 51</a></li>
-  </ol>
+<h2>Problems in this pattern</h2>
+<ol>
+<li><a href="#q1">Rat in a Maze — All Paths</a></li>
+<li><a href="#q2">Word Search — LC 79</a></li>
+<li><a href="#q3">Path with Maximum Gold — LC 1219</a></li>
+<li><a href="#q4">N-Queens — LC 51</a></li>
+</ol>
 </nav>
-
 <main>
-
-<section class="problem" id="q1">
-  <h2>Q1. Rat in a Maze — All Paths <span class="badge medium">Medium</span> <span class="badge company">GFG · HackerRank</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Ovvoru cell-லேயும் நாலு direction try பண்ணு (D, L, R, U order-ல), போற வழியில் அந்த cell-ஐ visited-ஆ mark பண்ணு, dead end வந்தா அந்த cell-ஐ திரும்ப unmark பண்ணி (backtrack) வேற direction try பண்ணு.</div>
-  </details>
-  <p class="statement">Given an <code>n x n</code> binary matrix <code>mat</code> where <code>1</code> is an open cell and <code>0</code> is blocked, find all paths from the source <code>(0,0)</code> to the destination <code>(n-1,n-1)</code>, moving Down, Left, Right, or Up, never revisiting a cell within the same path. Return the paths as strings of moves, sorted lexicographically. (The class notes also cover variants: fixed vs. varying source/destination, 4 vs. 8 directions, and jumping exactly K steps at a time — same core backtracking, different move-generation rules.)</p>
-  <a class="lc-link" href="https://www.geeksforgeeks.org/problems/rat-in-a-maze-problem/1" target="_blank">geeksforgeeks.org/problems/rat-in-a-maze-problem</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>mat = [[1,0,0,0],[1,1,0,1],[1,1,0,0],[0,1,1,1]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>["DDRDRR","DRDDRR"]</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>mat = [[1,0],[1,1]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>["DR"]</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Neat trick: try the moves in the order <b>D, L, R, U</b> — that's alphabetical order, so the output list comes out lexicographically sorted with zero extra sorting step. At each cell: mark it visited (block reuse), try all 4 directions recursively, then unmark it on the way back out (backtrack) so a different path can still pass through that cell. Base case: reaching <code>(n-1, n-1)</code> records the path so far.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Simpler Variant — Does Any Path Exist? (Boolean)</summary>
-    <div class="inner">
-      <p>Before "find all paths," the class first tackled the easier question: is the destination even reachable? Same choose/explore/un-choose skeleton, just short-circuits on the first success instead of collecting every path.</p>
-      <pre><code class="language-java">static boolean hasPath(int[][] mat, int i, int j, int n) {
-    if (i < 0 || j < 0 || i == n || j == n || mat[i][j] == 0) return false;
-    if (i == n - 1 && j == n - 1) return true;
+<section class="problem" id="q1"><h2>Q1. Rat in a Maze — All Paths <span class="badge medium">Medium</span> <span class="badge company">GFG · HackerRank</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an <code>n x n</code> binary matrix <code>mat</code> where <code>1</code> is an open cell and <code>0</code> is blocked, find all paths from the source <code>(0,0)</code> to the destination <code>(n-1,n-1)</code>, moving Down, Left, Right, or Up, never revisiting a cell within the same path. Return the paths as strings of moves, sorted lexicographically. (The class notes also cover variants: fixed vs. varying source/destination, 4 vs. 8 directions, and jumping exactly K steps at a time — same core backtracking, different move-generation rules.)</p>
+<a class="lc-link" href="https://www.geeksforgeeks.org/problems/rat-in-a-maze-problem/1" target="_blank">geeksforgeeks.org/problems/rat-in-a-maze-problem</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>mat = [[1,0,0,0],[1,1,0,1],[1,1,0,0],[0,1,1,1]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>["DDRDRR","DRDDRR"]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>mat = [[1,0],[1,1]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>["DR"]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>n × n matrix, 1 = open, 0 = blocked. (0,0)-la irundhu (n−1, n−1)-ku <b>ellā paths</b>-um (D, L, R, U moves), oru cell-a thirumba visit panna koodaadhu.</p><p><b>Input:</b> <code>[[1,0,0,0],[1,1,0,1],[1,1,0,0],[0,1,1,1]]</code><br/><b>Expected output:</b> <code>["DDRDRR","DRDDRR"]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Neat trick: try the moves in the order <b>D, L, R, U</b> — that's alphabetical order, so the output list comes out lexicographically sorted with zero extra sorting step. At each cell: mark it visited (block reuse), try all 4 directions recursively, then unmark it on the way back out (backtrack) so a different path can still pass through that cell. Base case: reaching <code>(n-1, n-1)</code> records the path so far.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>DFS + backtracking: current cell-a visited mark, 4 directions try (D, L, R, U order = lexical output), path string-la direction letter add. Destination reach aana record. Thirumbi varumbodhu <b>unmark</b> (vera paths indha cell use pannalaam).</p><p>Start illa end blocked na empty list.</p></div></details>
+<details class="brute step"><summary>🧩 Simpler Variant — Does Any Path Exist? (Boolean)</summary><div class="inner"><p class="why"><b>Idea:</b> Simpler variant: "edhaavadhu oru path irukkaa" (boolean) mattum check (Brute section code). Paths collect panna idhai extend pannanum.</p><p>Before "find all paths," the class first tackled the easier question: is the destination even reachable? Same choose/explore/un-choose skeleton, just short-circuits on the first success instead of collecting every path.</p>
+<pre><code class="language-java">static boolean hasPath(int[][] mat, int i, int j, int n) {
+    if (i &lt; 0 || j &lt; 0 || i == n || j == n || mat[i][j] == 0) return false;
+    if (i == n - 1 &amp;&amp; j == n - 1) return true;
 
     mat[i][j] = 0;                              // mark visited
     boolean found = hasPath(mat, i + 1, j, n)   // down
@@ -169,29 +176,23 @@
 
     return found;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(4^(N·N))</b> worst case</span>
-        <span>Space: <b>O(N·N)</b> recursion depth</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Collect All Paths, D-L-R-U Order</summary>
-    <div class="inner">
-      <pre><code class="language-java">class Solution {
-    public List<String> findPath(int[][] mat) {
-        List<String> ans = new ArrayList<>();
+<div class="complexity">
+<span>Time: <b>O(4^(N·N))</b> worst case</span>
+<span>Space: <b>O(N·N)</b> recursion depth</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Collect All Paths, D-L-R-U Order</summary><div class="inner"><p class="why"><b>Why this approach?</b> Worst O(4^(n²)) paths theoretically (output-ae exponential), O(n²) visited + recursion.</p><pre><code class="language-java">class Solution {
+    public List&lt;String&gt; findPath(int[][] mat) {
+        List&lt;String&gt; ans = new ArrayList&lt;&gt;();
         int n = mat.length;
         if (mat[0][0] == 0 || mat[n - 1][n - 1] == 0) return ans;
         backtrack(0, 0, mat, n, new StringBuilder(), ans);
-        return ans;                    // D < L < R < U alphabetically -> already sorted
+        return ans;                    // D &lt; L &lt; R &lt; U alphabetically -&gt; already sorted
     }
 
-    private void backtrack(int i, int j, int[][] mat, int n, StringBuilder path, List<String> ans) {
-        if (i < 0 || j < 0 || i == n || j == n || mat[i][j] == 0) return;
+    private void backtrack(int i, int j, int[][] mat, int n, StringBuilder path, List&lt;String&gt; ans) {
+        if (i &lt; 0 || j &lt; 0 || i == n || j == n || mat[i][j] == 0) return;
 
-        if (i == n - 1 && j == n - 1) {
+        if (i == n - 1 &amp;&amp; j == n - 1) {
             ans.add(path.toString());
             return;
         }
@@ -206,52 +207,53 @@
         mat[i][j] = 1;                 // un-choose: unmark before returning
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(4^(N·N))</b> worst case</span>
-        <span>Space: <b>O(N·N)</b> recursion depth + path string</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q2">
-  <h2>Q2. Word Search <span class="badge medium">Medium</span> <span class="badge company">LC 79</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Word-ஓட first letter match ஆகுற ஒவ்வொரு cell-லேர்ந்தும் start பண்ணு, adjacent cells-ல next letter தேடு. Cell-ஐ visited mark பண்ணு (temporary '#'), path fail ஆனா அந்த mark-ஐ revert பண்ணி வேற path try பண்ணு.</div>
-  </details>
-  <p class="statement">Given an <code>m x n</code> grid of characters <code>board</code> and a string <code>word</code>, return <code>true</code> if <code>word</code> exists in the grid, formed by sequentially adjacent cells (horizontally or vertically neighboring), where the same cell may not be used more than once.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/word-search/" target="_blank">leetcode.com/problems/word-search</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>board = [[A,B,C,E],[S,F,C,S],[A,D,E,E]], word = "ABCCED"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>true</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>same board, word = "ABCB"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>false</code> (cell (0,1) would be reused)</div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Try starting the search from every cell that matches <code>word.charAt(0)</code>. From each start, DFS into all 4 neighbors, matching the next character each time. Before recursing, temporarily overwrite the current cell (e.g. with <code>'#'</code>) so the same path can't loop back onto it; after all 4 directions have been tried, restore the original character — that's the backtrack step, and it matters because a different starting cell's search still needs the original grid.</div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — DFS + Mark/Unmark Visited</summary>
-    <div class="inner">
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(4^(N·N))</b> worst case</span>
+<span>Space: <b>O(N·N)</b> recursion depth + path string</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Maze above</p>
+<table class="dry-run">
+<tr><th>Path so far</th><th>Cell</th><th>Action</th></tr>
+<tr><td>D</td><td>(1,0)</td><td class="hl">go D</td></tr>
+<tr><td>DD</td><td>(2,0)</td><td class="hl">D blocked next, try R</td></tr>
+<tr><td>DDR → DDRD</td><td>(2,1) → (3,1)</td><td class="hl">R, then D</td></tr>
+<tr><td>DDRDRR</td><td>(3,3)</td><td class="hl">destination → record</td></tr>
+<tr><td>backtrack → DR...</td><td>(1,1)</td><td class="hl">DRDDRR → record</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(4^(N·N))</td><td>O(N·N)</td></tr><tr><td>Optimal</td><td>O(4^(N·N))</td><td>O(N·N)</td></tr></table></div></section>
+<section class="problem" id="q2"><h2>Q2. Word Search <span class="badge medium">Medium</span> <span class="badge company">LC 79</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an <code>m x n</code> grid of characters <code>board</code> and a string <code>word</code>, return <code>true</code> if <code>word</code> exists in the grid, formed by sequentially adjacent cells (horizontally or vertically neighboring), where the same cell may not be used more than once.</p>
+<a class="lc-link" href="https://leetcode.com/problems/word-search/" target="_blank">leetcode.com/problems/word-search</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>board = [[A,B,C,E],[S,F,C,S],[A,D,E,E]], word = "ABCCED"</code></div>
+<div class="io-card"><div class="label">Output</div><code>true</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>same board, word = "ABCB"</code></div>
+<div class="io-card"><div class="label">Output</div><code>false</code> (cell (0,1) would be reused)</div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Character grid-la <code>word</code> irukkaa? Adjacent cells (up/down/left/right) vazhiya letters sequence-a, same cell rendu thadava use panna koodaadhu.</p><p><b>Input:</b> <code>[[A,B,C,E],[S,F,C,S],[A,D,E,E]]</code>, word <code>"ABCCED"</code><br/><b>Expected output:</b> <code>true</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Try starting the search from every cell that matches <code>word.charAt(0)</code>. From each start, DFS into all 4 neighbors, matching the next character each time. Before recursing, temporarily overwrite the current cell (e.g. with <code>'#'</code>) so the same path can't loop back onto it; after all 4 directions have been tried, restore the original character — that's the backtrack step, and it matters because a different starting cell's search still needs the original grid.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Ovvoru cell-um start-a try. DFS(r, c, i): <code>board[r][c] == word[i]</code>-aa? Aana, cell-a temporary <code>#</code>-a mark, 4 neighbours-la <code>i + 1</code> thedunga, appuram original letter restore.</p><p><code>i == word.length()</code> → true. Restore panna maranthaa matha start points thappaagum.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force</summary><div class="inner"><p class="why"><b>Idea:</b> DFS backtracking dhaan base approach; separate brute illa. (Ellā paths-um enumerate panni compare panradhu idhe dhaan, pruning illama.)</p></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — DFS + Mark/Unmark Visited</summary><div class="inner"><p class="why"><b>Why this approach?</b> O(m · n · 3^L) time (L = word length; first step-ku appuram 3 directions), O(L) recursion.</p><pre><code class="language-java">class Solution {
     public boolean exist(char[][] board, String word) {
         int n = board.length, m = board[0].length;
-        for (int i = 0; i < n; i++)
-            for (int j = 0; j < m; j++)
-                if (board[i][j] == word.charAt(0) && backtrack(board, i, j, 0, word))
+        for (int i = 0; i &lt; n; i++)
+            for (int j = 0; j &lt; m; j++)
+                if (board[i][j] == word.charAt(0) &amp;&amp; backtrack(board, i, j, 0, word))
                     return true;
         return false;
     }
 
     private boolean backtrack(char[][] board, int i, int j, int idx, String word) {
         if (idx == word.length()) return true;    // matched every character
-        if (i < 0 || j < 0 || i == board.length || j == board[0].length
+        if (i &lt; 0 || j &lt; 0 || i == board.length || j == board[0].length
             || board[i][j] != word.charAt(idx))
             return false;
 
@@ -268,51 +270,53 @@
         return found;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N·M·4^L)</b> — L = word length</span>
-        <span>Space: <b>O(L)</b> recursion stack</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q3">
-  <h2>Q3. Path with Maximum Gold <span class="badge medium">Medium</span> <span class="badge company">LC 1219</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Gold இருக்குற ஒவ்வொரு cell-லேர்ந்தும் start பண்ணி, 4 directions-ல DFS பண்ணு. Current cell-ஐ visit பண்ணும்போது temporary-ஆ 0 ஆக்கிடு (revisit தடுக்க), backtrack பண்ணும்போது original gold value-ஐ திரும்ப வெச்சிடு அடுத்த starting point-க்காக.</div>
-  </details>
-  <p class="statement">In a gold mine <code>grid</code>, each cell has an amount of gold (0 means empty). You may start and stop collecting at any cell with gold, and can walk in 4 directions — but never step on a cell with 0 gold, and never revisit a cell. Return the maximum amount of gold you can collect.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/path-with-maximum-gold/" target="_blank">leetcode.com/problems/path-with-maximum-gold</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>grid = [[0,6,0],[5,8,7],[0,9,0]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>24</code> (5 → 8 → 7 → 9... best is 9→8→7=24)</div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>grid = [[1,0,7],[2,0,6],[3,4,5],[0,3,0],[9,0,20]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>28</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Try every non-zero cell as a starting point. From there, DFS in all 4 directions, but before recursing, <b>temporarily zero-out the current cell</b> — that's a clean 2-in-1 trick: it marks the cell visited AND automatically blocks re-entry (since the base case already stops on <code>grid[i][j] == 0</code>). After exploring all 4 directions, restore the original gold value before returning — otherwise other starting points' searches would see a corrupted grid.</div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — DFS from Every Gold Cell, Zero-Out-and-Restore</summary>
-    <div class="inner">
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N·M·4^L)</b> — L = word length</span>
+<span>Space: <b>O(L)</b> recursion stack</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">word "ABCCED"</p>
+<table class="dry-run">
+<tr><th>Step</th><th>Cell</th><th>Letter match</th><th>Next</th></tr>
+<tr><td>A</td><td>(0,0)</td><td>yes</td><td class="hl">right</td></tr>
+<tr><td>B</td><td>(0,1)</td><td>yes</td><td class="hl">right</td></tr>
+<tr><td>C</td><td>(0,2)</td><td>yes</td><td class="hl">down</td></tr>
+<tr><td>C</td><td>(1,2)</td><td>yes</td><td class="hl">down</td></tr>
+<tr><td>E</td><td>(2,2)</td><td>yes</td><td class="hl">left</td></tr>
+<tr><td>D</td><td>(2,1)</td><td>yes</td><td class="hl">i == 6 → true</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>same as optimal</td><td>—</td></tr><tr><td>Optimal</td><td>O(N·M·4^L)</td><td>O(L)</td></tr></table></div></section>
+<section class="problem" id="q3"><h2>Q3. Path with Maximum Gold <span class="badge medium">Medium</span> <span class="badge company">LC 1219</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">In a gold mine <code>grid</code>, each cell has an amount of gold (0 means empty). You may start and stop collecting at any cell with gold, and can walk in 4 directions — but never step on a cell with 0 gold, and never revisit a cell. Return the maximum amount of gold you can collect.</p>
+<a class="lc-link" href="https://leetcode.com/problems/path-with-maximum-gold/" target="_blank">leetcode.com/problems/path-with-maximum-gold</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>grid = [[0,6,0],[5,8,7],[0,9,0]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>24</code> (5 → 8 → 7 → 9... best is 9→8→7=24)</div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>grid = [[1,0,7],[2,0,6],[3,4,5],[0,3,0],[9,0,20]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>28</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Gold mine grid, ovvoru cell-um gold amount (0 = empty). Endha gold cell-layum start / stop pannalaam, 4 directions, 0 cell-la step panna koodaadhu, oru cell oru thadava. <b>Maximum gold</b>?</p><p><b>Input:</b> <code>[[0,6,0],[5,8,7],[0,9,0]]</code><br/><b>Expected output:</b> <code>24</code> (9 → 8 → 7)</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Try every non-zero cell as a starting point. From there, DFS in all 4 directions, but before recursing, <b>temporarily zero-out the current cell</b> — that's a clean 2-in-1 trick: it marks the cell visited AND automatically blocks re-entry (since the base case already stops on <code>grid[i][j] == 0</code>). After exploring all 4 directions, restore the original gold value before returning — otherwise other starting points' searches would see a corrupted grid.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Ovvoru gold cell-layum DFS start. DFS: cell gold eduthu, cell-a 0 aakkunga (visited), 4 neighbours-la best edunga, appuram <b>restore</b>. Return <code>gold + best neighbour</code>.</p><p>Max 25 gold cells constraint, so exhaustive search ok.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force</summary><div class="inner"><p class="why"><b>Idea:</b> Exhaustive DFS from every cell dhaan solution; separate brute illa.</p></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — DFS from Every Gold Cell, Zero-Out-and-Restore</summary><div class="inner"><p class="why"><b>Why this approach?</b> O(k · 3^k) (k = gold cells), O(k) recursion.</p><pre><code class="language-java">class Solution {
     public int getMaximumGold(int[][] grid) {
         int n = grid.length, m = grid[0].length, ans = 0;
-        for (int i = 0; i < n; i++)
-            for (int j = 0; j < m; j++)
+        for (int i = 0; i &lt; n; i++)
+            for (int j = 0; j &lt; m; j++)
                 if (grid[i][j] != 0)
                     ans = Math.max(ans, dfs(grid, i, j, n, m));
         return ans;
     }
 
     private int dfs(int[][] grid, int i, int j, int n, int m) {
-        if (i < 0 || j < 0 || i == n || j == m || grid[i][j] == 0) return 0;
+        if (i &lt; 0 || j &lt; 0 || i == n || j == m || grid[i][j] == 0) return 0;
 
         int gold = grid[i][j];
         grid[i][j] = 0;                    // choose: mark visited by zeroing
@@ -327,47 +331,47 @@
         return gold + best;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N·M·4^K)</b> — K = number of gold cells (≤ 25 by constraints)</span>
-        <span>Space: <b>O(N·M)</b> recursion depth</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q4">
-  <h2>Q4. N-Queens <span class="badge hard">Hard</span> <span class="badge company">LC 51</span> ⭐ VVI</h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Ovvoru row-லேயும் ஒரு queen வெச்சு, அது safe-ஆ இருக்கான்னு (அதே column இல்ல diagonal-ல வேற queen இல்லைன்னு) check பண்ணு. Safe-ஆ இருந்தா next row-க்கு போ, இல்லைன்னா அந்த queen-ஐ remove பண்ணி (backtrack) next column try பண்ணு.</div>
-  </details>
-  <p class="statement">Given an integer <code>n</code>, place <code>n</code> queens on an <code>n x n</code> chessboard so that no two queens attack each other (no shared row, column, or diagonal), and return all distinct valid board configurations.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/n-queens/" target="_blank">leetcode.com/problems/n-queens</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>n = 4</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[[".Q..","...Q","Q...","..Q."],["..Q.","Q...","...Q",".Q.."]]</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>n = 1</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[["Q"]]</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Place exactly one queen per row — that instantly rules out row conflicts for free, so you only need to check column and both diagonals against queens already placed in rows above. For each row, try every column; if it's safe, place the queen and recurse to the next row; either way (success or failure), remove the queen before trying the next column — that's the un-choose step.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Place Anywhere, Validate Only at the End</summary>
-    <div class="inner">
-      <pre><code class="language-java">// Places queens in ANY empty cell (not one-per-row), checks validity only once all N are placed
-private void bruteBacktrack(char[][] board, int queensPlaced, int n, List<List<String>> ans) {
+<div class="complexity">
+<span>Time: <b>O(N·M·4^K)</b> — K = number of gold cells (≤ 25 by constraints)</span>
+<span>Space: <b>O(N·M)</b> recursion depth</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">[[0,6,0],[5,8,7],[0,9,0]], start at 9</p>
+<table class="dry-run">
+<tr><th>Path</th><th>Gold</th><th>Options</th></tr>
+<tr><td>9</td><td>9</td><td class="hl">up → 8</td></tr>
+<tr><td>9 → 8</td><td>17</td><td class="hl">5, 6, 7</td></tr>
+<tr><td>9 → 8 → 7</td><td>24</td><td class="hl">dead end → 24</td></tr>
+<tr><td>9 → 8 → 5 / 6</td><td>22 / 23</td><td class="hl">smaller</td></tr>
+<tr><td>best</td><td>24</td><td class="hl">—</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>same as optimal</td><td>—</td></tr><tr><td>Optimal</td><td>O(N·M·4^K)</td><td>O(N·M)</td></tr></table></div></section>
+<section class="problem" id="q4"><h2>Q4. N-Queens <span class="badge hard">Hard</span> <span class="badge company">LC 51</span> ⭐ VVI</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an integer <code>n</code>, place <code>n</code> queens on an <code>n x n</code> chessboard so that no two queens attack each other (no shared row, column, or diagonal), and return all distinct valid board configurations.</p>
+<a class="lc-link" href="https://leetcode.com/problems/n-queens/" target="_blank">leetcode.com/problems/n-queens</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>n = 4</code></div>
+<div class="io-card"><div class="label">Output</div><code>[[".Q..","...Q","Q...","..Q."],["..Q.","Q...","...Q",".Q.."]]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>n = 1</code></div>
+<div class="io-card"><div class="label">Output</div><code>[["Q"]]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>n × n chessboard-la n queens, <b>yaarum yaaraiyum attack panna koodaadhu</b> (same row / column / diagonal illa). Ellā valid boards-um return.</p><p><b>Input:</b> <code>n = 4</code><br/><b>Expected output:</b> 2 boards: <code>[".Q..","...Q","Q...","..Q."]</code>, <code>["..Q.","Q...","...Q",".Q.."]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Place exactly one queen per row — that instantly rules out row conflicts for free, so you only need to check column and both diagonals against queens already placed in rows above. For each row, try every column; if it's safe, place the queen and recurse to the next row; either way (success or failure), remove the queen before trying the next column — that's the un-choose step.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p><b>Oru row-ku oru queen</b> (row conflict automatic-a illa). Row r-la ovvoru column c try:</p><ul><li>Column used? Diagonal <code>r − c</code> used? Anti-diagonal <code>r + c</code> used? (3 boolean arrays / sets, O(1) check.)</li><li>Safe na place, mark, <code>r + 1</code> recurse, unmark.</li></ul><p>r == n → board record. Classic backtracking showcase.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Place Anywhere, Validate Only at the End</summary><div class="inner"><p class="why"><b>Idea:</b> Ellā cells-layum queens place panni (n² choose n), kadaisi-la mattum validate. Astronomically slow.</p><pre><code class="language-java">// Places queens in ANY empty cell (not one-per-row), checks validity only once all N are placed
+private void bruteBacktrack(char[][] board, int queensPlaced, int n, List&lt;List&lt;String&gt;&gt; ans) {
     if (queensPlaced == n) {
         if (isValidBoard(board, n)) ans.add(build(board));
         return;
     }
-    for (int i = 0; i < n; i++)
-        for (int j = 0; j < n; j++)
+    for (int i = 0; i &lt; n; i++)
+        for (int j = 0; j &lt; n; j++)
             if (board[i][j] == '.') {
                 board[i][j] = 'Q';
                 bruteBacktrack(board, queensPlaced + 1, n, ans);
@@ -376,12 +380,12 @@ private void bruteBacktrack(char[][] board, int queensPlaced, int n, List<List<S
 }
 
 private boolean isValidBoard(char[][] board, int n) {
-    List<int[]> queens = new ArrayList<>();
-    for (int i = 0; i < n; i++)
-        for (int j = 0; j < n; j++)
+    List&lt;int[]&gt; queens = new ArrayList&lt;&gt;();
+    for (int i = 0; i &lt; n; i++)
+        for (int j = 0; j &lt; n; j++)
             if (board[i][j] == 'Q') queens.add(new int[]{i, j});
-    for (int a = 0; a < queens.size(); a++)
-        for (int b = a + 1; b < queens.size(); b++) {
+    for (int a = 0; a &lt; queens.size(); a++)
+        for (int b = a + 1; b &lt; queens.size(); b++) {
             int[] q1 = queens.get(a), q2 = queens.get(b);
             if (q1[0] == q2[0] || q1[1] == q2[1]
                 || Math.abs(q1[0] - q2[0]) == Math.abs(q1[1] - q2[1]))
@@ -389,65 +393,25 @@ private boolean isValidBoard(char[][] board, int n) {
         }
     return true;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(C(N², N))</b> — explores far more placements, validates only at leaves</span>
-        <span>Space: <b>O(N²)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — One Queen Per Row, Prune Before Recursing</summary>
-    <div class="inner">
-      <p class="step-label">Decision tree fragment — n = 4, following row0=col1 down to a valid answer [1,3,0,2]</p>
-      <div class="tree-viz">
-        <ul>
-          <li><div class="node">row 0</div>
-            <ul>
-              <li><div class="node">Q col 0</div></li>
-              <li><div class="node">Q col 1</div>
-                <ul>
-                  <li><div class="node dead">row1: col0 ✗</div></li>
-                  <li><div class="node dead">row1: col1 ✗</div></li>
-                  <li><div class="node dead">row1: col2 ✗</div></li>
-                  <li><div class="node">row1: col3</div>
-                    <ul>
-                      <li><div class="node">row2: col0</div>
-                        <ul>
-                          <li><div class="node dead">row3: col0 ✗</div></li>
-                          <li><div class="node dead">row3: col1 ✗</div></li>
-                          <li><div class="node hl">row3: col2 ✔</div></li>
-                          <li><div class="node dead">row3: col3 ✗</div></li>
-                        </ul>
-                      </li>
-                      <li><div class="node dead">row2: col1 ✗</div></li>
-                      <li><div class="node dead">row2: col2 ✗</div></li>
-                      <li><div class="node dead">row2: col3 ✗</div></li>
-                    </ul>
-                  </li>
-                </ul>
-              </li>
-              <li><div class="node">Q col 2</div></li>
-              <li><div class="node">Q col 3</div></li>
-            </ul>
-          </li>
-        </ul>
-      </div>
-      <pre><code class="language-java">class Solution {
-    public List<List<String>> solveNQueens(int n) {
-        List<List<String>> ans = new ArrayList<>();
+<div class="complexity">
+<span>Time: <b>O(C(N², N))</b> — explores far more placements, validates only at leaves</span>
+<span>Space: <b>O(N²)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — One Queen Per Row, Prune Before Recursing</summary><div class="inner"><p class="why"><b>Why this approach?</b> Row-wise placement + O(1) checks: roughly O(n!) time, O(n) space.</p><pre><code class="language-java">class Solution {
+    public List&lt;List&lt;String&gt;&gt; solveNQueens(int n) {
+        List&lt;List&lt;String&gt;&gt; ans = new ArrayList&lt;&gt;();
         char[][] board = new char[n][n];
         for (char[] row : board) Arrays.fill(row, '.');
         backtrack(board, 0, n, ans);
         return ans;
     }
 
-    private void backtrack(char[][] board, int row, int n, List<List<String>> ans) {
+    private void backtrack(char[][] board, int row, int n, List&lt;List&lt;String&gt;&gt; ans) {
         if (row == n) {
             ans.add(build(board));               // full valid board found
             return;
         }
-        for (int col = 0; col < n; col++) {
+        for (int col = 0; col &lt; n; col++) {
             if (isSafe(board, row, col, n)) {
                 board[row][col] = 'Q';            // choose
                 backtrack(board, row + 1, n, ans);  // explore
@@ -457,33 +421,72 @@ private boolean isValidBoard(char[][] board, int n) {
     }
 
     private boolean isSafe(char[][] board, int row, int col, int n) {
-        for (int i = row - 1; i >= 0; i--)                              // same column
+        for (int i = row - 1; i &gt;= 0; i--)                              // same column
             if (board[i][col] == 'Q') return false;
-        for (int i = row - 1, j = col - 1; i >= 0 && j >= 0; i--, j--)   // upper-left diagonal
+        for (int i = row - 1, j = col - 1; i &gt;= 0 &amp;&amp; j &gt;= 0; i--, j--)   // upper-left diagonal
             if (board[i][j] == 'Q') return false;
-        for (int i = row - 1, j = col + 1; i >= 0 && j < n; i--, j++)   // upper-right diagonal
+        for (int i = row - 1, j = col + 1; i &gt;= 0 &amp;&amp; j &lt; n; i--, j++)   // upper-right diagonal
             if (board[i][j] == 'Q') return false;
         return true;
     }
 
-    private List<String> build(char[][] board) {
-        List<String> rows = new ArrayList<>();
+    private List&lt;String&gt; build(char[][] board) {
+        List&lt;String&gt; rows = new ArrayList&lt;&gt;();
         for (char[] r : board) rows.add(new String(r));
         return rows;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N!)</b> approx. — pruned search space</span>
-        <span>Space: <b>O(N²)</b> board + O(N) recursion</span>
-      </div>
-    </div>
-  </details>
-</section>
-
+<div class="complexity">
+<span>Time: <b>O(N!)</b> approx. — pruned search space</span>
+<span>Space: <b>O(N²)</b> board + O(N) recursion</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">n = 4</p>
+<table class="dry-run">
+<tr><th>Row</th><th>Try col</th><th>Safe?</th><th>Board cols so far</th></tr>
+<tr><td>0</td><td>0</td><td>yes</td><td class="hl">[0]</td></tr>
+<tr><td>1</td><td>2</td><td>yes</td><td class="hl">[0,2]</td></tr>
+<tr><td>2</td><td>all</td><td>no → backtrack</td><td class="hl">[0]</td></tr>
+<tr><td>1</td><td>3</td><td>yes</td><td class="hl">[0,3] → row 2 col 1 → row 3 none → backtrack</td></tr>
+<tr><td>0</td><td>1</td><td>yes</td><td class="hl">[1] → [1,3] → [1,3,0] → [1,3,0,2] ✓</td></tr>
+</table>
+<p class="step-label"><b>Optimal</b></p>
+<p class="step-label">Decision tree fragment — n = 4, following row0=col1 down to a valid answer [1,3,0,2]</p>
+<div class="tree-viz">
+<ul>
+<li><div class="node">row 0</div>
+<ul>
+<li><div class="node">Q col 0</div></li>
+<li><div class="node">Q col 1</div>
+<ul>
+<li><div class="node dead">row1: col0 ✗</div></li>
+<li><div class="node dead">row1: col1 ✗</div></li>
+<li><div class="node dead">row1: col2 ✗</div></li>
+<li><div class="node">row1: col3</div>
+<ul>
+<li><div class="node">row2: col0</div>
+<ul>
+<li><div class="node dead">row3: col0 ✗</div></li>
+<li><div class="node dead">row3: col1 ✗</div></li>
+<li><div class="node hl">row3: col2 ✔</div></li>
+<li><div class="node dead">row3: col3 ✗</div></li>
+</ul>
+</li>
+<li><div class="node dead">row2: col1 ✗</div></li>
+<li><div class="node dead">row2: col2 ✗</div></li>
+<li><div class="node dead">row2: col3 ✗</div></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><div class="node">Q col 2</div></li>
+<li><div class="node">Q col 3</div></li>
+</ul>
+</li>
+</ul>
+</div></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(C(N², N))</td><td>O(N²)</td></tr><tr><td>Optimal</td><td>O(N!)</td><td>O(N²)</td></tr></table></div></section>
 </main>
-
-<footer>DSA Interview Notes · Backtracking pattern · Grid & Board sub-pattern · Java solutions · Source: Tutort Academy DSA batch notes</footer>
-
+<footer>DSA Interview Notes · Backtracking pattern · Grid &amp; Board sub-pattern · Java solutions · Source: Tutort Academy DSA batch notes</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>hljs.highlightAll();</script>
 </body>

@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Trie (Prefix Tree) — DSA Interview Notes</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" rel="stylesheet"/>
 <style>
   :root{
     --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
@@ -83,71 +84,77 @@
   .trie-viz .tnode{padding:4px 10px; border:1px solid var(--card-border); border-radius:6px; background:#f7f8fc;}
   .trie-viz .tnode.end{border-color:var(--accent); color:var(--accent); font-weight:700; background:rgba(52,84,209,.10);}
   .trie-viz .indent{color:var(--muted); padding-left:12px;}
+
+  /* new note format */
+  details.idea{background:#f1effd; border-color:#c9c2f2;}
+  details.idea summary{color:#5a3fc0;}
+  details.dry{background:#eef6fb; border-color:#b9d8ea;}
+  details.dry summary{color:#1d6a96;}
+  .step{margin:14px 0;}
+  .step-title{font-weight:700; font-size:15px; margin:4px 0 6px; display:flex; align-items:center; gap:8px;}
+  .step-title .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  details .inner p{margin:8px 0;}
+  details .inner ul{margin:6px 0; padding-left:20px;}
+  details .inner li{margin-bottom:6px;}
+  p.why{background:rgba(255,255,255,.6); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:14px;}
+  table.tcsc{border-collapse:collapse; width:100%; margin:8px 0; font-size:13px;}
+  table.tcsc th, table.tcsc td{border:1px solid var(--card-border); padding:6px 10px; text-align:left;}
+  table.tcsc th{background:#f3f4f8; color:var(--muted);}
+  details.why .inner{font-size:14px;}
 </style>
 </head>
 <body>
-
 <header>
-  <h1>🌴 Trie (Prefix Tree) — DSA Interview Notes</h1>
-  <p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Company tags</p>
-  <details class="tamil">
-    <summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
-    <div class="inner">Trie-ல ஒவ்வொரு word-ஐயும் character by character ஒரு tree structure-ல store பண்றோம் — common prefixes இருக்குற எல்லா words-உம் அதே path-ஐ share பண்ணிக்கும், அதனால எந்த prefix வெச்சும் search பண்றது super fast, ஒரு HashSet-ல முடியாத ஒரு trick இது.</div>
-  </details>
+<h1>🌴 Trie (Prefix Tree) — DSA Interview Notes</h1>
+<p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Company tags</p>
+<details class="tamil">
+<summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
+<div class="inner">Trie-ல ஒவ்வொரு word-ஐயும் character by character ஒரு tree structure-ல store பண்றோம் — common prefixes இருக்குற எல்லா words-உம் அதே path-ஐ share பண்ணிக்கும், அதனால எந்த prefix வெச்சும் search பண்றது super fast, ஒரு HashSet-ல முடியாத ஒரு trick இது.</div>
+</details>
 </header>
-
 <section class="recognize">
-  <h2>🔍 Pattern Radar — How Do You Know It's a Trie Problem?</h2>
-  <p>The moment a problem cares about <b>prefixes</b> instead of just exact matches, a Trie should be the first thing you reach for — it turns "scan every word to check its prefix" into "walk one path, character by character."</p>
-  <ul class="signals">
-    <li><span class="tag">Prefix search</span> Phrases like <b>"starts with"</b>, "prefix of," "common prefix" — a HashSet answers "does this exact word exist?" in O(1); a Trie answers "does anything start with this prefix?" — that's the tell (Implement Trie).</li>
-    <li><span class="tag">Autocomplete / suggestions</span> "As the user types," "return up to 3 suggestions," "search suggestions" → you need to repeatedly query growing prefixes of the same string efficiently, which is exactly what a Trie is built for (Search Suggestions System).</li>
-    <li><span class="tag">Dictionary of words + repeated queries</span> You're given a list of words once, then asked many prefix/word-existence queries against it — build the Trie once, pay the cost once, query in O(L) per lookup afterward.</li>
-    <li><span class="tag">Wildcard / pattern word matching</span> "." matches any character," "add and search word" → Trie + DFS backtracking beats re-scanning every word in the dictionary per query.</li>
-    <li><span class="tag">Longest common prefix among many strings</span> Needing the shared prefix across a whole set of words is just a walk down a Trie until it branches or a word ends.</li>
-    <li><span class="tag">Character-by-character branching structure</span> If the natural recursive shape of the problem is "one node per character, shared prefixes share a path," that's a Trie, not a flat HashMap.</li>
-    <li><span class="tag">Not just membership — position matters</span> If you only ever ask "is this exact string in the set," a HashSet is simpler and faster to write. The moment prefixes matter, reach for a Trie instead.</li>
-  </ul>
-  <p>Mental model to keep: a Trie is a tree where the <b>path from the root spells out a string</b>, and nodes shared by multiple words are the compressed common prefix — that's what makes prefix queries O(L) instead of O(N·L).</p>
+<h2>🔍 Pattern Radar — How Do You Know It's a Trie Problem?</h2>
+<p>The moment a problem cares about <b>prefixes</b> instead of just exact matches, a Trie should be the first thing you reach for — it turns "scan every word to check its prefix" into "walk one path, character by character."</p>
+<ul class="signals">
+<li><span class="tag">Prefix search</span> Phrases like <b>"starts with"</b>, "prefix of," "common prefix" — a HashSet answers "does this exact word exist?" in O(1); a Trie answers "does anything start with this prefix?" — that's the tell (Implement Trie).</li>
+<li><span class="tag">Autocomplete / suggestions</span> "As the user types," "return up to 3 suggestions," "search suggestions" → you need to repeatedly query growing prefixes of the same string efficiently, which is exactly what a Trie is built for (Search Suggestions System).</li>
+<li><span class="tag">Dictionary of words + repeated queries</span> You're given a list of words once, then asked many prefix/word-existence queries against it — build the Trie once, pay the cost once, query in O(L) per lookup afterward.</li>
+<li><span class="tag">Wildcard / pattern word matching</span> "." matches any character," "add and search word" → Trie + DFS backtracking beats re-scanning every word in the dictionary per query.</li>
+<li><span class="tag">Longest common prefix among many strings</span> Needing the shared prefix across a whole set of words is just a walk down a Trie until it branches or a word ends.</li>
+<li><span class="tag">Character-by-character branching structure</span> If the natural recursive shape of the problem is "one node per character, shared prefixes share a path," that's a Trie, not a flat HashMap.</li>
+<li><span class="tag">Not just membership — position matters</span> If you only ever ask "is this exact string in the set," a HashSet is simpler and faster to write. The moment prefixes matter, reach for a Trie instead.</li>
+</ul>
+<p>Mental model to keep: a Trie is a tree where the <b>path from the root spells out a string</b>, and nodes shared by multiple words are the compressed common prefix — that's what makes prefix queries O(L) instead of O(N·L).</p>
 </section>
-
 <nav class="toc">
-  <h2>Problems in this pattern</h2>
-  <ol>
-    <li><a href="#q1">Implement Trie (Prefix Tree) — LC 208</a></li>
-    <li><a href="#q2">Search Suggestions System — LC 1268</a></li>
-  </ol>
+<h2>Problems in this pattern</h2>
+<ol>
+<li><a href="#q1">Implement Trie (Prefix Tree) — LC 208</a></li>
+<li><a href="#q2">Search Suggestions System — LC 1268</a></li>
+</ol>
 </nav>
-
 <main>
-
-<section class="problem" id="q1">
-  <h2>Q1. Implement Trie (Prefix Tree) <span class="badge medium">Medium</span> <span class="badge company">LC 208</span> ⭐ Foundational</h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Ovvoru TrieNode-க்கும் ஒரு <code>children</code> map இருக்கும் (character → next TrieNode) மற்றும் ஒரு <code>isEnd</code> flag இருக்கும் (இந்த node-ல ஒரு word முடியுதான்னு சொல்ல). Insert பண்ணும்போது character-ஐ character-ஆ walk பண்ணி, path இல்லாட்டா புது node create பண்ணு, கடைசி character-ல <code>isEnd = true</code> வெச்சிடு.</div>
-  </details>
-  <p class="statement">Implement a Trie (prefix tree) with <code>insert(word)</code>, <code>search(word)</code>, and <code>startsWith(prefix)</code>. <code>insert</code> inserts the string <code>word</code> into the trie. <code>search</code> returns true if the exact word was previously inserted. <code>startsWith</code> returns true if any previously inserted word has <code>prefix</code> as a prefix.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/implement-trie-prefix-tree/" target="_blank">leetcode.com/problems/implement-trie-prefix-tree</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Operations</div><code>insert("apple") → search("apple") → search("app") → startsWith("app")</code></div>
-    <div class="io-card"><div class="label">Output</div><code>—, true, false, true</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Operations</div><code>insert("app") → search("app") → startsWith("app")</code></div>
-    <div class="io-card"><div class="label">Output</div><code>—, true, true</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Every node needs two things: a way to reach the next character (<code>Map&lt;Character, TrieNode&gt;</code> or a fixed <code>TrieNode[26]</code> array) and a boolean <code>isEnd</code> marking "a complete word finishes right here." <code>search</code> needs the final node's <code>isEnd</code> to be true; <code>startsWith</code> only needs the path to exist — <code>isEnd</code> doesn't matter for it.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Store Words in a List, Scan Every Query</summary>
-    <div class="inner">
-      <p>No tree at all — just remember every inserted word in a list. <code>search</code> checks the list for an exact match; <code>startsWith</code> checks every stored word's prefix. Works, but every query re-scans the entire word list.</p>
-      <pre><code class="language-java">class TrieBrute {
+<section class="problem" id="q1"><h2>Q1. Implement Trie (Prefix Tree) <span class="badge medium">Medium</span> <span class="badge company">LC 208</span> ⭐ Foundational</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Implement a Trie (prefix tree) with <code>insert(word)</code>, <code>search(word)</code>, and <code>startsWith(prefix)</code>. <code>insert</code> inserts the string <code>word</code> into the trie. <code>search</code> returns true if the exact word was previously inserted. <code>startsWith</code> returns true if any previously inserted word has <code>prefix</code> as a prefix.</p>
+<a class="lc-link" href="https://leetcode.com/problems/implement-trie-prefix-tree/" target="_blank">leetcode.com/problems/implement-trie-prefix-tree</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Operations</div><code>insert("apple") → search("apple") → search("app") → startsWith("app")</code></div>
+<div class="io-card"><div class="label">Output</div><code>—, true, false, true</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Operations</div><code>insert("app") → search("app") → startsWith("app")</code></div>
+<div class="io-card"><div class="label">Output</div><code>—, true, true</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p><b>Trie (prefix tree)</b> implement: <code>insert(word)</code>, <code>search(word)</code> (full word irukkaa), <code>startsWith(prefix)</code> (indha prefix-la edhaavadhu word irukkaa).</p><p><b>Input:</b> <code>insert("apple"), search("apple"), search("app"), startsWith("app")</code><br/><b>Expected output:</b> <code>true, false, true</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Every node needs two things: a way to reach the next character (<code>Map&lt;Character, TrieNode&gt;</code> or a fixed <code>TrieNode[26]</code> array) and a boolean <code>isEnd</code> marking "a complete word finishes right here." <code>search</code> needs the final node's <code>isEnd</code> to be true; <code>startsWith</code> only needs the path to exist — <code>isEnd</code> doesn't matter for it.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Ovvoru node-um <code>children[26]</code> + <code>isEnd</code> flag. Insert: root-la irundhu ovvoru char-kum child illana create, move; kadaisi node <code>isEnd = true</code>.</p><p>search: path walk, kadaisi-la <code>isEnd</code> check. startsWith: path walk mattum podhum. Autocomplete, spell check ellam idhu dhaan.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Store Words in a List, Scan Every Query</summary><div class="inner"><p class="why"><b>Idea:</b> Words-a list-la store, ovvoru query-kum ellā words-um scan (<code>equals</code> / <code>startsWith</code>). O(N · L) per query.</p><p>No tree at all — just remember every inserted word in a list. <code>search</code> checks the list for an exact match; <code>startsWith</code> checks every stored word's prefix. Works, but every query re-scans the entire word list.</p>
+<pre><code class="language-java">class TrieBrute {
     private final List&lt;String&gt; words = new ArrayList&lt;&gt;();
 
     public void insert(String word) {
@@ -166,36 +173,11 @@
         return false;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>insert O(1)</b>, <b>search/startsWith O(N·L)</b> — N words, L avg length</span>
-        <span>Space: <b>O(N·L)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — TrieNode Tree, Walk One Path Per Query</summary>
-    <div class="inner">
-      <p class="step-label">Trie shape after inserting "apple", "app", "apt" — end-of-word nodes highlighted</p>
-      <div class="trie-viz">
-        <div class="trow"><span class="tnode">root</span></div>
-        <div class="trow"><span class="indent">↳</span><span class="tnode">a</span></div>
-        <div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="tnode">p</span></div>
-        <div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="tnode end">p — isEnd ("app")</span></div>
-        <div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="tnode">l</span></div>
-        <div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="tnode end">e — isEnd ("apple")</span></div>
-        <div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="tnode end">t — isEnd ("apt")</span></div>
-      </div>
-      <p class="step-label">Dry Run — insert("app"), then insert("apt")</p>
-      <table class="dry-run">
-        <tr><th>call</th><th>char</th><th>node action</th></tr>
-        <tr><td>insert("app")</td><td>a</td><td class="hl">root.children['a'] missing → create new TrieNode</td></tr>
-        <tr><td>insert("app")</td><td>p</td><td class="hl">a.children['p'] missing → create new TrieNode</td></tr>
-        <tr><td>insert("app")</td><td>p</td><td class="hl">p.children['p'] missing → create new TrieNode, mark isEnd = true</td></tr>
-        <tr><td>insert("apt")</td><td>a → p</td><td class="hl">both already exist — just walk down</td></tr>
-        <tr><td>insert("apt")</td><td>t</td><td class="hl">p.children['t'] missing → create new TrieNode, mark isEnd = true</td></tr>
-      </table>
-      <pre><code class="language-java">class TrieNode {
+<div class="complexity">
+<span>Time: <b>insert O(1)</b>, <b>search/startsWith O(N·L)</b> — N words, L avg length</span>
+<span>Space: <b>O(N·L)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — TrieNode Tree, Walk One Path Per Query</summary><div class="inner"><p class="why"><b>Why this approach?</b> Ovvoru operation O(L) (word length), words count-a poruthadhu illa. Space O(total chars × 26).</p><pre><code class="language-java">class TrieNode {
     Map&lt;Character, TrieNode&gt; children = new HashMap&lt;&gt;();
     boolean isEnd = false;
 }
@@ -206,14 +188,14 @@ class Trie {
     public void insert(String word) {
         TrieNode node = root;
         for (char c : word.toCharArray()) {
-            node = node.children.computeIfAbsent(c, k -> new TrieNode());
+            node = node.children.computeIfAbsent(c, k -&gt; new TrieNode());
         }
         node.isEnd = true;
     }
 
     public boolean search(String word) {
         TrieNode node = find(word);
-        return node != null && node.isEnd;
+        return node != null &amp;&amp; node.isEnd;
     }
 
     public boolean startsWith(String prefix) {
@@ -230,41 +212,51 @@ class Trie {
         return node;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(L)</b> per operation — L = length of word/prefix</span>
-        <span>Space: <b>O(total characters inserted)</b> node count in the tree</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q2">
-  <h2>Q2. Search Suggestions System <span class="badge medium">Medium</span> <span class="badge company">LC 1268</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Products-ஐ ஒரு தடவை sort பண்ணி Trie-ல insert பண்ணும்போதே, ovvoru node-லயும் அந்த prefix-ஐ கடக்குற முதல் 3 lexicographically smallest words-ஐ சேமிச்சிடு. Sorted order-ல insert பண்றதால, list-ல முதல் 3-ஐ add பண்ணா போதும் — extra sort தேவையில்ல ovvoru query-க்கும்.</div>
-  </details>
-  <p class="statement">Given an array of strings <code>products</code> and a string <code>searchWord</code>, design a system that suggests at most 3 product names from <code>products</code> after each character of <code>searchWord</code> is typed. The suggested products should share a common prefix with <code>searchWord</code> and be sorted lexicographically. Return a list of lists — one list of suggestions per character typed.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/search-suggestions-system/" target="_blank">leetcode.com/problems/search-suggestions-system</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>products = ["mobile","mouse","moneypot","monitor","mousepad"], searchWord = "mouse"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[[mobile,moneypot,monitor],[mobile,moneypot,monitor],[mouse,mousepad],[mouse,mousepad],[mouse,mousepad]]</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>products = ["havana"], searchWord = "havana"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[[havana],[havana],[havana],[havana],[havana],[havana]]</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Two valid approaches: (1) sort <code>products</code> once, then binary search the prefix bounds for each growing prefix of <code>searchWord</code>, narrowing the search range you already found for the shorter prefix; or (2) sort once and build a Trie where each node caches the top 3 lexicographically smallest words that pass through it, so a query is just a walk down the Trie by <code>searchWord</code>'s characters. Sorting first is what makes "first 3 inserted at a node = correct top 3" true in the Trie approach.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Re-scan All Products for Every Prefix</summary>
-    <div class="inner">
-      <p>For each growing prefix of <code>searchWord</code>, scan the entire <code>products</code> array, collect matches, sort them, and keep the first 3. Correct, but redoes the full scan-and-sort from scratch at every single character typed.</p>
-      <pre><code class="language-java">static List&lt;List&lt;String&gt;&gt; suggestedProductsBrute(String[] products, String searchWord) {
+<div class="complexity">
+<span>Time: <b>O(L)</b> per operation — L = length of word/prefix</span>
+<span>Space: <b>O(total characters inserted)</b> node count in the tree</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Trie shape after inserting "apple", "app", "apt" — end-of-word nodes highlighted</p>
+<div class="trie-viz">
+<div class="trow"><span class="tnode">root</span></div>
+<div class="trow"><span class="indent">↳</span><span class="tnode">a</span></div>
+<div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="tnode">p</span></div>
+<div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="tnode end">p — isEnd ("app")</span></div>
+<div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="tnode">l</span></div>
+<div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="tnode end">e — isEnd ("apple")</span></div>
+<div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="tnode end">t — isEnd ("apt")</span></div>
+</div>
+<p class="step-label">Dry Run — insert("app"), then insert("apt")</p>
+<table class="dry-run">
+<tr><th>call</th><th>char</th><th>node action</th></tr>
+<tr><td>insert("app")</td><td>a</td><td class="hl">root.children['a'] missing → create new TrieNode</td></tr>
+<tr><td>insert("app")</td><td>p</td><td class="hl">a.children['p'] missing → create new TrieNode</td></tr>
+<tr><td>insert("app")</td><td>p</td><td class="hl">p.children['p'] missing → create new TrieNode, mark isEnd = true</td></tr>
+<tr><td>insert("apt")</td><td>a → p</td><td class="hl">both already exist — just walk down</td></tr>
+<tr><td>insert("apt")</td><td>t</td><td class="hl">p.children['t'] missing → create new TrieNode, mark isEnd = true</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>insert O(1)</td><td>O(N·L)</td></tr><tr><td>Optimal</td><td>O(L)</td><td>O(total characters inserted)</td></tr></table></div></section>
+<section class="problem" id="q2"><h2>Q2. Search Suggestions System <span class="badge medium">Medium</span> <span class="badge company">LC 1268</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an array of strings <code>products</code> and a string <code>searchWord</code>, design a system that suggests at most 3 product names from <code>products</code> after each character of <code>searchWord</code> is typed. The suggested products should share a common prefix with <code>searchWord</code> and be sorted lexicographically. Return a list of lists — one list of suggestions per character typed.</p>
+<a class="lc-link" href="https://leetcode.com/problems/search-suggestions-system/" target="_blank">leetcode.com/problems/search-suggestions-system</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>products = ["mobile","mouse","moneypot","monitor","mousepad"], searchWord = "mouse"</code></div>
+<div class="io-card"><div class="label">Output</div><code>[[mobile,moneypot,monitor],[mobile,moneypot,monitor],[mouse,mousepad],[mouse,mousepad],[mouse,mousepad]]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>products = ["havana"], searchWord = "havana"</code></div>
+<div class="io-card"><div class="label">Output</div><code>[[havana],[havana],[havana],[havana],[havana],[havana]]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Products list + searchWord. searchWord-oda ovvoru prefix type pannumbodhum, andha prefix-la start aagra products-la <b>lexicographically smallest 3</b> suggest pannanum.</p><p><b>Input:</b> products <code>["mobile","mouse","moneypot","monitor","mousepad"]</code>, word <code>"mouse"</code><br/><b>Expected output:</b> m → [mobile, moneypot, monitor], ..., mous → [mouse, mousepad]</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Two valid approaches: (1) sort <code>products</code> once, then binary search the prefix bounds for each growing prefix of <code>searchWord</code>, narrowing the search range you already found for the shorter prefix; or (2) sort once and build a Trie where each node caches the top 3 lexicographically smallest words that pass through it, so a query is just a walk down the Trie by <code>searchWord</code>'s characters. Sorting first is what makes "first 3 inserted at a node = correct top 3" true in the Trie approach.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Products-a <b>sort</b> pannunga. Trie-la insert pannumbodhu ovvoru node-layum <b>top 3 suggestions list</b> store (size &lt; 3 na add; sorted order-la varradhaala automatic-a smallest 3).</p><p>Query: searchWord char by char walk, node list-a answer-la add; path illana meedhi ellam empty lists.</p><p>Alternative: sorted array + binary search (lower bound) per prefix.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Re-scan All Products for Every Prefix</summary><div class="inner"><p class="why"><b>Idea:</b> Ovvoru prefix-kum ellā products-um scan panni match aagradhai sort panni 3. O(L · N · log N).</p><p>For each growing prefix of <code>searchWord</code>, scan the entire <code>products</code> array, collect matches, sort them, and keep the first 3. Correct, but redoes the full scan-and-sort from scratch at every single character typed.</p>
+<pre><code class="language-java">static List&lt;List&lt;String&gt;&gt; suggestedProductsBrute(String[] products, String searchWord) {
     List&lt;List&lt;String&gt;&gt; result = new ArrayList&lt;&gt;();
     StringBuilder prefix = new StringBuilder();
 
@@ -279,35 +271,11 @@ class Trie {
     }
     return result;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(L · N · (K + log N))</b> — L = len(searchWord), N = products, K = avg word length</span>
-        <span>Space: <b>O(N)</b> per step for matches</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Sort Once, Trie Caches Top-3 Suggestions Per Node</summary>
-    <div class="inner">
-      <p class="step-label">Trie (first 3 levels) after inserting sorted products — nodes highlighted with their cached top-3 suggestions</p>
-      <div class="trie-viz">
-        <div class="trow"><span class="tnode">root</span></div>
-        <div class="trow"><span class="indent">↳</span><span class="tnode">m</span></div>
-        <div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="tnode">o</span></div>
-        <div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="tnode end">b → [mobile]</span></div>
-        <div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="tnode end">n → [moneypot, monitor]</span></div>
-        <div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="tnode end">u → [mouse, mousepad]</span></div>
-      </div>
-      <p class="step-label">Dry Run — searchWord = "mouse", sorted products = [mobile, moneypot, monitor, mouse, mousepad]</p>
-      <table class="dry-run">
-        <tr><th>typed</th><th>node reached</th><th>suggestions returned</th></tr>
-        <tr><td>m</td><td>root → m</td><td class="hl">[mobile, moneypot, monitor]</td></tr>
-        <tr><td>mo</td><td>root → m → o</td><td class="hl">[mobile, moneypot, monitor]</td></tr>
-        <tr><td>mou</td><td>… → o → u</td><td class="hl">[mouse, mousepad]</td></tr>
-        <tr><td>mous</td><td>… → u → s</td><td class="hl">[mouse, mousepad]</td></tr>
-        <tr><td>mouse</td><td>… → s → e</td><td class="hl">[mouse, mousepad]</td></tr>
-      </table>
-      <pre><code class="language-java">class TrieNode {
+<div class="complexity">
+<span>Time: <b>O(L · N · (K + log N))</b> — L = len(searchWord), N = products, K = avg word length</span>
+<span>Space: <b>O(N)</b> per step for matches</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Sort Once, Trie Caches Top-3 Suggestions Per Node</summary><div class="inner"><p class="why"><b>Why this approach?</b> Sort O(N log N · L) + trie build O(total chars) + query O(L).</p><pre><code class="language-java">class TrieNode {
     Map&lt;Character, TrieNode&gt; children = new HashMap&lt;&gt;();
     List&lt;String&gt; suggestions = new ArrayList&lt;&gt;();   // up to 3 words, lexicographically smallest first
 }
@@ -320,8 +288,8 @@ class Solution {
         for (String word : products) {
             TrieNode node = root;
             for (char c : word.toCharArray()) {
-                node = node.children.computeIfAbsent(c, k -> new TrieNode());
-                if (node.suggestions.size() < 3) {
+                node = node.children.computeIfAbsent(c, k -&gt; new TrieNode());
+                if (node.suggestions.size() &lt; 3) {
                     node.suggestions.add(word);   // sorted insertion order keeps this list sorted
                 }
             }
@@ -332,7 +300,7 @@ class Solution {
         boolean pathBroken = false;
 
         for (char c : searchWord.toCharArray()) {
-            if (!pathBroken && node.children.containsKey(c)) {
+            if (!pathBroken &amp;&amp; node.children.containsKey(c)) {
                 node = node.children.get(c);
                 result.add(node.suggestions);
             } else {
@@ -343,18 +311,31 @@ class Solution {
         return result;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N log N + N·K)</b> build (sort + insert), <b>O(L)</b> per query — L = len(searchWord)</span>
-        <span>Space: <b>O(N·K)</b> Trie nodes</span>
-      </div>
-    </div>
-  </details>
-</section>
-
+<div class="complexity">
+<span>Time: <b>O(N log N + N·K)</b> build (sort + insert), <b>O(L)</b> per query — L = len(searchWord)</span>
+<span>Space: <b>O(N·K)</b> Trie nodes</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Trie (first 3 levels) after inserting sorted products — nodes highlighted with their cached top-3 suggestions</p>
+<div class="trie-viz">
+<div class="trow"><span class="tnode">root</span></div>
+<div class="trow"><span class="indent">↳</span><span class="tnode">m</span></div>
+<div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="tnode">o</span></div>
+<div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="tnode end">b → [mobile]</span></div>
+<div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="tnode end">n → [moneypot, monitor]</span></div>
+<div class="trow"><span class="indent">↳</span><span class="indent">↳</span><span class="indent">↳</span><span class="tnode end">u → [mouse, mousepad]</span></div>
+</div>
+<p class="step-label">Dry Run — searchWord = "mouse", sorted products = [mobile, moneypot, monitor, mouse, mousepad]</p>
+<table class="dry-run">
+<tr><th>typed</th><th>node reached</th><th>suggestions returned</th></tr>
+<tr><td>m</td><td>root → m</td><td class="hl">[mobile, moneypot, monitor]</td></tr>
+<tr><td>mo</td><td>root → m → o</td><td class="hl">[mobile, moneypot, monitor]</td></tr>
+<tr><td>mou</td><td>… → o → u</td><td class="hl">[mouse, mousepad]</td></tr>
+<tr><td>mous</td><td>… → u → s</td><td class="hl">[mouse, mousepad]</td></tr>
+<tr><td>mouse</td><td>… → s → e</td><td class="hl">[mouse, mousepad]</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(L · N · (K + log N))</td><td>O(N)</td></tr><tr><td>Optimal</td><td>O(N log N + N·K)</td><td>O(N·K)</td></tr></table></div></section>
 </main>
-
 <footer>DSA Interview Notes · Trie pattern · Java solutions · LeetCode 75 / Top Interview 150 gap-fill</footer>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>hljs.highlightAll();</script>
 </body>

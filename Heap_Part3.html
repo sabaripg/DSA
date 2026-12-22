@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Heap / Priority Queue — Part 3 | DSA Interview Notes</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" rel="stylesheet"/>
 <style>
   :root{
     --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
@@ -77,67 +78,73 @@
   ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
   ul.signals li b{color:var(--accent);}
   .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+
+  /* new note format */
+  details.idea{background:#f1effd; border-color:#c9c2f2;}
+  details.idea summary{color:#5a3fc0;}
+  details.dry{background:#eef6fb; border-color:#b9d8ea;}
+  details.dry summary{color:#1d6a96;}
+  .step{margin:14px 0;}
+  .step-title{font-weight:700; font-size:15px; margin:4px 0 6px; display:flex; align-items:center; gap:8px;}
+  .step-title .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  details .inner p{margin:8px 0;}
+  details .inner ul{margin:6px 0; padding-left:20px;}
+  details .inner li{margin-bottom:6px;}
+  p.why{background:rgba(255,255,255,.6); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:14px;}
+  table.tcsc{border-collapse:collapse; width:100%; margin:8px 0; font-size:13px;}
+  table.tcsc th, table.tcsc td{border:1px solid var(--card-border); padding:6px 10px; text-align:left;}
+  table.tcsc th{background:#f3f4f8; color:var(--muted);}
+  details.why .inner{font-size:14px;}
 </style>
 </head>
 <body>
-
 <header>
-  <h1>🌳 Heap / Priority Queue — Part 3</h1>
-  <p class="sub">Java solutions · Brute Force → Optimal · TC/SC · The 6 NeetCode 150 heap problems missing from Heap.html and Heap_Part2.html: streaming Kth largest, simulation with a max-heap, K closest, Top K frequent, task cooldowns, and merging K feeds (Design Twitter).</p>
-  <details class="tamil">
-    <summary>💬 இந்த part-ல என்ன இருக்கு?</summary>
-    <div class="inner">Part 1, Part 2-ல Kth largest, IPO, running median பார்த்தோம். இந்த Part 3-ல NeetCode 150-ல வர்ற மீதி heap problems — stream-ல Kth largest, max-heap வெச்சு simulation, K closest points, Top K frequent, cooldown-ஓட task scheduling, அப்புறம் K sorted lists merge பண்ற Design Twitter. கடைசி ரெண்டும் Senior/Lead interviews-ல அடிக்கடி வரும், ஏன்னா அதுல design discussion-உம் சேர்ந்து வரும்.</div>
-  </details>
+<h1>🌳 Heap / Priority Queue — Part 3</h1>
+<p class="sub">Java solutions · Brute Force → Optimal · TC/SC · The 6 NeetCode 150 heap problems missing from Heap.html and Heap_Part2.html: streaming Kth largest, simulation with a max-heap, K closest, Top K frequent, task cooldowns, and merging K feeds (Design Twitter).</p>
+<details class="tamil">
+<summary>💬 இந்த part-ல என்ன இருக்கு?</summary>
+<div class="inner">Part 1, Part 2-ல Kth largest, IPO, running median பார்த்தோம். இந்த Part 3-ல NeetCode 150-ல வர்ற மீதி heap problems — stream-ல Kth largest, max-heap வெச்சு simulation, K closest points, Top K frequent, cooldown-ஓட task scheduling, அப்புறம் K sorted lists merge பண்ற Design Twitter. கடைசி ரெண்டும் Senior/Lead interviews-ல அடிக்கடி வரும், ஏன்னா அதுல design discussion-உம் சேர்ந்து வரும்.</div>
+</details>
 </header>
-
 <section class="recognize">
-  <h2>🔍 Pattern Radar — Which Heap Shape Is This?</h2>
-  <p>Almost every heap problem is one of four shapes. Name the shape out loud in the interview before you write code: it shows the interviewer you recognised the pattern instead of memorising the answer.</p>
-  <ul class="signals">
-    <li><span class="tag">"Kth largest" / "K closest" / "top K"</span> Keep a heap of size <b>K</b> whose root is the element you would throw away next. For the K <i>largest</i> use a <b>min-heap</b>; for the K <i>smallest/closest</i> use a <b>max-heap</b>. That gives O(N log K) instead of O(N log N) (Kth Largest in a Stream, K Closest Points, Top K Frequent).</li>
-    <li><span class="tag">"Repeatedly take the biggest, combine, put back"</span> Any simulation where each step grabs the current max (or min) and pushes a result back is a <b>max-heap loop</b>: poll, poll, offer (Last Stone Weight). The same loop with a min-heap is Huffman coding / "connect ropes with minimum cost".</li>
-    <li><span class="tag">"Same item cannot repeat within n steps"</span> Cooldown problems are a greedy <b>max-heap by remaining count</b> plus a waiting queue. Often there is also a counting formula that skips the simulation (Task Scheduler).</li>
-    <li><span class="tag">"Merge K sorted streams / feeds"</span> Put the head of each sorted list into a heap, poll the best, push that list's next element. O(total · log K). Same shape as Merge k Sorted Lists in Divide_and_Conquer.html, here applied to a newsfeed (Design Twitter).</li>
-  </ul>
-  <p style="margin-top:12px;"><b>Min or max? Rule of thumb:</b> the heap's root must be the element you are most willing to <i>evict</i>. Keeping the K largest? Evict the smallest, so use a min-heap. Keeping the K closest? Evict the farthest, so use a max-heap.</p>
+<h2>🔍 Pattern Radar — Which Heap Shape Is This?</h2>
+<p>Almost every heap problem is one of four shapes. Name the shape out loud in the interview before you write code: it shows the interviewer you recognised the pattern instead of memorising the answer.</p>
+<ul class="signals">
+<li><span class="tag">"Kth largest" / "K closest" / "top K"</span> Keep a heap of size <b>K</b> whose root is the element you would throw away next. For the K <i>largest</i> use a <b>min-heap</b>; for the K <i>smallest/closest</i> use a <b>max-heap</b>. That gives O(N log K) instead of O(N log N) (Kth Largest in a Stream, K Closest Points, Top K Frequent).</li>
+<li><span class="tag">"Repeatedly take the biggest, combine, put back"</span> Any simulation where each step grabs the current max (or min) and pushes a result back is a <b>max-heap loop</b>: poll, poll, offer (Last Stone Weight). The same loop with a min-heap is Huffman coding / "connect ropes with minimum cost".</li>
+<li><span class="tag">"Same item cannot repeat within n steps"</span> Cooldown problems are a greedy <b>max-heap by remaining count</b> plus a waiting queue. Often there is also a counting formula that skips the simulation (Task Scheduler).</li>
+<li><span class="tag">"Merge K sorted streams / feeds"</span> Put the head of each sorted list into a heap, poll the best, push that list's next element. O(total · log K). Same shape as Merge k Sorted Lists in Divide_and_Conquer.html, here applied to a newsfeed (Design Twitter).</li>
+</ul>
+<p style="margin-top:12px;"><b>Min or max? Rule of thumb:</b> the heap's root must be the element you are most willing to <i>evict</i>. Keeping the K largest? Evict the smallest, so use a min-heap. Keeping the K closest? Evict the farthest, so use a max-heap.</p>
 </section>
-
 <nav class="toc">
-  <h2>Problems in this pattern</h2>
-  <ol>
-    <li><a href="#q1">Kth Largest Element in a Stream — LC 703</a></li>
-    <li><a href="#q2">Last Stone Weight — LC 1046</a></li>
-    <li><a href="#q3">K Closest Points to Origin — LC 973</a></li>
-    <li><a href="#q4">Top K Frequent Elements — LC 347</a></li>
-    <li><a href="#q5">Task Scheduler — LC 621</a></li>
-    <li><a href="#q6">Design Twitter — LC 355</a></li>
-  </ol>
+<h2>Problems in this pattern</h2>
+<ol>
+<li><a href="#q1">Kth Largest Element in a Stream — LC 703</a></li>
+<li><a href="#q2">Last Stone Weight — LC 1046</a></li>
+<li><a href="#q3">K Closest Points to Origin — LC 973</a></li>
+<li><a href="#q4">Top K Frequent Elements — LC 347</a></li>
+<li><a href="#q5">Task Scheduler — LC 621</a></li>
+<li><a href="#q6">Design Twitter — LC 355</a></li>
+</ol>
 </nav>
-
 <main>
-
-<section class="problem" id="q1">
-  <h2>Q1. Kth Largest Element in a Stream <span class="badge easy">Easy</span> <span class="badge company">LC 703</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Stream-ல numbers ஒவ்வொண்ணா வந்துட்டே இருக்கும், ஒவ்வொரு <code>add</code>-க்கும் Kth largest return பண்ணணும். Trick: size <code>k</code> உள்ள ஒரு <b>min-heap</b> வெச்சுக்கோ. அதுல எப்பவும் இதுவரை வந்ததுல top K largest மட்டும் இருக்கும், அதுல smallest (root) தான் Kth largest. Heap size k-ஐ தாண்டினா root-ஐ poll பண்ணிடு.</div>
-  </details>
-  <p class="statement">Design a class that finds the <code>k</code>th largest element in a stream (the kth largest in sorted order, not the kth distinct element). <code>KthLargest(int k, int[] nums)</code> initialises the object; <code>int add(int val)</code> appends <code>val</code> to the stream and returns the current kth largest element.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/kth-largest-element-in-a-stream/" target="_blank">leetcode.com/problems/kth-largest-element-in-a-stream</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>KthLargest(3, [4,5,8,2]); add(3), add(5), add(10), add(9), add(4)</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[4, 5, 5, 8, 8]</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">You never need the whole stream, only the top <code>k</code> values seen so far. Store exactly those in a <b>min-heap</b>: the smallest of the top-k is the kth largest overall, and it sits at the root. When a new value arrives, offer it; if the heap grows past <code>k</code>, poll the root (it is now the (k+1)th largest and can never be the answer again).</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Keep the Whole Stream Sorted</summary>
-    <div class="inner">
-      <pre><code class="language-java">class KthLargestBrute {
+<section class="problem" id="q1"><h2>Q1. Kth Largest Element in a Stream <span class="badge easy">Easy</span> <span class="badge company">LC 703</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Design a class that finds the <code>k</code>th largest element in a stream (the kth largest in sorted order, not the kth distinct element). <code>KthLargest(int k, int[] nums)</code> initialises the object; <code>int add(int val)</code> appends <code>val</code> to the stream and returns the current kth largest element.</p>
+<a class="lc-link" href="https://leetcode.com/problems/kth-largest-element-in-a-stream/" target="_blank">leetcode.com/problems/kth-largest-element-in-a-stream</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>KthLargest(3, [4,5,8,2]); add(3), add(5), add(10), add(9), add(4)</code></div>
+<div class="io-card"><div class="label">Output</div><code>[4, 5, 5, 8, 8]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Stream-la ovvoru <code>add(val)</code>-kum, ippo varaikkum vandha ellā numbers-la <b>k-th largest</b> return pannanum.</p><p><b>Input:</b> <code>KthLargest(3, [4,5,8,2]); add(3), add(5), add(10), add(9), add(4)</code><br/><b>Expected output:</b> <code>[4, 5, 5, 8, 8]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">You never need the whole stream, only the top <code>k</code> values seen so far. Store exactly those in a <b>min-heap</b>: the smallest of the top-k is the kth largest overall, and it sits at the root. When a new value arrives, offer it; if the heap grows past <code>k</code>, poll the root (it is now the (k+1)th largest and can never be the answer again).</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Size k <b>min-heap</b>: top k periya values mattum vechukonga. Add pannumbodhu push, size &gt; k na poll. Heap top = k-th largest, O(1)-la.</p><p>Array k-th largest problem-oda streaming version, same idea.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Keep the Whole Stream Sorted</summary><div class="inner"><p class="why"><b>Idea:</b> Ellā values-um sorted list-la maintain (binary search insert). Insert O(n) (shift), memory O(n).</p><pre><code class="language-java">class KthLargestBrute {
     private final int k;
     private final List&lt;Integer&gt; sorted = new ArrayList&lt;&gt;();
 
@@ -153,26 +160,11 @@
         return sorted.size() &gt;= k ? sorted.get(sorted.size() - k) : -1;   // kth from the end
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N) per add</b> — binary search is O(log N) but inserting into an ArrayList shifts elements</span>
-        <span>Space: <b>O(N) (every value ever added)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Min-Heap Capped at Size K</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — k=3, nums=[4,5,8,2] → heap after constructor = {4,5,8}</p>
-      <table class="dry-run">
-        <tr><th>add</th><th>heap after offer</th><th>size &gt; k? poll</th><th>heap</th><th>return root</th></tr>
-        <tr><td>3</td><td>{3,4,5,8}</td><td>poll 3</td><td>{4,5,8}</td><td class="hl">4</td></tr>
-        <tr><td>5</td><td>{4,5,5,8}</td><td>poll 4</td><td>{5,5,8}</td><td class="hl">5</td></tr>
-        <tr><td>10</td><td>{5,5,8,10}</td><td>poll 5</td><td>{5,8,10}</td><td class="hl">5</td></tr>
-        <tr><td>9</td><td>{5,8,9,10}</td><td>poll 5</td><td>{8,9,10}</td><td class="hl">8</td></tr>
-        <tr><td>4</td><td>{4,8,9,10}</td><td>poll 4</td><td>{8,9,10}</td><td class="hl">8</td></tr>
-      </table>
-      <pre><code class="language-java">class KthLargest {
+<div class="complexity">
+<span>Time: <b>O(N) per add</b> — binary search is O(log N) but inserting into an ArrayList shifts elements</span>
+<span>Space: <b>O(N) (every value ever added)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Min-Heap Capped at Size K</summary><div class="inner"><p class="why"><b>Why this approach?</b> Ovvoru add O(log k), memory O(k), stream evvalavu periyadhaa irundhaalum.</p><pre><code class="language-java">class KthLargest {
     private final int k;
     private final PriorityQueue&lt;Integer&gt; minHeap = new PriorityQueue&lt;&gt;();
 
@@ -189,40 +181,40 @@
         return minHeap.peek();       // smallest of the top-k = kth largest
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(log K) per add</b> — one offer and at most one poll on a heap of size K</span>
-        <span>Space: <b>O(K)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q2">
-  <h2>Q2. Last Stone Weight <span class="badge easy">Easy</span> <span class="badge company">LC 1046</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">ஒவ்வொரு round-லயும் heaviest ரெண்டு stones எடுத்து smash பண்ணணும். "ஒவ்வொரு தடவையும் biggest எடு" அப்படின்னா உடனே <b>max-heap</b> ஞாபகம் வரணும். ரெண்டு தடவை poll பண்ணு, weights வேற வேறன்னா difference-ஐ திரும்ப offer பண்ணு. Heap-ல ஒண்ணு இல்லன்னா zero மிஞ்சுற வரைக்கும் loop.</div>
-  </details>
-  <p class="statement">You are given an array of integers <code>stones</code>. Each turn, choose the two heaviest stones <code>x &lt;= y</code> and smash them together. If <code>x == y</code> both are destroyed; otherwise <code>x</code> is destroyed and <code>y</code> becomes <code>y - x</code>. Return the weight of the last remaining stone, or <code>0</code> if none are left.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/last-stone-weight/" target="_blank">leetcode.com/problems/last-stone-weight</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>stones = [2,7,4,1,8,1]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>1</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>stones = [1]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>1</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">"Repeatedly take the two largest" is the signature of a <b>max-heap loop</b>. Load all stones into a max-heap, then while it has 2+ stones: poll <code>y</code>, poll <code>x</code>, and if they differ offer <code>y - x</code> back. Re-sorting the array every round also works but costs O(N log N) per round.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Re-sort Every Round</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int lastStoneWeightBrute(int[] stones) {
+<div class="complexity">
+<span>Time: <b>O(log K) per add</b> — one offer and at most one poll on a heap of size K</span>
+<span>Space: <b>O(K)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — k=3, nums=[4,5,8,2] → heap after constructor = {4,5,8}</p>
+<table class="dry-run">
+<tr><th>add</th><th>heap after offer</th><th>size &gt; k? poll</th><th>heap</th><th>return root</th></tr>
+<tr><td>3</td><td>{3,4,5,8}</td><td>poll 3</td><td>{4,5,8}</td><td class="hl">4</td></tr>
+<tr><td>5</td><td>{4,5,5,8}</td><td>poll 4</td><td>{5,5,8}</td><td class="hl">5</td></tr>
+<tr><td>10</td><td>{5,5,8,10}</td><td>poll 5</td><td>{5,8,10}</td><td class="hl">5</td></tr>
+<tr><td>9</td><td>{5,8,9,10}</td><td>poll 5</td><td>{8,9,10}</td><td class="hl">8</td></tr>
+<tr><td>4</td><td>{4,8,9,10}</td><td>poll 4</td><td>{8,9,10}</td><td class="hl">8</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N) per add</td><td>O(N) (every value ever added)</td></tr><tr><td>Optimal</td><td>O(log K) per add</td><td>O(K)</td></tr></table></div></section>
+<section class="problem" id="q2"><h2>Q2. Last Stone Weight <span class="badge easy">Easy</span> <span class="badge company">LC 1046</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">You are given an array of integers <code>stones</code>. Each turn, choose the two heaviest stones <code>x &lt;= y</code> and smash them together. If <code>x == y</code> both are destroyed; otherwise <code>x</code> is destroyed and <code>y</code> becomes <code>y - x</code>. Return the weight of the last remaining stone, or <code>0</code> if none are left.</p>
+<a class="lc-link" href="https://leetcode.com/problems/last-stone-weight/" target="_blank">leetcode.com/problems/last-stone-weight</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>stones = [2,7,4,1,8,1]</code></div>
+<div class="io-card"><div class="label">Output</div><code>1</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>stones = [1]</code></div>
+<div class="io-card"><div class="label">Output</div><code>1</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Stones weights. Ovvoru turn-la <b>rendu heaviest</b> stones-a mōdhunga: same weight na rendum pōchu, illana difference weight stone meedhi. Kadaisi stone weight (illana 0)?</p><p><b>Input:</b> <code>[2,7,4,1,8,1]</code><br/><b>Expected output:</b> <code>1</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">"Repeatedly take the two largest" is the signature of a <b>max-heap loop</b>. Load all stones into a max-heap, then while it has 2+ stones: poll <code>y</code>, poll <code>x</code>, and if they differ offer <code>y - x</code> back. Re-sorting the array every round also works but costs O(N log N) per round.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Ovvoru round-um "max rendu" venum → <b>max-heap</b>. Rendu poll, difference &gt; 0 na push back. Heap-la ≤ 1 stone aana stop.</p><p>Java: <code>new PriorityQueue&lt;&gt;(Collections.reverseOrder())</code>.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Re-sort Every Round</summary><div class="inner"><p class="why"><b>Idea:</b> Ovvoru round-um array sort panni kadaisi rendu edunga. O(n² log n).</p><pre><code class="language-java">static int lastStoneWeightBrute(int[] stones) {
     List&lt;Integer&gt; list = new ArrayList&lt;&gt;();
     for (int s : stones) list.add(s);
 
@@ -234,25 +226,11 @@
     }
     return list.isEmpty() ? 0 : list.get(0);
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N² log N)</b> — up to N rounds, each sorting the list</span>
-        <span>Space: <b>O(N)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Max-Heap Simulation</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — stones=[2,7,4,1,8,1]</p>
-      <table class="dry-run">
-        <tr><th>round</th><th>poll y</th><th>poll x</th><th>offer y−x</th><th>heap after</th></tr>
-        <tr><td>1</td><td>8</td><td>7</td><td>1</td><td class="hl">{4,2,1,1,1}</td></tr>
-        <tr><td>2</td><td>4</td><td>2</td><td>2</td><td class="hl">{2,1,1,1}</td></tr>
-        <tr><td>3</td><td>2</td><td>1</td><td>1</td><td class="hl">{1,1,1}</td></tr>
-        <tr><td>4</td><td>1</td><td>1</td><td>— (equal)</td><td class="hl">{1} → answer 1</td></tr>
-      </table>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N² log N)</b> — up to N rounds, each sorting the list</span>
+<span>Space: <b>O(N)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Max-Heap Simulation</summary><div class="inner"><p class="why"><b>Why this approach?</b> Heap-la ovvoru round O(log n): O(n log n) time, O(n) space.</p><pre><code class="language-java">class Solution {
     public int lastStoneWeight(int[] stones) {
         PriorityQueue&lt;Integer&gt; maxHeap = new PriorityQueue&lt;&gt;(Collections.reverseOrder());
         for (int s : stones) maxHeap.offer(s);
@@ -265,64 +243,50 @@
         return maxHeap.isEmpty() ? 0 : maxHeap.peek();
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N log N)</b> — at most N rounds, each O(log N)</span>
-        <span>Space: <b>O(N)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q3">
-  <h2>Q3. K Closest Points to Origin <span class="badge medium">Medium</span> <span class="badge company">LC 973</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">K closest வேணும்னா, size K உள்ள ஒரு <b>max-heap</b> (distance key-ஆ) வெச்சுக்கோ. Root-ல இதுவரை எடுத்ததுல farthest point இருக்கும். புது point வந்தா offer பண்ணு, size K-ஐ தாண்டினா farthest-ஐ poll பண்ணிடு. Distance compare பண்ண <code>sqrt</code> தேவையில்ல, <code>x*x + y*y</code> போதும்.</div>
-  </details>
-  <p class="statement">Given an array of <code>points</code> where <code>points[i] = [xi, yi]</code> and an integer <code>k</code>, return the <code>k</code> closest points to the origin <code>(0, 0)</code> using Euclidean distance. The answer may be returned in any order.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/k-closest-points-to-origin/" target="_blank">leetcode.com/problems/k-closest-points-to-origin</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>points = [[1,3],[-2,2]], k = 1</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[[-2,2]]</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>points = [[3,3],[5,-1],[-2,4]], k = 2</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[[3,3],[-2,4]]</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Sorting all points by distance is O(N log N). You only need K of them, so keep a <b>max-heap of size K</b> keyed on squared distance: the root is the farthest point you are currently keeping, which is exactly the one to evict when a closer point arrives. Compare squared distances, no <code>Math.sqrt</code> needed. Follow-up an interviewer may ask: Quickselect gives average O(N).</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Sort Everything by Distance</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int[][] kClosestBrute(int[][] points, int k) {
+<div class="complexity">
+<span>Time: <b>O(N log N)</b> — at most N rounds, each O(log N)</span>
+<span>Space: <b>O(N)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — stones=[2,7,4,1,8,1]</p>
+<table class="dry-run">
+<tr><th>round</th><th>poll y</th><th>poll x</th><th>offer y−x</th><th>heap after</th></tr>
+<tr><td>1</td><td>8</td><td>7</td><td>1</td><td class="hl">{4,2,1,1,1}</td></tr>
+<tr><td>2</td><td>4</td><td>2</td><td>2</td><td class="hl">{2,1,1,1}</td></tr>
+<tr><td>3</td><td>2</td><td>1</td><td>1</td><td class="hl">{1,1,1}</td></tr>
+<tr><td>4</td><td>1</td><td>1</td><td>— (equal)</td><td class="hl">{1} → answer 1</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N² log N)</td><td>O(N)</td></tr><tr><td>Optimal</td><td>O(N log N)</td><td>O(N)</td></tr></table></div></section>
+<section class="problem" id="q3"><h2>Q3. K Closest Points to Origin <span class="badge medium">Medium</span> <span class="badge company">LC 973</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an array of <code>points</code> where <code>points[i] = [xi, yi]</code> and an integer <code>k</code>, return the <code>k</code> closest points to the origin <code>(0, 0)</code> using Euclidean distance. The answer may be returned in any order.</p>
+<a class="lc-link" href="https://leetcode.com/problems/k-closest-points-to-origin/" target="_blank">leetcode.com/problems/k-closest-points-to-origin</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>points = [[1,3],[-2,2]], k = 1</code></div>
+<div class="io-card"><div class="label">Output</div><code>[[-2,2]]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>points = [[3,3],[5,-1],[-2,4]], k = 2</code></div>
+<div class="io-card"><div class="label">Output</div><code>[[3,3],[-2,4]]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>2D points. Origin <code>(0,0)</code>-ku <b>closest k points</b> return (endha order-um ok).</p><p><b>Input:</b> <code>[[3,3],[5,-1],[-2,4]]</code>, k = 2<br/><b>Expected output:</b> <code>[[3,3],[-2,4]]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Sorting all points by distance is O(N log N). You only need K of them, so keep a <b>max-heap of size K</b> keyed on squared distance: the root is the farthest point you are currently keeping, which is exactly the one to evict when a closer point arrives. Compare squared distances, no <code>Math.sqrt</code> needed. Follow-up an interviewer may ask: Quickselect gives average O(N).</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Distance compare-ku <code>x² + y²</code> podhum (sqrt theva illa). Size k <b>max-heap</b> (distance-la): top = ippo vecha k-la farthest. Pudhu point push, size &gt; k na poll (farthest-a thookku).</p><p>"k smallest" venum na max-heap, "k largest" venum na min-heap: idhu nyabagam vechukonga.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Sort Everything by Distance</summary><div class="inner"><p class="why"><b>Idea:</b> Ellā points-um distance-la sort panni mudhal k. O(n log n).</p><pre><code class="language-java">static int[][] kClosestBrute(int[][] points, int k) {
     int[][] copy = points.clone();
     Arrays.sort(copy, (a, b) -&gt; Integer.compare(
             a[0] * a[0] + a[1] * a[1],
             b[0] * b[0] + b[1] * b[1]));
     return Arrays.copyOf(copy, k);
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N log N)</b> — full sort even though only K points are needed</span>
-        <span>Space: <b>O(N) (the copy)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Max-Heap of Size K</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — points=[[3,3],[5,-1],[-2,4]], k=2 (squared distances 18, 26, 20)</p>
-      <table class="dry-run">
-        <tr><th>point</th><th>dist²</th><th>heap after offer (by dist)</th><th>size &gt; k?</th><th>heap</th></tr>
-        <tr><td>[3,3]</td><td>18</td><td>{18}</td><td>no</td><td class="hl">{18}</td></tr>
-        <tr><td>[5,-1]</td><td>26</td><td>{26,18}</td><td>no</td><td class="hl">{26,18}</td></tr>
-        <tr><td>[-2,4]</td><td>20</td><td>{26,20,18}</td><td>poll 26</td><td class="hl">{20,18} → [[-2,4],[3,3]]</td></tr>
-      </table>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N log N)</b> — full sort even though only K points are needed</span>
+<span>Space: <b>O(N) (the copy)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Max-Heap of Size K</summary><div class="inner"><p class="why"><b>Why this approach?</b> Heap size k: O(n log k) time, O(k) space.</p><pre><code class="language-java">class Solution {
     public int[][] kClosest(int[][] points, int k) {
         // farthest point on top, so it is the first to be evicted
         PriorityQueue&lt;int[]&gt; maxHeap = new PriorityQueue&lt;&gt;(
@@ -344,40 +308,38 @@
         return p[0] * p[0] + p[1] * p[1];   // squared distance is enough for comparison
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N log K)</b> — N offers on a heap that never exceeds K + 1</span>
-        <span>Space: <b>O(K)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q4">
-  <h2>Q4. Top K Frequent Elements <span class="badge medium">Medium</span> <span class="badge company">LC 347</span> ⭐ VVI</h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">முதல்ல HashMap-ல ஒவ்வொரு number-ஓட frequency count பண்ணு. அப்புறம் heap approach: frequency key-ஆ வெச்சு size k min-heap, O(N log K). இன்னும் better: <b>bucket sort</b>. Frequency maximum N தான், so <code>buckets[f]</code> = அந்த frequency-ல வர்ற numbers. கடைசி bucket-ல இருந்து பின்னாடி போய் k numbers எடுத்தா O(N)-ல முடிஞ்சிடும்.</div>
-  </details>
-  <p class="statement">Given an integer array <code>nums</code> and an integer <code>k</code>, return the <code>k</code> most frequent elements, in any order. The answer is guaranteed to be unique. Follow-up: your algorithm must be better than O(N log N).</p>
-  <a class="lc-link" href="https://leetcode.com/problems/top-k-frequent-elements/" target="_blank">leetcode.com/problems/top-k-frequent-elements</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [1,1,1,2,2,3], k = 2</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[1,2]</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [1], k = 1</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[1]</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Step 1 is always a frequency map. Then you need the k keys with the highest counts. A <b>min-heap of size k</b> on frequency gives O(N log k), which is what most interviewers expect first. Then upgrade: a frequency can be at most N, so make <code>N + 1</code> buckets indexed by frequency and walk them from high to low. That is O(N) and answers the follow-up.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Count, Then Sort the Entries</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int[] topKFrequentBrute(int[] nums, int k) {
+<div class="complexity">
+<span>Time: <b>O(N log K)</b> — N offers on a heap that never exceeds K + 1</span>
+<span>Space: <b>O(K)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — points=[[3,3],[5,-1],[-2,4]], k=2 (squared distances 18, 26, 20)</p>
+<table class="dry-run">
+<tr><th>point</th><th>dist²</th><th>heap after offer (by dist)</th><th>size &gt; k?</th><th>heap</th></tr>
+<tr><td>[3,3]</td><td>18</td><td>{18}</td><td>no</td><td class="hl">{18}</td></tr>
+<tr><td>[5,-1]</td><td>26</td><td>{26,18}</td><td>no</td><td class="hl">{26,18}</td></tr>
+<tr><td>[-2,4]</td><td>20</td><td>{26,20,18}</td><td>poll 26</td><td class="hl">{20,18} → [[-2,4],[3,3]]</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N log N)</td><td>O(N) (the copy)</td></tr><tr><td>Optimal</td><td>O(N log K)</td><td>O(K)</td></tr></table></div></section>
+<section class="problem" id="q4"><h2>Q4. Top K Frequent Elements <span class="badge medium">Medium</span> <span class="badge company">LC 347</span> ⭐ VVI</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an integer array <code>nums</code> and an integer <code>k</code>, return the <code>k</code> most frequent elements, in any order. The answer is guaranteed to be unique. Follow-up: your algorithm must be better than O(N log N).</p>
+<a class="lc-link" href="https://leetcode.com/problems/top-k-frequent-elements/" target="_blank">leetcode.com/problems/top-k-frequent-elements</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [1,1,1,2,2,3], k = 2</code></div>
+<div class="io-card"><div class="label">Output</div><code>[1,2]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [1], k = 1</code></div>
+<div class="io-card"><div class="label">Output</div><code>[1]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Array-la <b>most frequent k elements</b> return pannanum.</p><p><b>Input:</b> <code>[1,1,1,2,2,3]</code>, k = 2<br/><b>Expected output:</b> <code>[1,2]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Step 1 is always a frequency map. Then you need the k keys with the highest counts. A <b>min-heap of size k</b> on frequency gives O(N log k), which is what most interviewers expect first. Then upgrade: a frequency can be at most N, so make <code>N + 1</code> buckets indexed by frequency and walk them from high to low. That is O(N) and answers the follow-up.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Mudhal-la HashMap-la frequency count. Appuram <b>bucket sort</b>: <code>buckets[f]</code> = frequency f irukkura values list (f max n). Periya f-la irundhu keela k elements collect.</p><p>Heap alternative: size k min-heap by frequency, O(n log k).</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Count, Then Sort the Entries</summary><div class="inner"><p class="why"><b>Idea:</b> Map entries-a frequency-la sort panni mudhal k. O(n log n).</p><pre><code class="language-java">static int[] topKFrequentBrute(int[] nums, int k) {
     Map&lt;Integer, Integer&gt; freq = new HashMap&lt;&gt;();
     for (int x : nums) freq.merge(x, 1, Integer::sum);
 
@@ -388,25 +350,11 @@
     for (int i = 0; i &lt; k; i++) res[i] = entries.get(i).getKey();
     return res;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N log N)</b> — sorting up to N distinct entries</span>
-        <span>Space: <b>O(N)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Bucket Sort by Frequency</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — nums=[1,1,1,2,2,3], k=2 → freq {1:3, 2:2, 3:1}</p>
-      <table class="dry-run">
-        <tr><th>bucket f</th><th>values</th><th>take?</th><th>res</th></tr>
-        <tr><td>6..4</td><td>—</td><td>empty</td><td class="hl">[]</td></tr>
-        <tr><td>3</td><td>[1]</td><td>take 1</td><td class="hl">[1]</td></tr>
-        <tr><td>2</td><td>[2]</td><td>take 2</td><td class="hl">[1, 2] (k reached, stop)</td></tr>
-      </table>
-      <p class="step-label">Heap version to mention first: PriorityQueue&lt;Integer&gt; on freq.get(x), offer each key, poll when size &gt; k → O(N log k).</p>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N log N)</b> — sorting up to N distinct entries</span>
+<span>Space: <b>O(N)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Bucket Sort by Frequency</summary><div class="inner"><p class="why"><b>Why this approach?</b> Bucket index = frequency, sort illa: O(n) time, O(n) space.</p><pre><code class="language-java">class Solution {
     @SuppressWarnings("unchecked")
     public int[] topKFrequent(int[] nums, int k) {
         Map&lt;Integer, Integer&gt; freq = new HashMap&lt;&gt;();
@@ -431,40 +379,39 @@
         return res;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b> — one counting pass, one bucket pass, one scan of N+1 buckets</span>
-        <span>Space: <b>O(N)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q5">
-  <h2>Q5. Task Scheduler <span class="badge medium">Medium</span> <span class="badge company">LC 621</span> ⭐ VVI</h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">ஒரே task-ஐ திரும்ப run பண்ண நடுவுல குறைஞ்சது <code>n</code> slots gap வேணும். Most frequent task தான் bottleneck. அதை frame-ஆ வெச்சு யோசி: <code>maxFreq - 1</code> frames, ஒவ்வொண்ணும் <code>n + 1</code> slots, கடைசியில top frequency உள்ள tasks எத்தனையோ அத்தனை slots. மத்த tasks இந்த idle gaps-ல fit ஆகும். Gaps எல்லாம் நிரம்பிட்டா answer வெறும் <code>tasks.length</code> தான்.</div>
-  </details>
-  <p class="statement">You are given an array of CPU <code>tasks</code>, each labelled A to Z, and a cooldown <code>n</code>. Each interval the CPU runs one task or stays idle. Two tasks with the same label must be at least <code>n</code> intervals apart. Return the minimum number of intervals needed to finish all tasks.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/task-scheduler/" target="_blank">leetcode.com/problems/task-scheduler</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>tasks = ["A","A","A","B","B","B"], n = 2</code></div>
-    <div class="io-card"><div class="label">Output</div><code>8  (A B idle A B idle A B)</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>tasks = ["A","A","A","B","B","B"], n = 0</code></div>
-    <div class="io-card"><div class="label">Output</div><code>6</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Greedy simulation: at every tick run the <b>available task with the most remaining copies</b> (a max-heap by count, plus a queue of tasks cooling down). That is the version to talk through. Then notice the answer is fixed by the most frequent task: lay out <code>maxFreq - 1</code> full frames of width <code>n + 1</code>, plus one final partial frame holding every task that ties for <code>maxFreq</code>. If there are more tasks than slots, there is no idle time at all and the answer is <code>tasks.length</code>.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Tick-by-Tick Greedy Simulation</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int leastIntervalBrute(char[] tasks, int n) {
+<div class="complexity">
+<span>Time: <b>O(N)</b> — one counting pass, one bucket pass, one scan of N+1 buckets</span>
+<span>Space: <b>O(N)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — nums=[1,1,1,2,2,3], k=2 → freq {1:3, 2:2, 3:1}</p>
+<table class="dry-run">
+<tr><th>bucket f</th><th>values</th><th>take?</th><th>res</th></tr>
+<tr><td>6..4</td><td>—</td><td>empty</td><td class="hl">[]</td></tr>
+<tr><td>3</td><td>[1]</td><td>take 1</td><td class="hl">[1]</td></tr>
+<tr><td>2</td><td>[2]</td><td>take 2</td><td class="hl">[1, 2] (k reached, stop)</td></tr>
+</table>
+<p class="step-label">Heap version to mention first: PriorityQueue&lt;Integer&gt; on freq.get(x), offer each key, poll when size &gt; k → O(N log k).</p></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N log N)</td><td>O(N)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(N)</td></tr></table></div></section>
+<section class="problem" id="q5"><h2>Q5. Task Scheduler <span class="badge medium">Medium</span> <span class="badge company">LC 621</span> ⭐ VVI</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">You are given an array of CPU <code>tasks</code>, each labelled A to Z, and a cooldown <code>n</code>. Each interval the CPU runs one task or stays idle. Two tasks with the same label must be at least <code>n</code> intervals apart. Return the minimum number of intervals needed to finish all tasks.</p>
+<a class="lc-link" href="https://leetcode.com/problems/task-scheduler/" target="_blank">leetcode.com/problems/task-scheduler</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>tasks = ["A","A","A","B","B","B"], n = 2</code></div>
+<div class="io-card"><div class="label">Output</div><code>8  (A B idle A B idle A B)</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>tasks = ["A","A","A","B","B","B"], n = 0</code></div>
+<div class="io-card"><div class="label">Output</div><code>6</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>CPU tasks (letters). Same task rendu thadava pannanum na naduvula <b>at least n intervals</b> gap venum (vera task illa idle). Ellā tasks-um mudikka minimum intervals?</p><p><b>Input:</b> <code>["A","A","A","B","B","B"], n = 2</code><br/><b>Expected output:</b> <code>8</code> (A B idle A B idle A B)</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Greedy simulation: at every tick run the <b>available task with the most remaining copies</b> (a max-heap by count, plus a queue of tasks cooling down). That is the version to talk through. Then notice the answer is fixed by the most frequent task: lay out <code>maxFreq - 1</code> full frames of width <code>n + 1</code>, plus one final partial frame holding every task that ties for <code>maxFreq</code>. If there are more tasks than slots, there is no idle time at all and the answer is <code>tasks.length</code>.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Most frequent task (count <code>maxF</code>) dhaan schedule-a decide pannum. Adhai frames-a arrange pannunga: <code>(maxF − 1)</code> frames, ovvonnum size <code>n + 1</code>, plus kadaisi row-la maxF count irukkura tasks ellam (<code>countMax</code>).</p><p>Answer = <code>max(tasks.length, (maxF − 1) × (n + 1) + countMax)</code>. Tasks adhigam-a irundhaa idle theva illa, adhaan max.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Tick-by-Tick Greedy Simulation</summary><div class="inner"><p class="why"><b>Idea:</b> Tick by tick simulate: ovvoru time-um cooldown mudinja tasks-la highest remaining count-a pick (max-heap + cooldown queue). O(total time · log 26).</p><pre><code class="language-java">static int leastIntervalBrute(char[] tasks, int n) {
     int[] count = new int[26];
     int[] nextFree = new int[26];   // earliest tick each label may run again
     for (char t : tasks) count[t - 'A']++;
@@ -485,25 +432,11 @@
     }
     return time;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(T · 26)</b> — T = answer length, scanning 26 labels per tick</span>
-        <span>Space: <b>O(1) (two arrays of 26)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Count the Frames (Math)</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — tasks=AAABBB, n=2 → maxFreq=3, maxCount=2</p>
-      <table class="dry-run">
-        <tr><th>frame</th><th>slots (n+1 = 3)</th><th>filled with</th></tr>
-        <tr><td>1</td><td>A B _</td><td class="hl">A, B, idle</td></tr>
-        <tr><td>2</td><td>A B _</td><td class="hl">A, B, idle</td></tr>
-        <tr><td>last</td><td>A B</td><td class="hl">tasks tied at maxFreq (maxCount = 2)</td></tr>
-        <tr><td>total</td><td>(3−1)·3 + 2</td><td class="hl">max(8, 6) = 8</td></tr>
-      </table>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(T · 26)</b> — T = answer length, scanning 26 labels per tick</span>
+<span>Space: <b>O(1) (two arrays of 26)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Count the Frames (Math)</summary><div class="inner"><p class="why"><b>Why this approach?</b> Counting formula: O(n) time, O(1) space (26 letters).</p><pre><code class="language-java">class Solution {
     public int leastInterval(char[] tasks, int n) {
         int[] count = new int[26];
         for (char t : tasks) count[t - 'A']++;
@@ -518,36 +451,35 @@
         return Math.max(frameSlots, tasks.length);   // no idle at all if tasks overflow the frames
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b> — one pass to count, two passes over 26 counters</span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q6">
-  <h2>Q6. Design Twitter <span class="badge medium">Medium</span> <span class="badge company">LC 355</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">ஒவ்வொரு user-க்கும் அவங்க tweets-ஐ timestamp-ஓட ஒரு list-ல வெச்சுக்கோ (already time order-ல இருக்கும்). Newsfeed வேணும்னா, user + அவர் follow பண்றவங்க ஒவ்வொருத்தரோட latest tweet-ஐயும் ஒரு <b>max-heap</b>-ல போடு. Poll பண்ணா newest tweet கிடைக்கும், அப்புறம் அதே author-ஓட அடுத்த பழைய tweet-ஐ push பண்ணு. 10 கிடைச்சதும் நிறுத்து. இது "merge K sorted lists" தான். Interview-ல இதோட fan-out-on-write vs fan-out-on-read discussion-உம் பேசு.</div>
-  </details>
-  <p class="statement">Design a simplified Twitter. <code>postTweet(userId, tweetId)</code> posts a new tweet (each call has a unique <code>tweetId</code>). <code>getNewsFeed(userId)</code> returns the 10 most recent tweet IDs posted by the user or by anyone they follow, most recent first. <code>follow(followerId, followeeId)</code> and <code>unfollow(followerId, followeeId)</code> update the follow graph.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/design-twitter/" target="_blank">leetcode.com/problems/design-twitter</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>postTweet(1,5); getNewsFeed(1); follow(1,2); postTweet(2,6); getNewsFeed(1); unfollow(1,2); getNewsFeed(1)</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[5], [6,5], [5]</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Store a global counter as a timestamp. Each user's tweets are appended in time order, so every user's list is already <b>sorted</b>. A feed is the top 10 across F+1 sorted lists: seed a <b>max-heap</b> with the newest tweet of each source, poll, then push that author's next-older tweet. In a system design round, connect this to fan-out-on-read (this approach) vs fan-out-on-write (precomputed timelines in a cache, fed by a Kafka topic), and the celebrity problem.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — One Global Tweet List, Scan Backwards</summary>
-    <div class="inner">
-      <pre><code class="language-java">class TwitterBrute {
+<div class="complexity">
+<span>Time: <b>O(N)</b> — one pass to count, two passes over 26 counters</span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — tasks=AAABBB, n=2 → maxFreq=3, maxCount=2</p>
+<table class="dry-run">
+<tr><th>frame</th><th>slots (n+1 = 3)</th><th>filled with</th></tr>
+<tr><td>1</td><td>A B _</td><td class="hl">A, B, idle</td></tr>
+<tr><td>2</td><td>A B _</td><td class="hl">A, B, idle</td></tr>
+<tr><td>last</td><td>A B</td><td class="hl">tasks tied at maxFreq (maxCount = 2)</td></tr>
+<tr><td>total</td><td>(3−1)·3 + 2</td><td class="hl">max(8, 6) = 8</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(T · 26)</td><td>O(1) (two arrays of 26)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q6"><h2>Q6. Design Twitter <span class="badge medium">Medium</span> <span class="badge company">LC 355</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Design a simplified Twitter. <code>postTweet(userId, tweetId)</code> posts a new tweet (each call has a unique <code>tweetId</code>). <code>getNewsFeed(userId)</code> returns the 10 most recent tweet IDs posted by the user or by anyone they follow, most recent first. <code>follow(followerId, followeeId)</code> and <code>unfollow(followerId, followeeId)</code> update the follow graph.</p>
+<a class="lc-link" href="https://leetcode.com/problems/design-twitter/" target="_blank">leetcode.com/problems/design-twitter</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>postTweet(1,5); getNewsFeed(1); follow(1,2); postTweet(2,6); getNewsFeed(1); unfollow(1,2); getNewsFeed(1)</code></div>
+<div class="io-card"><div class="label">Output</div><code>[5], [6,5], [5]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Simple Twitter design: <code>postTweet</code>, <code>follow</code>, <code>unfollow</code>, <code>getNewsFeed(userId)</code> = user and avar follow panravanga tweets-la <b>latest 10</b>.</p><p><b>Input:</b> <code>post(1,5); feed(1); follow(1,2); post(2,6); feed(1); unfollow(1,2); feed(1)</code><br/><b>Expected output:</b> <code>[5], [6,5], [5]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Store a global counter as a timestamp. Each user's tweets are appended in time order, so every user's list is already <b>sorted</b>. A feed is the top 10 across F+1 sorted lists: seed a <b>max-heap</b> with the newest tweet of each source, poll, then push that author's next-older tweet. In a system design round, connect this to fan-out-on-read (this approach) vs fan-out-on-write (precomputed timelines in a cache, fed by a Kafka topic), and the celebrity problem.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Global <code>time</code> counter. Ovvoru user-kum own tweets list (time order) + followees set.</p><p>Feed = ellā relevant users-oda lists-ayum <b>merge k sorted lists</b>: max-heap-la ovvoru list-oda latest tweet seed, poll panni adhe user-oda previous tweet push, 10 varaikkum.</p><p>System design round-la "fan-out on read vs write" discussion-ku nalla starting point.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — One Global Tweet List, Scan Backwards</summary><div class="inner"><p class="why"><b>Idea:</b> Oru global tweet list, feed-ku pinnaadi irundhu scan panni relevant tweets 10 varaikkum. Worst O(total tweets).</p><pre><code class="language-java">class TwitterBrute {
     private final List&lt;int[]&gt; tweets = new ArrayList&lt;&gt;();             // {authorId, tweetId}, oldest first
     private final Map&lt;Integer, Set&lt;Integer&gt;&gt; follows = new HashMap&lt;&gt;();
 
@@ -575,24 +507,11 @@
         if (f != null) f.remove(followeeId);
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(T) per getNewsFeed</b> — may scan every tweet ever posted by anyone</span>
-        <span>Space: <b>O(T + edges)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Per-User Lists + Max-Heap Merge (Merge K Sorted Lists)</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — user 1 follows 2; user 1 posted 5 (t=0), user 2 posted 6 (t=1)</p>
-      <table class="dry-run">
-        <tr><th>step</th><th>heap (time, tweet)</th><th>poll</th><th>push next of that author</th><th>feed</th></tr>
-        <tr><td>seed</td><td>{(1,6), (0,5)}</td><td>—</td><td>—</td><td class="hl">[]</td></tr>
-        <tr><td>1</td><td>{(0,5)}</td><td>(1,6)</td><td>user 2 has no older tweet</td><td class="hl">[6]</td></tr>
-        <tr><td>2</td><td>{}</td><td>(0,5)</td><td>user 1 has no older tweet</td><td class="hl">[6, 5]</td></tr>
-      </table>
-      <pre><code class="language-java">class Twitter {
+<div class="complexity">
+<span>Time: <b>O(T) per getNewsFeed</b> — may scan every tweet ever posted by anyone</span>
+<span>Space: <b>O(T + edges)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Per-User Lists + Max-Heap Merge (Merge K Sorted Lists)</summary><div class="inner"><p class="why"><b>Why this approach?</b> Heap merge: feed O(F + 10 log F) (F = followees), post / follow O(1).</p><pre><code class="language-java">class Twitter {
     private int clock = 0;                                              // global timestamp
     private final Map&lt;Integer, List&lt;int[]&gt;&gt; tweets = new HashMap&lt;&gt;();   // user -&gt; {time, tweetId}
     private final Map&lt;Integer, Set&lt;Integer&gt;&gt; follows = new HashMap&lt;&gt;();
@@ -638,18 +557,20 @@
         if (f != null) f.remove(followeeId);
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(F + 10 log F) per getNewsFeed</b> — F = followees; post/follow/unfollow are O(1)</span>
-        <span>Space: <b>O(T + edges)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
+<div class="complexity">
+<span>Time: <b>O(F + 10 log F) per getNewsFeed</b> — F = followees; post/follow/unfollow are O(1)</span>
+<span>Space: <b>O(T + edges)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — user 1 follows 2; user 1 posted 5 (t=0), user 2 posted 6 (t=1)</p>
+<table class="dry-run">
+<tr><th>step</th><th>heap (time, tweet)</th><th>poll</th><th>push next of that author</th><th>feed</th></tr>
+<tr><td>seed</td><td>{(1,6), (0,5)}</td><td>—</td><td>—</td><td class="hl">[]</td></tr>
+<tr><td>1</td><td>{(0,5)}</td><td>(1,6)</td><td>user 2 has no older tweet</td><td class="hl">[6]</td></tr>
+<tr><td>2</td><td>{}</td><td>(0,5)</td><td>user 1 has no older tweet</td><td class="hl">[6, 5]</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(T) per getNewsFeed</td><td>O(T + edges)</td></tr><tr><td>Optimal</td><td>O(F + 10 log F) per getNewsFeed</td><td>O(T + edges)</td></tr></table></div></section>
 </main>
-
 <footer>DSA Interview Notes · Heap / Priority Queue pattern · Part 3 · Java solutions · NeetCode 150 heap gap-fill</footer>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>hljs.highlightAll();</script>
 </body>

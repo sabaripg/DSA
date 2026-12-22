@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Graphs — Part 2 — DSA Interview Notes</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" rel="stylesheet"/>
 <style>
   :root{
     --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
@@ -88,76 +89,70 @@
   .graph-viz .gnode .id{width:28px; height:28px; flex-shrink:0; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:50%; font-weight:700; color:var(--accent);}
   .graph-viz .gnode .nbrs{color:var(--muted);}
   .graph-viz .gnode.visited .id{background:rgba(52,84,209,.14); border-color:var(--accent);}
+
+  /* new note format */
+  details.idea{background:#f1effd; border-color:#c9c2f2;}
+  details.idea summary{color:#5a3fc0;}
+  details.dry{background:#eef6fb; border-color:#b9d8ea;}
+  details.dry summary{color:#1d6a96;}
+  .step{margin:14px 0;}
+  .step-title{font-weight:700; font-size:15px; margin:4px 0 6px; display:flex; align-items:center; gap:8px;}
+  .step-title .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  details .inner p{margin:8px 0;}
+  details .inner ul{margin:6px 0; padding-left:20px;}
+  details .inner li{margin-bottom:6px;}
+  p.why{background:rgba(255,255,255,.6); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:14px;}
+  table.tcsc{border-collapse:collapse; width:100%; margin:8px 0; font-size:13px;}
+  table.tcsc th, table.tcsc td{border:1px solid var(--card-border); padding:6px 10px; text-align:left;}
+  table.tcsc th{background:#f3f4f8; color:var(--muted);}
+  details.why .inner{font-size:14px;}
 </style>
 </head>
 <body>
-
 <header>
-  <h1>🕸️ Graphs — Part 2 <span style="font-size:16px;color:var(--muted);font-weight:400;">(More from LeetCode 75)</span></h1>
-  <p class="sub">Java solutions · BFS/DFS · TC/SC · Company tags · Continues from <code>Graphs.html</code></p>
-  <details class="tamil">
-    <summary>💬 இந்த Part 2-ல என்ன இருக்கு? (Tamil-ல)</summary>
-    <div class="inner">Part 1-ல BFS/DFS basics, Union-Find, Dijkstra, Bellman-Ford, Floyd-Warshall எல்லாம் பாத்தோம். இந்த Part 2-ல LeetCode 75 gap-fill — reachability DFS ("எல்லா nodes-ஐயும் reach பண்ண முடியுமா" டைப் Keys and Rooms, Number of Provinces), weighted graph queries (Evaluate Division-ல ratios-ஐ edge weights-ஆ மாத்தி DFS பண்றது), directed-edge tricks (Reorder Routes) மற்றும் grid-ஐ graph-ஆ treat பண்ணி multi-source BFS (Rotting Oranges, Nearest Exit) — இந்த flavors-ஐ cover பண்றோம். இதெல்லாம் interview-ல "தெரிஞ்ச BFS/DFS pattern-ஐ புது context-ல identify பண்றது" எப்படின்னு காட்டும் நல்ல examples.</div>
-  </details>
-  <div class="io-card" style="max-width:900px;margin:16px auto 0;">
+<h1>🕸️ Graphs — Part 2 <span style="font-size:16px;color:var(--muted);font-weight:400;">(More from LeetCode 75)</span></h1>
+<p class="sub">Java solutions · BFS/DFS · TC/SC · Company tags · Continues from <code>Graphs.html</code></p>
+<details class="tamil">
+<summary>💬 இந்த Part 2-ல என்ன இருக்கு? (Tamil-ல)</summary>
+<div class="inner">Part 1-ல BFS/DFS basics, Union-Find, Dijkstra, Bellman-Ford, Floyd-Warshall எல்லாம் பாத்தோம். இந்த Part 2-ல LeetCode 75 gap-fill — reachability DFS ("எல்லா nodes-ஐயும் reach பண்ண முடியுமா" டைப் Keys and Rooms, Number of Provinces), weighted graph queries (Evaluate Division-ல ratios-ஐ edge weights-ஆ மாத்தி DFS பண்றது), directed-edge tricks (Reorder Routes) மற்றும் grid-ஐ graph-ஆ treat பண்ணி multi-source BFS (Rotting Oranges, Nearest Exit) — இந்த flavors-ஐ cover பண்றோம். இதெல்லாம் interview-ல "தெரிஞ்ச BFS/DFS pattern-ஐ புது context-ல identify பண்றது" எப்படின்னு காட்டும் நல்ல examples.</div>
+</details>
+<div class="io-card" style="max-width:900px;margin:16px auto 0;">
     These six problems cluster into three flavors: plain <b>reachability / DFS</b> over an adjacency structure (Keys and Rooms, Number of Provinces), a <b>weighted-graph query</b> problem where you build a graph out of ratios and DFS for a path product (Evaluate Division), a <b>directed-edge counting</b> trick (Reorder Routes), and <b>grid-as-graph multi-source BFS</b> where every cell is a node and BFS radiates outward from several starting points at once (Rotting Oranges, Nearest Exit from Entrance in Maze).
   </div>
 </header>
-
 <nav class="toc">
-  <h2>Problems in this pattern</h2>
-  <ol>
-    <li><a href="#q1">Keys and Rooms — LC 841</a></li>
-    <li><a href="#q2">Number of Provinces — LC 547</a></li>
-    <li><a href="#q3">Reorder Routes to Make All Paths Lead to the City Zero — LC 1466</a></li>
-    <li><a href="#q4">Evaluate Division — LC 399</a></li>
-    <li><a href="#q5">Nearest Exit from Entrance in Maze — LC 1926</a></li>
-    <li><a href="#q6">Rotting Oranges — LC 994</a></li>
-  </ol>
+<h2>Problems in this pattern</h2>
+<ol>
+<li><a href="#q1">Keys and Rooms — LC 841</a></li>
+<li><a href="#q2">Number of Provinces — LC 547</a></li>
+<li><a href="#q3">Reorder Routes to Make All Paths Lead to the City Zero — LC 1466</a></li>
+<li><a href="#q4">Evaluate Division — LC 399</a></li>
+<li><a href="#q5">Nearest Exit from Entrance in Maze — LC 1926</a></li>
+<li><a href="#q6">Rotting Oranges — LC 994</a></li>
+</ol>
 </nav>
-
 <main>
-
-<section class="problem" id="q1">
-  <h2>Q1. Keys and Rooms <span class="badge medium">Medium</span> <span class="badge company">LC 841</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Room 0 மட்டும் தான் ஏற்கனவே திறந்திருக்கும். ஒவ்வொரு room-லயும் வேற rooms-க்கான keys இருக்கும். இது plain graph reachability தான் — room 0-ல இருந்து DFS/BFS பண்ணி, எத்தனை rooms visit பண்ண முடியுதுன்னு பாத்தா, அது total rooms-க்கு சமமா இருந்தா true.</div>
-  </details>
-  <p class="statement">There are <code>n</code> rooms labeled <code>0</code> to <code>n-1</code>. Room <code>0</code> is unlocked. <code>rooms[i]</code> is a list of keys found in room <code>i</code>, and each key <code>rooms[i][j]</code> unlocks room <code>rooms[i][j]</code>. Starting in room 0, return <code>true</code> if you can visit every room.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/keys-and-rooms/" target="_blank">leetcode.com/problems/keys-and-rooms</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>rooms = [[1],[2],[3],[]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>true</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>rooms = [[1,3],[3,0,1],[2],[]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>false</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Treat each room as a graph node and each key as a directed edge. Start a DFS/BFS from room 0, marking rooms visited as you enter them (or as soon as you find the key, to avoid re-queuing). At the end, compare the count of visited rooms to <code>n</code> — no need to track individual room states beyond that.</div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Solution — Iterative DFS With a Stack</summary>
-    <div class="inner">
-      <p class="step-label">rooms = [[1,3],[3,0,1],[2],[]] — room 2 is never reachable</p>
-      <div class="graph-viz">
-        <div class="gnode visited"><span class="id">0</span><span class="nbrs">keys: 1, 3</span></div>
-        <div class="gnode visited"><span class="id">1</span><span class="nbrs">keys: 3, 0, 1</span></div>
-        <div class="gnode"><span class="id">2</span><span class="nbrs">keys: (none) — unreachable!</span></div>
-        <div class="gnode visited"><span class="id">3</span><span class="nbrs">keys: (none)</span></div>
-      </div>
-      <table class="dry-run">
-        <tr><th>pop</th><th>keys checked</th><th>newly visited</th><th>stack after</th></tr>
-        <tr><td class="hl">0</td><td>1, 3</td><td>1, 3</td><td>[3, 1]</td></tr>
-        <tr><td class="hl">3</td><td>(none)</td><td>—</td><td>[1]</td></tr>
-        <tr><td class="hl">1</td><td>3✓, 0✓, 1✓ (all visited)</td><td>—</td><td>[]</td></tr>
-      </table>
-      <p class="step-label">visitedCount = 3, n = 4 → 3 ≠ 4 → return false (room 2 was never reached)</p>
-      <pre><code class="language-java">import java.util.*;
+<section class="problem" id="q1"><h2>Q1. Keys and Rooms <span class="badge medium">Medium</span> <span class="badge company">LC 841</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">There are <code>n</code> rooms labeled <code>0</code> to <code>n-1</code>. Room <code>0</code> is unlocked. <code>rooms[i]</code> is a list of keys found in room <code>i</code>, and each key <code>rooms[i][j]</code> unlocks room <code>rooms[i][j]</code>. Starting in room 0, return <code>true</code> if you can visit every room.</p>
+<a class="lc-link" href="https://leetcode.com/problems/keys-and-rooms/" target="_blank">leetcode.com/problems/keys-and-rooms</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>rooms = [[1],[2],[3],[]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>true</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>rooms = [[1,3],[3,0,1],[2],[]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>false</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>n rooms, room 0 mattum open. <code>rooms[i]</code> = room i-la irukkura keys (ovvoru key oru room-a open pannum). Room 0-la start panni <b>ellā rooms-um</b> visit panna mudiyumaa?</p><p><b>Input:</b> <code>[[1,3],[3,0,1],[2],[]]</code><br/><b>Expected output:</b> <code>false</code> (room 2-oda key room 2-laye irukku)</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Treat each room as a graph node and each key as a directed edge. Start a DFS/BFS from room 0, marking rooms visited as you enter them (or as soon as you find the key, to avoid re-queuing). At the end, compare the count of visited rooms to <code>n</code> — no need to track individual room states beyond that.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Rooms = nodes, keys = edges. Room 0-la irundhu <b>DFS / BFS</b> panni reachable rooms count; count == n-aa?</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force</summary><div class="inner"><p class="why"><b>Idea:</b> Reachability-ku graph traversal dhaan base; brute force = optimal.</p></div></details>
+<details class="optimal step" open=""><summary>✅ Solution — Iterative DFS With a Stack</summary><div class="inner"><p class="why"><b>Why this approach?</b> Ovvoru room, ovvoru key oru thadava: O(n + total keys) time, O(n) space.</p><pre><code class="language-java">import java.util.*;
 
 class Solution {
     public boolean canVisitAllRooms(List&lt;List&lt;Integer&gt;&gt; rooms) {
@@ -181,47 +176,45 @@ class Solution {
         return visitedCount == n;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N + K)</b> — N rooms, K total keys</span>
-        <span>Space: <b>O(N)</b> — visited array + stack</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q2">
-  <h2>Q2. Number of Provinces <span class="badge medium">Medium</span> <span class="badge company">LC 547</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">isConnected ஒரு n×n adjacency matrix — city i, city j நேரடியா connected-ஆ இருந்தா isConnected[i][j] = 1. Province-ன்னா connected component தான். இதை DFS-ஆ (matrix-ல row scan பண்ணி) அல்லது Union-Find வெச்சி solve பண்ணலாம் — ரெண்டும் ஒரே idea, வேற technique.</div>
-  </details>
-  <p class="statement">There are <code>n</code> cities. <code>isConnected[i][j] = 1</code> if city <code>i</code> and city <code>j</code> are directly connected, and <code>0</code> otherwise. A province is a group of directly or indirectly connected cities. Return the total number of provinces.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/number-of-provinces/" target="_blank">leetcode.com/problems/number-of-provinces</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>isConnected = [[1,1,0],[1,1,0],[0,0,1]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>2</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>isConnected = [[1,0,0],[0,1,0],[0,0,1]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>3</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Each row of the matrix is really an adjacency list in disguise. Loop over every city; if it hasn't been visited yet, that's a brand-new province — run a DFS (or Union-Find union) across its row to mark every city in the same component, then increment your province counter.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 DFS on the Adjacency Matrix</summary>
-    <div class="inner">
-      <p class="step-label">isConnected = [[1,1,0],[1,1,0],[0,0,1]] — cities 0,1 connected; city 2 alone</p>
-      <table class="matrix-viz">
-        <tr><td></td><td>0</td><td>1</td><td>2</td></tr>
-        <tr><td>0</td><td class="hl">1</td><td class="hl">1</td><td>0</td></tr>
-        <tr><td>1</td><td class="hl">1</td><td class="hl">1</td><td>0</td></tr>
-        <tr><td>2</td><td>0</td><td>0</td><td>1</td></tr>
-      </table>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N + K)</b> — N rooms, K total keys</span>
+<span>Space: <b>O(N)</b> — visited array + stack</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">rooms = [[1,3],[3,0,1],[2],[]] — room 2 is never reachable</p>
+<div class="graph-viz">
+<div class="gnode visited"><span class="id">0</span><span class="nbrs">keys: 1, 3</span></div>
+<div class="gnode visited"><span class="id">1</span><span class="nbrs">keys: 3, 0, 1</span></div>
+<div class="gnode"><span class="id">2</span><span class="nbrs">keys: (none) — unreachable!</span></div>
+<div class="gnode visited"><span class="id">3</span><span class="nbrs">keys: (none)</span></div>
+</div>
+<table class="dry-run">
+<tr><th>pop</th><th>keys checked</th><th>newly visited</th><th>stack after</th></tr>
+<tr><td class="hl">0</td><td>1, 3</td><td>1, 3</td><td>[3, 1]</td></tr>
+<tr><td class="hl">3</td><td>(none)</td><td>—</td><td>[1]</td></tr>
+<tr><td class="hl">1</td><td>3✓, 0✓, 1✓ (all visited)</td><td>—</td><td>[]</td></tr>
+</table>
+<p class="step-label">visitedCount = 3, n = 4 → 3 ≠ 4 → return false (room 2 was never reached)</p></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>same as optimal</td><td>—</td></tr><tr><td>Optimal</td><td>O(N + K)</td><td>O(N)</td></tr></table></div></section>
+<section class="problem" id="q2"><h2>Q2. Number of Provinces <span class="badge medium">Medium</span> <span class="badge company">LC 547</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">There are <code>n</code> cities. <code>isConnected[i][j] = 1</code> if city <code>i</code> and city <code>j</code> are directly connected, and <code>0</code> otherwise. A province is a group of directly or indirectly connected cities. Return the total number of provinces.</p>
+<a class="lc-link" href="https://leetcode.com/problems/number-of-provinces/" target="_blank">leetcode.com/problems/number-of-provinces</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>isConnected = [[1,1,0],[1,1,0],[0,0,1]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>2</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>isConnected = [[1,0,0],[0,1,0],[0,0,1]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>3</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>n cities, <code>isConnected[i][j] = 1</code> na direct connection. Directly or indirectly connected group = <b>province</b>. Evvalavu provinces?</p><p><b>Input:</b> <code>[[1,1,0],[1,1,0],[0,0,1]]</code><br/><b>Expected output:</b> <code>2</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Each row of the matrix is really an adjacency list in disguise. Loop over every city; if it hasn't been visited yet, that's a brand-new province — run a DFS (or Union-Find union) across its row to mark every city in the same component, then increment your province counter.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Connected components count. Rendu vazhi:</p><ul><li><b>DFS</b>: unvisited city-la DFS start → count++.</li><li><b>Union-Find</b>: ovvoru connection-kum <code>union(i, j)</code>; successful union aagumbodhu components count-a kammi pannunga (start n).</li></ul></div></details>
+<details class="brute step"><summary>🧩 DFS on the Adjacency Matrix</summary><div class="inner"><p class="why"><b>Idea:</b> Matrix-la DFS (Brute section code): unvisited city-la irundhu DFS, count++. O(n²), idhuvum perfectly fine answer.</p><pre><code class="language-java">class Solution {
     public int findCircleNum(int[][] isConnected) {
         int n = isConnected.length;
         boolean[] visited = new boolean[n];
@@ -245,18 +238,11 @@ class Solution {
         }
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N²)</b></span>
-        <span>Space: <b>O(N)</b> — visited array + recursion stack</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal (alternate technique) — Union-Find</summary>
-    <div class="inner">
-      <p class="step-label">Union every connected pair, then count how many cities are their own root</p>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N²)</b></span>
+<span>Space: <b>O(N)</b> — visited array + recursion stack</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal (alternate technique) — Union-Find</summary><div class="inner"><p class="why"><b>Why this approach?</b> Union-Find O(n² · α(n)) ≈ O(n²), O(n) space. Dynamic-a edges varra follow-ups-ku DSU better.</p><pre><code class="language-java">class Solution {
     private int[] parent, rank_;
 
     public int findCircleNum(int[][] isConnected) {
@@ -291,57 +277,50 @@ class Solution {
         if (rank_[ra] == rank_[rb]) rank_[ra]++;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N² · α(N))</b> — near-linear per union thanks to path compression + rank</span>
-        <span>Space: <b>O(N)</b> — union-find arrays</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q3">
-  <h2>Q3. Reorder Routes to Make All Paths Lead to the City Zero <span class="badge medium">Medium</span> <span class="badge company">LC 1466</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">n cities, n-1 directed roads (tree structure). Goal: எல்லா cities-லேர்ந்தும் city 0-க்கு போக முடியணும். Root 0-ல இருந்து DFS பண்ணும்போது, ஒரு edge original direction-ல "root-ல இருந்து வெளிய" போற மாதிரி இருந்தா (அதாவது namma DFS direction-ஓட same direction), அந்த edge-ஐ reverse பண்ணனும் — count++.</div>
-  </details>
-  <p class="statement">There are <code>n</code> cities connected by <code>n-1</code> roads forming a tree, but each road is one-way (given as directed edges <code>[a,b]</code> meaning a road from <code>a</code> to <code>b</code>). Return the minimum number of edges you need to reverse so that every city can reach city <code>0</code>.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/reorder-routes-to-make-all-paths-lead-to-the-city-zero/" target="_blank">leetcode.com/problems/reorder-routes-to-make-all-paths-lead-to-the-city-zero</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>n = 6, connections = [[0,1],[1,3],[2,3],[4,0],[4,5]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>3</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>n = 3, connections = [[1,0],[2,0]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>0</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Build an <b>undirected</b> adjacency list, but tag each entry with a cost: for original edge <code>a→b</code>, store <code>(b, 1)</code> on a's list (traversing this direction away from 0 means the edge points the "wrong" way and needs reversal) and <code>(a, 0)</code> on b's list (traversing this direction costs nothing, it already points toward 0). DFS outward from city 0 and sum the costs of edges you actually walk.</div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Solution — DFS From 0 With Directed-Edge Cost Tags</summary>
-    <div class="inner">
-      <p class="step-label">n = 6, connections = [[0,1],[1,3],[2,3],[4,0],[4,5]] — tree rooted visually at 0</p>
-      <div class="graph-viz">
-        <div class="gnode visited"><span class="id">0</span><span class="nbrs">orig edge 0→1 (cost 1 if walked outward), orig edge 4→0 (cost 0, already points to 0)</span></div>
-        <div class="gnode visited"><span class="id">1</span><span class="nbrs">orig edge 1→3 (cost 1 outward)</span></div>
-        <div class="gnode visited"><span class="id">3</span><span class="nbrs">orig edge 2→3 (cost 0, already points to 3→ toward 0)</span></div>
-        <div class="gnode visited"><span class="id">2</span><span class="nbrs">leaf</span></div>
-        <div class="gnode visited"><span class="id">4</span><span class="nbrs">orig edge 4→5 (cost 1 outward)</span></div>
-        <div class="gnode visited"><span class="id">5</span><span class="nbrs">leaf</span></div>
-      </div>
-      <table class="dry-run">
-        <tr><th>DFS step (from 0)</th><th>edge walked</th><th>cost added</th><th>running total</th></tr>
-        <tr><td>0 → 1</td><td>orig 0→1 (outward, same dir)</td><td class="hl">+1</td><td>1</td></tr>
-        <tr><td>1 → 3</td><td>orig 1→3 (outward, same dir)</td><td class="hl">+1</td><td>2</td></tr>
-        <tr><td>3 → 2</td><td>orig 2→3 (reverse traversal, free)</td><td>+0</td><td>2</td></tr>
-        <tr><td>0 → 4</td><td>orig 4→0 (reverse traversal, free)</td><td>+0</td><td>2</td></tr>
-        <tr><td>4 → 5</td><td>orig 4→5 (outward, same dir)</td><td class="hl">+1</td><td>3</td></tr>
-      </table>
-      <pre><code class="language-java">import java.util.*;
+<div class="complexity">
+<span>Time: <b>O(N² · α(N))</b> — near-linear per union thanks to path compression + rank</span>
+<span>Space: <b>O(N)</b> — union-find arrays</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">[[1,1,0],[1,1,0],[0,0,1]] with Union-Find</p>
+<table class="dry-run">
+<tr><th>Pair (i, j)</th><th>Union?</th><th>Components</th></tr>
+<tr><td>start</td><td>—</td><td class="hl">3</td></tr>
+<tr><td>(0, 1)</td><td>merge</td><td class="hl">2</td></tr>
+<tr><td>(0, 2), (1, 2)</td><td>not connected</td><td class="hl">2</td></tr>
+<tr><td>end</td><td>—</td><td class="hl">2</td></tr>
+</table>
+<p class="step-label"><b>Optimal</b></p>
+<p class="step-label">Union every connected pair, then count how many cities are their own root</p>
+<p class="step-label"><b>Brute force</b></p>
+<p class="step-label">isConnected = [[1,1,0],[1,1,0],[0,0,1]] — cities 0,1 connected; city 2 alone</p>
+<table class="matrix-viz">
+<tr><td></td><td>0</td><td>1</td><td>2</td></tr>
+<tr><td>0</td><td class="hl">1</td><td class="hl">1</td><td>0</td></tr>
+<tr><td>1</td><td class="hl">1</td><td class="hl">1</td><td>0</td></tr>
+<tr><td>2</td><td>0</td><td>0</td><td>1</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N²)</td><td>O(N)</td></tr><tr><td>Optimal</td><td>O(N² · α(N))</td><td>O(N)</td></tr></table></div></section>
+<section class="problem" id="q3"><h2>Q3. Reorder Routes to Make All Paths Lead to the City Zero <span class="badge medium">Medium</span> <span class="badge company">LC 1466</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">There are <code>n</code> cities connected by <code>n-1</code> roads forming a tree, but each road is one-way (given as directed edges <code>[a,b]</code> meaning a road from <code>a</code> to <code>b</code>). Return the minimum number of edges you need to reverse so that every city can reach city <code>0</code>.</p>
+<a class="lc-link" href="https://leetcode.com/problems/reorder-routes-to-make-all-paths-lead-to-the-city-zero/" target="_blank">leetcode.com/problems/reorder-routes-to-make-all-paths-lead-to-the-city-zero</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>n = 6, connections = [[0,1],[1,3],[2,3],[4,0],[4,5]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>3</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>n = 3, connections = [[1,0],[2,0]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>0</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>n cities, n − 1 one-way roads (tree shape). Ellā cities-um city 0-ku reach panna, <b>minimum evvalavu roads reverse</b> pannanum?</p><p><b>Input:</b> <code>n = 6, connections = [[0,1],[1,3],[2,3],[4,0],[4,5]]</code><br/><b>Expected output:</b> <code>3</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Build an <b>undirected</b> adjacency list, but tag each entry with a cost: for original edge <code>a→b</code>, store <code>(b, 1)</code> on a's list (traversing this direction away from 0 means the edge points the "wrong" way and needs reversal) and <code>(a, 0)</code> on b's list (traversing this direction costs nothing, it already points toward 0). DFS outward from city 0 and sum the costs of edges you actually walk.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Edges-a undirected-a store pannunga, aana tag vechukonga: original direction <code>a → b</code> = cost 1, reverse direction <code>b → a</code> = cost 0.</p><p>City 0-la irundhu DFS: 0-la irundhu veliya pōra original edge (0-vai vittu dhoorama point pannudhu) = reverse pannanum, cost add. Total cost = answer.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force</summary><div class="inner"><p class="why"><b>Idea:</b> Ovvoru city-kum BFS panni 0-ku reach aagudhaa nu check panni, aagalana edges try panni reverse... O(n²)+, messy. Tagging trick dhaan clean solution.</p></div></details>
+<details class="optimal step" open=""><summary>✅ Solution — DFS From 0 With Directed-Edge Cost Tags</summary><div class="inner"><p class="why"><b>Why this approach?</b> Oru DFS: O(n) time, O(n) space.</p><pre><code class="language-java">import java.util.*;
 
 class Solution {
     public int minReorder(int n, int[][] connections) {
@@ -369,49 +348,45 @@ class Solution {
         return changes;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b> — n-1 edges, visited once each</span>
-        <span>Space: <b>O(N)</b> — adjacency list + recursion stack</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q4">
-  <h2>Q4. Evaluate Division <span class="badge medium">Medium</span> <span class="badge company">LC 399</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">a/b = 2.0-ன்னா, graph-ல a → b edge weight 2.0, b → a edge weight 0.5-ஆ போடு. Query a/c கேட்டா, a-லேர்ந்து c-க்கு DFS பண்ணி, path-ல இருக்குற weights-ஐ multiply பண்ணிட்டே போனா answer கிடைக்கும். Path இல்லைன்னா -1.0.</div>
-  </details>
-  <p class="statement">Given equations <code>a / b = value</code> as pairs and values, and a list of queries <code>a / b</code>, evaluate each query. If either variable never appeared, or no path connects them, return <code>-1.0</code> for that query.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/evaluate-division/" target="_blank">leetcode.com/problems/evaluate-division</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>equations = [["a","b"],["b","c"]], values = [2.0,3.0], queries = [["a","c"],["b","a"],["a","e"],["a","a"],["x","x"]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[6.0, 0.5, -1.0, 1.0, -1.0]</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Build a weighted directed graph: for each equation <code>a/b = v</code>, add edge <code>a→b</code> with weight <code>v</code> and <code>b→a</code> with weight <code>1/v</code>. For a query <code>x/y</code>, DFS from <code>x</code> multiplying edge weights as you go; if you reach <code>y</code>, that running product is the answer. If <code>x</code> or <code>y</code> was never a key in the graph, short-circuit to <code>-1.0</code>.</div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Solution — Build Weighted Graph + DFS for Path Product</summary>
-    <div class="inner">
-      <p class="step-label">equations: a/b = 2.0, b/c = 3.0 → graph: a↔b (2.0 / 0.5), b↔c (3.0 / 0.333)</p>
-      <div class="graph-viz">
-        <div class="gnode visited"><span class="id">a</span><span class="nbrs">→ b (×2.0)</span></div>
-        <div class="gnode visited"><span class="id">b</span><span class="nbrs">→ a (×0.5), → c (×3.0)</span></div>
-        <div class="gnode visited"><span class="id">c</span><span class="nbrs">→ b (×0.333)</span></div>
-      </div>
-      <p class="step-label">Dry Run — query a / c</p>
-      <table class="dry-run">
-        <tr><th>DFS at</th><th>edge taken</th><th>running product</th></tr>
-        <tr><td>a</td><td>a → b (×2.0)</td><td>1.0 × 2.0 = 2.0</td></tr>
-        <tr><td>b</td><td>b → c (×3.0)</td><td class="hl">2.0 × 3.0 = 6.0</td></tr>
-        <tr><td>c</td><td>target reached</td><td class="hl">return 6.0</td></tr>
-      </table>
-      <pre><code class="language-java">import java.util.*;
+<div class="complexity">
+<span>Time: <b>O(N)</b> — n-1 edges, visited once each</span>
+<span>Space: <b>O(N)</b> — adjacency list + recursion stack</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">n = 6, connections = [[0,1],[1,3],[2,3],[4,0],[4,5]] — tree rooted visually at 0</p>
+<div class="graph-viz">
+<div class="gnode visited"><span class="id">0</span><span class="nbrs">orig edge 0→1 (cost 1 if walked outward), orig edge 4→0 (cost 0, already points to 0)</span></div>
+<div class="gnode visited"><span class="id">1</span><span class="nbrs">orig edge 1→3 (cost 1 outward)</span></div>
+<div class="gnode visited"><span class="id">3</span><span class="nbrs">orig edge 2→3 (cost 0, already points to 3→ toward 0)</span></div>
+<div class="gnode visited"><span class="id">2</span><span class="nbrs">leaf</span></div>
+<div class="gnode visited"><span class="id">4</span><span class="nbrs">orig edge 4→5 (cost 1 outward)</span></div>
+<div class="gnode visited"><span class="id">5</span><span class="nbrs">leaf</span></div>
+</div>
+<table class="dry-run">
+<tr><th>DFS step (from 0)</th><th>edge walked</th><th>cost added</th><th>running total</th></tr>
+<tr><td>0 → 1</td><td>orig 0→1 (outward, same dir)</td><td class="hl">+1</td><td>1</td></tr>
+<tr><td>1 → 3</td><td>orig 1→3 (outward, same dir)</td><td class="hl">+1</td><td>2</td></tr>
+<tr><td>3 → 2</td><td>orig 2→3 (reverse traversal, free)</td><td>+0</td><td>2</td></tr>
+<tr><td>0 → 4</td><td>orig 4→0 (reverse traversal, free)</td><td>+0</td><td>2</td></tr>
+<tr><td>4 → 5</td><td>orig 4→5 (outward, same dir)</td><td class="hl">+1</td><td>3</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>same as optimal</td><td>—</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(N)</td></tr></table></div></section>
+<section class="problem" id="q4"><h2>Q4. Evaluate Division <span class="badge medium">Medium</span> <span class="badge company">LC 399</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given equations <code>a / b = value</code> as pairs and values, and a list of queries <code>a / b</code>, evaluate each query. If either variable never appeared, or no path connects them, return <code>-1.0</code> for that query.</p>
+<a class="lc-link" href="https://leetcode.com/problems/evaluate-division/" target="_blank">leetcode.com/problems/evaluate-division</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>equations = [["a","b"],["b","c"]], values = [2.0,3.0], queries = [["a","c"],["b","a"],["a","e"],["a","a"],["x","x"]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[6.0, 0.5, -1.0, 1.0, -1.0]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Equations <code>a / b = value</code>. Queries <code>x / y</code> evaluate pannanum. Variable theriyaadhu illa path illa na <code>-1.0</code>.</p><p><b>Input:</b> <code>a/b = 2, b/c = 3</code>; queries <code>a/c, b/a, a/e, a/a, x/x</code><br/><b>Expected output:</b> <code>[6.0, 0.5, -1.0, 1.0, -1.0]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Build a weighted directed graph: for each equation <code>a/b = v</code>, add edge <code>a→b</code> with weight <code>v</code> and <code>b→a</code> with weight <code>1/v</code>. For a query <code>x/y</code>, DFS from <code>x</code> multiplying edge weights as you go; if you reach <code>y</code>, that running product is the answer. If <code>x</code> or <code>y</code> was never a key in the graph, short-circuit to <code>-1.0</code>.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Variables = nodes. <code>a / b = 2</code> → edge <code>a → b</code> weight 2, <code>b → a</code> weight 1/2.</p><p>Query <code>x / y</code> = x-la irundhu y-ku path-la weights <b>product</b>. DFS with visited set, product carry. Unknown variable → −1 (x/x kooda, x theriyalana).</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force</summary><div class="inner"><p class="why"><b>Idea:</b> Ovvoru query-kum DFS dhaan simple approach; brute = optimal. (Weighted Union-Find innoru option.)</p></div></details>
+<details class="optimal step" open=""><summary>✅ Solution — Build Weighted Graph + DFS for Path Product</summary><div class="inner"><p class="why"><b>Why this approach?</b> Query-ku O(V + E): total O(Q · (V + E)), O(V + E) graph.</p><pre><code class="language-java">import java.util.*;
 
 class Solution {
     public double[] calcEquation(List&lt;List&lt;String&gt;&gt; equations, double[] values, List&lt;List&lt;String&gt;&gt; queries) {
@@ -428,7 +403,7 @@ class Solution {
         for (int i = 0; i &lt; queries.size(); i++) {
             String src = queries.get(i).get(0), dst = queries.get(i).get(1);
             if (!graph.containsKey(src) || !graph.containsKey(dst)) {
-                results[i] = -1.0;              // unseen variable -> no path can exist
+                results[i] = -1.0;              // unseen variable -&gt; no path can exist
             } else {
                 results[i] = dfs(graph, src, dst, 1.0, new HashSet&lt;&gt;());
             }
@@ -452,51 +427,45 @@ class Solution {
         return -1.0;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(Q · (V+E))</b> — DFS per query</span>
-        <span>Space: <b>O(V+E)</b> — graph + recursion stack</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q5">
-  <h2>Q5. Nearest Exit from Entrance in Maze <span class="badge medium">Medium</span> <span class="badge company">LC 1926</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Grid-ஐ ஒரு graph-ஆ பாரு — ஒவ்வொரு cell-மும் node, adjacent empty cells-க்கு edges. Entrance-லேர்ந்து BFS பண்ணி, boundary-ல இருக்குற முதல் empty cell (entrance தவிர) தான் nearest exit. BFS-ஆ இருக்கிறதால முதல் தடவை exit-ஐ தொடும்போதே shortest distance கிடைச்சுடும்.</div>
-  </details>
-  <p class="statement">Given an <code>m x n</code> maze of <code>'.'</code> (empty) and <code>'+'</code> (wall) cells, and an <code>entrance</code> cell, find the number of steps to the nearest exit — any empty border cell that isn't the entrance. Return <code>-1</code> if no exit exists.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/nearest-exit-from-entrance-in-maze/" target="_blank">leetcode.com/problems/nearest-exit-from-entrance-in-maze</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>maze = [["+","+",".","+"],[".",".",".","+"],["+","+","+","."]], entrance = [1,2]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>1</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>maze = [["+","+","+"],[".",".","."],["+","+","+"]], entrance = [1,0]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>2</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Standard grid BFS layer-by-layer. Enqueue the entrance, mark it visited. At each level, expand to unvisited, non-wall neighbours; the moment you pop a cell that lies on the border (row 0, last row, col 0, or last col) <b>and isn't the entrance itself</b>, the current step count is the answer.</div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Solution — BFS Layer by Layer, Stop at First Border Cell</summary>
-    <div class="inner">
-      <p class="step-label">entrance = [1,2] (marked E) — nearest exit is [0,2], one step up</p>
-      <table class="matrix-viz">
-        <tr><td class="wall">+</td><td class="wall">+</td><td class="hl">.</td><td class="wall">+</td></tr>
-        <tr><td>.</td><td>.</td><td class="hl">E</td><td class="wall">+</td></tr>
-        <tr><td class="wall">+</td><td class="wall">+</td><td class="wall">+</td><td>.</td></tr>
-      </table>
-      <table class="dry-run">
-        <tr><th>step</th><th>frontier</th><th>found border cell?</th></tr>
-        <tr><td>1</td><td>(0,2), (1,1)</td><td class="hl">(0,2) is on row 0 → exit found</td></tr>
-      </table>
-      <p class="step-label">answer = 1</p>
-      <pre><code class="language-java">import java.util.*;
+<div class="complexity">
+<span>Time: <b>O(Q · (V+E))</b> — DFS per query</span>
+<span>Space: <b>O(V+E)</b> — graph + recursion stack</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">equations: a/b = 2.0, b/c = 3.0 → graph: a↔b (2.0 / 0.5), b↔c (3.0 / 0.333)</p>
+<div class="graph-viz">
+<div class="gnode visited"><span class="id">a</span><span class="nbrs">→ b (×2.0)</span></div>
+<div class="gnode visited"><span class="id">b</span><span class="nbrs">→ a (×0.5), → c (×3.0)</span></div>
+<div class="gnode visited"><span class="id">c</span><span class="nbrs">→ b (×0.333)</span></div>
+</div>
+<p class="step-label">Dry Run — query a / c</p>
+<table class="dry-run">
+<tr><th>DFS at</th><th>edge taken</th><th>running product</th></tr>
+<tr><td>a</td><td>a → b (×2.0)</td><td>1.0 × 2.0 = 2.0</td></tr>
+<tr><td>b</td><td>b → c (×3.0)</td><td class="hl">2.0 × 3.0 = 6.0</td></tr>
+<tr><td>c</td><td>target reached</td><td class="hl">return 6.0</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>same as optimal</td><td>—</td></tr><tr><td>Optimal</td><td>O(Q · (V+E))</td><td>O(V+E)</td></tr></table></div></section>
+<section class="problem" id="q5"><h2>Q5. Nearest Exit from Entrance in Maze <span class="badge medium">Medium</span> <span class="badge company">LC 1926</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an <code>m x n</code> maze of <code>'.'</code> (empty) and <code>'+'</code> (wall) cells, and an <code>entrance</code> cell, find the number of steps to the nearest exit — any empty border cell that isn't the entrance. Return <code>-1</code> if no exit exists.</p>
+<a class="lc-link" href="https://leetcode.com/problems/nearest-exit-from-entrance-in-maze/" target="_blank">leetcode.com/problems/nearest-exit-from-entrance-in-maze</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>maze = [["+","+",".","+"],[".",".",".","+"],["+","+","+","."]], entrance = [1,2]</code></div>
+<div class="io-card"><div class="label">Output</div><code>1</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>maze = [["+","+","+"],[".",".","."],["+","+","+"]], entrance = [1,0]</code></div>
+<div class="io-card"><div class="label">Output</div><code>2</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Maze-la <code>.</code> empty, <code>+</code> wall. Entrance cell-la irundhu <b>nearest exit</b> (border-la irukkura empty cell, entrance illa) evvalavu steps?</p><p><b>Input:</b> <code>[["+","+",".","+"],[".",".",".","+"],["+","+","+","."]]</code>, entrance <code>[1,2]</code><br/><b>Expected output:</b> <code>1</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Standard grid BFS layer-by-layer. Enqueue the entrance, mark it visited. At each level, expand to unvisited, non-wall neighbours; the moment you pop a cell that lies on the border (row 0, last row, col 0, or last col) <b>and isn't the entrance itself</b>, the current step count is the answer.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Grid-la shortest path (unweighted) = <b>BFS</b>. Entrance-la start, level by level (<code>steps++</code>). Border cell reach aana (entrance thavira) udane return steps. Visit pannumbodhe cell-a mark pannunga.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force</summary><div class="inner"><p class="why"><b>Idea:</b> DFS-la ellā paths-um explore panni min edunga. Exponential worst case. BFS mudhal-la reach panradhu dhaan shortest, so BFS.</p></div></details>
+<details class="optimal step" open=""><summary>✅ Solution — BFS Layer by Layer, Stop at First Border Cell</summary><div class="inner"><p class="why"><b>Why this approach?</b> Ovvoru cell max oru thadava: O(m · n) time, O(m · n) queue.</p><pre><code class="language-java">import java.util.*;
 
 class Solution {
     public int nearestExit(char[][] maze, int[] entrance) {
@@ -532,55 +501,61 @@ class Solution {
         return -1;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(rows · cols)</b></span>
-        <span>Space: <b>O(rows · cols)</b> — visited grid + queue</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q6">
-  <h2>Q6. Rotting Oranges <span class="badge medium">Medium</span> <span class="badge company">LC 994</span> ⭐ classic</h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">இது multi-source BFS-ஓட classic example. ஒரே ஒரு starting point இல்ல — grid-ல இருக்குற ROTTEN oranges எல்லாமே ஒரே நேரத்துல BFS start பண்றது மாதிரி queue-ல போடணும். ஒவ்வொரு BFS level-மும் ஒரு minute-க்கு சமம். Fresh oranges எல்லாம் rot ஆகுதுக்கு எடுக்குற minutes தான் answer; fresh மிச்சம் இருந்தா -1.</div>
-  </details>
-  <p class="statement">Given an <code>m x n</code> grid where <code>0</code> = empty, <code>1</code> = fresh orange, <code>2</code> = rotten orange — every minute, any fresh orange adjacent (4-directionally) to a rotten one becomes rotten. Return the minimum minutes until no fresh orange remains, or <code>-1</code> if impossible.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/rotting-oranges/" target="_blank">leetcode.com/problems/rotting-oranges</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>grid = [[2,1,1],[1,1,0],[0,1,1]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>4</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>grid = [[2,1,1],[0,1,1],[1,0,1]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>-1</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">This is <b>multi-source BFS</b> — seed the queue with every rotten orange's coordinates up front (not just one), then run BFS level by level. Each full level processed = one minute elapsed. Track a <code>fresh</code> counter; decrement it every time a fresh orange turns rotten. If <code>fresh</code> hits 0, return the minute count; if the queue empties first with <code>fresh &gt; 0</code>, return -1.</div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Solution — Multi-Source BFS, Level = Minute</summary>
-    <div class="inner">
-      <p class="step-label">grid = [[2,1,1],[1,1,0],[0,1,1]] — both rotten cells seed the BFS queue at minute 0</p>
-      <table class="matrix-viz">
-        <tr><td class="hl">2</td><td>1</td><td>1</td></tr>
-        <tr><td>1</td><td>1</td><td class="wall">0</td></tr>
-        <tr><td class="wall">0</td><td>1</td><td>1</td></tr>
-      </table>
-      <table class="dry-run">
-        <tr><th>minute</th><th>newly rotted cells</th><th>fresh remaining</th></tr>
-        <tr><td>0 (seed)</td><td>—</td><td>6</td></tr>
-        <tr><td>1</td><td>(0,1), (1,0)</td><td>4</td></tr>
-        <tr><td>2</td><td>(0,2), (1,1)</td><td>2</td></tr>
-        <tr><td>3</td><td>(2,1)</td><td>1</td></tr>
-        <tr><td>4</td><td class="hl">(2,2)</td><td class="hl">0 → done</td></tr>
-      </table>
-      <p class="step-label">fresh == 0 at minute 4 → answer = 4</p>
-      <pre><code class="language-java">import java.util.*;
+<div class="complexity">
+<span>Time: <b>O(rows · cols)</b></span>
+<span>Space: <b>O(rows · cols)</b> — visited grid + queue</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">entrance = [1,2] (marked E) — nearest exit is [0,2], one step up</p>
+<table class="matrix-viz">
+<tr><td class="wall">+</td><td class="wall">+</td><td class="hl">.</td><td class="wall">+</td></tr>
+<tr><td>.</td><td>.</td><td class="hl">E</td><td class="wall">+</td></tr>
+<tr><td class="wall">+</td><td class="wall">+</td><td class="wall">+</td><td>.</td></tr>
+</table>
+<table class="dry-run">
+<tr><th>step</th><th>frontier</th><th>found border cell?</th></tr>
+<tr><td>1</td><td>(0,2), (1,1)</td><td class="hl">(0,2) is on row 0 → exit found</td></tr>
+</table>
+<p class="step-label">answer = 1</p></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>same as optimal</td><td>—</td></tr><tr><td>Optimal</td><td>O(rows · cols)</td><td>O(rows · cols)</td></tr></table></div></section>
+<section class="problem" id="q6"><h2>Q6. Rotting Oranges <span class="badge medium">Medium</span> <span class="badge company">LC 994</span> ⭐ classic</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an <code>m x n</code> grid where <code>0</code> = empty, <code>1</code> = fresh orange, <code>2</code> = rotten orange — every minute, any fresh orange adjacent (4-directionally) to a rotten one becomes rotten. Return the minimum minutes until no fresh orange remains, or <code>-1</code> if impossible.</p>
+<a class="lc-link" href="https://leetcode.com/problems/rotting-oranges/" target="_blank">leetcode.com/problems/rotting-oranges</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>grid = [[2,1,1],[1,1,0],[0,1,1]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>4</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>grid = [[2,1,1],[0,1,1],[1,0,1]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>-1</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Grid: 0 empty, 1 fresh orange, 2 rotten. Ovvoru minute-um rotten orange-oda 4-direction neighbours rot aagum. Ellā fresh oranges-um rot aaga <b>minimum minutes</b>? Mudiyaadhu na −1.</p><p><b>Input:</b> <code>[[2,1,1],[1,1,0],[0,1,1]]</code><br/><b>Expected output:</b> <code>4</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">This is <b>multi-source BFS</b> — seed the queue with every rotten orange's coordinates up front (not just one), then run BFS level by level. Each full level processed = one minute elapsed. Track a <code>fresh</code> counter; decrement it every time a fresh orange turns rotten. If <code>fresh</code> hits 0, return the minute count; if the queue empties first with <code>fresh &gt; 0</code>, return -1.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p><b>Multi-source BFS</b>: ellā rotten oranges-ayum start-laye queue-la podunga (ellam ore nerathula spread aagum). Fresh count vechukonga.</p><p>Ovvoru BFS level = 1 minute. Fresh rot aagumbodhu fresh--. Kadaisi-la fresh &gt; 0 na −1, illana minutes.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Simulate Minute by Minute, Full Grid Scan</summary><div class="inner"><p class="why"><b>Idea:</b> Minute by minute simulate: ovvoru minute-um full grid scan panni rotten pakkathula irukkura fresh-a mark, edhuvum maaradha varaikkum. O((m · n)²).</p><pre><code class="language-java">static int orangesRottingBrute(int[][] grid) {
+    int m = grid.length, n = grid[0].length, minutes = 0;
+    int[][] dirs = {{1,0},{-1,0},{0,1},{0,-1}};
+    while (true) {
+        List&lt;int[]&gt; toRot = new ArrayList&lt;&gt;();
+        for (int r = 0; r &lt; m; r++)
+            for (int c = 0; c &lt; n; c++)
+                if (grid[r][c] == 1)
+                    for (int[] d : dirs) {
+                        int nr = r + d[0], nc = c + d[1];
+                        if (nr &gt;= 0 &amp;&amp; nr &lt; m &amp;&amp; nc &gt;= 0 &amp;&amp; nc &lt; n &amp;&amp; grid[nr][nc] == 2) { toRot.add(new int[]{r, c}); break; }
+                    }
+        if (toRot.isEmpty()) break;
+        for (int[] p : toRot) grid[p[0]][p[1]] = 2;   // rot them together after the scan
+        minutes++;
+    }
+    for (int[] row : grid) for (int x : row) if (x == 1) return -1;
+    return minutes;
+}</code></pre><div class="complexity"><span>Time: <b>O((m · n)²)</b></span><span>Space: <b>O(m · n)</b></span></div></div></details>
+<details class="optimal step" open=""><summary>✅ Solution — Multi-Source BFS, Level = Minute</summary><div class="inner"><p class="why"><b>Why this approach?</b> Ovvoru cell oru thadava queue-la: O(m · n) time, O(m · n) space.</p><pre><code class="language-java">import java.util.*;
 
 class Solution {
     public int orangesRotting(int[][] grid) {
@@ -617,18 +592,28 @@ class Solution {
         return fresh == 0 ? minutes : -1;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(rows · cols)</b></span>
-        <span>Space: <b>O(rows · cols)</b> — queue in the worst case</span>
-      </div>
-    </div>
-  </details>
-</section>
-
+<div class="complexity">
+<span>Time: <b>O(rows · cols)</b></span>
+<span>Space: <b>O(rows · cols)</b> — queue in the worst case</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">grid = [[2,1,1],[1,1,0],[0,1,1]] — both rotten cells seed the BFS queue at minute 0</p>
+<table class="matrix-viz">
+<tr><td class="hl">2</td><td>1</td><td>1</td></tr>
+<tr><td>1</td><td>1</td><td class="wall">0</td></tr>
+<tr><td class="wall">0</td><td>1</td><td>1</td></tr>
+</table>
+<table class="dry-run">
+<tr><th>minute</th><th>newly rotted cells</th><th>fresh remaining</th></tr>
+<tr><td>0 (seed)</td><td>—</td><td>6</td></tr>
+<tr><td>1</td><td>(0,1), (1,0)</td><td>4</td></tr>
+<tr><td>2</td><td>(0,2), (1,1)</td><td>2</td></tr>
+<tr><td>3</td><td>(2,1)</td><td>1</td></tr>
+<tr><td>4</td><td class="hl">(2,2)</td><td class="hl">0 → done</td></tr>
+</table>
+<p class="step-label">fresh == 0 at minute 4 → answer = 4</p></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O((m · n)²)</td><td>O(m · n)</td></tr><tr><td>Optimal</td><td>O(rows · cols)</td><td>O(rows · cols)</td></tr></table></div></section>
 </main>
-
 <footer>DSA Interview Notes · Graphs pattern (Part 2) · Java solutions · LeetCode 75 / Top Interview 150 gap-fill</footer>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>hljs.highlightAll();</script>
 </body>

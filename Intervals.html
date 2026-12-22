@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Intervals — DSA Interview Notes</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" rel="stylesheet"/>
 <style>
   :root{
     --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
@@ -83,82 +84,88 @@
   .interval-viz .bar{height:16px; border-radius:4px; background:#f7f8fc; border:1px solid var(--card-border); display:flex; align-items:center; justify-content:center; color:var(--text); position:relative;}
   .interval-viz .bar.overlap{background:rgba(198,40,40,.12); border-color:var(--hard); color:var(--hard);}
   .interval-viz .bar.keep{background:rgba(46,125,50,.12); border-color:var(--easy); color:var(--easy);}
+
+  /* new note format */
+  details.idea{background:#f1effd; border-color:#c9c2f2;}
+  details.idea summary{color:#5a3fc0;}
+  details.dry{background:#eef6fb; border-color:#b9d8ea;}
+  details.dry summary{color:#1d6a96;}
+  .step{margin:14px 0;}
+  .step-title{font-weight:700; font-size:15px; margin:4px 0 6px; display:flex; align-items:center; gap:8px;}
+  .step-title .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  details .inner p{margin:8px 0;}
+  details .inner ul{margin:6px 0; padding-left:20px;}
+  details .inner li{margin-bottom:6px;}
+  p.why{background:rgba(255,255,255,.6); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:14px;}
+  table.tcsc{border-collapse:collapse; width:100%; margin:8px 0; font-size:13px;}
+  table.tcsc th, table.tcsc td{border:1px solid var(--card-border); padding:6px 10px; text-align:left;}
+  table.tcsc th{background:#f3f4f8; color:var(--muted);}
+  details.why .inner{font-size:14px;}
 </style>
 </head>
 <body>
-
 <header>
-  <h1>📏 Intervals — DSA Interview Notes</h1>
-  <p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Company tags</p>
-  <details class="tamil">
-    <summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
-    <div class="inner">Intervals pattern-ல எல்லா problems-உம் <code>[start, end]</code> pairs-ஐ பத்தி தான் — 95% கேஸ்-ல முதல் step ஒண்ணு தான், <b>sort by start time</b> (சில specific problems-ல sort by end வேணும்), அப்புறம் ஒவ்வொரு interval-ஐயும் previous kept interval-ஓட compare பண்ணி sweep பண்ணிக்கிட்டே போவோம் — merge பண்றதா, overlap நீக்குறதா, illustrate பண்றதுன்னு whatever ஆனாலும் இதே base template தான்.</div>
-  </details>
+<h1>📏 Intervals — DSA Interview Notes</h1>
+<p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Company tags</p>
+<details class="tamil">
+<summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
+<div class="inner">Intervals pattern-ல எல்லா problems-உம் <code>[start, end]</code> pairs-ஐ பத்தி தான் — 95% கேஸ்-ல முதல் step ஒண்ணு தான், <b>sort by start time</b> (சில specific problems-ல sort by end வேணும்), அப்புறம் ஒவ்வொரு interval-ஐயும் previous kept interval-ஓட compare பண்ணி sweep பண்ணிக்கிட்டே போவோம் — merge பண்றதா, overlap நீக்குறதா, illustrate பண்றதுன்னு whatever ஆனாலும் இதே base template தான்.</div>
+</details>
 </header>
-
 <section class="recognize">
-  <h2>🔍 Pattern Radar — How Do You Know It's an Intervals Problem?</h2>
-  <p>The moment you see a list of <code>[start, end]</code> pairs in the problem statement, your brain should immediately think "sort, then sweep." Almost every interval problem reduces to the same two moves: order the intervals sensibly, then walk through comparing each one to whatever you've kept so far.</p>
-  <ul class="signals">
-    <li><span class="tag">[start, end] pairs</span> The input is literally a list of two-element ranges — <code>intervals[i] = [starti, endi]</code>. That shape alone is the biggest tell.</li>
-    <li><span class="tag">"Overlapping"</span> The words "overlap," "overlapping," or "conflict" show up directly in the problem — you'll need a clean rule for when two intervals touch: <code>a[0] &lt; b[1] &amp;&amp; b[0] &lt; a[1]</code>.</li>
-    <li><span class="tag">"Merge"</span> "Merge all overlapping intervals" is the canonical interval-pattern problem — sort by start, then fuse any interval whose start falls inside the last merged interval's range.</li>
-    <li><span class="tag">Minimum removals / minimum arrows to cover</span> Phrasing like "minimum number of intervals to remove" or "minimum number of arrows/points to burst/cover all intervals" is a greedy-on-intervals signal — you're choosing which intervals to keep or how few "stabs" cover everything.</li>
-    <li><span class="tag">Meeting rooms</span> "Can a person attend all meetings?" or "minimum number of meeting rooms required" is intervals in disguise — meetings are just intervals, and room count is really "max number of intervals overlapping at any single point."</li>
-    <li><span class="tag">Universal first move: sort</span> Virtually every optimal interval solution starts with <code>Arrays.sort(intervals, (a,b) -&gt; a[0]-b[0])</code> (sort by start) — sorting turns an O(N²) pairwise-overlap check into a single O(N) linear sweep.</li>
-    <li><span class="tag">Greedy: keep the one that ends earliest</span> For "remove the fewest intervals" style problems, the greedy choice is to always keep whichever overlapping interval ends soonest — it leaves the most room for everything that comes after.</li>
-  </ul>
+<h2>🔍 Pattern Radar — How Do You Know It's an Intervals Problem?</h2>
+<p>The moment you see a list of <code>[start, end]</code> pairs in the problem statement, your brain should immediately think "sort, then sweep." Almost every interval problem reduces to the same two moves: order the intervals sensibly, then walk through comparing each one to whatever you've kept so far.</p>
+<ul class="signals">
+<li><span class="tag">[start, end] pairs</span> The input is literally a list of two-element ranges — <code>intervals[i] = [starti, endi]</code>. That shape alone is the biggest tell.</li>
+<li><span class="tag">"Overlapping"</span> The words "overlap," "overlapping," or "conflict" show up directly in the problem — you'll need a clean rule for when two intervals touch: <code>a[0] &lt; b[1] &amp;&amp; b[0] &lt; a[1]</code>.</li>
+<li><span class="tag">"Merge"</span> "Merge all overlapping intervals" is the canonical interval-pattern problem — sort by start, then fuse any interval whose start falls inside the last merged interval's range.</li>
+<li><span class="tag">Minimum removals / minimum arrows to cover</span> Phrasing like "minimum number of intervals to remove" or "minimum number of arrows/points to burst/cover all intervals" is a greedy-on-intervals signal — you're choosing which intervals to keep or how few "stabs" cover everything.</li>
+<li><span class="tag">Meeting rooms</span> "Can a person attend all meetings?" or "minimum number of meeting rooms required" is intervals in disguise — meetings are just intervals, and room count is really "max number of intervals overlapping at any single point."</li>
+<li><span class="tag">Universal first move: sort</span> Virtually every optimal interval solution starts with <code>Arrays.sort(intervals, (a,b) -&gt; a[0]-b[0])</code> (sort by start) — sorting turns an O(N²) pairwise-overlap check into a single O(N) linear sweep.</li>
+<li><span class="tag">Greedy: keep the one that ends earliest</span> For "remove the fewest intervals" style problems, the greedy choice is to always keep whichever overlapping interval ends soonest — it leaves the most room for everything that comes after.</li>
+</ul>
 </section>
-
 <nav class="toc">
-  <h2>Problems in this pattern</h2>
-  <ol>
-    <li><a href="#q1">Non-overlapping Intervals — LC 435</a></li>
-    <li><a href="#q2">Minimum Number of Arrows to Burst Balloons — LC 452</a></li>
-  </ol>
+<h2>Problems in this pattern</h2>
+<ol>
+<li><a href="#q1">Non-overlapping Intervals — LC 435</a></li>
+<li><a href="#q2">Minimum Number of Arrows to Burst Balloons — LC 452</a></li>
+</ol>
 </nav>
-
 <main>
-
-<section class="problem" id="q1">
-  <h2>Q1. Non-overlapping Intervals <span class="badge medium">Medium</span> <span class="badge company">LC 435</span> ⭐ Classic Greedy</h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Intervals-ஐ start வெச்சு sort பண்ணிடு. அப்புறம் ஒவ்வொரு interval-ஐயும் நாம கடைசியா "வெச்சிருக்குற" interval-ஓட compare பண்ணு — overlap ஆனா, இரண்டுல எது early-ஆ முடியுதோ அத மட்டும் வெச்சிருந்துக்கோ (அதுக்குதான் future intervals-க்கு room அதிகம்), மத்தத நீக்கு. இந்த "keep the one ending earliest" decision தான் இந்த whole problem-ஓட core greedy insight.</div>
-  </details>
-  <p class="statement">Given an array of intervals where <code>intervals[i] = [starti, endi]</code>, return the minimum number of intervals you need to remove so the rest of the intervals become non-overlapping (intervals that only touch at a boundary, like <code>[1,2]</code> and <code>[2,3]</code>, are NOT considered overlapping).</p>
-  <a class="lc-link" href="https://leetcode.com/problems/non-overlapping-intervals/" target="_blank">leetcode.com/problems/non-overlapping-intervals</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>intervals = [[1,2],[2,3],[3,4],[1,3]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>1</code> (remove [1,3])</div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>intervals = [[1,2],[1,2],[1,2]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>2</code> (remove any two [1,2]s)</div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Sort by <code>start</code>. Track the end of the last interval you decided to keep (<code>prevEnd</code>). If the next interval's start is before <code>prevEnd</code>, they overlap — you must remove one of them, so remove the one with the LARGER end (keep <code>prevEnd = min(prevEnd, current end)</code>) since the smaller end leaves more room for future intervals. Count every removal.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — DP, Longest Chain of Non-overlapping Intervals</summary>
-    <div class="inner">
-      <p>Instead of thinking "minimum to remove," flip it: find the <b>maximum</b> number of intervals you can keep such that none overlap (a longest-chain / LIS-style DP checking every earlier pair for compatibility), then the answer is <code>n - maxChain</code>.</p>
-      <pre><code class="language-java">static int eraseOverlapIntervalsBrute(int[][] intervals) {
+<section class="problem" id="q1"><h2>Q1. Non-overlapping Intervals <span class="badge medium">Medium</span> <span class="badge company">LC 435</span> ⭐ Classic Greedy</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an array of intervals where <code>intervals[i] = [starti, endi]</code>, return the minimum number of intervals you need to remove so the rest of the intervals become non-overlapping (intervals that only touch at a boundary, like <code>[1,2]</code> and <code>[2,3]</code>, are NOT considered overlapping).</p>
+<a class="lc-link" href="https://leetcode.com/problems/non-overlapping-intervals/" target="_blank">leetcode.com/problems/non-overlapping-intervals</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>intervals = [[1,2],[2,3],[3,4],[1,3]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>1</code> (remove [1,3])</div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>intervals = [[1,2],[1,2],[1,2]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>2</code> (remove any two [1,2]s)</div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Intervals list. Meedhi irukkura intervals overlap aagaama irukka <b>minimum evvalavu remove</b> pannanum? (End = next start touch panradhu overlap illa.)</p><p><b>Input:</b> <code>[[1,2],[2,3],[3,4],[1,3]]</code><br/><b>Expected output:</b> <code>1</code> ([1,3] remove)</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Sort by <code>start</code>. Track the end of the last interval you decided to keep (<code>prevEnd</code>). If the next interval's start is before <code>prevEnd</code>, they overlap — you must remove one of them, so remove the one with the LARGER end (keep <code>prevEnd = min(prevEnd, current end)</code>) since the smaller end leaves more room for future intervals. Count every removal.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Greedy: start-la sort panni, overlap vandhaa <b>seekiram mudiyura (smaller end) interval-a vechukonga</b>, periya end-a remove (count++). Smaller end = adutha intervals-ku adhigam idam.</p><p>Overlap condition: <code>start &lt; prevEnd</code>. Illana <code>prevEnd = end</code>. (End-la sort panni non-overlapping count edukkaradhum same answer.)</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — DP, Longest Chain of Non-overlapping Intervals</summary><div class="inner"><p class="why"><b>Idea:</b> DP: sort panni, <code>dp[i]</code> = i-la mudiyura longest non-overlapping chain (ellā j &lt; i check). Answer = n − max chain. O(n²).</p><p>Instead of thinking "minimum to remove," flip it: find the <b>maximum</b> number of intervals you can keep such that none overlap (a longest-chain / LIS-style DP checking every earlier pair for compatibility), then the answer is <code>n - maxChain</code>.</p>
+<pre><code class="language-java">static int eraseOverlapIntervalsBrute(int[][] intervals) {
     int n = intervals.length;
     if (n == 0) return 0;
 
-    Arrays.sort(intervals, (a, b) -> a[0] - b[0]);   // sort by start
+    Arrays.sort(intervals, (a, b) -&gt; a[0] - b[0]);   // sort by start
     int[] dp = new int[n];
     Arrays.fill(dp, 1);
     int maxChain = 1;
 
-    for (int i = 1; i < n; i++) {
-        for (int j = 0; j < i; j++) {
+    for (int i = 1; i &lt; n; i++) {
+        for (int j = 0; j &lt; i; j++) {
             // check pair (j, i) for compatibility (no overlap)
-            if (intervals[j][1] <= intervals[i][0]) {
+            if (intervals[j][1] &lt;= intervals[i][0]) {
                 dp[i] = Math.max(dp[i], dp[j] + 1);
             }
         }
@@ -166,38 +173,24 @@
     }
     return n - maxChain;   // remove everything not in the longest non-overlapping chain
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N²)</b></span>
-        <span>Space: <b>O(N)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Sort by Start + Greedy (Keep the Earliest-Ending)</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — sorted by start: [1,2], [1,3], [2,3], [3,4]</p>
-      <table class="dry-run">
-        <tr><th>interval</th><th>start</th><th>prevEnd</th><th>action</th></tr>
-        <tr><td>[1,2]</td><td>1</td><td>2</td><td class="hl">first kept — prevEnd = 2</td></tr>
-        <tr><td>[1,3]</td><td>1</td><td>2</td><td class="hl">1 &lt; 2 → overlap, remove! count=1, prevEnd = min(2,3) = 2</td></tr>
-        <tr><td>[2,3]</td><td>2</td><td>2</td><td class="hl">2 &lt; 2? no → keep, prevEnd = 3</td></tr>
-        <tr><td>[3,4]</td><td>3</td><td>3</td><td class="hl">3 &lt; 3? no → keep, prevEnd = 4</td></tr>
-      </table>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N²)</b></span>
+<span>Space: <b>O(N)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Sort by Start + Greedy (Keep the Earliest-Ending)</summary><div class="inner"><p class="why"><b>Why this approach?</b> Sort O(n log n) + one pass: O(n log n) time, O(1) extra.</p><pre><code class="language-java">class Solution {
     public int eraseOverlapIntervals(int[][] intervals) {
         if (intervals.length == 0) return 0;
 
-        Arrays.sort(intervals, (a, b) -> a[0] - b[0]);   // sort by start time
+        Arrays.sort(intervals, (a, b) -&gt; a[0] - b[0]);   // sort by start time
 
         int prevEnd = intervals[0][1];
         int removed = 0;
 
-        for (int i = 1; i < intervals.length; i++) {
+        for (int i = 1; i &lt; intervals.length; i++) {
             int start = intervals[i][0];
             int end = intervals[i][1];
 
-            if (start < prevEnd) {
+            if (start &lt; prevEnd) {
                 // overlap — remove the one that ends later, keep the earlier-ending one
                 removed++;
                 prevEnd = Math.min(prevEnd, end);
@@ -208,66 +201,64 @@
         return removed;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N log N)</b> — sorting dominates the single O(N) sweep</span>
-        <span>Space: <b>O(log N)</b> sort stack (O(1) extra otherwise)</span>
-      </div>
-
-      <p class="step-label">Number line — sorted intervals, unit = 40px, offset from x=1 (1 removed)</p>
-      <div class="interval-viz">
-        <div class="track"><div class="bar keep" style="width:40px; margin-left:0px;">[1,2]</div></div>
-        <div class="track"><div class="bar overlap" style="width:80px; margin-left:0px;">[1,3] ✕ removed</div></div>
-        <div class="track"><div class="bar keep" style="width:40px; margin-left:40px;">[2,3]</div></div>
-        <div class="track"><div class="bar keep" style="width:40px; margin-left:80px;">[3,4]</div></div>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q2">
-  <h2>Q2. Minimum Number of Arrows to Burst Balloons <span class="badge medium">Medium</span> <span class="badge company">LC 452</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">இதுவும் almost அதே pattern தான் — start வெச்சு sort பண்ணு, ஒரு arrow-ஓட current reach (<code>end</code>) track பண்ணு. Next balloon இந்த reach-க்குள்ள fit ஆனா, அதே arrow போதும் (reach-ஐ இன்னும் shrink பண்ணு, <code>min</code> எடுத்து). Fit ஆகலைனா, புது arrow வேணும். Q1-ஓட difference என்னன்னா, இங்க "remove" இல்ல, "எத்தனை groups-ஆ split ஆகுது"ன்னு தான் கேக்குறாங்க.</div>
-  </details>
-  <p class="statement">There are some spherical balloons taped onto a flat wall (the XY-plane). Balloons are represented by a 2D array <code>points</code> where <code>points[i] = [xstart, xend]</code> is the horizontal diameter of a balloon. Arrows are shot straight up from the x-axis and burst every balloon whose diameter includes the arrow's x coordinate. Return the minimum number of arrows needed to burst all balloons.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/minimum-number-of-arrows-to-burst-balloons/" target="_blank">leetcode.com/problems/minimum-number-of-arrows-to-burst-balloons</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>points = [[10,16],[2,8],[1,6],[7,12]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>2</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>points = [[1,2],[3,4],[5,6],[7,8]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>4</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Sort by <code>start</code>. Track the current arrow's reach as the <b>minimum end</b> seen so far in the current overlapping cluster. If the next balloon's start is beyond that reach, it can't be hit by the current arrow — fire a new one. Otherwise, shrink the reach: <code>end = Math.min(end, points[i][1])</code>. This is structurally the same greedy as Q1, just counting "new arrows" instead of "removals."</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Repeatedly Scan for the Global Minimum End</summary>
-    <div class="inner">
-      <p>Without sorting first, repeatedly scan ALL remaining (unburst) balloons to find the one with the smallest end, shoot an arrow exactly there, then scan again to burst every unburst balloon that contains that x — repeat until none remain. This is the same greedy idea, just paying an O(N) rescan every round instead of sorting once.</p>
-      <pre><code class="language-java">static int findMinArrowShotsBrute(int[][] points) {
+<div class="complexity">
+<span>Time: <b>O(N log N)</b> — sorting dominates the single O(N) sweep</span>
+<span>Space: <b>O(log N)</b> sort stack (O(1) extra otherwise)</span>
+</div>
+<p class="step-label">Number line — sorted intervals, unit = 40px, offset from x=1 (1 removed)</p>
+<div class="interval-viz">
+<div class="track"><div class="bar keep" style="width:40px; margin-left:0px;">[1,2]</div></div>
+<div class="track"><div class="bar overlap" style="width:80px; margin-left:0px;">[1,3] ✕ removed</div></div>
+<div class="track"><div class="bar keep" style="width:40px; margin-left:40px;">[2,3]</div></div>
+<div class="track"><div class="bar keep" style="width:40px; margin-left:80px;">[3,4]</div></div>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — sorted by start: [1,2], [1,3], [2,3], [3,4]</p>
+<table class="dry-run">
+<tr><th>interval</th><th>start</th><th>prevEnd</th><th>action</th></tr>
+<tr><td>[1,2]</td><td>1</td><td>2</td><td class="hl">first kept — prevEnd = 2</td></tr>
+<tr><td>[1,3]</td><td>1</td><td>2</td><td class="hl">1 &lt; 2 → overlap, remove! count=1, prevEnd = min(2,3) = 2</td></tr>
+<tr><td>[2,3]</td><td>2</td><td>2</td><td class="hl">2 &lt; 2? no → keep, prevEnd = 3</td></tr>
+<tr><td>[3,4]</td><td>3</td><td>3</td><td class="hl">3 &lt; 3? no → keep, prevEnd = 4</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N²)</td><td>O(N)</td></tr><tr><td>Optimal</td><td>O(N log N)</td><td>O(log N)</td></tr></table></div></section>
+<section class="problem" id="q2"><h2>Q2. Minimum Number of Arrows to Burst Balloons <span class="badge medium">Medium</span> <span class="badge company">LC 452</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">There are some spherical balloons taped onto a flat wall (the XY-plane). Balloons are represented by a 2D array <code>points</code> where <code>points[i] = [xstart, xend]</code> is the horizontal diameter of a balloon. Arrows are shot straight up from the x-axis and burst every balloon whose diameter includes the arrow's x coordinate. Return the minimum number of arrows needed to burst all balloons.</p>
+<a class="lc-link" href="https://leetcode.com/problems/minimum-number-of-arrows-to-burst-balloons/" target="_blank">leetcode.com/problems/minimum-number-of-arrows-to-burst-balloons</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>points = [[10,16],[2,8],[1,6],[7,12]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>2</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>points = [[1,2],[3,4],[5,6],[7,8]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>4</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Balloons horizontal ranges <code>[start, end]</code>. x-la oru arrow vertical-a vitta, <code>start ≤ x ≤ end</code> irukkura ellā balloons-um burst. Ellam burst panna <b>minimum arrows</b>?</p><p><b>Input:</b> <code>[[10,16],[2,8],[1,6],[7,12]]</code><br/><b>Expected output:</b> <code>2</code> (x = 6, x = 12)</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Sort by <code>start</code>. Track the current arrow's reach as the <b>minimum end</b> seen so far in the current overlapping cluster. If the next balloon's start is beyond that reach, it can't be hit by the current arrow — fire a new one. Otherwise, shrink the reach: <code>end = Math.min(end, points[i][1])</code>. This is structurally the same greedy as Q1, just counting "new arrows" instead of "removals."</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Sort by start. Current arrow-oda <b>reach</b> = group-la smallest end. Pudhu balloon start ≤ reach na same arrow-la, <code>reach = min(reach, end)</code> (shrink). Illana pudhu arrow, reach = end.</p><p>Here touching counts (≤), Non-overlapping problem-la illa — gavanam. Comparator-la <code>Integer.compare</code> use pannunga (subtraction overflow aagum).</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Repeatedly Scan for the Global Minimum End</summary><div class="inner"><p class="why"><b>Idea:</b> Thirumba thirumba global minimum end kandupidichu, adhula arrow vittu cover aana balloons remove. O(n²).</p><p>Without sorting first, repeatedly scan ALL remaining (unburst) balloons to find the one with the smallest end, shoot an arrow exactly there, then scan again to burst every unburst balloon that contains that x — repeat until none remain. This is the same greedy idea, just paying an O(N) rescan every round instead of sorting once.</p>
+<pre><code class="language-java">static int findMinArrowShotsBrute(int[][] points) {
     int n = points.length;
     boolean[] burst = new boolean[n];
     int arrows = 0;
     int remaining = n;
 
-    while (remaining > 0) {
+    while (remaining &gt; 0) {
         arrows++;
         int arrowPos = Integer.MAX_VALUE;
 
         // find the smallest end among unburst balloons — that's where we shoot
-        for (int j = 0; j < n; j++) {
+        for (int j = 0; j &lt; n; j++) {
             if (!burst[j]) arrowPos = Math.min(arrowPos, points[j][1]);
         }
 
         // burst every unburst balloon whose range contains arrowPos
-        for (int j = 0; j < n; j++) {
-            if (!burst[j] && points[j][0] <= arrowPos && arrowPos <= points[j][1]) {
+        for (int j = 0; j &lt; n; j++) {
+            if (!burst[j] &amp;&amp; points[j][0] &lt;= arrowPos &amp;&amp; arrowPos &lt;= points[j][1]) {
                 burst[j] = true;
                 remaining--;
             }
@@ -275,37 +266,23 @@
     }
     return arrows;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N²)</b> — up to N rounds, each an O(N) scan</span>
-        <span>Space: <b>O(N)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Sort by Start + Greedy (Shrink the Reach)</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — sorted by start: [1,6], [2,8], [7,12], [10,16]</p>
-      <table class="dry-run">
-        <tr><th>balloon</th><th>start</th><th>end (arrow reach)</th><th>action</th></tr>
-        <tr><td>[1,6]</td><td>1</td><td>6</td><td class="hl">first arrow — reach = 6</td></tr>
-        <tr><td>[2,8]</td><td>2</td><td>6</td><td class="hl">2 &gt; 6? no → same arrow, reach = min(6,8) = 6</td></tr>
-        <tr><td>[7,12]</td><td>7</td><td>12</td><td class="hl">7 &gt; 6? yes → new arrow! arrows=2, reach = 12</td></tr>
-        <tr><td>[10,16]</td><td>10</td><td>12</td><td class="hl">10 &gt; 12? no → same arrow, reach = min(12,16) = 12</td></tr>
-      </table>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N²)</b> — up to N rounds, each an O(N) scan</span>
+<span>Space: <b>O(N)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Sort by Start + Greedy (Shrink the Reach)</summary><div class="inner"><p class="why"><b>Why this approach?</b> O(n log n) time, O(1) extra.</p><pre><code class="language-java">class Solution {
     public int findMinArrowShots(int[][] points) {
         if (points.length == 0) return 0;
 
-        Arrays.sort(points, (a, b) -> Integer.compare(a[0], b[0]));   // sort by start
+        Arrays.sort(points, (a, b) -&gt; Integer.compare(a[0], b[0]));   // sort by start
 
         int arrows = 1;
         int end = points[0][1];   // current arrow's reach
 
-        for (int i = 1; i < points.length; i++) {
+        for (int i = 1; i &lt; points.length; i++) {
             int start = points[i][0];
 
-            if (start > end) {
+            if (start &gt; end) {
                 // balloon out of reach — need a brand new arrow
                 arrows++;
                 end = points[i][1];
@@ -317,26 +294,28 @@
         return arrows;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N log N)</b> — sorting dominates the single O(N) sweep</span>
-        <span>Space: <b>O(log N)</b> sort stack (O(1) extra otherwise)</span>
-      </div>
-
-      <p class="step-label">Number line — sorted balloons, unit = 20px, offset from x=1 (2 arrows: at x=6 and x=12)</p>
-      <div class="interval-viz">
-        <div class="track"><div class="bar keep" style="width:100px; margin-left:0px;">[1,6] ↑@6</div></div>
-        <div class="track"><div class="bar keep" style="width:120px; margin-left:20px;">[2,8] ↑@6</div></div>
-        <div class="track"><div class="bar overlap" style="width:100px; margin-left:120px;">[7,12] ↑@12</div></div>
-        <div class="track"><div class="bar overlap" style="width:120px; margin-left:180px;">[10,16] ↑@12</div></div>
-      </div>
-    </div>
-  </details>
-</section>
-
+<div class="complexity">
+<span>Time: <b>O(N log N)</b> — sorting dominates the single O(N) sweep</span>
+<span>Space: <b>O(log N)</b> sort stack (O(1) extra otherwise)</span>
+</div>
+<p class="step-label">Number line — sorted balloons, unit = 20px, offset from x=1 (2 arrows: at x=6 and x=12)</p>
+<div class="interval-viz">
+<div class="track"><div class="bar keep" style="width:100px; margin-left:0px;">[1,6] ↑@6</div></div>
+<div class="track"><div class="bar keep" style="width:120px; margin-left:20px;">[2,8] ↑@6</div></div>
+<div class="track"><div class="bar overlap" style="width:100px; margin-left:120px;">[7,12] ↑@12</div></div>
+<div class="track"><div class="bar overlap" style="width:120px; margin-left:180px;">[10,16] ↑@12</div></div>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — sorted by start: [1,6], [2,8], [7,12], [10,16]</p>
+<table class="dry-run">
+<tr><th>balloon</th><th>start</th><th>end (arrow reach)</th><th>action</th></tr>
+<tr><td>[1,6]</td><td>1</td><td>6</td><td class="hl">first arrow — reach = 6</td></tr>
+<tr><td>[2,8]</td><td>2</td><td>6</td><td class="hl">2 &gt; 6? no → same arrow, reach = min(6,8) = 6</td></tr>
+<tr><td>[7,12]</td><td>7</td><td>12</td><td class="hl">7 &gt; 6? yes → new arrow! arrows=2, reach = 12</td></tr>
+<tr><td>[10,16]</td><td>10</td><td>12</td><td class="hl">10 &gt; 12? no → same arrow, reach = min(12,16) = 12</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N²)</td><td>O(N)</td></tr><tr><td>Optimal</td><td>O(N log N)</td><td>O(log N)</td></tr></table></div></section>
 </main>
-
 <footer>DSA Interview Notes · Intervals pattern · Java solutions · LeetCode 75 / Top Interview 150 gap-fill</footer>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>hljs.highlightAll();</script>
 </body>

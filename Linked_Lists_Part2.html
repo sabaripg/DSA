@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Linked Lists — Part 2 — DSA Interview Notes</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" rel="stylesheet"/>
 <style>
   :root{
     --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
@@ -88,103 +89,104 @@
   .list-viz .node.hl .val{background:rgba(52,84,209,.14); color:var(--accent); font-weight:700;}
   .list-viz .arrow{color:var(--muted); font-size:16px; padding:0 2px;}
   .list-viz .null{padding:8px 12px; border:1px dashed var(--card-border); border-radius:6px; color:var(--muted); font-size:12px;}
+
+  /* new note format */
+  details.idea{background:#f1effd; border-color:#c9c2f2;}
+  details.idea summary{color:#5a3fc0;}
+  details.dry{background:#eef6fb; border-color:#b9d8ea;}
+  details.dry summary{color:#1d6a96;}
+  .step{margin:14px 0;}
+  .step-title{font-weight:700; font-size:15px; margin:4px 0 6px; display:flex; align-items:center; gap:8px;}
+  .step-title .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  details .inner p{margin:8px 0;}
+  details .inner ul{margin:6px 0; padding-left:20px;}
+  details .inner li{margin-bottom:6px;}
+  p.why{background:rgba(255,255,255,.6); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:14px;}
+  table.tcsc{border-collapse:collapse; width:100%; margin:8px 0; font-size:13px;}
+  table.tcsc th, table.tcsc td{border:1px solid var(--card-border); padding:6px 10px; text-align:left;}
+  table.tcsc th{background:#f3f4f8; color:var(--muted);}
+  details.why .inner{font-size:14px;}
 </style>
 </head>
 <body>
-
 <header>
-  <h1>🔗 Linked Lists — Part 2 <span style="font-size:16px;color:var(--muted);font-weight:400;">(More from LeetCode 75)</span></h1>
-  <p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Continues from <code>Linked_Lists.html</code></p>
-  <details class="tamil">
-    <summary>💬 இந்த Part 2-ல என்ன இருக்கு? (Tamil-ல)</summary>
-    <div class="inner">Part 1-ல basic traversal, reverse, cycle detection எல்லாம் பார்த்தாச்சு. இந்த Part 2-ல அதே fast/slow pointer trick-ஐயே கொஞ்சம் வேற மாதிரி use பண்ணி — middle node-ஐ delete பண்றது, list-ஐ odd/even-ஆ split பண்றது, இரண்டு ends-ஐ ஒரே நேரத்துல compare பண்றது (twin sum) மாதிரி LeetCode 75-ல இருக்குற gap problems-ஐ பார்க்கப் போறோம். இதெல்லாம் "no extra space, in-place pointer surgery" spirit-ஐயே தொடர்ந்து follow பண்றது.</div>
-  </details>
+<h1>🔗 Linked Lists — Part 2 <span style="font-size:16px;color:var(--muted);font-weight:400;">(More from LeetCode 75)</span></h1>
+<p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Continues from <code>Linked_Lists.html</code></p>
+<details class="tamil">
+<summary>💬 இந்த Part 2-ல என்ன இருக்கு? (Tamil-ல)</summary>
+<div class="inner">Part 1-ல basic traversal, reverse, cycle detection எல்லாம் பார்த்தாச்சு. இந்த Part 2-ல அதே fast/slow pointer trick-ஐயே கொஞ்சம் வேற மாதிரி use பண்ணி — middle node-ஐ delete பண்றது, list-ஐ odd/even-ஆ split பண்றது, இரண்டு ends-ஐ ஒரே நேரத்துல compare பண்றது (twin sum) மாதிரி LeetCode 75-ல இருக்குற gap problems-ஐ பார்க்கப் போறோம். இதெல்லாம் "no extra space, in-place pointer surgery" spirit-ஐயே தொடர்ந்து follow பண்றது.</div>
+</details>
 </header>
-
 <div class="io-card" style="max-width:900px;margin:16px auto 0;">
   These three problems all build on the same two ideas from Part 1 — <b>fast/slow pointers</b> to locate a node without knowing the length up front, and <b>in-place pointer restructuring</b> to rewire the list without allocating a new one. Delete the Middle Node reuses fast/slow to find-and-splice in one pass; Odd Even List rewires two interleaved chains in place; Maximum Twin Sum combines "find the middle" with an in-place reversal of the second half so it can be compared against the first half with O(1) extra space.
 </div>
-
 <nav class="toc">
-  <h2>Problems in this pattern</h2>
-  <ol>
-    <li><a href="#q1">Delete the Middle Node of a Linked List — LC 2095</a></li>
-    <li><a href="#q2">Odd Even Linked List — LC 328</a></li>
-    <li><a href="#q3">Maximum Twin Sum of a Linked List — LC 2130</a></li>
-  </ol>
+<h2>Problems in this pattern</h2>
+<ol>
+<li><a href="#q1">Delete the Middle Node of a Linked List — LC 2095</a></li>
+<li><a href="#q2">Odd Even Linked List — LC 328</a></li>
+<li><a href="#q3">Maximum Twin Sum of a Linked List — LC 2130</a></li>
+</ol>
 </nav>
-
 <main>
-
-<section class="problem" id="q1">
-  <h2>Q1. Delete the Middle Node of a Linked List <span class="badge medium">Medium</span> <span class="badge company">LC 2095</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Middle node-ஐ delete பண்ணணும்னா, அதுக்கு முன்னாடி இருக்குற node-ஓட next-ஐ, middle-ஓட next-ஆ point பண்ண வெச்சிட்டா போதும். அதனால fast/slow ஓடும்போதே ஒரு <code>prev</code> pointer-ஐயும் slow-க்கு ஒரு step பின்னாடியே track பண்ணிக்கிட்டே போணும் — fast, list முடிவுக்கு வர வர, prev exact-ஆ middle-க்கு முன்னாடி இருக்கும்.</div>
-  </details>
-  <p class="statement">Given the head of a singly linked list, delete the middle node and return the head. If there are two middle nodes (even length), delete the second middle node.</p>
-  <details class="tamil">
-    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Singly linked list-ஓட head கொடுத்திருக்காங்க. Middle node-ஐ delete பண்ணி, head-ஐ return பண்ணணும். List even length-ஆ இருந்து இரண்டு middle nodes இருந்தா, அதுல <b>second</b> middle node-ஐ delete பண்ணணும்.</div>
-  </details>
-  <a class="lc-link" href="https://leetcode.com/problems/delete-the-middle-node-of-a-linked-list/description/" target="_blank">leetcode.com/problems/delete-the-middle-node-of-a-linked-list</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>1 -> 3 -> 4 -> 7 -> 1 -> 2 -> 6 -> null</code></div>
-    <div class="io-card"><div class="label">Output</div><code>1 -> 3 -> 4 -> 1 -> 2 -> 6 -> null</code> (node 7 removed)</div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>1 -> 2 -> 3 -> 4 -> null</code></div>
-    <div class="io-card"><div class="label">Output</div><code>1 -> 2 -> 4 -> null</code> (two middles: 2 and 3 — delete the 2nd)</div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>1 -> null</code></div>
-    <div class="io-card"><div class="label">Output</div><code>null</code> (single node — the whole list is the middle)</div>
-  </div>
-
-  <p class="step-label">Before</p>
-  <div class="list-viz">
-    <div class="node"><span class="val">1</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">3</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">4</span></div>
-    <span class="arrow">→</span>
-    <div class="node hl"><span class="val">7</span><span class="nptr">middle</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">1</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">2</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">6</span></div>
-    <span class="arrow">→</span>
-    <div class="null">null</div>
-  </div>
-  <p class="step-label">After — prev.next spliced past the middle</p>
-  <div class="list-viz">
-    <div class="node"><span class="val">1</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">3</span></div>
-    <span class="arrow">→</span>
-    <div class="node hl"><span class="val">4</span><span class="nptr">prev</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">1</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">2</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">6</span></div>
-    <span class="arrow">→</span>
-    <div class="null">null</div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Same fast/slow race as "Middle of the Linked List" (Part 1, Q6), but this time you need the node <b>just before</b> the middle so you can unlink it. Keep a <code>prev</code> pointer that trails one step behind <code>slow</code>. Edge case: a list with 0 or 1 node — deleting the only node means returning <code>null</code>.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Length, Then Second Traversal to Unlink</summary>
-    <div class="inner">
-      <pre><code class="language-java">class Solution {
+<section class="problem" id="q1"><h2>Q1. Delete the Middle Node of a Linked List <span class="badge medium">Medium</span> <span class="badge company">LC 2095</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given the head of a singly linked list, delete the middle node and return the head. If there are two middle nodes (even length), delete the second middle node.</p>
+<a class="lc-link" href="https://leetcode.com/problems/delete-the-middle-node-of-a-linked-list/description/" target="_blank">leetcode.com/problems/delete-the-middle-node-of-a-linked-list</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>1 -&gt; 3 -&gt; 4 -&gt; 7 -&gt; 1 -&gt; 2 -&gt; 6 -&gt; null</code></div>
+<div class="io-card"><div class="label">Output</div><code>1 -&gt; 3 -&gt; 4 -&gt; 1 -&gt; 2 -&gt; 6 -&gt; null</code> (node 7 removed)</div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>1 -&gt; 2 -&gt; 3 -&gt; 4 -&gt; null</code></div>
+<div class="io-card"><div class="label">Output</div><code>1 -&gt; 2 -&gt; 4 -&gt; null</code> (two middles: 2 and 3 — delete the 2nd)</div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>1 -&gt; null</code></div>
+<div class="io-card"><div class="label">Output</div><code>null</code> (single node — the whole list is the middle)</div>
+</div>
+<p class="step-label">Before</p>
+<div class="list-viz">
+<div class="node"><span class="val">1</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">3</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">4</span></div>
+<span class="arrow">→</span>
+<div class="node hl"><span class="val">7</span><span class="nptr">middle</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">1</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">2</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">6</span></div>
+<span class="arrow">→</span>
+<div class="null">null</div>
+</div>
+<p class="step-label">After — prev.next spliced past the middle</p>
+<div class="list-viz">
+<div class="node"><span class="val">1</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">3</span></div>
+<span class="arrow">→</span>
+<div class="node hl"><span class="val">4</span><span class="nptr">prev</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">1</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">2</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">6</span></div>
+<span class="arrow">→</span>
+<div class="null">null</div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>List-oda <b>middle node-a delete</b> panni head return pannanum. Even length-na second middle-a delete. Oru node mattum irundhaa result <code>null</code>.</p><p><b>Input:</b> <code>1 → 3 → 4 → 7 → 1 → 2 → 6</code><br/><b>Expected output:</b> <code>1 → 3 → 4 → 1 → 2 → 6</code> (7 poyiduchu)</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Same fast/slow race as "Middle of the Linked List" (Part 1, Q6), but this time you need the node <b>just before</b> the middle so you can unlink it. Keep a <code>prev</code> pointer that trails one step behind <code>slow</code>. Edge case: a list with 0 or 1 node — deleting the only node means returning <code>null</code>.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Delete panna middle-ku <b>munnaadi irukkura node</b> venum (adhoda <code>next</code>-a maathanum). So fast/slow use pannumbodhu slow pinnaadi oru <code>prev</code> pointer vechukonga.</p><p>Fast end-a reach panna, slow = middle, <code>prev.next = slow.next</code>. Single node edge case-a first-la handle pannunga.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Length, Then Second Traversal to Unlink</summary><div class="inner"><p class="why"><b>Idea:</b> Length N count pannunga, appuram N/2 − 1 steps nadandhu adhoda next-a skip pannunga. Rendu pass.</p><pre><code class="language-java">class Solution {
     public ListNode deleteMiddleBrute(ListNode head) {
         if (head == null || head.next == null) return null;
 
@@ -193,31 +195,17 @@
 
         int target = len / 2;          // index of node to delete (0-indexed)
         ListNode prev = head;
-        for (int i = 0; i < target - 1; i++) prev = prev.next;  // pass 2: walk to just before target
+        for (int i = 0; i &lt; target - 1; i++) prev = prev.next;  // pass 2: walk to just before target
 
         prev.next = prev.next.next;    // unlink the middle node
         return head;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N) + O(N/2) ≈ O(1.5N)</b></span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Fast/Slow with a Trailing prev, Single Pass</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — head = 1→3→4→7→1→2→6→null</p>
-      <table class="dry-run">
-        <tr><th>step</th><th>prev</th><th>slow</th><th>fast</th></tr>
-        <tr><td>init</td><td>null</td><td>1</td><td>1</td></tr>
-        <tr><td>iter 1</td><td>1</td><td>3</td><td>4</td></tr>
-        <tr><td>iter 2</td><td>3</td><td>4</td><td>1(idx4)</td></tr>
-        <tr><td>iter 3</td><td class="hl">4 (stop here)</td><td class="hl">7 (delete)</td><td>6</td></tr>
-      </table>
-      <pre><code class="language-java">class ListNode {
+<div class="complexity">
+<span>Time: <b>O(N) + O(N/2) ≈ O(1.5N)</b></span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Fast/Slow with a Trailing prev, Single Pass</summary><div class="inner"><p class="why"><b>Why this approach?</b> Fast/slow + prev oru pass-la middle-oda munnaadi node-a kudukkum. O(n) time, O(1) space.</p><pre><code class="language-java">class ListNode {
     int val;
     ListNode next;
     ListNode() {}
@@ -227,10 +215,10 @@
 
 class Solution {
     public ListNode deleteMiddle(ListNode head) {
-        if (head == null || head.next == null) return null;   // 0 or 1 node -> whole list is "middle"
+        if (head == null || head.next == null) return null;   // 0 or 1 node -&gt; whole list is "middle"
 
         ListNode prev = null, slow = head, fast = head;
-        while (fast != null && fast.next != null) {
+        while (fast != null &amp;&amp; fast.next != null) {
             prev = slow;
             slow = slow.next;
             fast = fast.next.next;
@@ -239,78 +227,70 @@ class Solution {
         return head;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="why">
-    <summary>🔍 Why does this actually work?</summary>
-    <div class="inner">The fast pointer moves two steps for every one step of slow, so when fast reaches the end, slow has covered exactly half the distance — landing precisely on the middle node (or the second of two middles for even-length lists, since fast running out of room one step early is what determines this tie-break). Because deleting a node from a singly linked list requires access to its <b>predecessor</b> (to redirect its <code>next</code> pointer), the trick is keeping <code>prev</code> one step behind <code>slow</code> throughout the same race — by the time the loop ends, <code>prev</code> is guaranteed to be sitting exactly one node before wherever <code>slow</code> ends up, with no separate pass needed to find it. Setting <code>prev.next = slow.next</code> then correctly unlinks the middle node in O(1), since every other node's link is untouched.</div>
-  </details>
-</section>
-
-<section class="problem" id="q2">
-  <h2>Q2. Odd Even Linked List <span class="badge medium">Medium</span> <span class="badge company">LC 328</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Node values-ஐ மாத்தாம, positions (1st, 2nd, 3rd...) படி odd nodes-ஐ ஒரு chain-ஆவும், even nodes-ஐ இன்னொரு chain-ஆவும் பிரிச்சு, கடைசில even chain-ஓட tail-ஐ odd chain-ஓட tail-க்கு attach பண்ணிடணும். Extra list அல்லது array தேவையில்ல — இருக்குற nodes-ஓட next pointers-ஐயே re-wire பண்றோம்.</div>
-  </details>
-  <p class="statement">Given the head of a singly linked list, group all the nodes at <b>odd positions</b> together followed by the nodes at <b>even positions</b> (1-indexed), and return the reordered list. You must solve it in <code>O(1)</code> extra space and preserve the relative order inside each group.</p>
-  <details class="tamil">
-    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Singly linked list-ஓட head கொடுத்திருக்காங்க. Odd positions (1st, 3rd, 5th...) இருக்குற nodes எல்லாத்தையும் ஒண்ணா group பண்ணி, அப்புறம் even positions (2nd, 4th...) இருக்குற nodes-ஐ group பண்ணி, இணைச்சு reordered list-ஐ return பண்ணணும். O(1) extra space மட்டும் use பண்ணி, ஒவ்வொரு group-க்குள்ளயும் relative order preserve பண்ணணும்.</div>
-  </details>
-  <a class="lc-link" href="https://leetcode.com/problems/odd-even-linked-list/description/" target="_blank">leetcode.com/problems/odd-even-linked-list</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>1 -> 2 -> 3 -> 4 -> 5 -> null</code></div>
-    <div class="io-card"><div class="label">Output</div><code>1 -> 3 -> 5 -> 2 -> 4 -> null</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>2 -> 1 -> 3 -> 5 -> 6 -> 4 -> 7 -> null</code></div>
-    <div class="io-card"><div class="label">Output</div><code>2 -> 3 -> 6 -> 7 -> 1 -> 5 -> 4 -> null</code></div>
-  </div>
-
-  <p class="step-label">Before — positions marked</p>
-  <div class="list-viz">
-    <div class="node hl"><span class="val">1</span><span class="nptr">odd</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">2</span><span class="nptr">even</span></div>
-    <span class="arrow">→</span>
-    <div class="node hl"><span class="val">3</span><span class="nptr">odd</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">4</span><span class="nptr">even</span></div>
-    <span class="arrow">→</span>
-    <div class="node hl"><span class="val">5</span><span class="nptr">odd</span></div>
-    <span class="arrow">→</span>
-    <div class="null">null</div>
-  </div>
-  <p class="step-label">After — all odd-position nodes, then all even-position nodes</p>
-  <div class="list-viz">
-    <div class="node hl"><span class="val">1</span></div>
-    <span class="arrow">→</span>
-    <div class="node hl"><span class="val">3</span></div>
-    <span class="arrow">→</span>
-    <div class="node hl"><span class="val">5</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">2</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">4</span></div>
-    <span class="arrow">→</span>
-    <div class="null">null</div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Run two pointers, <code>odd</code> and <code>even</code>, one step apart, each skipping over the other's node: <code>odd.next = even.next</code> then <code>even.next = odd.next</code> (which is now the next odd node). Save <code>even.next</code> at the very start as <code>evenHead</code> — you'll need it at the end to stitch the even chain onto the tail of the odd chain. Loop while <code>even != null && even.next != null</code>.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Two Extra Lists Built with New Nodes</summary>
-    <div class="inner">
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(1)</b></span>
+</div><details class="why">
+<summary>🔍 Why does this actually work?</summary>
+<div class="inner">The fast pointer moves two steps for every one step of slow, so when fast reaches the end, slow has covered exactly half the distance — landing precisely on the middle node (or the second of two middles for even-length lists, since fast running out of room one step early is what determines this tie-break). Because deleting a node from a singly linked list requires access to its <b>predecessor</b> (to redirect its <code>next</code> pointer), the trick is keeping <code>prev</code> one step behind <code>slow</code> throughout the same race — by the time the loop ends, <code>prev</code> is guaranteed to be sitting exactly one node before wherever <code>slow</code> ends up, with no separate pass needed to find it. Setting <code>prev.next = slow.next</code> then correctly unlinks the middle node in O(1), since every other node's link is untouched.</div>
+</details></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — head = 1→3→4→7→1→2→6→null</p>
+<table class="dry-run">
+<tr><th>step</th><th>prev</th><th>slow</th><th>fast</th></tr>
+<tr><td>init</td><td>null</td><td>1</td><td>1</td></tr>
+<tr><td>iter 1</td><td>1</td><td>3</td><td>4</td></tr>
+<tr><td>iter 2</td><td>3</td><td>4</td><td>1(idx4)</td></tr>
+<tr><td>iter 3</td><td class="hl">4 (stop here)</td><td class="hl">7 (delete)</td><td>6</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N) + O(N/2) ≈ O(1.5N)</td><td>O(1)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q2"><h2>Q2. Odd Even Linked List <span class="badge medium">Medium</span> <span class="badge company">LC 328</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given the head of a singly linked list, group all the nodes at <b>odd positions</b> together followed by the nodes at <b>even positions</b> (1-indexed), and return the reordered list. You must solve it in <code>O(1)</code> extra space and preserve the relative order inside each group.</p>
+<a class="lc-link" href="https://leetcode.com/problems/odd-even-linked-list/description/" target="_blank">leetcode.com/problems/odd-even-linked-list</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>1 -&gt; 2 -&gt; 3 -&gt; 4 -&gt; 5 -&gt; null</code></div>
+<div class="io-card"><div class="label">Output</div><code>1 -&gt; 3 -&gt; 5 -&gt; 2 -&gt; 4 -&gt; null</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>2 -&gt; 1 -&gt; 3 -&gt; 5 -&gt; 6 -&gt; 4 -&gt; 7 -&gt; null</code></div>
+<div class="io-card"><div class="label">Output</div><code>2 -&gt; 3 -&gt; 6 -&gt; 7 -&gt; 1 -&gt; 5 -&gt; 4 -&gt; null</code></div>
+</div>
+<p class="step-label">Before — positions marked</p>
+<div class="list-viz">
+<div class="node hl"><span class="val">1</span><span class="nptr">odd</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">2</span><span class="nptr">even</span></div>
+<span class="arrow">→</span>
+<div class="node hl"><span class="val">3</span><span class="nptr">odd</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">4</span><span class="nptr">even</span></div>
+<span class="arrow">→</span>
+<div class="node hl"><span class="val">5</span><span class="nptr">odd</span></div>
+<span class="arrow">→</span>
+<div class="null">null</div>
+</div>
+<p class="step-label">After — all odd-position nodes, then all even-position nodes</p>
+<div class="list-viz">
+<div class="node hl"><span class="val">1</span></div>
+<span class="arrow">→</span>
+<div class="node hl"><span class="val">3</span></div>
+<span class="arrow">→</span>
+<div class="node hl"><span class="val">5</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">2</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">4</span></div>
+<span class="arrow">→</span>
+<div class="null">null</div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Odd positions (1, 3, 5...) nodes ellam munnaadi, even positions (2, 4...) nodes ellam pinnaadi varra maadhiri list-a reorder pannanum. Group-kulla order maarakoodaadhu, O(1) extra space.</p><p><b>Input:</b> <code>1 → 2 → 3 → 4 → 5</code><br/><b>Expected output:</b> <code>1 → 3 → 5 → 2 → 4</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Run two pointers, <code>odd</code> and <code>even</code>, one step apart, each skipping over the other's node: <code>odd.next = even.next</code> then <code>even.next = odd.next</code> (which is now the next odd node). Save <code>even.next</code> at the very start as <code>evenHead</code> — you'll need it at the end to stitch the even chain onto the tail of the odd chain. Loop while <code>even != null &amp;&amp; even.next != null</code>.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Rendu chains build pannunga: <code>odd</code> (head-la start), <code>even</code> (head.next-la start). <code>evenHead</code>-a save pannunga.</p><p>Loop: <code>odd.next = even.next; odd = odd.next; even.next = odd.next; even = even.next;</code>. Kadaisi-la <code>odd.next = evenHead</code>. Position dhaan count, values illa.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Two Extra Lists Built with New Nodes</summary><div class="inner"><p class="why"><b>Idea:</b> Rendu pudhu lists-a new nodes vechu build pannunga (odd positions, even positions), appuram join. O(n) extra space, problem O(1) kekkudhu.</p><pre><code class="language-java">class Solution {
     public ListNode oddEvenListBrute(ListNode head) {
         if (head == null) return null;
 
@@ -328,121 +308,99 @@ class Solution {
             }
             position++;
         }
-        oddTail.next = evenDummy.next;   // stitch odd chain -> even chain
+        oddTail.next = evenDummy.next;   // stitch odd chain -&gt; even chain
         return oddDummy.next;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(N)</b> (new nodes for both chains)</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Two Pointers, In-Place Rewire, O(1) Space</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — head = 1→2→3→4→5→null</p>
-      <table class="dry-run">
-        <tr><th>step</th><th>odd</th><th>even</th><th>list so far</th></tr>
-        <tr><td>init</td><td>1</td><td>2 (evenHead)</td><td>1→2→3→4→5</td></tr>
-        <tr><td>iter 1</td><td>3</td><td>4</td><td>1→3→4→5 (2 skipped over)</td></tr>
-        <tr><td>iter 2</td><td class="hl">5</td><td class="hl">null — STOP</td><td>1→3→5, then 5.next = evenHead(2)</td></tr>
-      </table>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(N)</b> (new nodes for both chains)</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Two Pointers, In-Place Rewire, O(1) Space</summary><div class="inner"><p class="why"><b>Why this approach?</b> Existing nodes-oda next pointers mattum maathurom: O(n) time, O(1) space, rule satisfy aagum.</p><pre><code class="language-java">class Solution {
     public ListNode oddEvenList(ListNode head) {
         if (head == null || head.next == null) return head;
 
         ListNode odd = head, even = head.next, evenHead = even;   // remember start of even chain
 
-        while (even != null && even.next != null) {
+        while (even != null &amp;&amp; even.next != null) {
             odd.next = even.next;    // odd hops to the next odd node
             odd = odd.next;
             even.next = odd.next;    // even hops to the next even node
             even = even.next;
         }
-        odd.next = evenHead;         // stitch: end of odd chain -> start of even chain
+        odd.next = evenHead;         // stitch: end of odd chain -&gt; start of even chain
         return head;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="why">
-    <summary>🔍 Why does this actually work?</summary>
-    <div class="inner">Advancing <code>odd</code> and <code>even</code> in lockstep, each hopping over the other's node, naturally separates the list into two interleaved chains without needing to know the list's length or allocate anything new — <code>odd.next = even.next</code> always points to the next odd-position node (since positions alternate strictly), and symmetrically for <code>even.next = odd.next</code> after odd has advanced. Saving <code>evenHead</code> before the rewiring starts is essential because once the loop begins mutating <code>next</code> pointers, the original path to the even chain's start would otherwise be lost. The loop condition <code>even != null && even.next != null</code> stops exactly when there's no next odd node left to hop to, at which point <code>odd</code> is the last node of the odd chain — stitching <code>odd.next = evenHead</code> then correctly appends the untouched, order-preserved even chain right after it.</div>
-  </details>
-</section>
-
-<section class="problem" id="q3">
-  <h2>Q3. Maximum Twin Sum of a Linked List <span class="badge medium">Medium</span> <span class="badge company">LC 2130</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">List-ஓட length always even. i<sup>th</sup> node-ஓட "twin" ன்னா அது end-ல இருந்து i<sup>th</sup> node (0-indexed) — அதாவது node<sub>i</sub> + node<sub>n-1-i</sub>. இதை O(1) space-ல பண்ண, முதல்ல fast/slow வெச்சு middle கண்டுபிடிச்சு, second half-ஐ reverse பண்ணிடு. அப்புறம் இரண்டு pointers ஒண்ணு head-ல இருந்தும், இன்னொண்ணு reversed second half-ஓட head-ல இருந்தும் ஒரே நேரத்துல walk பண்ணா, அதுவே twin pairs தான்.</div>
-  </details>
-  <p class="statement">In a linked list of size <code>n</code> (guaranteed even), the <code>i</code>-th node (0-indexed) is the <b>twin</b> of the <code>(n-1-i)</code>-th node, for <code>0 &lt;= i &lt;= n/2 - 1</code>. The <b>twin sum</b> is defined as the sum of a node and its twin. Return the maximum twin sum of the linked list.</p>
-  <details class="tamil">
-    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Size <code>n</code> (always even) உள்ள linked list கொடுத்திருக்காங்க. <code>i</code>-வது node (0-indexed)-ஓட <b>twin</b>-ஆ <code>(n-1-i)</code>-வது node இருக்கும். Ovvoru pair-ஓட <b>twin sum</b> (node value + அதோட twin value) கணக்கு போட்டு, அதுல <b>maximum</b> twin sum-ஐ கண்டுபிடிக்கணும்.</div>
-  </details>
-  <a class="lc-link" href="https://leetcode.com/problems/maximum-twin-sum-of-a-linked-list/description/" target="_blank">leetcode.com/problems/maximum-twin-sum-of-a-linked-list</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>5 -> 4 -> 2 -> 1 -> null</code></div>
-    <div class="io-card"><div class="label">Output</div><code>6</code> (twins: (5,1)=6, (4,2)=6 → max is 6)</div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>4 -> 2 -> 2 -> 3 -> null</code></div>
-    <div class="io-card"><div class="label">Output</div><code>7</code> (twins: (4,3)=7, (2,2)=4 → max is 7)</div>
-  </div>
-
-  <p class="step-label">Before — original list with twin indices</p>
-  <div class="list-viz">
-    <div class="node hl"><span class="val">5</span><span class="nptr">i=0</span></div>
-    <span class="arrow">→</span>
-    <div class="node hl"><span class="val">4</span><span class="nptr">i=1</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">2</span><span class="nptr">i=2</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">1</span><span class="nptr">i=3</span></div>
-    <span class="arrow">→</span>
-    <div class="null">null</div>
-  </div>
-  <p class="step-label">After — middle found (slow), second half reversed in place</p>
-  <div class="list-viz">
-    <div class="node"><span class="val">5</span><span class="nptr">p1</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">4</span></div>
-    <span class="arrow">→</span>
-    <div class="null">null</div>
-  </div>
-  <div class="list-viz">
-    <div class="node"><span class="val">1</span><span class="nptr">p2</span></div>
-    <span class="arrow">→</span>
-    <div class="node"><span class="val">2</span></div>
-    <span class="arrow">→</span>
-    <div class="null">null</div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Twin sums are exactly what you'd get pairing the first half walked forward with the second half walked backward. Reversing the second half turns "walk backward" into "walk forward" — so find the middle with fast/slow (Part 1, Q6), reverse from the middle to the end (Part 1, Q8's technique), then walk two pointers from both new heads simultaneously, tracking the max of <code>p1.val + p2.val</code>.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Dump Values into an ArrayList, Two-Pointer Scan</summary>
-    <div class="inner">
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(1)</b></span>
+</div><details class="why">
+<summary>🔍 Why does this actually work?</summary>
+<div class="inner">Advancing <code>odd</code> and <code>even</code> in lockstep, each hopping over the other's node, naturally separates the list into two interleaved chains without needing to know the list's length or allocate anything new — <code>odd.next = even.next</code> always points to the next odd-position node (since positions alternate strictly), and symmetrically for <code>even.next = odd.next</code> after odd has advanced. Saving <code>evenHead</code> before the rewiring starts is essential because once the loop begins mutating <code>next</code> pointers, the original path to the even chain's start would otherwise be lost. The loop condition <code>even != null &amp;&amp; even.next != null</code> stops exactly when there's no next odd node left to hop to, at which point <code>odd</code> is the last node of the odd chain — stitching <code>odd.next = evenHead</code> then correctly appends the untouched, order-preserved even chain right after it.</div>
+</details></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — head = 1→2→3→4→5→null</p>
+<table class="dry-run">
+<tr><th>step</th><th>odd</th><th>even</th><th>list so far</th></tr>
+<tr><td>init</td><td>1</td><td>2 (evenHead)</td><td>1→2→3→4→5</td></tr>
+<tr><td>iter 1</td><td>3</td><td>4</td><td>1→3→4→5 (2 skipped over)</td></tr>
+<tr><td>iter 2</td><td class="hl">5</td><td class="hl">null — STOP</td><td>1→3→5, then 5.next = evenHead(2)</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N)</td><td>O(N)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q3"><h2>Q3. Maximum Twin Sum of a Linked List <span class="badge medium">Medium</span> <span class="badge company">LC 2130</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">In a linked list of size <code>n</code> (guaranteed even), the <code>i</code>-th node (0-indexed) is the <b>twin</b> of the <code>(n-1-i)</code>-th node, for <code>0 &lt;= i &lt;= n/2 - 1</code>. The <b>twin sum</b> is defined as the sum of a node and its twin. Return the maximum twin sum of the linked list.</p>
+<a class="lc-link" href="https://leetcode.com/problems/maximum-twin-sum-of-a-linked-list/description/" target="_blank">leetcode.com/problems/maximum-twin-sum-of-a-linked-list</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>5 -&gt; 4 -&gt; 2 -&gt; 1 -&gt; null</code></div>
+<div class="io-card"><div class="label">Output</div><code>6</code> (twins: (5,1)=6, (4,2)=6 → max is 6)</div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>4 -&gt; 2 -&gt; 2 -&gt; 3 -&gt; null</code></div>
+<div class="io-card"><div class="label">Output</div><code>7</code> (twins: (4,3)=7, (2,2)=4 → max is 7)</div>
+</div>
+<p class="step-label">Before — original list with twin indices</p>
+<div class="list-viz">
+<div class="node hl"><span class="val">5</span><span class="nptr">i=0</span></div>
+<span class="arrow">→</span>
+<div class="node hl"><span class="val">4</span><span class="nptr">i=1</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">2</span><span class="nptr">i=2</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">1</span><span class="nptr">i=3</span></div>
+<span class="arrow">→</span>
+<div class="null">null</div>
+</div>
+<p class="step-label">After — middle found (slow), second half reversed in place</p>
+<div class="list-viz">
+<div class="node"><span class="val">5</span><span class="nptr">p1</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">4</span></div>
+<span class="arrow">→</span>
+<div class="null">null</div>
+</div>
+<div class="list-viz">
+<div class="node"><span class="val">1</span><span class="nptr">p2</span></div>
+<span class="arrow">→</span>
+<div class="node"><span class="val">2</span></div>
+<span class="arrow">→</span>
+<div class="null">null</div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Even length list. i-th node-oda <b>twin</b> = (n−1−i)-th node (front-um back-um pair). Twin sum = rendu values sum. <b>Maximum twin sum</b> return pannanum.</p><p><b>Input:</b> <code>4 → 2 → 2 → 3</code><br/><b>Expected output:</b> <code>7</code> (4 + 3)</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Twin sums are exactly what you'd get pairing the first half walked forward with the second half walked backward. Reversing the second half turns "walk backward" into "walk forward" — so find the middle with fast/slow (Part 1, Q6), reverse from the middle to the end (Part 1, Q8's technique), then walk two pointers from both new heads simultaneously, tracking the max of <code>p1.val + p2.val</code>.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Moonu steps:</p><ul><li>Fast/slow vechu <b>middle</b> kandupidi.</li><li>Second half-a <b>reverse</b> pannunga.</li><li>Ippo first half-um reversed second half-um parallel-a walk panni, pair sums-la max edunga.</li></ul><p>Moonu classic LL tricks onna serndhu varudhu, interview favourite.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Dump Values into an ArrayList, Two-Pointer Scan</summary><div class="inner"><p class="why"><b>Idea:</b> Values-a ArrayList-la podunga, appuram <code>i</code> start-la, <code>j</code> end-la two-pointer vechu sums paarunga. O(n) extra space.</p><pre><code class="language-java">class Solution {
     public int pairSumBrute(ListNode head) {
-        List<Integer> vals = new ArrayList<>();
+        List&lt;Integer&gt; vals = new ArrayList&lt;&gt;();
         for (ListNode t = head; t != null; t = t.next) vals.add(t.val);   // extra O(N) storage
 
         int maxSum = 0;
         int left = 0, right = vals.size() - 1;
-        while (left < right) {
+        while (left &lt; right) {
             maxSum = Math.max(maxSum, vals.get(left) + vals.get(right));
             left++;
             right--;
@@ -450,25 +408,11 @@ class Solution {
         return maxSum;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(N)</b> (ArrayList of all values)</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Find Middle, Reverse Second Half, Two-Pointer Sum</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — head = 5→4→2→1→null</p>
-      <table class="dry-run">
-        <tr><th>stage</th><th>state</th></tr>
-        <tr><td>1. fast/slow finds middle</td><td>slow lands on node 2 (start of second half)</td></tr>
-        <tr><td>2. reverse from slow to end</td><td>2→1 becomes 1→2 (reversed head = 1)</td></tr>
-        <tr><td>3. walk p1=head(5), p2=reversedHead(1)</td><td>5+1=6</td></tr>
-        <tr><td>4. p1=4, p2=2</td><td class="hl">4+2=6 → maxSum stays 6</td></tr>
-      </table>
-      <pre><code class="language-java">class ListNode {
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(N)</b> (ArrayList of all values)</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Find Middle, Reverse Second Half, Two-Pointer Sum</summary><div class="inner"><p class="why"><b>Why this approach?</b> Reverse trick-aala extra list theva illa: O(n) time, O(1) space.</p><pre><code class="language-java">class ListNode {
     int val;
     ListNode next;
     ListNode(int val) { this.val = val; }
@@ -478,7 +422,7 @@ class Solution {
     public int pairSum(ListNode head) {
         // 1. find the start of the second half (fast/slow, same trick as "Middle of the Linked List")
         ListNode slow = head, fast = head;
-        while (fast != null && fast.next != null) {
+        while (fast != null &amp;&amp; fast.next != null) {
             slow = slow.next;
             fast = fast.next.next;
         }
@@ -503,23 +447,24 @@ class Solution {
         return maxSum;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="why">
-    <summary>🔍 Why does this actually work?</summary>
-    <div class="inner">A twin pair is node <code>i</code> paired with node <code>n-1-i</code> — which is exactly what you'd get by walking the first half forward while simultaneously walking the second half <b>backward</b>. A singly linked list can't be walked backward directly, so reversing the second half converts "walk backward" into "walk forward": after reversal, the old last node becomes the new first node of that segment, the old second-to-last becomes second, and so on — meaning walking the reversed second half forward visits nodes in exactly the reverse order they originally appeared, which is precisely the twin order needed. Finding the middle via fast/slow first guarantees the split point is exact (since n is guaranteed even, both halves end up equal length), so pairing <code>p1</code> (from the true start) with <code>p2</code> (from the reversed second half's new start) one-to-one, stepping both forward together, visits every twin pair exactly once — tracking the running max across all pairs then gives the correct answer in a single additional pass.</div>
-  </details>
-</section>
-
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(1)</b></span>
+</div><details class="why">
+<summary>🔍 Why does this actually work?</summary>
+<div class="inner">A twin pair is node <code>i</code> paired with node <code>n-1-i</code> — which is exactly what you'd get by walking the first half forward while simultaneously walking the second half <b>backward</b>. A singly linked list can't be walked backward directly, so reversing the second half converts "walk backward" into "walk forward": after reversal, the old last node becomes the new first node of that segment, the old second-to-last becomes second, and so on — meaning walking the reversed second half forward visits nodes in exactly the reverse order they originally appeared, which is precisely the twin order needed. Finding the middle via fast/slow first guarantees the split point is exact (since n is guaranteed even, both halves end up equal length), so pairing <code>p1</code> (from the true start) with <code>p2</code> (from the reversed second half's new start) one-to-one, stepping both forward together, visits every twin pair exactly once — tracking the running max across all pairs then gives the correct answer in a single additional pass.</div>
+</details></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — head = 5→4→2→1→null</p>
+<table class="dry-run">
+<tr><th>stage</th><th>state</th></tr>
+<tr><td>1. fast/slow finds middle</td><td>slow lands on node 2 (start of second half)</td></tr>
+<tr><td>2. reverse from slow to end</td><td>2→1 becomes 1→2 (reversed head = 1)</td></tr>
+<tr><td>3. walk p1=head(5), p2=reversedHead(1)</td><td>5+1=6</td></tr>
+<tr><td>4. p1=4, p2=2</td><td class="hl">4+2=6 → maxSum stays 6</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N)</td><td>O(N)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(1)</td></tr></table></div></section>
 </main>
-
 <footer>DSA Interview Notes · Linked Lists pattern (Part 2) · Java solutions · LeetCode 75 / Top Interview 150 gap-fill</footer>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>hljs.highlightAll();</script>
 </body>

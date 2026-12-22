@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Stacks &amp; Queues — DSA Interview Notes</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" rel="stylesheet"/>
 <style>
   :root{
     --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
@@ -98,77 +99,84 @@
   ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
   ul.signals li b{color:var(--accent);}
   .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+
+  /* new note format */
+  details.idea{background:#f1effd; border-color:#c9c2f2;}
+  details.idea summary{color:#5a3fc0;}
+  details.dry{background:#eef6fb; border-color:#b9d8ea;}
+  details.dry summary{color:#1d6a96;}
+  .step{margin:14px 0;}
+  .step-title{font-weight:700; font-size:15px; margin:4px 0 6px; display:flex; align-items:center; gap:8px;}
+  .step-title .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  details .inner p{margin:8px 0;}
+  details .inner ul{margin:6px 0; padding-left:20px;}
+  details .inner li{margin-bottom:6px;}
+  p.why{background:rgba(255,255,255,.6); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:14px;}
+  table.tcsc{border-collapse:collapse; width:100%; margin:8px 0; font-size:13px;}
+  table.tcsc th, table.tcsc td{border:1px solid var(--card-border); padding:6px 10px; text-align:left;}
+  table.tcsc th{background:#f3f4f8; color:var(--muted);}
+  details.why .inner{font-size:14px;}
 </style>
 </head>
 <body>
-
 <header>
-  <h1>📚 Stacks &amp; Queues — DSA Interview Notes</h1>
-  <p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Company tags</p>
-  <details class="tamil">
-    <summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
-    <div class="inner">Stack-ல last-ஆ push பண்ணதுதான் முதல்ல pop ஆகும், அதாவது LIFO. Queue-ல முதல்ல வந்ததுதான் முதல்ல வெளிய போகும், அது FIFO.</div>
-  </details>
+<h1>📚 Stacks &amp; Queues — DSA Interview Notes</h1>
+<p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Company tags</p>
+<details class="tamil">
+<summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
+<div class="inner">Stack-ல last-ஆ push பண்ணதுதான் முதல்ல pop ஆகும், அதாவது LIFO. Queue-ல முதல்ல வந்ததுதான் முதல்ல வெளிய போகும், அது FIFO.</div>
+</details>
 </header>
-
 <section class="recognize">
-  <h2>🔍 Pattern Radar — How Do You Know It's a Stack/Queue Problem?</h2>
-  <p>Stack = LIFO, last in first out — think of it like an "undo" button or a stack of plates, whatever you touched last is what comes off first. Queue = FIFO, first in first out — like a billing counter line, whoever joined first gets served first. Whenever a problem screams "remember what came before, in reverse order" → stack. Whenever it screams "process strictly in arrival order" → queue.</p>
-  <ul class="signals">
-    <li><span class="tag">Signal</span> <b>"balanced brackets" / "valid parentheses"</b> — every opening bracket needs to be closed in the exact reverse order it was opened, so push opens onto a stack and pop-and-match the instant you see a close.</li>
-    <li><span class="tag">Signal</span> <b>"min/max in O(1)" alongside push/pop</b> — a plain stack can't tell you the running minimum without scanning, so you run a second auxiliary stack alongside the main one that always keeps the current min on top.</li>
-    <li><span class="tag">Signal</span> <b>"reverse a string/array using a stack"</b> — LIFO naturally flips order for free: push everything in, pop everything out, done.</li>
-    <li><span class="tag">Signal</span> <b>"next greater/smaller element"</b> — classic monotonic stack territory: keep only the values that could still be an answer for something to their left, and pop-and-discard anything that's now useless.</li>
-    <li><span class="tag">Signal</span> <b>"daily temperatures" / "span" style questions</b> — same monotonic stack idea as next-greater, except you push indices instead of values because you need the gap between positions, not the value itself.</li>
-    <li><span class="tag">Signal</span> <b>circular array + "next greater"</b> — still a monotonic stack under the hood, you just loop through the array twice using <code>i % n</code> instead of physically doubling it.</li>
-    <li><span class="tag">Signal</span> <b>"enqueue/dequeue" / "process in the order they arrived" / "level by level"</b> — that's queue vibes, not stack: insert at the rear, remove from the front, first come first served.</li>
-  </ul>
-  <p style="margin-top:12px;">TL;DR — see "nested", "matching pairs", "undo", or "next greater/smaller to the right"? Reach for a stack. See "process in arrival order" or "level by level"? Reach for a queue.</p>
+<h2>🔍 Pattern Radar — How Do You Know It's a Stack/Queue Problem?</h2>
+<p>Stack = LIFO, last in first out — think of it like an "undo" button or a stack of plates, whatever you touched last is what comes off first. Queue = FIFO, first in first out — like a billing counter line, whoever joined first gets served first. Whenever a problem screams "remember what came before, in reverse order" → stack. Whenever it screams "process strictly in arrival order" → queue.</p>
+<ul class="signals">
+<li><span class="tag">Signal</span> <b>"balanced brackets" / "valid parentheses"</b> — every opening bracket needs to be closed in the exact reverse order it was opened, so push opens onto a stack and pop-and-match the instant you see a close.</li>
+<li><span class="tag">Signal</span> <b>"min/max in O(1)" alongside push/pop</b> — a plain stack can't tell you the running minimum without scanning, so you run a second auxiliary stack alongside the main one that always keeps the current min on top.</li>
+<li><span class="tag">Signal</span> <b>"reverse a string/array using a stack"</b> — LIFO naturally flips order for free: push everything in, pop everything out, done.</li>
+<li><span class="tag">Signal</span> <b>"next greater/smaller element"</b> — classic monotonic stack territory: keep only the values that could still be an answer for something to their left, and pop-and-discard anything that's now useless.</li>
+<li><span class="tag">Signal</span> <b>"daily temperatures" / "span" style questions</b> — same monotonic stack idea as next-greater, except you push indices instead of values because you need the gap between positions, not the value itself.</li>
+<li><span class="tag">Signal</span> <b>circular array + "next greater"</b> — still a monotonic stack under the hood, you just loop through the array twice using <code>i % n</code> instead of physically doubling it.</li>
+<li><span class="tag">Signal</span> <b>"enqueue/dequeue" / "process in the order they arrived" / "level by level"</b> — that's queue vibes, not stack: insert at the rear, remove from the front, first come first served.</li>
+</ul>
+<p style="margin-top:12px;">TL;DR — see "nested", "matching pairs", "undo", or "next greater/smaller to the right"? Reach for a stack. See "process in arrival order" or "level by level"? Reach for a queue.</p>
 </section>
-
 <nav class="toc">
-  <h2>Problems in this pattern</h2>
-  <ol>
-    <li><a href="#q1">Implement a Stack (Push, Pop, Peek, isEmpty)</a></li>
-    <li><a href="#q2">Implement a Queue (Enqueue, Dequeue, Front, isEmpty)</a></li>
-    <li><a href="#q3">Min Stack — Design Stack with getMin() in O(1) — LC 155</a></li>
-    <li><a href="#q4">Reverse a String Using a Stack</a></li>
-    <li><a href="#q5">Valid Parentheses — LC 20</a></li>
-    <li><a href="#q6">Next Greater Element (NGE-I) — GfG</a></li>
-    <li><a href="#q7">Daily Temperatures</a></li>
-    <li><a href="#q8">Next Greater Element I — LC 496</a></li>
-    <li><a href="#q9">Next Greater Element II (Circular) — LC 503</a></li>
-  </ol>
+<h2>Problems in this pattern</h2>
+<ol>
+<li><a href="#q1">Implement a Stack (Push, Pop, Peek, isEmpty)</a></li>
+<li><a href="#q2">Implement a Queue (Enqueue, Dequeue, Front, isEmpty)</a></li>
+<li><a href="#q3">Min Stack — Design Stack with getMin() in O(1) — LC 155</a></li>
+<li><a href="#q4">Reverse a String Using a Stack</a></li>
+<li><a href="#q5">Valid Parentheses — LC 20</a></li>
+<li><a href="#q6">Next Greater Element (NGE-I) — GfG</a></li>
+<li><a href="#q7">Daily Temperatures</a></li>
+<li><a href="#q8">Next Greater Element I — LC 496</a></li>
+<li><a href="#q9">Next Greater Element II (Circular) — LC 503</a></li>
+</ol>
 </nav>
-
 <main>
-
-<section class="problem" id="q1">
-  <h2>Q1. Implement a Stack (Push, Pop, Peek, isEmpty) <span class="badge easy">Easy</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Push, pop ரெண்டுமே stack-ல ஒரே end-ல, அதாவது top-ல தான் நடக்கும், அதனால எல்லா operations-உம் super fast, O(1)-ல முடிஞ்சிடும்.</div>
-  </details>
-  <p class="statement">Implement a stack supporting <code>push</code>, <code>pop</code>, <code>peek</code>/<code>top</code>, and <code>isEmpty</code>, each in O(1) time. Know both <code>java.util.Stack</code> for interviews and a custom array-based version to show you understand the internals.</p>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Operations</div><code>push(1); push(2); push(3);</code></div>
-    <div class="io-card"><div class="label">State</div><code>Stack: [1, 2, 3] &nbsp;Top: 3 &nbsp;Size: 3</code></div>
-    <div class="io-card"><div class="label">After pop()</div><code>Deleted: 3 &nbsp;Stack: [1, 2] &nbsp;Top: 2</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Track a single <code>top</code> index/pointer. <b>Overflow</b> = pushing when <code>top == capacity-1</code>. <b>Underflow</b> = popping/peeking when the stack is empty. Since only the top ever changes, every operation is O(1) — independent of stack size.</div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Solution — Built-in Stack + Custom Array-Based Stack</summary>
-    <div class="inner">
-      <pre><code class="language-java">import java.util.Stack;
+<section class="problem" id="q1"><h2>Q1. Implement a Stack (Push, Pop, Peek, isEmpty) <span class="badge easy">Easy</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Implement a stack supporting <code>push</code>, <code>pop</code>, <code>peek</code>/<code>top</code>, and <code>isEmpty</code>, each in O(1) time. Know both <code>java.util.Stack</code> for interviews and a custom array-based version to show you understand the internals.</p>
+<div class="io-block">
+<div class="io-card"><div class="label">Operations</div><code>push(1); push(2); push(3);</code></div>
+<div class="io-card"><div class="label">State</div><code>Stack: [1, 2, 3]  Top: 3  Size: 3</code></div>
+<div class="io-card"><div class="label">After pop()</div><code>Deleted: 3  Stack: [1, 2]  Top: 2</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p><b>Stack</b> = LIFO (Last In, First Out), plates adukki vecha maadhiri: kadaisi-a vechadhu dhaan mudhal-la edukkalaam. <code>push</code>, <code>pop</code>, <code>peek</code>, <code>isEmpty</code> ellam O(1)-la implement pannanum.</p><p><b>Input:</b> <code>push(1); push(2); push(3); pop()</code><br/><b>Expected output:</b> pop → <code>3</code>, stack <code>[1, 2]</code>, top <code>2</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Track a single <code>top</code> index/pointer. <b>Overflow</b> = pushing when <code>top == capacity-1</code>. <b>Underflow</b> = popping/peeking when the stack is empty. Since only the top ever changes, every operation is O(1) — independent of stack size.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Array + <code>top</code> index (start −1).</p><ul><li><code>push</code>: <code>arr[++top] = x</code> (full na overflow).</li><li><code>pop</code>: <code>arr[top--]</code> (empty na underflow).</li><li><code>peek</code>: <code>arr[top]</code>; <code>isEmpty</code>: <code>top == -1</code>.</li></ul><p>Interview-la <code>java.util.Stack</code> vida <code>ArrayDeque</code> prefer pannunga (Stack synchronized, legacy).</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force</summary><div class="inner"><p class="why"><b>Idea:</b> Idhu design question, ovvoru operation-um already O(1). Brute force-nu thaniya edhuvum illa.</p></div></details>
+<details class="optimal step" open=""><summary>✅ Solution — Built-in Stack + Custom Array-Based Stack</summary><div class="inner"><p class="why"><b>Why this approach?</b> Array index mattum move aagudhu, so ellā operations-um O(1); n elements-ku O(n) space.</p><pre><code class="language-java">import java.util.Stack;
 
 public class StackDemo {
     public static void main(String[] args) {
-        Stack<Integer> st = new Stack<>();
+        Stack&lt;Integer&gt; st = new Stack&lt;&gt;();
         System.out.println(st.isEmpty());          // true
 
         st.push(1);
@@ -216,47 +224,44 @@ class CustomStack {
         return top == -1;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(1)</b> per operation</span>
-        <span>Space: <b>O(N)</b> for N elements stored</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q2">
-  <h2>Q2. Implement a Queue (Enqueue, Dequeue, Front, isEmpty) <span class="badge easy">Easy</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Queue-ல insert பண்றது rear-ல, delete பண்றது front-ல நடக்கும் — அப்படியே FIFO, first வந்தவன்தான் first-ஆ போவான், FCFS மாதிரி தான்.</div>
-  </details>
-  <p class="statement">Implement a queue supporting <code>enqueue</code> (insert at rear), <code>dequeue</code> (delete from front), <code>front</code>, and <code>isEmpty</code>, each in O(1) time.</p>
-  <details class="tamil">
-    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">ஒரு Queue data structure implement பண்ணணும், அதுல <code>enqueue</code> (rear-ல insert), <code>dequeue</code> (front-ல இருந்து delete), <code>front</code> (front element பாக்கறது), <code>isEmpty</code> (empty-ஆ இருக்குதான்னு check) — இந்த நாலு operations-உம் ஒவ்வொண்ணும் O(1) time-ல வேலை செய்யணும்.</div>
-  </details>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Operations</div><code>add(1); add(2); add(3);</code></div>
-    <div class="io-card"><div class="label">State</div><code>Queue: [1, 2, 3] &nbsp;Front: 1 &nbsp;Size: 3</code></div>
-    <div class="io-card"><div class="label">After remove()</div><code>Deleted: 1 &nbsp;Queue: [2, 3] &nbsp;Front: 2</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner"><code>java.util.Queue</code> is an interface — backed by <code>LinkedList</code> it works fine, but <code>ArrayDeque</code> is generally preferred (no per-node pointer overhead, O(1) amortized at both ends). Reserve <code>Deque</code> when you need to push/pop from both front and rear.</div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Solution — java.util.Queue and ArrayDeque</summary>
-    <div class="inner">
-      <pre><code class="language-java">import java.util.LinkedList;
+<div class="complexity">
+<span>Time: <b>O(1)</b> per operation</span>
+<span>Space: <b>O(N)</b> for N elements stored</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">push(1), push(2), push(3), pop()</p>
+<table class="dry-run">
+<tr><th>Operation</th><th>top</th><th>Array (0..top)</th></tr>
+<tr><td>start</td><td>-1</td><td class="hl">[]</td></tr>
+<tr><td>push(1)</td><td>0</td><td class="hl">[1]</td></tr>
+<tr><td>push(2)</td><td>1</td><td class="hl">[1, 2]</td></tr>
+<tr><td>push(3)</td><td>2</td><td class="hl">[1, 2, 3]</td></tr>
+<tr><td>pop() → 3</td><td>1</td><td class="hl">[1, 2]</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>same as optimal</td><td>—</td></tr><tr><td>Optimal</td><td>O(1)</td><td>O(N)</td></tr></table></div></section>
+<section class="problem" id="q2"><h2>Q2. Implement a Queue (Enqueue, Dequeue, Front, isEmpty) <span class="badge easy">Easy</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Implement a queue supporting <code>enqueue</code> (insert at rear), <code>dequeue</code> (delete from front), <code>front</code>, and <code>isEmpty</code>, each in O(1) time.</p>
+<div class="io-block">
+<div class="io-card"><div class="label">Operations</div><code>add(1); add(2); add(3);</code></div>
+<div class="io-card"><div class="label">State</div><code>Queue: [1, 2, 3]  Front: 1  Size: 3</code></div>
+<div class="io-card"><div class="label">After remove()</div><code>Deleted: 1  Queue: [2, 3]  Front: 2</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p><b>Queue</b> = FIFO (First In, First Out), ticket counter line maadhiri: mudhal-la vandhavar mudhal-la pōvaar. Rear-la add, front-la remove, ellam O(1).</p><p><b>Input:</b> <code>add(1); add(2); add(3); remove()</code><br/><b>Expected output:</b> remove → <code>1</code>, queue <code>[2, 3]</code>, front <code>2</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner"><code>java.util.Queue</code> is an interface — backed by <code>LinkedList</code> it works fine, but <code>ArrayDeque</code> is generally preferred (no per-node pointer overhead, O(1) amortized at both ends). Reserve <code>Deque</code> when you need to push/pop from both front and rear.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Java-la <code>Queue</code> oru interface. <code>LinkedList</code> illa <code>ArrayDeque</code> implementation use pannunga. Methods nyabagam:</p><ul><li><code>add / offer</code> → rear-la insert.</li><li><code>remove / poll</code> → front-la delete (<code>poll</code> empty-na null, <code>remove</code> exception).</li><li><code>element / peek</code> → front paakka.</li></ul><p>Custom version venum na circular array + <code>front</code>, <code>rear</code>, <code>size</code>.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force</summary><div class="inner"><p class="why"><b>Idea:</b> Design question, built-in already O(1). ArrayList-la remove(0) use panna dhaan O(n) aagum, adhai avoid pannunga.</p></div></details>
+<details class="optimal step" open=""><summary>✅ Solution — java.util.Queue and ArrayDeque</summary><div class="inner"><p class="why"><b>Why this approach?</b> ArrayDeque circular buffer, rendu end-layum O(1). n elements-ku O(n) space.</p><pre><code class="language-java">import java.util.LinkedList;
 import java.util.Queue;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
 public class QueueDemo {
     public static void main(String[] args) {
-        Queue<Integer> queue = new LinkedList<>();
+        Queue&lt;Integer&gt; queue = new LinkedList&lt;&gt;();
         System.out.println("Empty: " + queue.isEmpty()); // true
 
         queue.add(1);
@@ -274,48 +279,45 @@ public class QueueDemo {
         System.out.println("Empty: " + queue.isEmpty());      // false
 
         // Preferred in interviews - ArrayDeque, O(1) at both ends
-        Deque<Integer> dq = new ArrayDeque<>();
+        Deque&lt;Integer&gt; dq = new ArrayDeque&lt;&gt;();
         dq.offer(10);       // enqueue at rear
         dq.offer(20);
-        dq.poll();          // dequeue from front -> 10
+        dq.poll();          // dequeue from front -&gt; 10
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(1)</b> per operation</span>
-        <span>Space: <b>O(N)</b> for N elements stored</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="why">
-    <summary>🔍 Why does this actually work?</summary>
-    <div class="inner">A queue's FIFO contract needs O(1) access at <b>both</b> ends — insert at the rear, remove from the front — and the two backing structures achieve this differently. <code>LinkedList</code> keeps a direct reference to both its head and tail node, so adding to the tail or removing from the head never requires traversing the list — both are pointer updates, hence O(1). <code>ArrayDeque</code> achieves the same bound using a resizable circular buffer: it tracks head and tail indices that wrap around the underlying array, so both ends can grow or shrink without shifting any existing elements, unlike a plain array-based list where removing from the front would be O(N). ArrayDeque is generally preferred over LinkedList in practice because it avoids the per-node object and pointer overhead (better cache locality, less memory per element), even though both give the same asymptotic O(1) guarantee.</div>
-  </details>
-</section>
-
-<section class="problem" id="q3">
-  <h2>Q3. Min Stack — Design a Stack with getMin() in O(1) <span class="badge medium">Medium</span> <span class="badge company">LeetCode 155</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">ரெண்டு stacks வெச்சுக்கோ — ஒண்ணு normal data-வுக்கு, இன்னொண்ணு (min stack) அப்போதைக்கு இருக்குற minimum value-ஐ track பண்ண மட்டும் வெச்சிருக்கலாம்.</div>
-  </details>
-  <p class="statement">Design a stack that supports <code>push</code>, <code>pop</code>, <code>top</code>, and retrieving the minimum element via <code>getMin()</code> — all in O(1) time.</p>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Operations</div><code>push(-2); push(0); push(-3);</code></div>
-    <div class="io-card"><div class="label">getMin()</div><code>-3</code></div>
-    <div class="io-card"><div class="label">pop(); top(); getMin()</div><code>0, -2</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">A single scan for min defeats O(1). Instead run a second stack alongside the main one — every time you push a value, also push <code>Math.min(value, currentMin)</code> onto the min-stack, so its top is always the running minimum.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Scan the Whole Stack on getMin()</summary>
-    <div class="inner">
-      <pre><code class="language-java">class MinStackBrute {
-    private final Deque<Integer> stack = new ArrayDeque<>();
+<div class="complexity">
+<span>Time: <b>O(1)</b> per operation</span>
+<span>Space: <b>O(N)</b> for N elements stored</span>
+</div><details class="why">
+<summary>🔍 Why does this actually work?</summary>
+<div class="inner">A queue's FIFO contract needs O(1) access at <b>both</b> ends — insert at the rear, remove from the front — and the two backing structures achieve this differently. <code>LinkedList</code> keeps a direct reference to both its head and tail node, so adding to the tail or removing from the head never requires traversing the list — both are pointer updates, hence O(1). <code>ArrayDeque</code> achieves the same bound using a resizable circular buffer: it tracks head and tail indices that wrap around the underlying array, so both ends can grow or shrink without shifting any existing elements, unlike a plain array-based list where removing from the front would be O(N). ArrayDeque is generally preferred over LinkedList in practice because it avoids the per-node object and pointer overhead (better cache locality, less memory per element), even though both give the same asymptotic O(1) guarantee.</div>
+</details></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">add(1), add(2), add(3), remove()</p>
+<table class="dry-run">
+<tr><th>Operation</th><th>Front</th><th>Queue</th></tr>
+<tr><td>add(1)</td><td>1</td><td class="hl">[1]</td></tr>
+<tr><td>add(2)</td><td>1</td><td class="hl">[1, 2]</td></tr>
+<tr><td>add(3)</td><td>1</td><td class="hl">[1, 2, 3]</td></tr>
+<tr><td>remove() → 1</td><td>2</td><td class="hl">[2, 3]</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>same as optimal</td><td>—</td></tr><tr><td>Optimal</td><td>O(1)</td><td>O(N)</td></tr></table></div></section>
+<section class="problem" id="q3"><h2>Q3. Min Stack — Design a Stack with getMin() in O(1) <span class="badge medium">Medium</span> <span class="badge company">LeetCode 155</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Design a stack that supports <code>push</code>, <code>pop</code>, <code>top</code>, and retrieving the minimum element via <code>getMin()</code> — all in O(1) time.</p>
+<div class="io-block">
+<div class="io-card"><div class="label">Operations</div><code>push(-2); push(0); push(-3);</code></div>
+<div class="io-card"><div class="label">getMin()</div><code>-3</code></div>
+<div class="io-card"><div class="label">pop(); top(); getMin()</div><code>0, -2</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Normal stack operations (<code>push</code>, <code>pop</code>, <code>top</code>) kooda <code>getMin()</code> venum, adhuvum O(1)-la.</p><p><b>Input:</b> <code>push(-2); push(0); push(-3); getMin(); pop(); top(); getMin()</code><br/><b>Expected output:</b> <code>-3, 0, -2</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">A single scan for min defeats O(1). Instead run a second stack alongside the main one — every time you push a value, also push <code>Math.min(value, currentMin)</code> onto the min-stack, so its top is always the running minimum.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Rendu stacks: main stack + <b>minStack</b>. Ovvoru push-layum minStack-la <code>min(val, minStack.peek())</code> push pannunga. So minStack top = "indha level varaikkum irukkura min".</p><p>Pop pannumbodhu rendaiyum pop. Min pōnaalum previous min automatic-a top-la irukkum, adhaan trick.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Scan the Whole Stack on getMin()</summary><div class="inner"><p class="why"><b>Idea:</b> getMin() call aagumbodhu full stack scan panni min kandupidi. Matha operations O(1), aana getMin O(n).</p><pre><code class="language-java">class MinStackBrute {
+    private final Deque&lt;Integer&gt; stack = new ArrayDeque&lt;&gt;();
 
     void push(int x) { stack.push(x); }
     void pop() { stack.pop(); }
@@ -327,38 +329,13 @@ public class QueueDemo {
         return min;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(1)</b> push/pop, <b>O(N)</b> getMin</span>
-        <span>Space: <b>O(N)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Two Stacks (Main + Running Min)</summary>
-    <div class="inner">
-      <p class="step-label">Stack state after push(-2), push(0), push(-3)</p>
-      <div class="stack-row">
-        <div class="stack-group">
-          <div class="stack-viz">
-            <div class="cell">-2</div>
-            <div class="cell">0</div>
-            <div class="cell top">-3</div>
-          </div>
-          <div class="step-label">Main Stack</div>
-        </div>
-        <div class="stack-group">
-          <div class="stack-viz">
-            <div class="cell">-2</div>
-            <div class="cell">-2</div>
-            <div class="cell top">-3</div>
-          </div>
-          <div class="step-label">Min Stack (top = getMin())</div>
-        </div>
-      </div>
-      <pre><code class="language-java">class MinStack {
-    private final Deque<Integer> stack = new ArrayDeque<>();
-    private final Deque<Integer> minStack = new ArrayDeque<>();
+<div class="complexity">
+<span>Time: <b>O(1)</b> push/pop, <b>O(N)</b> getMin</span>
+<span>Space: <b>O(N)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Two Stacks (Main + Running Min)</summary><div class="inner"><p class="why"><b>Why this approach?</b> Ovvoru level-oda min-a munnaadiye store pannuradhaala getMin O(1). Extra O(n) space.</p><pre><code class="language-java">class MinStack {
+    private final Deque&lt;Integer&gt; stack = new ArrayDeque&lt;&gt;();
+    private final Deque&lt;Integer&gt; minStack = new ArrayDeque&lt;&gt;();
 
     public void push(int val) {
         stack.push(val);
@@ -379,53 +356,66 @@ public class QueueDemo {
         return minStack.peek();          // O(1)
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(1)</b> per operation</span>
-        <span>Space: <b>O(N)</b> (extra min-stack)</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q4">
-  <h2>Q4. Reverse a String Using a Stack <span class="badge easy">Easy</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">எல்லா characters-ஐயும் stack-ல push பண்ணிட்டு, அப்புறம் pop பண்ணி எடுத்தா, LIFO-ன்னு சொல்றதால order தானா reverse ஆயிடும்.</div>
-  </details>
-  <p class="statement">Reverse a string (or array) using a stack, using its LIFO property directly.</p>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>"abc"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>"cba"</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Order of values coming out of a stack = opposite of the order they were pushed in. Push every character, then pop everything — it comes out reversed automatically. (Note: the true O(1)-space trick is two-pointer in-place swap; the stack version costs O(N) space but is exactly what interviewers mean by "reverse using a stack".)</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Extra Array, Traverse Right to Left</summary>
-    <div class="inner">
-      <pre><code class="language-java">static String reverseExtra(String s) {
+<div class="complexity">
+<span>Time: <b>O(1)</b> per operation</span>
+<span>Space: <b>O(N)</b> (extra min-stack)</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">push(-2), push(0), push(-3), pop()</p>
+<table class="dry-run">
+<tr><th>Operation</th><th>stack</th><th>minStack</th><th>getMin()</th></tr>
+<tr><td>push(-2)</td><td>[-2]</td><td>[-2]</td><td class="hl">-2</td></tr>
+<tr><td>push(0)</td><td>[-2, 0]</td><td>[-2, -2]</td><td class="hl">-2</td></tr>
+<tr><td>push(-3)</td><td>[-2, 0, -3]</td><td>[-2, -2, -3]</td><td class="hl">-3</td></tr>
+<tr><td>pop()</td><td>[-2, 0]</td><td>[-2, -2]</td><td class="hl">-2</td></tr>
+</table>
+<p class="step-label"><b>Optimal</b></p>
+<p class="step-label">Stack state after push(-2), push(0), push(-3)</p>
+<div class="stack-row">
+<div class="stack-group">
+<div class="stack-viz">
+<div class="cell">-2</div>
+<div class="cell">0</div>
+<div class="cell top">-3</div>
+</div>
+<div class="step-label">Main Stack</div>
+</div>
+<div class="stack-group">
+<div class="stack-viz">
+<div class="cell">-2</div>
+<div class="cell">-2</div>
+<div class="cell top">-3</div>
+</div>
+<div class="step-label">Min Stack (top = getMin())</div>
+</div>
+</div></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(1)</td><td>O(N)</td></tr><tr><td>Optimal</td><td>O(1)</td><td>O(N)</td></tr></table></div></section>
+<section class="problem" id="q4"><h2>Q4. Reverse a String Using a Stack <span class="badge easy">Easy</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Reverse a string (or array) using a stack, using its LIFO property directly.</p>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>"abc"</code></div>
+<div class="io-card"><div class="label">Output</div><code>"cba"</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Stack-oda LIFO property use panni string-a <b>reverse</b> pannanum.</p><p><b>Input:</b> <code>"abc"</code><br/><b>Expected output:</b> <code>"cba"</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Order of values coming out of a stack = opposite of the order they were pushed in. Push every character, then pop everything — it comes out reversed automatically. (Note: the true O(1)-space trick is two-pointer in-place swap; the stack version costs O(N) space but is exactly what interviewers mean by "reverse using a stack".)</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Ellā characters-ayum order-a push pannunga. Appuram pop panna kadaisi char mudhal-la varum, so pop order = reverse order. StringBuilder-la append pannunga.</p><p>Real code-la <code>new StringBuilder(s).reverse()</code> illa two pointers podhum; indha problem stack concept-a purinjikka.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Extra Array, Traverse Right to Left</summary><div class="inner"><p class="why"><b>Idea:</b> Pudhu char array eduthu right-la irundhu left-a copy pannunga. O(n) time, O(n) space.</p><pre><code class="language-java">static String reverseExtra(String s) {
     char[] result = new char[s.length()];
     int idx = 0;
-    for (int i = s.length() - 1; i >= 0; i--)
+    for (int i = s.length() - 1; i &gt;= 0; i--)
         result[idx++] = s.charAt(i);
     return new String(result);
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(N)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal (for this chapter) — Using a Stack</summary>
-    <div class="inner">
-      <pre><code class="language-java">static String reverseUsingStack(String s) {
-    Deque<Character> stack = new ArrayDeque<>();
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(N)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal (for this chapter) — Using a Stack</summary><div class="inner"><p class="why"><b>Why this approach?</b> Stack-um O(n) time, O(n) space dhaan, aana LIFO reversal pattern-a clear-a kaattum (expression evaluation, undo maadhiri problems-la idhe idea).</p><pre><code class="language-java">static String reverseUsingStack(String s) {
+    Deque&lt;Character&gt; stack = new ArrayDeque&lt;&gt;();
     for (char c : s.toCharArray())
         stack.push(c);
 
@@ -435,73 +425,56 @@ public class QueueDemo {
 
     return sb.toString();
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(N)</b> (stack)</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q5">
-  <h2>Q5. Valid Parentheses <span class="badge easy">Easy</span> <span class="badge company">Google, Flipkart · LC 20</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Opening bracket வந்தா stack-ல push பண்ணு. Closing bracket வந்தா top-ஐ pop பண்ணி, அது இதுக்கு match ஆகுதான்னு check பண்ணு.</div>
-  </details>
-  <p class="statement">Given a string <code>s</code> containing just <code>'(', ')', '{', '}', '[', ']'</code>, determine if the input string is valid. Open brackets must be closed by the same type of bracket, and in the correct order.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/valid-parentheses/" target="_blank">leetcode.com/problems/valid-parentheses</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>"()[]{}"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>true</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>"(]"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>false</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>"{[(])}"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>false</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Edge cases: empty string → valid; odd length → always invalid (return false immediately). Order of opening brackets must be the exact reverse of the order of closing brackets — that "reverse" relationship is exactly what a stack gives you for free.</div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Stack</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — s = "{[()]}" (Balanced)</p>
-      <table class="dry-run">
-        <tr><th>char</th><th>action</th><th>stack (bottom→top)</th></tr>
-        <tr><td>{</td><td>push</td><td>{</td></tr>
-        <tr><td>[</td><td>push</td><td>{ [</td></tr>
-        <tr><td>(</td><td>push</td><td>{ [ (</td></tr>
-        <tr><td>)</td><td class="hl">pop '(' — matches</td><td>{ [</td></tr>
-        <tr><td>]</td><td class="hl">pop '[' — matches</td><td>{</td></tr>
-        <tr><td>}</td><td class="hl">pop '{' — matches</td><td>(empty)</td></tr>
-      </table>
-      <p class="step-label">Stack at its peak (after pushing "{[(")</p>
-      <div class="stack-viz">
-        <div class="cell">{</div>
-        <div class="cell">[</div>
-        <div class="cell top">(</div>
-      </div>
-      <p class="step-label">Dry Run — s = "({[}])" (Not Balanced)</p>
-      <table class="dry-run">
-        <tr><th>char</th><th>action</th><th>stack (bottom→top)</th></tr>
-        <tr><td>(</td><td>push</td><td>(</td></tr>
-        <tr><td>{</td><td>push</td><td>( {</td></tr>
-        <tr><td>[</td><td>push</td><td>( { [</td></tr>
-        <tr><td>}</td><td class="hl">pop '[' vs '}' — mismatch → false</td><td>—</td></tr>
-      </table>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(N)</b> (stack)</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">s = "abc"</p>
+<table class="dry-run">
+<tr><th>Step</th><th>Stack (bottom → top)</th><th>Output</th></tr>
+<tr><td>push a, b, c</td><td>[a, b, c]</td><td class="hl">""</td></tr>
+<tr><td>pop</td><td>[a, b]</td><td class="hl">"c"</td></tr>
+<tr><td>pop</td><td>[a]</td><td class="hl">"cb"</td></tr>
+<tr><td>pop</td><td>[]</td><td class="hl">"cba"</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N)</td><td>O(N)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(N)</td></tr></table></div></section>
+<section class="problem" id="q5"><h2>Q5. Valid Parentheses <span class="badge easy">Easy</span> <span class="badge company">Google, Flipkart · LC 20</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given a string <code>s</code> containing just <code>'(', ')', '{', '}', '[', ']'</code>, determine if the input string is valid. Open brackets must be closed by the same type of bracket, and in the correct order.</p>
+<a class="lc-link" href="https://leetcode.com/problems/valid-parentheses/" target="_blank">leetcode.com/problems/valid-parentheses</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>"()[]{}"</code></div>
+<div class="io-card"><div class="label">Output</div><code>true</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>"(]"</code></div>
+<div class="io-card"><div class="label">Output</div><code>false</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>"{[(])}"</code></div>
+<div class="io-card"><div class="label">Output</div><code>false</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>String-la <code>( ) { } [ ]</code> mattum irukku. Valid-a irukkanum na: ovvoru open bracket-um <b>same type</b> close bracket-aala, <b>correct order</b>-la close aaganum.</p><p><b>Input:</b> <code>"{[(])}"</code><br/><b>Expected output:</b> <code>false</code> (<code>(</code> close aagradhukku munnaadi <code>]</code> vandhudichu)</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Edge cases: empty string → valid; odd length → always invalid (return false immediately). Order of opening brackets must be the exact reverse of the order of closing brackets — that "reverse" relationship is exactly what a stack gives you for free.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Open bracket vandhaa stack-la push. Close bracket vandhaa:</p><ul><li>Stack empty na → false (close panna edhuvum open illa).</li><li>Pop panni match aagudhaa paarunga; illana false.</li></ul><p>Kadaisi-la stack empty-a irundhaa dhaan true. Odd length-a irundhaa udane false (quick check).</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Remove Matched Pairs Repeatedly</summary><div class="inner"><p class="why"><b>Idea:</b> <code>"()"</code>, <code>"[]"</code>, <code>"{}"</code> pairs-a string-la irundhu thirumba thirumba remove pannunga, edhuvum maaradha varaikkum. Kadaisi-la empty string-na valid. Ovvoru round O(n), n/2 rounds varalaam: O(n²).</p><pre><code class="language-java">static boolean isValidBrute(String s) {
+    String prev;
+    do {
+        prev = s;
+        s = s.replace("()", "").replace("[]", "").replace("{}", "");
+    } while (!s.equals(prev));   // stop when nothing more can be removed
+    return s.isEmpty();
+}</code></pre><div class="complexity"><span>Time: <b>O(n²)</b></span><span>Space: <b>O(n)</b></span></div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Stack</summary><div class="inner"><p class="why"><b>Why this approach?</b> Kadaisi-a open aanadhu dhaan mudhal-la close aaganum, adhu exact-a stack (LIFO) behaviour. Oru pass: O(n) time, O(n) space.</p><pre><code class="language-java">class Solution {
     public boolean isValid(String s) {
         if (s.isEmpty()) return true;                 // edge case
         if (s.length() % 2 != 0) return false;         // odd length can never balance
 
-        Deque<Character> stack = new ArrayDeque<>();
+        Deque&lt;Character&gt; stack = new ArrayDeque&lt;&gt;();
 
         for (char c : s.toCharArray()) {
             if (c == '(' || c == '[' || c == '{') {
@@ -512,9 +485,9 @@ public class QueueDemo {
             if (stack.isEmpty()) return false;          // closing bracket, nothing open
 
             char open = stack.pop();
-            boolean matches = (c == ')' && open == '(')
-                            || (c == ']' && open == '[')
-                            || (c == '}' && open == '{');
+            boolean matches = (c == ')' &amp;&amp; open == '(')
+                            || (c == ']' &amp;&amp; open == '[')
+                            || (c == '}' &amp;&amp; open == '{');
 
             if (!matches) return false;
         }
@@ -522,79 +495,74 @@ public class QueueDemo {
         return stack.isEmpty();                          // no unmatched opens left over
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(N)</b> (stack)</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q6">
-  <h2>Q6. Next Greater Element (NGE-I) <span class="badge medium">Medium</span> <span class="badge company">Amazon · GfG</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Right side-ல இருந்து left-ஆ போ, stack-ல தன்னைவிட சின்ன அல்லது சம values இருந்தா pop பண்ணி தள்ளிடு — மிச்சம் இருக்குற top தான் அந்த element-க்கு Next Greater Element.</div>
-  </details>
-  <p class="statement">Given an array, print the immediately next greater element on the right side for each element. If no greater element exists, print -1.</p>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>arr = [4, 5, 2, 25]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[5, 25, 25, -1]</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Scanning left-to-right with two nested loops re-does work. Instead go right-to-left with a stack: pop every value <code>&lt;= arr[i]</code> since it can never be the answer for anything further left, then whatever's left on top is the next greater element. The last element's answer is always -1.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Two Nested Loops</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int[] nextGreaterElementBrute(int[] arr) {
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(N)</b> (stack)</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — s = "{[()]}" (Balanced)</p>
+<table class="dry-run">
+<tr><th>char</th><th>action</th><th>stack (bottom→top)</th></tr>
+<tr><td>{</td><td>push</td><td>{</td></tr>
+<tr><td>[</td><td>push</td><td>{ [</td></tr>
+<tr><td>(</td><td>push</td><td>{ [ (</td></tr>
+<tr><td>)</td><td class="hl">pop '(' — matches</td><td>{ [</td></tr>
+<tr><td>]</td><td class="hl">pop '[' — matches</td><td>{</td></tr>
+<tr><td>}</td><td class="hl">pop '{' — matches</td><td>(empty)</td></tr>
+</table>
+<p class="step-label">Stack at its peak (after pushing "{[(")</p>
+<div class="stack-viz">
+<div class="cell">{</div>
+<div class="cell">[</div>
+<div class="cell top">(</div>
+</div>
+<p class="step-label">Dry Run — s = "({[}])" (Not Balanced)</p>
+<table class="dry-run">
+<tr><th>char</th><th>action</th><th>stack (bottom→top)</th></tr>
+<tr><td>(</td><td>push</td><td>(</td></tr>
+<tr><td>{</td><td>push</td><td>( {</td></tr>
+<tr><td>[</td><td>push</td><td>( { [</td></tr>
+<tr><td>}</td><td class="hl">pop '[' vs '}' — mismatch → false</td><td>—</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(n²)</td><td>O(n)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(N)</td></tr></table></div></section>
+<section class="problem" id="q6"><h2>Q6. Next Greater Element (NGE-I) <span class="badge medium">Medium</span> <span class="badge company">Amazon · GfG</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an array, print the immediately next greater element on the right side for each element. If no greater element exists, print -1.</p>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>arr = [4, 5, 2, 25]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[5, 25, 25, -1]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Ovvoru element-kum adhoda <b>right side-la mudhal-la varra periya element</b> enna? Illana −1.</p><p><b>Input:</b> <code>[4, 5, 2, 25]</code><br/><b>Expected output:</b> <code>[5, 25, 25, -1]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Scanning left-to-right with two nested loops re-does work. Instead go right-to-left with a stack: pop every value <code>&lt;= arr[i]</code> since it can never be the answer for anything further left, then whatever's left on top is the next greater element. The last element's answer is always -1.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p><b>Monotonic stack</b>, right-la irundhu left-a pōnga. Stack-la "ippo varaikkum right-la paatha, use aagra candidates" irukkum.</p><ul><li>Current element-ku samam illa chinna stack values-a pop pannunga (avanga yaarukkum answer aaga mudiyaadhu, current avangala maraichidum).</li><li>Stack top = answer (empty na −1).</li><li>Current-a push pannunga.</li></ul><p>Ovvoru element-um max oru thadava push, oru thadava pop, so O(n).</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Two Nested Loops</summary><div class="inner"><p class="why"><b>Idea:</b> Ovvoru i-kum j = i+1 irundhu scan panni mudhal periya value kandupidi. O(n²).</p><pre><code class="language-java">static int[] nextGreaterElementBrute(int[] arr) {
     int n = arr.length;
     int[] res = new int[n];
     Arrays.fill(res, -1);
 
-    for (int i = 0; i < n; i++)
-        for (int j = i + 1; j < n; j++)
-            if (arr[j] > arr[i]) {
+    for (int i = 0; i &lt; n; i++)
+        for (int j = i + 1; j &lt; n; j++)
+            if (arr[j] &gt; arr[i]) {
                 res[i] = arr[j];
                 break;
             }
 
     return res;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N²)</b></span>
-        <span>Space: <b>O(1)</b> extra</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Monotonic Stack, Right to Left</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — arr = [4, 5, 2, 25], scanning i = 3 → 0</p>
-      <table class="dry-run">
-        <tr><th>i</th><th>arr[i]</th><th>pop while top ≤ arr[i]</th><th>res[i]</th><th>stack after push</th></tr>
-        <tr><td>3</td><td>25</td><td>(empty)</td><td class="hl">-1</td><td>25</td></tr>
-        <tr><td>2</td><td>2</td><td>none (25 &gt; 2)</td><td class="hl">25</td><td>25, 2</td></tr>
-        <tr><td>1</td><td>5</td><td>pop 2</td><td class="hl">25</td><td>25, 5</td></tr>
-        <tr><td>0</td><td>4</td><td>none (5 &gt; 4)</td><td class="hl">5</td><td>25, 5, 4</td></tr>
-      </table>
-      <p class="step-label">Final stack (bottom→top) after full scan</p>
-      <div class="stack-viz">
-        <div class="cell">25</div>
-        <div class="cell">5</div>
-        <div class="cell top">4</div>
-      </div>
-      <pre><code class="language-java">static int[] nextGreaterElement(int[] arr) {
+<div class="complexity">
+<span>Time: <b>O(N²)</b></span>
+<span>Space: <b>O(1)</b> extra</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Monotonic Stack, Right to Left</summary><div class="inner"><p class="why"><b>Why this approach?</b> Stack useless candidates-a pop panni throw pannidum, so total work O(n). O(n) space.</p><pre><code class="language-java">static int[] nextGreaterElement(int[] arr) {
     int n = arr.length;
     int[] res = new int[n];
-    Deque<Integer> stack = new ArrayDeque<>();          // holds candidate values
+    Deque&lt;Integer&gt; stack = new ArrayDeque&lt;&gt;();          // holds candidate values
 
-    for (int i = n - 1; i >= 0; i--) {
-        while (!stack.isEmpty() && stack.peek() <= arr[i])
+    for (int i = n - 1; i &gt;= 0; i--) {
+        while (!stack.isEmpty() &amp;&amp; stack.peek() &lt;= arr[i])
             stack.pop();                                  // discard values that can't beat arr[i]
 
         res[i] = stack.isEmpty() ? -1 : stack.peek();
@@ -603,64 +571,63 @@ public class QueueDemo {
 
     return res;                                            // [5, 25, 25, -1]
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b> (each element pushed/popped once)</span>
-        <span>Space: <b>O(N)</b> (stack)</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q7">
-  <h2>Q7. Daily Temperatures <span class="badge medium">Medium</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">இது basically Next Greater Element தான், ஆனா value வேணாம், warm day எத்தனை days கழிச்சு வரும்-ன்னு index difference தேவை, அதனால stack-ல values வேணாம் indices வெச்சுக்கோ.</div>
-  </details>
-  <p class="statement">Given an array of daily temperatures, return an array <code>answer</code> such that <code>answer[i]</code> is the number of days you'd have to wait after day <code>i</code> to get a warmer temperature. If there is no future day for which this is possible, put 0.</p>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>temperatures = [73,74,75,71,69,72,76,73]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[1,1,4,2,1,1,0,0]</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Same monotonic-stack idea as Next Greater Element, but you need the <b>gap between indices</b>, not the value itself. Push <b>indices</b> onto the stack instead of values, so <code>i - poppedIndex</code> gives the day count directly.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Two Nested Loops</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int[] dailyTemperaturesBrute(int[] temps) {
+<div class="complexity">
+<span>Time: <b>O(N)</b> (each element pushed/popped once)</span>
+<span>Space: <b>O(N)</b> (stack)</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — arr = [4, 5, 2, 25], scanning i = 3 → 0</p>
+<table class="dry-run">
+<tr><th>i</th><th>arr[i]</th><th>pop while top ≤ arr[i]</th><th>res[i]</th><th>stack after push</th></tr>
+<tr><td>3</td><td>25</td><td>(empty)</td><td class="hl">-1</td><td>25</td></tr>
+<tr><td>2</td><td>2</td><td>none (25 &gt; 2)</td><td class="hl">25</td><td>25, 2</td></tr>
+<tr><td>1</td><td>5</td><td>pop 2</td><td class="hl">25</td><td>25, 5</td></tr>
+<tr><td>0</td><td>4</td><td>none (5 &gt; 4)</td><td class="hl">5</td><td>25, 5, 4</td></tr>
+</table>
+<p class="step-label">Final stack (bottom→top) after full scan</p>
+<div class="stack-viz">
+<div class="cell">25</div>
+<div class="cell">5</div>
+<div class="cell top">4</div>
+</div></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N²)</td><td>O(1)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(N)</td></tr></table></div></section>
+<section class="problem" id="q7"><h2>Q7. Daily Temperatures <span class="badge medium">Medium</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an array of daily temperatures, return an array <code>answer</code> such that <code>answer[i]</code> is the number of days you'd have to wait after day <code>i</code> to get a warmer temperature. If there is no future day for which this is possible, put 0.</p>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>temperatures = [73,74,75,71,69,72,76,73]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[1,1,4,2,1,1,0,0]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Daily temperatures array. Ovvoru day-kum, <b>innum evvalavu naal wait pannanum</b> warmer temperature-ku? Illana 0.</p><p><b>Input:</b> <code>[73,74,75,71,69,72,76,73]</code><br/><b>Expected output:</b> <code>[1,1,4,2,1,1,0,0]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Same monotonic-stack idea as Next Greater Element, but you need the <b>gap between indices</b>, not the value itself. Push <b>indices</b> onto the stack instead of values, so <code>i - poppedIndex</code> gives the day count directly.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Next greater element-oda variation, aana value-ku badhil <b>distance</b> venum, so stack-la <b>indices</b> vechukonga.</p><p>Left-la irundhu right: current temp stack top index-oda temp-a vida adhigam na, pop panni <code>res[prevIdx] = i - prevIdx</code>. Appuram current index push. Stack-la meedhi irukkuravanga 0 dhaan.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Two Nested Loops</summary><div class="inner"><p class="why"><b>Idea:</b> Ovvoru day-kum munnaadi scan panni mudhal warmer day kandupidi. O(n²).</p><pre><code class="language-java">static int[] dailyTemperaturesBrute(int[] temps) {
     int n = temps.length;
     int[] res = new int[n];
 
-    for (int i = 0; i < n; i++)
-        for (int j = i + 1; j < n; j++)
-            if (temps[j] > temps[i]) {
+    for (int i = 0; i &lt; n; i++)
+        for (int j = i + 1; j &lt; n; j++)
+            if (temps[j] &gt; temps[i]) {
                 res[i] = j - i;
                 break;
             }
 
     return res;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N²)</b></span>
-        <span>Space: <b>O(1)</b> extra</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Monotonic Stack of Indices</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int[] dailyTemperatures(int[] temperatures) {
+<div class="complexity">
+<span>Time: <b>O(N²)</b></span>
+<span>Space: <b>O(1)</b> extra</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Monotonic Stack of Indices</summary><div class="inner"><p class="why"><b>Why this approach?</b> Ovvoru index-um oru push, oru pop: O(n) time, O(n) stack.</p><pre><code class="language-java">static int[] dailyTemperatures(int[] temperatures) {
     int n = temperatures.length;
     int[] res = new int[n];
-    Deque<Integer> stack = new ArrayDeque<>();      // stores indices, not values
+    Deque&lt;Integer&gt; stack = new ArrayDeque&lt;&gt;();      // stores indices, not values
 
-    for (int i = 0; i < n; i++) {
-        while (!stack.isEmpty() && temperatures[stack.peek()] < temperatures[i]) {
+    for (int i = 0; i &lt; n; i++) {
+        while (!stack.isEmpty() &amp;&amp; temperatures[stack.peek()] &lt; temperatures[i]) {
             int prevIdx = stack.pop();
             res[prevIdx] = i - prevIdx;               // gap in days
         }
@@ -669,50 +636,53 @@ public class QueueDemo {
 
     return res;                                        // indices left in stack stay 0 (no warmer day)
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(N)</b> (stack)</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q8">
-  <h2>Q8. Next Greater Element I <span class="badge easy">Easy</span> <span class="badge company">Amazon · LC 496</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">முதல்ல nums2 full array-க்கு stack வெச்சு ஒரே pass-ல எல்லா values-க்கும் NGE கண்டுபிடிச்சு ஒரு map-ல போட்டுடு. அப்புறம் nums1-ஐ loop பண்ணி அந்த map-ல இருந்தே answer எடுத்துடலாம்.</div>
-  </details>
-  <p class="statement">The next greater element of some element x is the first greater element to the right of x in the same array. You are given two distinct 0-indexed arrays <code>nums1</code> and <code>nums2</code>, where <code>nums1</code> is a subset of <code>nums2</code>. For each element of <code>nums1</code>, find its next greater element in <code>nums2</code>; if it doesn't exist, use -1.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/next-greater-element-i/" target="_blank">leetcode.com/problems/next-greater-element-i</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums1 = [4,1,2], nums2 = [1,3,4,2]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[-1,3,-1]</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums1 = [2,4], nums2 = [1,2,3,4]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[3,-1]</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Split into 2 steps: (1) compute NGE for <b>every</b> element of the superset <code>nums2</code> in one O(N) stack pass, storing results in a <code>HashMap&lt;value, NGE&gt;</code>. (2) Since every element of <code>nums1</code> is guaranteed to exist in <code>nums2</code>, just look each one up in O(1).</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Find Then Scan Forward (Nested Loops)</summary>
-    <div class="inner">
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(N)</b> (stack)</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">[73,74,75,71,69,72,76,73]</p>
+<table class="dry-run">
+<tr><th>i (temp)</th><th>Pops → answer</th><th>Stack (indices) after</th></tr>
+<tr><td>0 (73)</td><td>—</td><td class="hl">[0]</td></tr>
+<tr><td>1 (74)</td><td>res[0] = 1</td><td class="hl">[1]</td></tr>
+<tr><td>2 (75)</td><td>res[1] = 1</td><td class="hl">[2]</td></tr>
+<tr><td>3 (71)</td><td>—</td><td class="hl">[2, 3]</td></tr>
+<tr><td>4 (69)</td><td>—</td><td class="hl">[2, 3, 4]</td></tr>
+<tr><td>5 (72)</td><td>res[4] = 1, res[3] = 2</td><td class="hl">[2, 5]</td></tr>
+<tr><td>6 (76)</td><td>res[5] = 1, res[2] = 4</td><td class="hl">[6]</td></tr>
+<tr><td>7 (73)</td><td>—</td><td class="hl">[6, 7] → stay 0</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N²)</td><td>O(1)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(N)</td></tr></table></div></section>
+<section class="problem" id="q8"><h2>Q8. Next Greater Element I <span class="badge easy">Easy</span> <span class="badge company">Amazon · LC 496</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">The next greater element of some element x is the first greater element to the right of x in the same array. You are given two distinct 0-indexed arrays <code>nums1</code> and <code>nums2</code>, where <code>nums1</code> is a subset of <code>nums2</code>. For each element of <code>nums1</code>, find its next greater element in <code>nums2</code>; if it doesn't exist, use -1.</p>
+<a class="lc-link" href="https://leetcode.com/problems/next-greater-element-i/" target="_blank">leetcode.com/problems/next-greater-element-i</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums1 = [4,1,2], nums2 = [1,3,4,2]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[-1,3,-1]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums1 = [2,4], nums2 = [1,2,3,4]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[3,-1]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p><code>nums1</code> = <code>nums2</code>-oda subset (distinct values). <code>nums1</code>-la ovvoru value-kum, <b>nums2-la</b> adhoda right side-la mudhal periya value enna? Illana −1.</p><p><b>Input:</b> <code>nums1 = [4,1,2], nums2 = [1,3,4,2]</code><br/><b>Expected output:</b> <code>[-1,3,-1]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Split into 2 steps: (1) compute NGE for <b>every</b> element of the superset <code>nums2</code> in one O(N) stack pass, storing results in a <code>HashMap&lt;value, NGE&gt;</code>. (2) Since every element of <code>nums1</code> is guaranteed to exist in <code>nums2</code>, just look each one up in O(1).</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Mudhal-la <code>nums2</code> full-kum NGE kandupidi monotonic stack vechu, result-a HashMap-la <code>value → NGE</code> nu store pannunga (values distinct, so key safe).</p><p>Appuram <code>nums1</code>-ku map lookup: <code>getOrDefault(x, -1)</code>.</p><p>Note: indha page-la Q6-um idhe NGE pattern dhaan (array version).</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Find Then Scan Forward (Nested Loops)</summary><div class="inner"><p class="why"><b>Idea:</b> nums1-la ovvoru value-kum nums2-la adhai kandupidichu, angirundhu right-a scan. O(m · n).</p><pre><code class="language-java">class Solution {
     public int[] nextGreaterElement(int[] nums1, int[] nums2) {
         int[] ans = new int[nums1.length];
 
-        for (int i = 0; i < nums1.length; i++) {
+        for (int i = 0; i &lt; nums1.length; i++) {
             int greater = -1;
             int j = 0;
-            while (j < nums2.length && nums2[j] != nums1[i]) j++;  // locate nums1[i] in nums2
+            while (j &lt; nums2.length &amp;&amp; nums2[j] != nums1[i]) j++;  // locate nums1[i] in nums2
 
-            for (int k = j + 1; k < nums2.length; k++) {
-                if (nums2[k] > nums1[i]) {
+            for (int k = j + 1; k &lt; nums2.length; k++) {
+                if (nums2[k] &gt; nums1[i]) {
                     greater = nums2[k];
                     break;
                 }
@@ -722,79 +692,73 @@ public class QueueDemo {
         return ans;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(nums1.length × nums2.length)</b></span>
-        <span>Space: <b>O(1)</b> extra</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Monotonic Stack + HashMap</summary>
-    <div class="inner">
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(nums1.length × nums2.length)</b></span>
+<span>Space: <b>O(1)</b> extra</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Monotonic Stack + HashMap</summary><div class="inner"><p class="why"><b>Why this approach?</b> nums2 oru pass + nums1 lookups: O(m + n) time, O(n) map + stack.</p><pre><code class="language-java">class Solution {
     public int[] nextGreaterElement(int[] nums1, int[] nums2) {
-        Map<Integer, Integer> nge = new HashMap<>();      // value -> its NGE in nums2
-        Deque<Integer> stack = new ArrayDeque<>();
+        Map&lt;Integer, Integer&gt; nge = new HashMap&lt;&gt;();      // value -&gt; its NGE in nums2
+        Deque&lt;Integer&gt; stack = new ArrayDeque&lt;&gt;();
 
         for (int num : nums2) {
-            while (!stack.isEmpty() && stack.peek() < num)
+            while (!stack.isEmpty() &amp;&amp; stack.peek() &lt; num)
                 nge.put(stack.pop(), num);
             stack.push(num);
         }
-        // values left in the stack after the loop have no NGE -> getOrDefault handles that as -1
+        // values left in the stack after the loop have no NGE -&gt; getOrDefault handles that as -1
 
         int[] res = new int[nums1.length];
-        for (int i = 0; i < nums1.length; i++)
+        for (int i = 0; i &lt; nums1.length; i++)
             res[i] = nge.getOrDefault(nums1[i], -1);
 
         return res;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(nums1.length + nums2.length)</b></span>
-        <span>Space: <b>O(nums2.length)</b> (stack + map)</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q9">
-  <h2>Q9. Next Greater Element II (Circular Array) <span class="badge medium">Medium</span> <span class="badge company">LC 503</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Circular array-ஐ handle பண்ணனும்-னா, array-ஐ physical-ஆ duplicate பண்ண வேண்டாம், <code>i % n</code> வெச்சு அதே array-ஐ 2 தடவை iterate பண்ணினா போதும்.</div>
-  </details>
-  <p class="statement">Given a circular integer array <code>nums</code> (the next element of <code>nums[nums.length - 1]</code> is <code>nums[0]</code>), return the next greater number for every element. Search circularly if needed; return -1 if it doesn't exist.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/next-greater-element-ii/description/" target="_blank">leetcode.com/problems/next-greater-element-ii</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [1,2,1]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[2,-1,2]</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [1,2,3,4,3]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[2,3,4,-1,4]</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Minimum iterations needed to resolve a circular NGE is <b>twice</b> around the array — after that nothing new can be found. Simulate the second lap using <code>arr[i % n]</code> instead of physically doubling the array. Push <b>indices</b> (not values) onto the stack so you can write the answer back to the right slot.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Physically Double the Array</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int[] nextGreaterElementsBrute(int[] nums) {
+<div class="complexity">
+<span>Time: <b>O(nums1.length + nums2.length)</b></span>
+<span>Space: <b>O(nums2.length)</b> (stack + map)</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">nums2 = [1,3,4,2]</p>
+<table class="dry-run">
+<tr><th>num</th><th>Pops → map</th><th>Stack after</th></tr>
+<tr><td>1</td><td>—</td><td class="hl">[1]</td></tr>
+<tr><td>3</td><td>1 → 3</td><td class="hl">[3]</td></tr>
+<tr><td>4</td><td>3 → 4</td><td class="hl">[4]</td></tr>
+<tr><td>2</td><td>—</td><td class="hl">[4, 2]</td></tr>
+<tr><td>nums1 [4,1,2]</td><td>lookup</td><td class="hl">[-1, 3, -1]</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(nums1.length × nums2.length)</td><td>O(1)</td></tr><tr><td>Optimal</td><td>O(nums1.length + nums2.length)</td><td>O(nums2.length)</td></tr></table></div></section>
+<section class="problem" id="q9"><h2>Q9. Next Greater Element II (Circular Array) <span class="badge medium">Medium</span> <span class="badge company">LC 503</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given a circular integer array <code>nums</code> (the next element of <code>nums[nums.length - 1]</code> is <code>nums[0]</code>), return the next greater number for every element. Search circularly if needed; return -1 if it doesn't exist.</p>
+<a class="lc-link" href="https://leetcode.com/problems/next-greater-element-ii/description/" target="_blank">leetcode.com/problems/next-greater-element-ii</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [1,2,1]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[2,-1,2]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [1,2,3,4,3]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[2,3,4,-1,4]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Circular array: kadaisi element-ku appuram mudhal element varum. Ovvoru element-kum circular-a paathu <b>next greater</b> kandupidi, illana −1.</p><p><b>Input:</b> <code>[1,2,1]</code><br/><b>Expected output:</b> <code>[2,-1,2]</code> (kadaisi 1-ku wrap aagi 2 kedaikkum)</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Minimum iterations needed to resolve a circular NGE is <b>twice</b> around the array — after that nothing new can be found. Simulate the second lap using <code>arr[i % n]</code> instead of physically doubling the array. Push <b>indices</b> (not values) onto the stack so you can write the answer back to the right slot.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Array-a rendu thadava suthura maadhiri <code>i</code> 0 to <code>2n − 1</code> loop, value = <code>nums[i % n]</code>. Pudhu array create panna theva illa.</p><p>Stack-la indices. Pop panna <code>res[idx] = val</code>. Push mattum <code>i &lt; n</code> appo dhaan (ovvoru real index oru thadava). Res default −1.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Physically Double the Array</summary><div class="inner"><p class="why"><b>Idea:</b> Array-a physically double pannunga (<code>nums + nums</code>), appuram normal NGE. Work aagum, aana extra 2n array.</p><pre><code class="language-java">static int[] nextGreaterElementsBrute(int[] nums) {
     int n = nums.length;
     int[] doubled = new int[2 * n];
-    for (int i = 0; i < 2 * n; i++) doubled[i] = nums[i % n];
+    for (int i = 0; i &lt; 2 * n; i++) doubled[i] = nums[i % n];
 
     int[] res = new int[n];
     Arrays.fill(res, -1);
 
-    for (int i = 0; i < n; i++) {
-        for (int j = i + 1; j < i + n; j++) {          // scan at most n steps ahead
-            if (doubled[j] > doubled[i]) {
+    for (int i = 0; i &lt; n; i++) {
+        for (int j = i + 1; j &lt; i + n; j++) {          // scan at most n steps ahead
+            if (doubled[j] &gt; doubled[i]) {
                 res[i] = doubled[j];
                 break;
             }
@@ -802,48 +766,47 @@ public class QueueDemo {
     }
     return res;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N²)</b> worst case</span>
-        <span>Space: <b>O(N)</b> (doubled array)</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Monotonic Stack of Indices with % (No Extra Array)</summary>
-    <div class="inner">
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N²)</b> worst case</span>
+<span>Space: <b>O(N)</b> (doubled array)</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Monotonic Stack of Indices with % (No Extra Array)</summary><div class="inner"><p class="why"><b>Why this approach?</b> <code>% n</code> doubling-a simulate pannudhu, extra array theva illa. O(n) time, O(n) stack.</p><pre><code class="language-java">class Solution {
     public int[] nextGreaterElements(int[] nums) {
         int n = nums.length;
         int[] res = new int[n];
         Arrays.fill(res, -1);
 
-        Deque<Integer> stack = new ArrayDeque<>();       // stores indices
+        Deque&lt;Integer&gt; stack = new ArrayDeque&lt;&gt;();       // stores indices
 
-        for (int i = 0; i < 2 * n; i++) {                  // simulate circularity, twice around
+        for (int i = 0; i &lt; 2 * n; i++) {                  // simulate circularity, twice around
             int val = nums[i % n];
 
-            while (!stack.isEmpty() && nums[stack.peek()] < val)
+            while (!stack.isEmpty() &amp;&amp; nums[stack.peek()] &lt; val)
                 res[stack.pop()] = val;
 
-            if (i < n) stack.push(i);                       // only push real indices, once each
+            if (i &lt; n) stack.push(i);                       // only push real indices, once each
         }
 
         return res;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b> (2N passes, each index pushed/popped once)</span>
-        <span>Space: <b>O(N)</b> (stack)</span>
-      </div>
-    </div>
-  </details>
-</section>
-
+<div class="complexity">
+<span>Time: <b>O(N)</b> (2N passes, each index pushed/popped once)</span>
+<span>Space: <b>O(N)</b> (stack)</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">nums = [1,2,1]</p>
+<table class="dry-run">
+<tr><th>i (val)</th><th>Pops → res</th><th>Stack after</th></tr>
+<tr><td>0 (1)</td><td>—</td><td class="hl">[0]</td></tr>
+<tr><td>1 (2)</td><td>res[0] = 2</td><td class="hl">[1]</td></tr>
+<tr><td>2 (1)</td><td>—</td><td class="hl">[1, 2]</td></tr>
+<tr><td>3 (1, wrap)</td><td>—</td><td class="hl">[1, 2]</td></tr>
+<tr><td>4 (2, wrap)</td><td>res[2] = 2</td><td class="hl">[1]</td></tr>
+<tr><td>5 (1, wrap)</td><td>—</td><td class="hl">res = [2, -1, 2]</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N²)</td><td>O(N)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(N)</td></tr></table></div></section>
 </main>
-
 <footer>DSA Interview Notes · Stacks &amp; Queues pattern · Java solutions · Source: Tutort Academy DSA batch notes</footer>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>hljs.highlightAll();</script>
 </body>

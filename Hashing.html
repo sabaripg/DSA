@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Hashing — DSA Interview Notes</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" rel="stylesheet"/>
 <style>
   :root{
     --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
@@ -87,131 +88,113 @@
   .map-viz .kv .k{padding:6px 10px; background:#f7f8fc; font-weight:700; color:var(--accent);}
   .map-viz .kv .v{padding:6px 10px; background:#ffffff; color:var(--text);}
   .map-viz .kv.hl .k{background:rgba(52,84,209,.14);}
+
+  /* new note format */
+  details.idea{background:#f1effd; border-color:#c9c2f2;}
+  details.idea summary{color:#5a3fc0;}
+  details.dry{background:#eef6fb; border-color:#b9d8ea;}
+  details.dry summary{color:#1d6a96;}
+  .step{margin:14px 0;}
+  .step-title{font-weight:700; font-size:15px; margin:4px 0 6px; display:flex; align-items:center; gap:8px;}
+  .step-title .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  details .inner p{margin:8px 0;}
+  details .inner ul{margin:6px 0; padding-left:20px;}
+  details .inner li{margin-bottom:6px;}
+  p.why{background:rgba(255,255,255,.6); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:14px;}
+  table.tcsc{border-collapse:collapse; width:100%; margin:8px 0; font-size:13px;}
+  table.tcsc th, table.tcsc td{border:1px solid var(--card-border); padding:6px 10px; text-align:left;}
+  table.tcsc th{background:#f3f4f8; color:var(--muted);}
+  details.why .inner{font-size:14px;}
 </style>
 </head>
 <body>
-
 <header>
-  <h1>🗂️ Hashing — DSA Interview Notes</h1>
-  <p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Company tags</p>
-  <details class="tamil">
-    <summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
-    <div class="inner">Hashing-ன்னா, "இந்த element already seen ஆச்சா" அல்லது "இதோட complement இருக்கா"-ன்னு கேள்வி கேட்டா, அத நேரடியா O(1)-ல answer பண்ணுற trick தான் — HashMap/HashSet use பண்ணி, oru konjam extra space கொடுத்து, speed-ஐ trade பண்றோம். Nested loop போட்டு O(N²)-ல தேடுறதுக்கு பதிலா, single pass-ல ஒரு map/set வெச்சு O(N)-ல solve பண்ணிடலாம்.</div>
-  </details>
+<h1>🗂️ Hashing — DSA Interview Notes</h1>
+<p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Company tags</p>
+<details class="tamil">
+<summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
+<div class="inner">Hashing-ன்னா, "இந்த element already seen ஆச்சா" அல்லது "இதோட complement இருக்கா"-ன்னு கேள்வி கேட்டா, அத நேரடியா O(1)-ல answer பண்ணுற trick தான் — HashMap/HashSet use பண்ணி, oru konjam extra space கொடுத்து, speed-ஐ trade பண்றோம். Nested loop போட்டு O(N²)-ல தேடுறதுக்கு பதிலா, single pass-ல ஒரு map/set வெச்சு O(N)-ல solve பண்ணிடலாம்.</div>
+</details>
 </header>
-
 <section class="recognize">
-  <h2>🔍 Pattern Radar — How Do You Know It's a Hashing Problem?</h2>
-  <p>Any time your brute force is a nested loop asking "have I seen this before?" or "does some complement/partner value already exist?" — stop and reach for a HashMap or HashSet first. That's the single biggest tell in the entire pattern.</p>
-  <ul class="signals">
-    <li><span class="tag">Existence check</span> "Does a pair exist such that <b>a + b = target</b>" or "is this index within range" → store <b>value → index</b> (or value → last-seen-index) in a HashMap and look up the complement instead of scanning again.</li>
-    <li><span class="tag">Duplicate detection</span> "Contains duplicate" style questions → a plain <b>HashSet</b> collapses an O(N²) nested-loop check into a single O(N) pass; add() returning false = you've seen it.</li>
-    <li><span class="tag">Frequency counting</span> "Count of each character/word/element" (Find the Difference, Most Common Word) → <b>HashMap&lt;Key, Integer&gt;</b> counting pass, then read off whatever satisfies the condition (nonzero count, max frequency, etc).</li>
-    <li><span class="tag">Pattern/structure matching</span> "Do these two sequences follow the same shape" (Isomorphic Strings) → two parallel maps tracking <b>last-seen-index per character</b>, and you compare the index pattern instead of the raw characters.</li>
-    <li><span class="tag">Run/sequence without sorting</span> "Longest consecutive run" in an unsorted array → dump everything into a <b>HashSet</b>, then only start counting from true sequence heads (where <code>num-1</code> isn't in the set) to stay O(N) instead of paying O(N log N) to sort first.</li>
-    <li><span class="tag">Bounded window + value range</span> Nastier variants like "duplicate within index AND value range" (Contains Duplicate III) → <b>bucket hashing</b>: map each value into a bucket of width <code>valueDiff+1</code>, keep only a sliding window of buckets alive, and check neighboring buckets — turns a brute force O(N·indexDiff) scan into near O(N).</li>
-    <li>Bottom line: hashing trades <b>O(N) extra space for O(1) average lookup</b>. If the problem doesn't care about order and just needs fast existence/frequency/lookup checks, that's your signal to stop scanning and start hashing.</li>
-  </ul>
+<h2>🔍 Pattern Radar — How Do You Know It's a Hashing Problem?</h2>
+<p>Any time your brute force is a nested loop asking "have I seen this before?" or "does some complement/partner value already exist?" — stop and reach for a HashMap or HashSet first. That's the single biggest tell in the entire pattern.</p>
+<ul class="signals">
+<li><span class="tag">Existence check</span> "Does a pair exist such that <b>a + b = target</b>" or "is this index within range" → store <b>value → index</b> (or value → last-seen-index) in a HashMap and look up the complement instead of scanning again.</li>
+<li><span class="tag">Duplicate detection</span> "Contains duplicate" style questions → a plain <b>HashSet</b> collapses an O(N²) nested-loop check into a single O(N) pass; add() returning false = you've seen it.</li>
+<li><span class="tag">Frequency counting</span> "Count of each character/word/element" (Find the Difference, Most Common Word) → <b>HashMap&lt;Key, Integer&gt;</b> counting pass, then read off whatever satisfies the condition (nonzero count, max frequency, etc).</li>
+<li><span class="tag">Pattern/structure matching</span> "Do these two sequences follow the same shape" (Isomorphic Strings) → two parallel maps tracking <b>last-seen-index per character</b>, and you compare the index pattern instead of the raw characters.</li>
+<li><span class="tag">Run/sequence without sorting</span> "Longest consecutive run" in an unsorted array → dump everything into a <b>HashSet</b>, then only start counting from true sequence heads (where <code>num-1</code> isn't in the set) to stay O(N) instead of paying O(N log N) to sort first.</li>
+<li><span class="tag">Bounded window + value range</span> Nastier variants like "duplicate within index AND value range" (Contains Duplicate III) → <b>bucket hashing</b>: map each value into a bucket of width <code>valueDiff+1</code>, keep only a sliding window of buckets alive, and check neighboring buckets — turns a brute force O(N·indexDiff) scan into near O(N).</li>
+<li>Bottom line: hashing trades <b>O(N) extra space for O(1) average lookup</b>. If the problem doesn't care about order and just needs fast existence/frequency/lookup checks, that's your signal to stop scanning and start hashing.</li>
+</ul>
 </section>
-
 <nav class="toc">
-  <h2>Problems in this pattern</h2>
-  <ol>
-    <li><a href="#q1">Contains Duplicate III — LC 220</a></li>
-    <li><a href="#q2">Isomorphic Strings — LC 205</a></li>
-    <li><a href="#q3">Longest Consecutive Sequence — LC 128</a></li>
-    <li><a href="#q4">Find the Difference — LC 389</a></li>
-    <li><a href="#q5">Most Common Word — LC 819</a></li>
-  </ol>
+<h2>Problems in this pattern</h2>
+<ol>
+<li><a href="#q1">Contains Duplicate III — LC 220</a></li>
+<li><a href="#q2">Isomorphic Strings — LC 205</a></li>
+<li><a href="#q3">Longest Consecutive Sequence — LC 128</a></li>
+<li><a href="#q4">Find the Difference — LC 389</a></li>
+<li><a href="#q5">Most Common Word — LC 819</a></li>
+</ol>
 </nav>
-
 <main>
-
-<section class="problem" id="q1">
-  <h2>Q1. Contains Duplicate III <span class="badge hard">Hard</span> <span class="badge company">LC 220</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">இங்க ரெண்டு condition தான் — index வித்தியாசம் <code>indexDiff</code>-க்குள்ள இருக்கணும், அதே மாதிரி value வித்தியாசமும் <code>valueDiff</code>-க்குள்ள இருக்கணும். Value-ஐ <code>valueDiff+1</code> size bucket-ஆ split பண்ணி, ஒவ்வொரு number-ஐயும் அதோட bucket-ல போட்டா, same bucket-ல அல்லது pக்கத்து bucket-ல ஏதாவது இருந்தா அது தான் answer.</div>
-  </details>
-  <p class="statement">Given an integer array <code>nums</code> and two integers <code>indexDiff</code> and <code>valueDiff</code>, find indices <code>i != j</code> such that <code>abs(i - j) &lt;= indexDiff</code> and <code>abs(nums[i] - nums[j]) &lt;= valueDiff</code>. Return <code>true</code> if such a pair exists.</p>
-  <details class="tamil">
-    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Array <code>nums</code>-உம், இரண்டு integers <code>indexDiff</code>, <code>valueDiff</code>-உம் கொடுத்திருக்காங்க. <code>i != j</code> ஆகுற இரண்டு indices கண்டுபிடிக்கணும், அதுல <code>abs(i-j) &lt;= indexDiff</code>-உம் <code>abs(nums[i]-nums[j]) &lt;= valueDiff</code>-உம் ரெண்டும் ஒரே நேரத்துல satisfy ஆகணும். அப்படி ஒரு pair இருந்தா true, இல்லைனா false.</div>
-  </details>
-  <a class="lc-link" href="https://leetcode.com/problems/contains-duplicate-iii/" target="_blank">leetcode.com/problems/contains-duplicate-iii</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [1,2,3,1], indexDiff = 3, valueDiff = 0</code></div>
-    <div class="io-card"><div class="label">Output</div><code>true</code> (i=0, j=3: same value, index gap 3)</div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [1,5,9,1,5,9], indexDiff = 2, valueDiff = 3</code></div>
-    <div class="io-card"><div class="label">Output</div><code>false</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Two separate constraints stacked together — a plain HashSet only handles "have I seen this exact value," not "value within a range." Trick: bucket every value into groups of width <code>valueDiff + 1</code>, using <code>bucketId = value / width</code>. Two values land in the same bucket only if their difference is <code>&lt; width</code>, i.e. <code>&lt;= valueDiff</code>. Slide a window of size <code>indexDiff</code> over the array, evicting the oldest bucket as you go, so the index condition is automatically satisfied.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Nested Loop</summary>
-    <div class="inner">
-      <pre><code class="language-java">static boolean containsNearbyAlmostDuplicateBrute(int[] nums, int indexDiff, int valueDiff) {
+<section class="problem" id="q1"><h2>Q1. Contains Duplicate III <span class="badge hard">Hard</span> <span class="badge company">LC 220</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an integer array <code>nums</code> and two integers <code>indexDiff</code> and <code>valueDiff</code>, find indices <code>i != j</code> such that <code>abs(i - j) &lt;= indexDiff</code> and <code>abs(nums[i] - nums[j]) &lt;= valueDiff</code>. Return <code>true</code> if such a pair exists.</p>
+<a class="lc-link" href="https://leetcode.com/problems/contains-duplicate-iii/" target="_blank">leetcode.com/problems/contains-duplicate-iii</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [1,2,3,1], indexDiff = 3, valueDiff = 0</code></div>
+<div class="io-card"><div class="label">Output</div><code>true</code> (i=0, j=3: same value, index gap 3)</div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [1,5,9,1,5,9], indexDiff = 2, valueDiff = 3</code></div>
+<div class="io-card"><div class="label">Output</div><code>false</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Rendu indices <code>i ≠ j</code>: <code>|i − j| &lt;= indexDiff</code> and <code>|nums[i] − nums[j]| &lt;= valueDiff</code> irukkaa?</p><p><b>Input:</b> <code>[1,2,3,1], indexDiff = 3, valueDiff = 0</code><br/><b>Expected output:</b> <code>true</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Two separate constraints stacked together — a plain HashSet only handles "have I seen this exact value," not "value within a range." Trick: bucket every value into groups of width <code>valueDiff + 1</code>, using <code>bucketId = value / width</code>. Two values land in the same bucket only if their difference is <code>&lt; width</code>, i.e. <code>&lt;= valueDiff</code>. Slide a window of size <code>indexDiff</code> over the array, evicting the oldest bucket as you go, so the index condition is automatically satisfied.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Index condition → <b>sliding window</b> of size indexDiff. Value condition → <b>buckets</b> of width <code>valueDiff + 1</code>: same bucket-la rendu values na kandippa diff ≤ valueDiff. Neighbour buckets (id ± 1)-la irundhaa actual diff check.</p><p>Window-a vittu pōra element-oda bucket-a remove. Negative numbers-ku bucket id <code>Math.floorDiv</code> use pannunga. TreeSet (<code>ceiling</code>) innoru O(n log k) option.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Nested Loop</summary><div class="inner"><p class="why"><b>Idea:</b> Ovvoru i-kum next indexDiff elements value check. O(n · k).</p><pre><code class="language-java">static boolean containsNearbyAlmostDuplicateBrute(int[] nums, int indexDiff, int valueDiff) {
     int n = nums.length;
-    for (int i = 0; i < n; i++) {
-        for (int j = i + 1; j < n; j++) {
-            if (Math.abs(nums[i] - nums[j]) <= valueDiff && Math.abs(i - j) <= indexDiff)
+    for (int i = 0; i &lt; n; i++) {
+        for (int j = i + 1; j &lt; n; j++) {
+            if (Math.abs(nums[i] - nums[j]) &lt;= valueDiff &amp;&amp; Math.abs(i - j) &lt;= indexDiff)
                 return true;
         }
     }
     return false;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N²)</b> — TLEs around N = 10^5</span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Bucket Hashing + Sliding Window</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — nums = [1, 2, 3, 1], indexDiff = 3, valueDiff = 0 → bucket width = 1</p>
-      <table class="dry-run">
-        <tr><th>i</th><th>nums[i]</th><th>bucket id</th><th>lookup</th><th>result</th></tr>
-        <tr><td>0</td><td>1</td><td>1</td><td>empty</td><td>put bucket 1 → 1</td></tr>
-        <tr><td>1</td><td>2</td><td>2</td><td>neighbors empty</td><td>put bucket 2 → 2</td></tr>
-        <tr><td>2</td><td>3</td><td>3</td><td>neighbors empty</td><td>put bucket 3 → 3</td></tr>
-        <tr><td>3</td><td>1</td><td>1</td><td class="hl">bucket 1 already has 1</td><td class="hl">return true</td></tr>
-      </table>
-      <div class="map-viz">
-        <div class="kv hl"><div class="k">bucket 1</div><div class="v">1</div></div>
-        <div class="kv"><div class="k">bucket 2</div><div class="v">2</div></div>
-        <div class="kv"><div class="k">bucket 3</div><div class="v">3</div></div>
-      </div>
-      <p class="step-label">i=3, nums[i]=1 → bucketId=1 is already occupied → same bucket guarantees diff ≤ valueDiff → true</p>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N²)</b> — TLEs around N = 10^5</span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Bucket Hashing + Sliding Window</summary><div class="inner"><p class="why"><b>Why this approach?</b> Ovvoru element O(1) bucket ops: O(n) time, O(k) space.</p><pre><code class="language-java">class Solution {
     public boolean containsNearbyAlmostDuplicate(int[] nums, int indexDiff, int valueDiff) {
-        if (indexDiff <= 0 || valueDiff < 0) return false;
+        if (indexDiff &lt;= 0 || valueDiff &lt; 0) return false;
 
-        Map<Long, Long> buckets = new HashMap<>();   // bucketId -> value stored in that bucket
+        Map&lt;Long, Long&gt; buckets = new HashMap&lt;&gt;();   // bucketId -&gt; value stored in that bucket
         long width = (long) valueDiff + 1;
 
-        for (int i = 0; i < nums.length; i++) {
+        for (int i = 0; i &lt; nums.length; i++) {
             long bucketId = Math.floorDiv((long) nums[i], width);
 
             if (buckets.containsKey(bucketId))
-                return true;                                          // same bucket -> diff <= valueDiff
+                return true;                                          // same bucket -&gt; diff &lt;= valueDiff
 
-            if (buckets.containsKey(bucketId - 1) && Math.abs(nums[i] - buckets.get(bucketId - 1)) <= valueDiff)
+            if (buckets.containsKey(bucketId - 1) &amp;&amp; Math.abs(nums[i] - buckets.get(bucketId - 1)) &lt;= valueDiff)
                 return true;                                          // check left neighbor bucket
 
-            if (buckets.containsKey(bucketId + 1) && Math.abs(nums[i] - buckets.get(bucketId + 1)) <= valueDiff)
+            if (buckets.containsKey(bucketId + 1) &amp;&amp; Math.abs(nums[i] - buckets.get(bucketId + 1)) &lt;= valueDiff)
                 return true;                                          // check right neighbor bucket
 
             buckets.put(bucketId, (long) nums[i]);
 
-            if (i >= indexDiff) {
+            if (i &gt;= indexDiff) {
                 long staleBucket = Math.floorDiv((long) nums[i - indexDiff], width);
                 buckets.remove(staleBucket);                          // slide window: drop entries outside indexDiff
             }
@@ -219,76 +202,70 @@
         return false;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b> average</span>
-        <span>Space: <b>O(min(N, indexDiff))</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="why">
-    <summary>🔍 Why does this actually work?</summary>
-    <div class="inner">Bucketing values into fixed-width groups of size <code>valueDiff + 1</code> converts the range condition "value difference ≤ valueDiff" into a lookup problem: two values land in the exact same bucket only when their difference is strictly less than the bucket width, which is guaranteed to be ≤ valueDiff, so a same-bucket hit is an automatic success. But two values within valueDiff of each other could also straddle a bucket boundary (e.g. one just below a cutoff, one just above) and end up in adjacent buckets rather than the same one — which is exactly why the algorithm also checks bucket-1 and bucket+1 explicitly, with an actual difference check (since adjacency alone doesn't guarantee closeness, only same-bucket does). The sliding window (evicting the bucket for <code>nums[i - indexDiff]</code> once you've moved past it) enforces the index constraint automatically: only values within the last <code>indexDiff</code> positions ever remain in the map, so any hit found is guaranteed to satisfy both constraints simultaneously.</div>
-  </details>
-</section>
-
-<section class="problem" id="q2">
-  <h2>Q2. Isomorphic Strings <span class="badge easy">Easy</span> <span class="badge company">Paypal · LC 205</span> ⭐ VVI</h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Character-ஐ character-ஆ compare பண்ணாம, ஒவ்வொரு character-உம் "last seen எந்த index-ல"-ன்னு ரெண்டு map-ல track பண்ணு. இரண்டு string-ஓட index pattern ஒரே மாதிரி இருந்தா, அது isomorphic — same character எப்பவும் same character-ஆவே replace ஆகணும்.</div>
-  </details>
-  <p class="statement">Given two strings <code>s</code> and <code>t</code>, determine if they are isomorphic — characters in <code>s</code> can be replaced to get <code>t</code>, with every occurrence of a character replaced consistently, and no two characters mapping to the same character.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/isomorphic-strings/" target="_blank">leetcode.com/problems/isomorphic-strings</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>s = "egg", t = "add"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>true</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>s = "foo", t = "bar"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>false</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>s = "paper", t = "title"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>true</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">A plain HashSet mapping isn't enough — you need to check both directions and preserve order. Trick: for each position <code>i</code>, store <b>last-seen-index of that character</b> in two separate maps (one for <code>s</code>, one for <code>t</code>). If at any position the "last seen index" for <code>s[i]</code> doesn't match the "last seen index" for <code>t[i]</code>, the position patterns diverge → not isomorphic.</div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Two HashMaps, Index-Pattern Matching</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — s = "paper", t = "title" (index → last-seen-index per char)</p>
-      <table class="dry-run">
-        <tr><th>i</th><th>s[i]</th><th>t[i]</th><th>indexS</th><th>indexT</th><th>match?</th></tr>
-        <tr><td>0</td><td>p</td><td>t</td><td>-1</td><td>-1</td><td class="hl">yes</td></tr>
-        <tr><td>1</td><td>a</td><td>i</td><td>-1</td><td>-1</td><td class="hl">yes</td></tr>
-        <tr><td>2</td><td>p</td><td>t</td><td>0</td><td>0</td><td class="hl">yes</td></tr>
-        <tr><td>3</td><td>e</td><td>l</td><td>-1</td><td>-1</td><td class="hl">yes</td></tr>
-        <tr><td>4</td><td>r</td><td>e</td><td>-1</td><td>-1</td><td class="hl">yes</td></tr>
-      </table>
-      <div class="map-viz">
-        <div class="kv"><div class="k">p</div><div class="v">2</div></div>
-        <div class="kv"><div class="k">a</div><div class="v">1</div></div>
-        <div class="kv"><div class="k">e</div><div class="v">3</div></div>
-        <div class="kv"><div class="k">r</div><div class="v">4</div></div>
-      </div>
-      <p class="step-label">mapS after full scan (char → last-seen-index) — mapT looks structurally identical for t/i/l/e</p>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N)</b> average</span>
+<span>Space: <b>O(min(N, indexDiff))</b></span>
+</div><details class="why">
+<summary>🔍 Why does this actually work?</summary>
+<div class="inner">Bucketing values into fixed-width groups of size <code>valueDiff + 1</code> converts the range condition "value difference ≤ valueDiff" into a lookup problem: two values land in the exact same bucket only when their difference is strictly less than the bucket width, which is guaranteed to be ≤ valueDiff, so a same-bucket hit is an automatic success. But two values within valueDiff of each other could also straddle a bucket boundary (e.g. one just below a cutoff, one just above) and end up in adjacent buckets rather than the same one — which is exactly why the algorithm also checks bucket-1 and bucket+1 explicitly, with an actual difference check (since adjacency alone doesn't guarantee closeness, only same-bucket does). The sliding window (evicting the bucket for <code>nums[i - indexDiff]</code> once you've moved past it) enforces the index constraint automatically: only values within the last <code>indexDiff</code> positions ever remain in the map, so any hit found is guaranteed to satisfy both constraints simultaneously.</div>
+</details></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — nums = [1, 2, 3, 1], indexDiff = 3, valueDiff = 0 → bucket width = 1</p>
+<table class="dry-run">
+<tr><th>i</th><th>nums[i]</th><th>bucket id</th><th>lookup</th><th>result</th></tr>
+<tr><td>0</td><td>1</td><td>1</td><td>empty</td><td>put bucket 1 → 1</td></tr>
+<tr><td>1</td><td>2</td><td>2</td><td>neighbors empty</td><td>put bucket 2 → 2</td></tr>
+<tr><td>2</td><td>3</td><td>3</td><td>neighbors empty</td><td>put bucket 3 → 3</td></tr>
+<tr><td>3</td><td>1</td><td>1</td><td class="hl">bucket 1 already has 1</td><td class="hl">return true</td></tr>
+</table>
+<div class="map-viz">
+<div class="kv hl"><div class="k">bucket 1</div><div class="v">1</div></div>
+<div class="kv"><div class="k">bucket 2</div><div class="v">2</div></div>
+<div class="kv"><div class="k">bucket 3</div><div class="v">3</div></div>
+</div>
+<p class="step-label">i=3, nums[i]=1 → bucketId=1 is already occupied → same bucket guarantees diff ≤ valueDiff → true</p></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N²)</td><td>O(1)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(min(N, indexDiff))</td></tr></table></div></section>
+<section class="problem" id="q2"><h2>Q2. Isomorphic Strings <span class="badge easy">Easy</span> <span class="badge company">Paypal · LC 205</span> ⭐ VVI</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given two strings <code>s</code> and <code>t</code>, determine if they are isomorphic — characters in <code>s</code> can be replaced to get <code>t</code>, with every occurrence of a character replaced consistently, and no two characters mapping to the same character.</p>
+<a class="lc-link" href="https://leetcode.com/problems/isomorphic-strings/" target="_blank">leetcode.com/problems/isomorphic-strings</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>s = "egg", t = "add"</code></div>
+<div class="io-card"><div class="label">Output</div><code>true</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>s = "foo", t = "bar"</code></div>
+<div class="io-card"><div class="label">Output</div><code>false</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>s = "paper", t = "title"</code></div>
+<div class="io-card"><div class="label">Output</div><code>true</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Rendu strings <b>isomorphic</b>-aa? s-la ovvoru char-um t-la oru char-ku consistent-a map aaganum, rendu chars same char-ku map aaga koodaadhu (one-to-one).</p><p><b>Input:</b> <code>"paper", "title"</code><br/><b>Expected output:</b> <code>true</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">A plain HashSet mapping isn't enough — you need to check both directions and preserve order. Trick: for each position <code>i</code>, store <b>last-seen-index of that character</b> in two separate maps (one for <code>s</code>, one for <code>t</code>). If at any position the "last seen index" for <code>s[i]</code> doesn't match the "last seen index" for <code>t[i]</code>, the position patterns diverge → not isomorphic.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p><b>Rendu maps</b>: s → t and t → s. Ovvoru position-layum: existing mapping irundhaa match aaganum, illana pudhu mapping add. Oru direction mattum check panna <code>"badc", "baba"</code> maadhiri case miss aagum.</p><p>Alternative: rendu strings-layum ovvoru char "last seen index" same-aa nu compare.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Check Every Pair of Positions</summary><div class="inner"><p class="why"><b>Idea:</b> Ellā pairs (i, j)-kum <code>s[i] == s[j]</code> ⇔ <code>t[i] == t[j]</code> check. O(n²).</p><pre><code class="language-java">static boolean isIsomorphicBrute(String s, String t) {
+    if (s.length() != t.length()) return false;
+    for (int i = 0; i &lt; s.length(); i++)
+        for (int j = i + 1; j &lt; s.length(); j++)
+            if ((s.charAt(i) == s.charAt(j)) != (t.charAt(i) == t.charAt(j))) return false;
+    return true;
+}</code></pre><div class="complexity"><span>Time: <b>O(n²)</b></span><span>Space: <b>O(1)</b></span></div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Two HashMaps, Index-Pattern Matching</summary><div class="inner"><p class="why"><b>Why this approach?</b> O(n) time, O(1) space (fixed alphabet maps).</p><pre><code class="language-java">class Solution {
     public boolean isIsomorphic(String s, String t) {
         if (s.length() != t.length()) return false;
 
-        Map<Character, Integer> mapS = new HashMap<>();
-        Map<Character, Integer> mapT = new HashMap<>();
+        Map&lt;Character, Integer&gt; mapS = new HashMap&lt;&gt;();
+        Map&lt;Character, Integer&gt; mapT = new HashMap&lt;&gt;();
 
-        for (int i = 0; i < s.length(); i++) {
+        for (int i = 0; i &lt; s.length(); i++) {
             int indexS = mapS.getOrDefault(s.charAt(i), -1);
             int indexT = mapT.getOrDefault(t.charAt(i), -1);
 
-            if (indexS != indexT)          // index patterns diverge -> not isomorphic
+            if (indexS != indexT)          // index patterns diverge -&gt; not isomorphic
                 return false;
 
             mapS.put(s.charAt(i), i);      // record this position as "last seen" for the character
@@ -297,46 +274,53 @@
         return true;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(1)</b> — bounded by alphabet size (ASCII, ~256)</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q3">
-  <h2>Q3. Longest Consecutive Sequence <span class="badge medium">Medium</span> <span class="badge company">Amazon · LC 128</span> ⭐ VVI</h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Sort பண்ணி O(N log N)-ல solve பண்ணலாம், ஆனா O(N)-ல venumnu கேட்டா HashSet தான் answer. முதல்ல எல்லா numbers-ஐயும் set-ல போடு. அப்புறம், ஒவ்வொரு number-க்கும் <code>num-1</code> set-ல இல்லைன்னா, அது ஒரு sequence-ஓட start — அங்கிருந்து மட்டும் forward-ஆ count பண்ணு, அப்பதான் total work O(N)-ஆ இருக்கும்.</div>
-  </details>
-  <p class="statement">Given an unsorted array of integers <code>nums</code>, return the length of the longest consecutive elements sequence (a consecutive run of integer values, not a subarray). Must run in O(N) time.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/longest-consecutive-sequence/" target="_blank">leetcode.com/problems/longest-consecutive-sequence</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [100,4,200,1,3,2]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>4</code> (the run [1,2,3,4])</div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [0,3,7,2,5,8,4,6,0,1]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>9</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Sorting works (O(N log N)) but isn't optimal. Dump everything into a HashSet for O(1) existence checks, then only start counting a run from its true head — a number <code>num</code> where <code>num - 1</code> is <b>not</b> in the set. From there, keep checking <code>num + length</code> until it breaks. Every element only ever gets visited as part of one run's counting, keeping total work O(N).</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Sort First</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int longestConsecutiveBrute(int[] nums) {
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(1)</b> — bounded by alphabet size (ASCII, ~256)</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — s = "paper", t = "title" (index → last-seen-index per char)</p>
+<table class="dry-run">
+<tr><th>i</th><th>s[i]</th><th>t[i]</th><th>indexS</th><th>indexT</th><th>match?</th></tr>
+<tr><td>0</td><td>p</td><td>t</td><td>-1</td><td>-1</td><td class="hl">yes</td></tr>
+<tr><td>1</td><td>a</td><td>i</td><td>-1</td><td>-1</td><td class="hl">yes</td></tr>
+<tr><td>2</td><td>p</td><td>t</td><td>0</td><td>0</td><td class="hl">yes</td></tr>
+<tr><td>3</td><td>e</td><td>l</td><td>-1</td><td>-1</td><td class="hl">yes</td></tr>
+<tr><td>4</td><td>r</td><td>e</td><td>-1</td><td>-1</td><td class="hl">yes</td></tr>
+</table>
+<div class="map-viz">
+<div class="kv"><div class="k">p</div><div class="v">2</div></div>
+<div class="kv"><div class="k">a</div><div class="v">1</div></div>
+<div class="kv"><div class="k">e</div><div class="v">3</div></div>
+<div class="kv"><div class="k">r</div><div class="v">4</div></div>
+</div>
+<p class="step-label">mapS after full scan (char → last-seen-index) — mapT looks structurally identical for t/i/l/e</p></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(n²)</td><td>O(1)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q3"><h2>Q3. Longest Consecutive Sequence <span class="badge medium">Medium</span> <span class="badge company">Amazon · LC 128</span> ⭐ VVI</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an unsorted array of integers <code>nums</code>, return the length of the longest consecutive elements sequence (a consecutive run of integer values, not a subarray). Must run in O(N) time.</p>
+<a class="lc-link" href="https://leetcode.com/problems/longest-consecutive-sequence/" target="_blank">leetcode.com/problems/longest-consecutive-sequence</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [100,4,200,1,3,2]</code></div>
+<div class="io-card"><div class="label">Output</div><code>4</code> (the run [1,2,3,4])</div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [0,3,7,2,5,8,4,6,0,1]</code></div>
+<div class="io-card"><div class="label">Output</div><code>9</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Unsorted array-la <b>longest consecutive numbers sequence</b> length (array order-la irukka vendiyadhilla). O(n) venum.</p><p><b>Input:</b> <code>[100,4,200,1,3,2]</code><br/><b>Expected output:</b> <code>4</code> (1, 2, 3, 4)</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Sorting works (O(N log N)) but isn't optimal. Dump everything into a HashSet for O(1) existence checks, then only start counting a run from its true head — a number <code>num</code> where <code>num - 1</code> is <b>not</b> in the set. From there, keep checking <code>num + length</code> until it breaks. Every element only ever gets visited as part of one run's counting, keeping total work O(N).</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Ellā numbers-um HashSet-la. Oru number <b>sequence head</b>-aa nu check: <code>num − 1</code> set-la illana adhu dhaan start. Head-la irundhu mattum <code>num + 1, num + 2...</code> count.</p><p>Head-la mattum count panradhaala ovvoru number max rendu thadava touch aagum → O(n).</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Sort First</summary><div class="inner"><p class="why"><b>Idea:</b> Sort panni consecutive runs count (duplicates skip). O(n log n).</p><pre><code class="language-java">static int longestConsecutiveBrute(int[] nums) {
     if (nums.length == 0) return 0;
 
     Arrays.sort(nums);                      // O(N log N)
     int longest = 1, current = 1;
 
-    for (int i = 1; i < nums.length; i++) {
+    for (int i = 1; i &lt; nums.length; i++) {
         if (nums[i] == nums[i - 1]) continue;              // skip duplicates
         else if (nums[i] == nums[i - 1] + 1) current++;    // consecutive, extend run
         else {
@@ -346,36 +330,13 @@
     }
     return Math.max(longest, current);
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N log N)</b></span>
-        <span>Space: <b>O(1)</b> extra (ignoring sort's own space)</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — HashSet, Count Only From Sequence Heads</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — nums = [100, 4, 200, 1, 3, 2] → set = {100, 4, 200, 1, 3, 2}</p>
-      <table class="dry-run">
-        <tr><th>num</th><th>num-1 in set?</th><th>action</th></tr>
-        <tr><td>100</td><td>no</td><td>start; 101 not in set → length 1</td></tr>
-        <tr><td>4</td><td>yes (3)</td><td>skip — not a sequence head</td></tr>
-        <tr><td>200</td><td>no</td><td>start; 201 not in set → length 1</td></tr>
-        <tr><td>1</td><td>no</td><td class="hl">start; 2,3,4 in set → length 4</td></tr>
-        <tr><td>3</td><td>yes (2)</td><td>skip — not a sequence head</td></tr>
-        <tr><td>2</td><td>yes (1)</td><td>skip — not a sequence head</td></tr>
-      </table>
-      <div class="array-viz">
-        <div class="cell win">1</div>
-        <div class="cell win">2</div>
-        <div class="cell win">3</div>
-        <div class="cell win">4</div>
-      </div>
-      <p class="step-label">1 is a true sequence head (0 not in set) → walk forward while set contains 2, 3, 4 → longest = 4</p>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N log N)</b></span>
+<span>Space: <b>O(1)</b> extra (ignoring sort's own space)</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — HashSet, Count Only From Sequence Heads</summary><div class="inner"><p class="why"><b>Why this approach?</b> O(n) time, O(n) space.</p><pre><code class="language-java">class Solution {
     public int longestConsecutive(int[] nums) {
-        Set<Integer> set = new HashSet<>();
+        Set&lt;Integer&gt; set = new HashSet&lt;&gt;();
         for (int num : nums) set.add(num);
 
         int longest = 0;
@@ -391,72 +352,65 @@
         return longest;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b> — each number is visited a bounded number of times total</span>
-        <span>Space: <b>O(N)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q4">
-  <h2>Q4. Find the Difference <span class="badge easy">Easy</span> <span class="badge company">LC 389</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner"><code>t</code>-ல <code>s</code>-ஓட எல்லா characters-உம் இருக்கும், ஒரு extra character மட்டும் தான் கூடுதல். ஒரு HashMap வெச்சு, <code>t</code>-ஓட characters-ஐ increment பண்ணு, <code>s</code>-ஓட characters-ஐ decrement பண்ணு. கடைசில எந்த character-ஓட count zero இல்லையோ, அது தான் extra character.</div>
-  </details>
-  <p class="statement">String <code>t</code> is generated by shuffling string <code>s</code> and adding one extra letter at a random position. Return the letter that was added.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/find-the-difference/" target="_blank">leetcode.com/problems/find-the-difference</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>s = "abcd", t = "abcde"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>'e'</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>s = "", t = "y"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>'y'</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">A HashSet won't work here since duplicate letters can legitimately exist. Use a <b>frequency HashMap</b> instead: increment counts while scanning <code>t</code>, decrement while scanning <code>s</code>. Every letter common to both strings cancels back to zero — whatever letter is left with a nonzero count is the one that got added.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Nested Loop</summary>
-    <div class="inner">
-      <pre><code class="language-java">static char findTheDifferenceBrute(String s, String t) {
+<div class="complexity">
+<span>Time: <b>O(N)</b> — each number is visited a bounded number of times total</span>
+<span>Space: <b>O(N)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — nums = [100, 4, 200, 1, 3, 2] → set = {100, 4, 200, 1, 3, 2}</p>
+<table class="dry-run">
+<tr><th>num</th><th>num-1 in set?</th><th>action</th></tr>
+<tr><td>100</td><td>no</td><td>start; 101 not in set → length 1</td></tr>
+<tr><td>4</td><td>yes (3)</td><td>skip — not a sequence head</td></tr>
+<tr><td>200</td><td>no</td><td>start; 201 not in set → length 1</td></tr>
+<tr><td>1</td><td>no</td><td class="hl">start; 2,3,4 in set → length 4</td></tr>
+<tr><td>3</td><td>yes (2)</td><td>skip — not a sequence head</td></tr>
+<tr><td>2</td><td>yes (1)</td><td>skip — not a sequence head</td></tr>
+</table>
+<div class="array-viz">
+<div class="cell win">1</div>
+<div class="cell win">2</div>
+<div class="cell win">3</div>
+<div class="cell win">4</div>
+</div>
+<p class="step-label">1 is a true sequence head (0 not in set) → walk forward while set contains 2, 3, 4 → longest = 4</p></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N log N)</td><td>O(1)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(N)</td></tr></table></div></section>
+<section class="problem" id="q4"><h2>Q4. Find the Difference <span class="badge easy">Easy</span> <span class="badge company">LC 389</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">String <code>t</code> is generated by shuffling string <code>s</code> and adding one extra letter at a random position. Return the letter that was added.</p>
+<a class="lc-link" href="https://leetcode.com/problems/find-the-difference/" target="_blank">leetcode.com/problems/find-the-difference</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>s = "abcd", t = "abcde"</code></div>
+<div class="io-card"><div class="label">Output</div><code>'e'</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>s = "", t = "y"</code></div>
+<div class="io-card"><div class="label">Output</div><code>'y'</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p><code>t</code> = <code>s</code>-a shuffle panni <b>oru extra letter</b> add pannadhu. Andha letter enna?</p><p><b>Input:</b> <code>s = "abcd", t = "abcde"</code><br/><b>Expected output:</b> <code>'e'</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">A HashSet won't work here since duplicate letters can legitimately exist. Use a <b>frequency HashMap</b> instead: increment counts while scanning <code>t</code>, decrement while scanning <code>s</code>. Every letter common to both strings cancels back to zero — whatever letter is left with a nonzero count is the one that got added.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>s-la frequency count (+1), t-la (−1). Negative-a pōra char dhaan extra. XOR trick: ellā chars XOR pannaa pairs cancel aagi extra char mattum meedhi (O(1) space).</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Nested Loop</summary><div class="inner"><p class="why"><b>Idea:</b> t-la ovvoru char-kum s-la match thedi remove. O(n²).</p><pre><code class="language-java">static char findTheDifferenceBrute(String s, String t) {
     // for each char in t, try to cancel one matching occurrence out of s
-    List<Character> chars = new ArrayList<>();
+    List&lt;Character&gt; chars = new ArrayList&lt;&gt;();
     for (char c : s.toCharArray()) chars.add(c);
 
     for (char c : t.toCharArray()) {
         if (!chars.remove((Character) c))
-            return c;                      // no match left in s -> this is the extra letter
+            return c;                      // no match left in s -&gt; this is the extra letter
     }
     return ' ';                            // unreachable given problem constraints
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N²)</b> (list removal is O(N) per character)</span>
-        <span>Space: <b>O(N)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — HashMap Frequency Counting, Single Pass Each</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — s = "abcd", t = "abcde"</p>
-      <div class="map-viz">
-        <div class="kv"><div class="k">a</div><div class="v">0</div></div>
-        <div class="kv"><div class="k">b</div><div class="v">0</div></div>
-        <div class="kv"><div class="k">c</div><div class="v">0</div></div>
-        <div class="kv"><div class="k">d</div><div class="v">0</div></div>
-        <div class="kv hl"><div class="k">e</div><div class="v">1</div></div>
-      </div>
-      <p class="step-label">t increments every letter, s decrements every letter it has → only 'e' survives nonzero</p>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N²)</b> (list removal is O(N) per character)</span>
+<span>Space: <b>O(N)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — HashMap Frequency Counting, Single Pass Each</summary><div class="inner"><p class="why"><b>Why this approach?</b> O(n) time, O(1) space (26 counts).</p><pre><code class="language-java">class Solution {
     public char findTheDifference(String s, String t) {
-        Map<Character, Integer> freq = new HashMap<>();
+        Map&lt;Character, Integer&gt; freq = new HashMap&lt;&gt;();
 
         for (char c : t.toCharArray())
             freq.put(c, freq.getOrDefault(c, 0) + 1);      // count every letter in t
@@ -464,62 +418,62 @@
         for (char c : s.toCharArray())
             freq.put(c, freq.getOrDefault(c, 0) - 1);      // cancel out letters shared with s
 
-        for (Map.Entry<Character, Integer> entry : freq.entrySet())
+        for (Map.Entry&lt;Character, Integer&gt; entry : freq.entrySet())
             if (entry.getValue() != 0)
                 return entry.getKey();                      // whatever's left over is the added letter
 
         return ' ';    // unreachable given problem constraints
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(1)</b> — bounded by lowercase alphabet (26)</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q5">
-  <h2>Q5. Most Common Word <span class="badge medium">Medium</span> <span class="badge company">LC 819</span> ⭐ VVI</h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">முதல்ல paragraph-ஐ clean பண்ணு — punctuation எல்லாம் தள்ளிட்டு, lowercase-ஆ மாத்தி, words-ஆ split பண்ணு. Banned words-ஐ HashSet-ல போட்டு O(1)-ல check பண்ணு. மிச்சம் இருக்குற words-ஐ HashMap-ல frequency count பண்ணி, max frequency இருக்குற word-ஐ return பண்ணு.</div>
-  </details>
-  <p class="statement">Given a string <code>paragraph</code> and an array of banned words, return the most frequent word that isn't banned. Words are case-insensitive and punctuation should be ignored; the answer is returned in lowercase and is guaranteed unique.</p>
-  <details class="tamil">
-    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">ஒரு <code>paragraph</code>-உம், banned words-ஓட ஒரு array-உம் கொடுத்திருக்காங்க. Banned இல்லாத words-ல எது most frequent-ஆ வருதோ, அந்த word-ஐ கண்டுபிடிக்கணும். Words case-insensitive-ஆ treat பண்ணணும், punctuation ignore பண்ணணும், answer lowercase-ல return பண்ணணும் (answer unique-ஆ guarantee பண்ணிருக்காங்க).</div>
-  </details>
-  <a class="lc-link" href="https://leetcode.com/problems/most-common-word/" target="_blank">leetcode.com/problems/most-common-word</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>paragraph = "Bob hit a ball, the hit BALL flew far after it was hit.", banned = ["hit"]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>"ball"</code> ("hit" occurs more but is banned)</div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>paragraph = "a.", banned = []</code></div>
-    <div class="io-card"><div class="label">Output</div><code>"a"</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">First normalize: strip punctuation, lowercase everything, split into words (a regex like <code>replaceAll("\\W+", " ")</code> handles the punctuation cleanup in one shot). Put banned words in a <b>HashSet</b> for O(1) membership checks. Then walk the cleaned word list once, building a <b>HashMap&lt;String, Integer&gt;</b> of frequencies for non-banned words, and track the max as you go.</div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — HashSet for Banned + HashMap for Frequency</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — after cleanup: ["bob","hit","a","ball","the","hit","ball","flew","far","after","it","was","hit"], banned = {"hit"}</p>
-      <div class="map-viz">
-        <div class="kv"><div class="k">bob</div><div class="v">1</div></div>
-        <div class="kv hl"><div class="k">ball</div><div class="v">2</div></div>
-        <div class="kv"><div class="k">the</div><div class="v">1</div></div>
-        <div class="kv"><div class="k">flew</div><div class="v">1</div></div>
-      </div>
-      <p class="step-label">"hit" is skipped every time (banned set); "ball" reaches frequency 2 and becomes the running max</p>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(1)</b> — bounded by lowercase alphabet (26)</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — s = "abcd", t = "abcde"</p>
+<div class="map-viz">
+<div class="kv"><div class="k">a</div><div class="v">0</div></div>
+<div class="kv"><div class="k">b</div><div class="v">0</div></div>
+<div class="kv"><div class="k">c</div><div class="v">0</div></div>
+<div class="kv"><div class="k">d</div><div class="v">0</div></div>
+<div class="kv hl"><div class="k">e</div><div class="v">1</div></div>
+</div>
+<p class="step-label">t increments every letter, s decrements every letter it has → only 'e' survives nonzero</p></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N²)</td><td>O(N)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q5"><h2>Q5. Most Common Word <span class="badge medium">Medium</span> <span class="badge company">LC 819</span> ⭐ VVI</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given a string <code>paragraph</code> and an array of banned words, return the most frequent word that isn't banned. Words are case-insensitive and punctuation should be ignored; the answer is returned in lowercase and is guaranteed unique.</p>
+<a class="lc-link" href="https://leetcode.com/problems/most-common-word/" target="_blank">leetcode.com/problems/most-common-word</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>paragraph = "Bob hit a ball, the hit BALL flew far after it was hit.", banned = ["hit"]</code></div>
+<div class="io-card"><div class="label">Output</div><code>"ball"</code> ("hit" occurs more but is banned)</div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>paragraph = "a.", banned = []</code></div>
+<div class="io-card"><div class="label">Output</div><code>"a"</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Paragraph-la <b>banned illadha most frequent word</b> (case-insensitive, punctuation ignore).</p><p><b>Input:</b> <code>"Bob hit a ball, the hit BALL flew far after it was hit."</code>, banned <code>["hit"]</code><br/><b>Expected output:</b> <code>"ball"</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">First normalize: strip punctuation, lowercase everything, split into words (a regex like <code>replaceAll("\\W+", " ")</code> handles the punctuation cleanup in one shot). Put banned words in a <b>HashSet</b> for O(1) membership checks. Then walk the cleaned word list once, building a <b>HashMap&lt;String, Integer&gt;</b> of frequencies for non-banned words, and track the max as you go.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Lowercase panni, non-letters-a space-a replace (<code>replaceAll("[^a-z]", " ")</code>), split. Banned-a HashSet-la. Matha words-ku HashMap frequency; max track.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Recount Each Word by Scanning All Words</summary><div class="inner"><p class="why"><b>Idea:</b> Ovvoru word-kum full words list scan panni count. O(w²).</p><pre><code class="language-java">static String mostCommonWordBrute(String paragraph, String[] banned) {
+    String[] words = paragraph.toLowerCase().replaceAll("[^a-z]", " ").trim().split("\\s+");
+    List&lt;String&gt; ban = Arrays.asList(banned);
+    String best = ""; int bestCount = 0;
+    for (String w : words) {
+        if (ban.contains(w)) continue;
+        int c = 0;
+        for (String x : words) if (x.equals(w)) c++;   // full rescan per word
+        if (c &gt; bestCount) { bestCount = c; best = w; }
+    }
+    return best;
+}</code></pre><div class="complexity"><span>Time: <b>O(w²)</b></span><span>Space: <b>O(w)</b></span></div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — HashSet for Banned + HashMap for Frequency</summary><div class="inner"><p class="why"><b>Why this approach?</b> O(n) time (paragraph length), O(w) space.</p><pre><code class="language-java">class Solution {
     public String mostCommonWord(String paragraph, String[] banned) {
-        Set<String> bannedSet = new HashSet<>(Arrays.asList(banned));   // O(1) banned lookup
-        Map<String, Integer> count = new HashMap<>();
+        Set&lt;String&gt; bannedSet = new HashSet&lt;&gt;(Arrays.asList(banned));   // O(1) banned lookup
+        Map&lt;String, Integer&gt; count = new HashMap&lt;&gt;();
 
         String[] words = paragraph.replaceAll("\\W+", " ").toLowerCase().split("\\s+");
 
@@ -532,7 +486,7 @@
             int freq = count.getOrDefault(word, 0) + 1;
             count.put(word, freq);
 
-            if (freq > maxFreq) {
+            if (freq &gt; maxFreq) {
                 maxFreq = freq;
                 result = word;
             }
@@ -540,23 +494,24 @@
         return result;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b> — N = paragraph length</span>
-        <span>Space: <b>O(W)</b> — W = number of distinct words + banned words</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="why">
-    <summary>🔍 Why does this actually work?</summary>
-    <div class="inner">The normalization step (<code>replaceAll("\\W+", " ")</code> + lowercase + split) guarantees that two occurrences of the "same" word — regardless of capitalization or trailing punctuation like a comma or period — collapse into the identical string key, which is essential since the frequency count is keyed purely on string equality. Checking the banned HashSet before incrementing the count (rather than after) ensures banned words never contribute to any word's frequency at all, not even their own — so they can never accidentally become the tracked maximum. Tracking <code>maxFreq</code>/<code>result</code> incrementally as you scan, rather than building the full frequency map first and then finding the max afterward, works because the moment any word's count strictly exceeds the current max, it must currently be the leading (or tied-then-passed) candidate — a single pass suffices because you never need to "undo" the running max once set correctly.</div>
-  </details>
-</section>
-
+<div class="complexity">
+<span>Time: <b>O(N)</b> — N = paragraph length</span>
+<span>Space: <b>O(W)</b> — W = number of distinct words + banned words</span>
+</div><details class="why">
+<summary>🔍 Why does this actually work?</summary>
+<div class="inner">The normalization step (<code>replaceAll("\\W+", " ")</code> + lowercase + split) guarantees that two occurrences of the "same" word — regardless of capitalization or trailing punctuation like a comma or period — collapse into the identical string key, which is essential since the frequency count is keyed purely on string equality. Checking the banned HashSet before incrementing the count (rather than after) ensures banned words never contribute to any word's frequency at all, not even their own — so they can never accidentally become the tracked maximum. Tracking <code>maxFreq</code>/<code>result</code> incrementally as you scan, rather than building the full frequency map first and then finding the max afterward, works because the moment any word's count strictly exceeds the current max, it must currently be the leading (or tied-then-passed) candidate — a single pass suffices because you never need to "undo" the running max once set correctly.</div>
+</details></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — after cleanup: ["bob","hit","a","ball","the","hit","ball","flew","far","after","it","was","hit"], banned = {"hit"}</p>
+<div class="map-viz">
+<div class="kv"><div class="k">bob</div><div class="v">1</div></div>
+<div class="kv hl"><div class="k">ball</div><div class="v">2</div></div>
+<div class="kv"><div class="k">the</div><div class="v">1</div></div>
+<div class="kv"><div class="k">flew</div><div class="v">1</div></div>
+</div>
+<p class="step-label">"hit" is skipped every time (banned set); "ball" reaches frequency 2 and becomes the running max</p></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(w²)</td><td>O(w)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(W)</td></tr></table></div></section>
 </main>
-
 <footer>DSA Interview Notes · Hashing pattern · Java solutions · Source: Tutort Academy DSA batch notes</footer>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>hljs.highlightAll();</script>
 </body>
