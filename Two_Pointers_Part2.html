@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Two Pointers Part 2 — DSA Interview Notes</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" rel="stylesheet"/>
 <style>
   :root{
     --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
@@ -90,61 +91,68 @@
   ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
   ul.signals li b{color:var(--accent);}
   .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+
+  /* new note format */
+  details.idea{background:#f1effd; border-color:#c9c2f2;}
+  details.idea summary{color:#5a3fc0;}
+  details.dry{background:#eef6fb; border-color:#b9d8ea;}
+  details.dry summary{color:#1d6a96;}
+  .step{margin:14px 0;}
+  .step-title{font-weight:700; font-size:15px; margin:4px 0 6px; display:flex; align-items:center; gap:8px;}
+  .step-title .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  details .inner p{margin:8px 0;}
+  details .inner ul{margin:6px 0; padding-left:20px;}
+  details .inner li{margin-bottom:6px;}
+  p.why{background:rgba(255,255,255,.6); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:14px;}
+  table.tcsc{border-collapse:collapse; width:100%; margin:8px 0; font-size:13px;}
+  table.tcsc th, table.tcsc td{border:1px solid var(--card-border); padding:6px 10px; text-align:left;}
+  table.tcsc th{background:#f3f4f8; color:var(--muted);}
+  details.why .inner{font-size:14px;}
 </style>
 </head>
 <body>
-
 <header>
-  <h1>👉👈 Two Pointers — Part 2 <span style="font-size:16px; color:var(--muted); font-weight:400;">(More from LeetCode 75 / Top Interview 150)</span></h1>
-  <p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Company tags · Continues from <code>Two_Pointers.html</code></p>
-  <details class="tamil">
-    <summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
-    <div class="inner">Part 1-ல basic pair-sum பாத்தோம் இல்ல, இந்த Part 2-ல அதே idea-வையே "shrink பண்ணிண்டே போ" மாதிரி புது shapes-ல use பண்றோம் — 3Sum-ல ஒரு element fix பண்ணிட்டு மீதி இரண்டையும் two-pointer-ல தேடுறது, Container With Most Water-ல area-ஐ maximize பண்றது, இதெல்லாம் அதே left/right pointer trick தான், கொஞ்சம் twist மட்டும்.</div>
-  </details>
-  <div class="io-card" style="max-width:900px;margin:16px auto 0;">
+<h1>👉👈 Two Pointers — Part 2 <span style="font-size:16px; color:var(--muted); font-weight:400;">(More from LeetCode 75 / Top Interview 150)</span></h1>
+<p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Company tags · Continues from <code>Two_Pointers.html</code></p>
+<details class="tamil">
+<summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
+<div class="inner">Part 1-ல basic pair-sum பாத்தோம் இல்ல, இந்த Part 2-ல அதே idea-வையே "shrink பண்ணிண்டே போ" மாதிரி புது shapes-ல use பண்றோம் — 3Sum-ல ஒரு element fix பண்ணிட்டு மீதி இரண்டையும் two-pointer-ல தேடுறது, Container With Most Water-ல area-ஐ maximize பண்றது, இதெல்லாம் அதே left/right pointer trick தான், கொஞ்சம் twist மட்டும்.</div>
+</details>
+<div class="io-card" style="max-width:900px;margin:16px auto 0;">
     These five extend the same left/right-pointer idea from Part 1 to new shapes: <b>skip a middle element</b> (3Sum = fix one index, two-pointer the rest), <b>maximize an area</b> (Container With Most Water), or <b>compact a sequence in place</b> (Move Zeroes) — same two-index walk, different question being asked of it.
   </div>
 </header>
-
 <nav class="toc">
-  <h2>Problems in this pattern</h2>
-  <ol>
-    <li><a href="#q1">Move Zeroes — LC 283</a></li>
-    <li><a href="#q2">Is Subsequence — LC 392</a></li>
-    <li><a href="#q3">Container With Most Water — LC 11</a></li>
-    <li><a href="#q4">3Sum — LC 15</a></li>
-    <li><a href="#q5">Max Number of K-Sum Pairs — LC 1679</a></li>
-  </ol>
+<h2>Problems in this pattern</h2>
+<ol>
+<li><a href="#q1">Move Zeroes — LC 283</a></li>
+<li><a href="#q2">Is Subsequence — LC 392</a></li>
+<li><a href="#q3">Container With Most Water — LC 11</a></li>
+<li><a href="#q4">3Sum — LC 15</a></li>
+<li><a href="#q5">Max Number of K-Sum Pairs — LC 1679</a></li>
+</ol>
 </nav>
-
 <main>
-
-<section class="problem" id="q1">
-  <h2>Q1. Move Zeroes <span class="badge easy">Easy</span> <span class="badge company">LC 283</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">ஒரு pointer non-zero elements-ஐ எங்க வெக்கணும்-ன்னு track பண்ணும், இன்னொரு pointer array முழுசா scan பண்ணும். non-zero element கிடைக்கும் போதெல்லாம் இரண்டு pointer-ஓட position-ஐயும் swap பண்ணிண்டே போனா, in-place-ஆவே zeroes கடைசில போய் சேந்துடும்.</div>
-  </details>
-  <p class="statement">Given an integer array <code>nums</code>, move all <code>0</code>'s to the end of it while maintaining the relative order of the non-zero elements. You must do this <b>in-place</b> without making a copy of the array.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/move-zeroes/" target="_blank">leetcode.com/problems/move-zeroes</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [0,1,0,3,12]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[1,3,12,0,0]</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [0]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[0]</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Think of it as two pointers: one (<code>insertPos</code>) marks the boundary "everything before me is already non-zero and in order," the other (<code>i</code>) scans ahead looking for the next non-zero value to bring back. Swapping (not just overwriting) keeps the operation in-place and doesn't lose any elements.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Extra Array, Not In-Place</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int[] moveZeroesBrute(int[] nums) {
+<section class="problem" id="q1"><h2>Q1. Move Zeroes <span class="badge easy">Easy</span> <span class="badge company">LC 283</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an integer array <code>nums</code>, move all <code>0</code>'s to the end of it while maintaining the relative order of the non-zero elements. You must do this <b>in-place</b> without making a copy of the array.</p>
+<a class="lc-link" href="https://leetcode.com/problems/move-zeroes/" target="_blank">leetcode.com/problems/move-zeroes</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [0,1,0,3,12]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[1,3,12,0,0]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [0]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[0]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Array-la ella <b>0-kalaiyum end-ku move</b> pannanum, non-zero elements-oda <b>relative order maara koodaadhu</b>. In-place, copy edukka koodaadhu.</p><p><b>Input:</b> <code>[0,1,0,3,12]</code><br/><b>Expected output:</b> <code>[1,3,12,0,0]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Think of it as two pointers: one (<code>insertPos</code>) marks the boundary "everything before me is already non-zero and in order," the other (<code>i</code>) scans ahead looking for the next non-zero value to bring back. Swapping (not just overwriting) keeps the operation in-place and doesn't lose any elements.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Remove Element pattern dhaan. <code>k</code> = next non-zero engae poganum. <code>i</code> ella elements-ayum paakkum.</p><p><code>nums[i] != 0</code> na, <code>nums[i]</code>-ayum <code>nums[k]</code>-ayum <b>swap</b> pannitu <code>k++</code>. Swap pannradhaala zeros automatic-a right side-ku poidum, separate-a fill panna theva illa. Non-zeros left-la irundhu order-la varradhaala order maaradhu.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Extra Array, Not In-Place</summary><div class="inner"><p class="why"><b>Idea:</b> Pudhu array-la non-zeros-a first copy pannitu, meedhi places-a 0 fill panni copy back. Correct, aana in-place rule break, O(N) extra.</p><pre><code class="language-java">static int[] moveZeroesBrute(int[] nums) {
     int n = nums.length;
     int[] result = new int[n];   // extra space — violates the in-place requirement
     int idx = 0;
@@ -155,46 +163,15 @@
 
     return result;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(N)</b> — not in-place</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Two Pointers, In-Place Swap</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — nums = [0, 1, 0, 3, 12] — a = insertPos (next non-zero slot), b = i (scanner)</p>
-      <div class="array-viz">
-        <div class="cell a">0<span class="ptr">a</span></div>
-        <div class="cell b">1<span class="ptr">b</span></div>
-        <div class="cell">0</div>
-        <div class="cell">3</div>
-        <div class="cell">12</div>
-      </div>
-      <p class="step-label">nums[i]=1 != 0 → swap nums[insertPos] &lt;-&gt; nums[i] → [1,0,0,3,12], insertPos++</p>
-      <div class="array-viz">
-        <div class="cell">1</div>
-        <div class="cell">3</div>
-        <div class="cell">12</div>
-        <div class="cell a">0<span class="ptr">a</span></div>
-        <div class="cell b">0<span class="ptr">b</span></div>
-      </div>
-      <p class="step-label">i has scanned past all non-zeros → final array = [1, 3, 12, 0, 0], insertPos=3</p>
-      <table class="dry-run">
-        <tr><th>i</th><th>nums[i]</th><th>insertPos</th><th>action</th></tr>
-        <tr><td>0</td><td>0</td><td>0</td><td>skip</td></tr>
-        <tr><td>1</td><td>1</td><td>0</td><td class="hl">swap(0,1) → insertPos=1</td></tr>
-        <tr><td>2</td><td>0</td><td>1</td><td>skip</td></tr>
-        <tr><td>3</td><td>3</td><td>1</td><td class="hl">swap(1,3) → insertPos=2</td></tr>
-        <tr><td>4</td><td>12</td><td>2</td><td class="hl">swap(2,4) → insertPos=3</td></tr>
-      </table>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(N)</b> — not in-place</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Two Pointers, In-Place Swap</summary><div class="inner"><p class="why"><b>Why this approach?</b> Write pointer non-zeros-a order-la front-la vaikkum, swap zeros-a back-ku thallum. Oru pass, O(N) time, O(1) space.</p><pre><code class="language-java">class Solution {
     public void moveZeroes(int[] nums) {
         int insertPos = 0; // pointer a: boundary for the next non-zero slot
 
-        for (int i = 0; i < nums.length; i++) { // pointer b: scanner
+        for (int i = 0; i &lt; nums.length; i++) { // pointer b: scanner
             if (nums[i] != 0) {
                 int temp = nums[insertPos];
                 nums[insertPos] = nums[i];
@@ -204,47 +181,63 @@
         }
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q2">
-  <h2>Q2. Is Subsequence <span class="badge easy">Easy</span> <span class="badge company">LC 392</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">ரெண்டு pointers, ஒண்ணு s-க்கு ஒண்ணு t-க்கு. t-ஐ முழுசா ஒரே pass-ல scan பண்றோம், characters match ஆனா மட்டும் s pointer-ஐ முன்னாடி நகர்த்துறோம். கடைசில s pointer முழுசா s-ஐ கடந்திருந்தா, அது t-ல subsequence-ஆ இருக்கு-ன்னு அர்த்தம்.</div>
-  </details>
-  <p class="statement">Given two strings <code>s</code> and <code>t</code>, return <code>true</code> if <code>s</code> is a subsequence of <code>t</code> — i.e. <code>s</code> can be formed by deleting some (or no) characters from <code>t</code> without changing the order of the remaining characters.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/is-subsequence/" target="_blank">leetcode.com/problems/is-subsequence</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>s = "abc", t = "ahbgdc"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>true</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>s = "axc", t = "ahbgdc"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>false</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Walk <code>t</code> with one pointer, <code>s</code> with another. Whenever the current characters match, advance both; otherwise only advance the <code>t</code> pointer (you're allowed to "skip" characters in <code>t</code>, never in <code>s</code>). If the <code>s</code> pointer reaches the end, every character was matched in order.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — DP Table (useful for the "many s, one t" follow-up)</summary>
-    <div class="inner">
-      <p>LeetCode's actual follow-up asks: what if you had to check <b>thousands</b> of different <code>s</code> strings against the same <code>t</code>? A DP table built once per query stops being cheap — but it's worth knowing as the classic LCS-style alternative to two pointers.</p>
-      <pre><code class="language-java">static boolean isSubsequenceDP(String s, String t) {
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — nums = [0, 1, 0, 3, 12] — a = insertPos (next non-zero slot), b = i (scanner)</p>
+<div class="array-viz">
+<div class="cell a">0<span class="ptr">a</span></div>
+<div class="cell b">1<span class="ptr">b</span></div>
+<div class="cell">0</div>
+<div class="cell">3</div>
+<div class="cell">12</div>
+</div>
+<p class="step-label">nums[i]=1 != 0 → swap nums[insertPos] &lt;-&gt; nums[i] → [1,0,0,3,12], insertPos++</p>
+<div class="array-viz">
+<div class="cell">1</div>
+<div class="cell">3</div>
+<div class="cell">12</div>
+<div class="cell a">0<span class="ptr">a</span></div>
+<div class="cell b">0<span class="ptr">b</span></div>
+</div>
+<p class="step-label">i has scanned past all non-zeros → final array = [1, 3, 12, 0, 0], insertPos=3</p>
+<table class="dry-run">
+<tr><th>i</th><th>nums[i]</th><th>insertPos</th><th>action</th></tr>
+<tr><td>0</td><td>0</td><td>0</td><td>skip</td></tr>
+<tr><td>1</td><td>1</td><td>0</td><td class="hl">swap(0,1) → insertPos=1</td></tr>
+<tr><td>2</td><td>0</td><td>1</td><td>skip</td></tr>
+<tr><td>3</td><td>3</td><td>1</td><td class="hl">swap(1,3) → insertPos=2</td></tr>
+<tr><td>4</td><td>12</td><td>2</td><td class="hl">swap(2,4) → insertPos=3</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N)</td><td>O(N)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q2"><h2>Q2. Is Subsequence <span class="badge easy">Easy</span> <span class="badge company">LC 392</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given two strings <code>s</code> and <code>t</code>, return <code>true</code> if <code>s</code> is a subsequence of <code>t</code> — i.e. <code>s</code> can be formed by deleting some (or no) characters from <code>t</code> without changing the order of the remaining characters.</p>
+<a class="lc-link" href="https://leetcode.com/problems/is-subsequence/" target="_blank">leetcode.com/problems/is-subsequence</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>s = "abc", t = "ahbgdc"</code></div>
+<div class="io-card"><div class="label">Output</div><code>true</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>s = "axc", t = "ahbgdc"</code></div>
+<div class="io-card"><div class="label">Output</div><code>false</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p><code>s</code>, <code>t</code> rendu strings. <code>t</code>-la irundhu sila characters delete panni (order maathaama) <code>s</code> kedaikkumaa? Adhaavadhu <code>s</code> <code>t</code>-oda <b>subsequence</b>-aa?</p><p><b>Input:</b> <code>s = "abc", t = "ahbgdc"</code> → <code>true</code><br/><b>Input:</b> <code>s = "axc", t = "ahbgdc"</code> → <code>false</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Walk <code>t</code> with one pointer, <code>s</code> with another. Whenever the current characters match, advance both; otherwise only advance the <code>t</code> pointer (you're allowed to "skip" characters in <code>t</code>, never in <code>s</code>). If the <code>s</code> pointer reaches the end, every character was matched in order.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Rendu pointers: <code>i</code> <code>s</code>-la, <code>j</code> <code>t</code>-la. <code>t</code>-a left to right nadakkum podhu, <code>s[i] == t[j]</code> na <code>i++</code> (match aachu). <code>j</code> eppovum <code>j++</code>.</p><p>Kadaisila <code>i == s.length()</code> na ella chars-um order-la kedachidichu, <code>true</code>.</p><p><b>Follow-up:</b> oru <code>t</code>, laksham <code>s</code> strings na? <code>t</code>-oda ovvoru char-kum positions list vechu binary search pannunga.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — DP Table (useful for the "many s, one t" follow-up)</summary><div class="inner"><p class="why"><b>Idea:</b> DP table (LCS maadhiri): <code>dp[i][j]</code> = s[0..i] t[0..j]-la subsequence-aa. Correct, follow-up-ku idea kudukkum, aana O(|s| · |t|) time and space.</p><p>LeetCode's actual follow-up asks: what if you had to check <b>thousands</b> of different <code>s</code> strings against the same <code>t</code>? A DP table built once per query stops being cheap — but it's worth knowing as the classic LCS-style alternative to two pointers.</p>
+<pre><code class="language-java">static boolean isSubsequenceDP(String s, String t) {
     int n = s.length(), m = t.length();
     boolean[][] dp = new boolean[n + 1][m + 1];
-    for (int j = 0; j <= m; j++) dp[0][j] = true; // empty s is always a subsequence
+    for (int j = 0; j &lt;= m; j++) dp[0][j] = true; // empty s is always a subsequence
 
-    for (int i = 1; i <= n; i++) {
-        for (int j = 1; j <= m; j++) {
+    for (int i = 1; i &lt;= n; i++) {
+        for (int j = 1; j &lt;= m; j++) {
             if (s.charAt(i - 1) == t.charAt(j - 1))
                 dp[i][j] = dp[i - 1][j - 1];
             else
@@ -253,59 +246,15 @@
     }
     return dp[n][m];
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N·M)</b></span>
-        <span>Space: <b>O(N·M)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Two Pointers, Single Pass Over t</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — s = "abc" (a = pointer i), t = "ahbgdc" (b = pointer j) — step 1: about to match 'b'</p>
-      <div class="array-viz">
-        <div class="cell">a</div>
-        <div class="cell a">b<span class="ptr">i</span></div>
-        <div class="cell">c</div>
-      </div>
-      <div class="array-viz">
-        <div class="cell">a</div>
-        <div class="cell">h</div>
-        <div class="cell b">b<span class="ptr">j</span></div>
-        <div class="cell">g</div>
-        <div class="cell">d</div>
-        <div class="cell">c</div>
-      </div>
-      <p class="step-label">t[j]='b' == s[i]='b' → match! i++, j++ … skip ahead: step 2, about to match 'c'</p>
-      <div class="array-viz">
-        <div class="cell">a</div>
-        <div class="cell">b</div>
-        <div class="cell a">c<span class="ptr">i</span></div>
-      </div>
-      <div class="array-viz">
-        <div class="cell">a</div>
-        <div class="cell">h</div>
-        <div class="cell">b</div>
-        <div class="cell">g</div>
-        <div class="cell">d</div>
-        <div class="cell b">c<span class="ptr">j</span></div>
-      </div>
-      <p class="step-label">t[j]='c' == s[i]='c' → match! i becomes 3 == s.length → return true</p>
-      <table class="dry-run">
-        <tr><th>i</th><th>j</th><th>s[i] vs t[j]</th><th>action</th></tr>
-        <tr><td>0</td><td>0</td><td>a == a</td><td class="hl">match → i++, j++</td></tr>
-        <tr><td>1</td><td>1</td><td>b != h</td><td>j++</td></tr>
-        <tr><td>1</td><td>2</td><td>b == b</td><td class="hl">match → i++, j++</td></tr>
-        <tr><td>2</td><td>3</td><td>c != g</td><td>j++</td></tr>
-        <tr><td>2</td><td>4</td><td>c != d</td><td>j++</td></tr>
-        <tr><td>2</td><td>5</td><td>c == c</td><td class="hl">match → i++, j++ → i==3, stop</td></tr>
-      </table>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N·M)</b></span>
+<span>Space: <b>O(N·M)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Two Pointers, Single Pass Over t</summary><div class="inner"><p class="why"><b>Why this approach?</b> Greedy-a, s-oda next char-a t-la earliest-a match panradhu eppovum safe. t-a oru thadava scan: O(|t|) time, O(1) space.</p><pre><code class="language-java">class Solution {
     public boolean isSubsequence(String s, String t) {
-        int i = 0, j = 0; // i -> pointer a into s, j -> pointer b into t
+        int i = 0, j = 0; // i -&gt; pointer a into s, j -&gt; pointer b into t
 
-        while (i < s.length() && j < t.length()) {
+        while (i &lt; s.length() &amp;&amp; j &lt; t.length()) {
             if (s.charAt(i) == t.charAt(j)) {
                 i++;
             }
@@ -314,104 +263,95 @@
         return i == s.length();
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N + M)</b></span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q3">
-  <h2>Q3. Container With Most Water <span class="badge medium">Medium</span> <span class="badge company">LC 11</span> <span class="badge company">⭐ Common</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Left pointer start-ல, right pointer end-ல வெச்சு, area = min(height[l], height[r]) × (r-l) கணக்கு போடுறோம். எந்த pointer-ல height குறைவா இருக்கோ அந்த pointer-ஐ மட்டும் உள்ள நகர்த்துறோம் — ஏன்னா குறைவான height தான் bottleneck, அதை நகர்த்தினா தான் ஒரு வாய்ப்பு கிடைக்கும் பெரிய height கிடைக்க.</div>
-  </details>
-  <p class="statement">Given an integer array <code>height</code> where <code>height[i]</code> represents a vertical line at position <code>i</code>, find two lines that, together with the x-axis, form a container that holds the <b>most water</b>. Return the maximum area. (Note: the container can't be slanted.)</p>
-  <a class="lc-link" href="https://leetcode.com/problems/container-with-most-water/" target="_blank">leetcode.com/problems/container-with-most-water</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>height = [1,8,6,2,5,4,8,3,7]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>49</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>height = [1,1]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>1</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Start with the widest possible container — pointers at index 0 and n-1. Area is bottlenecked by the <b>shorter</b> of the two lines, so moving the taller pointer inward can only shrink width without any chance of a taller wall; always move the pointer at the <b>shorter</b> line inward. That greedy move is safe to prove and gets you O(N).</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Check Every Pair</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int maxAreaBrute(int[] height) {
+<div class="complexity">
+<span>Time: <b>O(N + M)</b></span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — s = "abc" (a = pointer i), t = "ahbgdc" (b = pointer j) — step 1: about to match 'b'</p>
+<div class="array-viz">
+<div class="cell">a</div>
+<div class="cell a">b<span class="ptr">i</span></div>
+<div class="cell">c</div>
+</div>
+<div class="array-viz">
+<div class="cell">a</div>
+<div class="cell">h</div>
+<div class="cell b">b<span class="ptr">j</span></div>
+<div class="cell">g</div>
+<div class="cell">d</div>
+<div class="cell">c</div>
+</div>
+<p class="step-label">t[j]='b' == s[i]='b' → match! i++, j++ … skip ahead: step 2, about to match 'c'</p>
+<div class="array-viz">
+<div class="cell">a</div>
+<div class="cell">b</div>
+<div class="cell a">c<span class="ptr">i</span></div>
+</div>
+<div class="array-viz">
+<div class="cell">a</div>
+<div class="cell">h</div>
+<div class="cell">b</div>
+<div class="cell">g</div>
+<div class="cell">d</div>
+<div class="cell b">c<span class="ptr">j</span></div>
+</div>
+<p class="step-label">t[j]='c' == s[i]='c' → match! i becomes 3 == s.length → return true</p>
+<table class="dry-run">
+<tr><th>i</th><th>j</th><th>s[i] vs t[j]</th><th>action</th></tr>
+<tr><td>0</td><td>0</td><td>a == a</td><td class="hl">match → i++, j++</td></tr>
+<tr><td>1</td><td>1</td><td>b != h</td><td>j++</td></tr>
+<tr><td>1</td><td>2</td><td>b == b</td><td class="hl">match → i++, j++</td></tr>
+<tr><td>2</td><td>3</td><td>c != g</td><td>j++</td></tr>
+<tr><td>2</td><td>4</td><td>c != d</td><td>j++</td></tr>
+<tr><td>2</td><td>5</td><td>c == c</td><td class="hl">match → i++, j++ → i==3, stop</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N·M)</td><td>O(N·M)</td></tr><tr><td>Optimal</td><td>O(N + M)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q3"><h2>Q3. Container With Most Water <span class="badge medium">Medium</span> <span class="badge company">LC 11</span> <span class="badge company">⭐ Common</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an integer array <code>height</code> where <code>height[i]</code> represents a vertical line at position <code>i</code>, find two lines that, together with the x-axis, form a container that holds the <b>most water</b>. Return the maximum area. (Note: the container can't be slanted.)</p>
+<a class="lc-link" href="https://leetcode.com/problems/container-with-most-water/" target="_blank">leetcode.com/problems/container-with-most-water</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>height = [1,8,6,2,5,4,8,3,7]</code></div>
+<div class="io-card"><div class="label">Output</div><code>49</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>height = [1,1]</code></div>
+<div class="io-card"><div class="label">Output</div><code>1</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p><code>height[i]</code> = position i-la oru vertical line. Rendu lines-um x-axis-um sethu oru container. <b>Maximum water</b> evlo hold pannalaam? Area = <code>min(height[l], height[r]) × (r − l)</code>.</p><p><b>Input:</b> <code>[1,8,6,2,5,4,8,3,7]</code><br/><b>Expected output:</b> <code>49</code> (8 and 7, distance 7)</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Start with the widest possible container — pointers at index 0 and n-1. Area is bottlenecked by the <b>shorter</b> of the two lines, so moving the taller pointer inward can only shrink width without any chance of a taller wall; always move the pointer at the <b>shorter</b> line inward. That greedy move is safe to prove and gets you O(N).</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p><code>left</code> start-la, <code>right</code> end-la (max width). Area calculate pannitu, <b>chinna wall-a move</b> pannunga.</p><p>Yen? Area chinna wall-aala dhaan limit aagudhu. Periya wall-a move panna, width kammi aagum, height chinna wall-a thaandaadhu, so area increase aagavae aagaadhu. Chinna wall-a move panna mattum dhaan better area chance irukku. Indha reasoning-a interview-la sollanum.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Check Every Pair</summary><div class="inner"><p class="why"><b>Idea:</b> Ella pairs (i, j)-kum area calculate pannunga. Correct, aana O(N²).</p><pre><code class="language-java">static int maxAreaBrute(int[] height) {
     int n = height.length;
     int max = 0;
 
-    for (int i = 0; i < n; i++) {
-        for (int j = i + 1; j < n; j++) {
+    for (int i = 0; i &lt; n; i++) {
+        for (int j = i + 1; j &lt; n; j++) {
             int area = Math.min(height[i], height[j]) * (j - i);
             max = Math.max(max, area);
         }
     }
     return max;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N²)</b></span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Two Pointers, Move the Shorter Wall</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — height = [1, 8, 6, 2, 5, 4, 8, 3, 7] — a = l, b = r</p>
-      <div class="array-viz">
-        <div class="cell a">1<span class="ptr">l</span></div>
-        <div class="cell">8</div>
-        <div class="cell">6</div>
-        <div class="cell">2</div>
-        <div class="cell">5</div>
-        <div class="cell">4</div>
-        <div class="cell">8</div>
-        <div class="cell">3</div>
-        <div class="cell b">7<span class="ptr">r</span></div>
-      </div>
-      <p class="step-label">area = min(1,7) × (8-0) = 1 × 8 = 8; height[l]=1 &lt; height[r]=7 → l++</p>
-      <div class="array-viz">
-        <div class="cell">1</div>
-        <div class="cell a">8<span class="ptr">l</span></div>
-        <div class="cell">6</div>
-        <div class="cell">2</div>
-        <div class="cell">5</div>
-        <div class="cell">4</div>
-        <div class="cell">8</div>
-        <div class="cell">3</div>
-        <div class="cell b">7<span class="ptr">r</span></div>
-      </div>
-      <p class="step-label">area = min(8,7) × (8-1) = 7 × 7 = 49 → new max! height[l]=8 &gt; height[r]=7 → r--</p>
-      <table class="dry-run">
-        <tr><th>l</th><th>r</th><th>min(h[l],h[r]) × width</th><th>max so far</th><th>action</th></tr>
-        <tr><td>0</td><td>8</td><td>1 × 8 = 8</td><td>8</td><td>l++ (h[l] smaller)</td></tr>
-        <tr><td>1</td><td>8</td><td>7 × 7 = 49</td><td class="hl">49</td><td>r-- (h[l] &gt; h[r])</td></tr>
-        <tr><td>1</td><td>7</td><td>3 × 6 = 18</td><td>49</td><td>r--</td></tr>
-        <tr><td>…</td><td>…</td><td>…</td><td>49</td><td>converges, max stays 49</td></tr>
-      </table>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N²)</b></span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Two Pointers, Move the Shorter Wall</summary><div class="inner"><p class="why"><b>Why this approach?</b> Ovvoru step-um, better answer kudukka mudiyaadha oru line-a proof-oda eliminate pannudhu. Oru pass, O(N) time, O(1) space.</p><pre><code class="language-java">class Solution {
     public int maxArea(int[] height) {
         int l = 0, r = height.length - 1;
         int max = 0;
 
-        while (l < r) {
+        while (l &lt; r) {
             int h = Math.min(height[l], height[r]);
             int width = r - l;
             max = Math.max(max, h * width);
 
-            if (height[l] < height[r]) {
+            if (height[l] &lt; height[r]) {
                 l++;   // shorter wall is the bottleneck — move it, chase a taller one
             } else {
                 r--;
@@ -420,167 +360,175 @@
         return max;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q4">
-  <h2>Q4. 3Sum <span class="badge medium">Medium</span> <span class="badge company">LC 15</span> <span class="badge company">⭐ Common</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Array-ஐ sort பண்ணிட்டு, ஒவ்வொரு index-ஐயும் fix பண்ணி (அதுவே மூணாவது number), மீதி இருக்குற part-ல two pointer வெச்சு target = -fixed என்ற sum தேடுறோம். Duplicate values skip பண்றது தான் trick — இல்லனா ஒரே triplet பல தடவை வந்துடும்.</div>
-  </details>
-  <p class="statement">Given an integer array <code>nums</code>, return all the triplets <code>[nums[i], nums[j], nums[k]]</code> such that <code>i != j</code>, <code>i != k</code>, <code>j != k</code>, and <code>nums[i] + nums[j] + nums[k] == 0</code>. The solution set must not contain duplicate triplets.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/3sum/" target="_blank">leetcode.com/problems/3sum</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [-1,0,1,2,-1,-4]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[[-1,-1,2],[-1,0,1]]</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [0,1,1]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[]</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [0,0,0]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[[0,0,0]]</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">This is Two Sum's sort+two-pointer trick, wrapped in an outer loop: sort the array, fix <code>nums[i]</code> as the "third" number, then two-pointer the rest of the array for a pair that sums to <code>-nums[i]</code>. Skip over duplicate values — both for the fixed index and for <code>l</code>/<code>r</code> after a match — to avoid emitting the same triplet twice.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Triple Nested Loop + Dedup Set</summary>
-    <div class="inner">
-      <pre><code class="language-java">static List<List<Integer>> threeSumBrute(int[] nums) {
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — height = [1, 8, 6, 2, 5, 4, 8, 3, 7] — a = l, b = r</p>
+<div class="array-viz">
+<div class="cell a">1<span class="ptr">l</span></div>
+<div class="cell">8</div>
+<div class="cell">6</div>
+<div class="cell">2</div>
+<div class="cell">5</div>
+<div class="cell">4</div>
+<div class="cell">8</div>
+<div class="cell">3</div>
+<div class="cell b">7<span class="ptr">r</span></div>
+</div>
+<p class="step-label">area = min(1,7) × (8-0) = 1 × 8 = 8; height[l]=1 &lt; height[r]=7 → l++</p>
+<div class="array-viz">
+<div class="cell">1</div>
+<div class="cell a">8<span class="ptr">l</span></div>
+<div class="cell">6</div>
+<div class="cell">2</div>
+<div class="cell">5</div>
+<div class="cell">4</div>
+<div class="cell">8</div>
+<div class="cell">3</div>
+<div class="cell b">7<span class="ptr">r</span></div>
+</div>
+<p class="step-label">area = min(8,7) × (8-1) = 7 × 7 = 49 → new max! height[l]=8 &gt; height[r]=7 → r--</p>
+<table class="dry-run">
+<tr><th>l</th><th>r</th><th>min(h[l],h[r]) × width</th><th>max so far</th><th>action</th></tr>
+<tr><td>0</td><td>8</td><td>1 × 8 = 8</td><td>8</td><td>l++ (h[l] smaller)</td></tr>
+<tr><td>1</td><td>8</td><td>7 × 7 = 49</td><td class="hl">49</td><td>r-- (h[l] &gt; h[r])</td></tr>
+<tr><td>1</td><td>7</td><td>3 × 6 = 18</td><td>49</td><td>r--</td></tr>
+<tr><td>…</td><td>…</td><td>…</td><td>49</td><td>converges, max stays 49</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N²)</td><td>O(1)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q4"><h2>Q4. 3Sum <span class="badge medium">Medium</span> <span class="badge company">LC 15</span> <span class="badge company">⭐ Common</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an integer array <code>nums</code>, return all the triplets <code>[nums[i], nums[j], nums[k]]</code> such that <code>i != j</code>, <code>i != k</code>, <code>j != k</code>, and <code>nums[i] + nums[j] + nums[k] == 0</code>. The solution set must not contain duplicate triplets.</p>
+<a class="lc-link" href="https://leetcode.com/problems/3sum/" target="_blank">leetcode.com/problems/3sum</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [-1,0,1,2,-1,-4]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[[-1,-1,2],[-1,0,1]]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [0,1,1]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [0,0,0]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[[0,0,0]]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Array-la <b>sum 0 varra ella triplets</b> <code>[a, b, c]</code> kandupidikkanum. Different indices, aana <b>duplicate triplets output-la vara koodaadhu</b>.</p><p><b>Input:</b> <code>[-1,0,1,2,-1,-4]</code><br/><b>Expected output:</b> <code>[[-1,-1,2],[-1,0,1]]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">This is Two Sum's sort+two-pointer trick, wrapped in an outer loop: sort the array, fix <code>nums[i]</code> as the "third" number, then two-pointer the rest of the array for a pair that sums to <code>-nums[i]</code>. Skip over duplicate values — both for the fixed index and for <code>l</code>/<code>r</code> after a match — to avoid emitting the same triplet twice.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>3Sum = <b>fix one + Two Sum</b>. First array-a sort pannunga.</p><ul><li>Ovvoru <code>i</code>-kum, <code>nums[i]</code> fix. Apram <code>left = i+1</code>, <code>right = end</code>, two pointers-la <code>−nums[i]</code> sum thedunga.</li><li><b>Duplicates skip:</b> <code>nums[i] == nums[i−1]</code> na <code>i</code>-a skip. Triplet kedachaa, <code>left</code>, <code>right</code> rendaiyum same values-a skip panni move pannunga.</li><li>Small optimisation: <code>nums[i] &gt; 0</code> na break (sorted, ella numbers-um positive).</li></ul></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Triple Nested Loop + Dedup Set</summary><div class="inner"><p class="why"><b>Idea:</b> Moonu nested loops-la ella triples-ayum check panni, sorted triplet-a Set-la pottu duplicates remove pannunga. Correct, aana O(N³).</p><pre><code class="language-java">static List&lt;List&lt;Integer&gt;&gt; threeSumBrute(int[] nums) {
     int[] sorted = nums.clone();
     Arrays.sort(sorted); // just to normalize triplet order for the dedup set
-    Set<List<Integer>> unique = new HashSet<>();
+    Set&lt;List&lt;Integer&gt;&gt; unique = new HashSet&lt;&gt;();
     int n = sorted.length;
 
-    for (int i = 0; i < n; i++) {
-        for (int j = i + 1; j < n; j++) {
-            for (int k = j + 1; k < n; k++) {
+    for (int i = 0; i &lt; n; i++) {
+        for (int j = i + 1; j &lt; n; j++) {
+            for (int k = j + 1; k &lt; n; k++) {
                 if (sorted[i] + sorted[j] + sorted[k] == 0) {
                     unique.add(Arrays.asList(sorted[i], sorted[j], sorted[k]));
                 }
             }
         }
     }
-    return new ArrayList<>(unique);
+    return new ArrayList&lt;&gt;(unique);
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N³)</b></span>
-        <span>Space: <b>O(N)</b> for the result set</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Sort + Fixed Index + Two Pointers</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — sorted nums = [-4, -1, -1, 0, 1, 2], fixed i=1 (value -1) — a = l, b = r</p>
-      <div class="array-viz">
-        <div class="cell">-4</div>
-        <div class="cell">-1<span class="ptr">i</span></div>
-        <div class="cell a">-1<span class="ptr">l</span></div>
-        <div class="cell">0</div>
-        <div class="cell">1</div>
-        <div class="cell b">2<span class="ptr">r</span></div>
-      </div>
-      <p class="step-label">nums[i]+nums[l]+nums[r] = -1-1+2 = 0 → found (-1,-1,2), l++, r--</p>
-      <div class="array-viz">
-        <div class="cell">-4</div>
-        <div class="cell">-1<span class="ptr">i</span></div>
-        <div class="cell">-1</div>
-        <div class="cell a">0<span class="ptr">l</span></div>
-        <div class="cell b">1<span class="ptr">r</span></div>
-        <div class="cell">2</div>
-      </div>
-      <p class="step-label">nums[i]+nums[l]+nums[r] = -1+0+1 = 0 → found (-1,0,1), l++, r-- → l meets r, move to next i</p>
-      <table class="dry-run">
-        <tr><th>i (fixed)</th><th>l</th><th>r</th><th>sum</th><th>action</th></tr>
-        <tr><td>-4</td><td>2</td><td>5</td><td>&lt; 0 all the way</td><td>no triplet, l crosses r</td></tr>
-        <tr><td>-1</td><td>2</td><td>5</td><td>0</td><td class="hl">found (-1,-1,2)</td></tr>
-        <tr><td>-1</td><td>3</td><td>4</td><td>0</td><td class="hl">found (-1,0,1)</td></tr>
-        <tr><td>-1 (dup)</td><td>—</td><td>—</td><td>—</td><td>skip, nums[i]==nums[i-1]</td></tr>
-        <tr><td>0</td><td>4</td><td>5</td><td>&gt; 0</td><td>no triplet</td></tr>
-      </table>
-      <pre><code class="language-java">class Solution {
-    public List<List<Integer>> threeSum(int[] nums) {
+<div class="complexity">
+<span>Time: <b>O(N³)</b></span>
+<span>Space: <b>O(N)</b> for the result set</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Sort + Fixed Index + Two Pointers</summary><div class="inner"><p class="why"><b>Why this approach?</b> Sort pannitta Two Sum two-pointer-la O(N)-la mudiyum, adha ovvoru i-kum run panna O(N²). Sorted order duplicates-ayum Set illaama skip panna help pannum. O(N²) time, O(1) extra (output thavira).</p><pre><code class="language-java">class Solution {
+    public List&lt;List&lt;Integer&gt;&gt; threeSum(int[] nums) {
         Arrays.sort(nums);
-        List<List<Integer>> result = new ArrayList<>();
+        List&lt;List&lt;Integer&gt;&gt; result = new ArrayList&lt;&gt;();
         int n = nums.length;
 
-        for (int i = 0; i < n - 2; i++) {
-            if (i > 0 && nums[i] == nums[i - 1]) continue; // skip duplicate fixed element
+        for (int i = 0; i &lt; n - 2; i++) {
+            if (i &gt; 0 &amp;&amp; nums[i] == nums[i - 1]) continue; // skip duplicate fixed element
 
             int l = i + 1, r = n - 1;
-            while (l < r) {
+            while (l &lt; r) {
                 int sum = nums[i] + nums[l] + nums[r];
                 if (sum == 0) {
                     result.add(Arrays.asList(nums[i], nums[l], nums[r]));
                     l++;
                     r--;
-                    while (l < r && nums[l] == nums[l - 1]) l++; // skip duplicate left
-                    while (l < r && nums[r] == nums[r + 1]) r--; // skip duplicate right
-                } else if (sum < 0) {
-                    l++;   // sum too small -> need a bigger value -> move left pointer right
+                    while (l &lt; r &amp;&amp; nums[l] == nums[l - 1]) l++; // skip duplicate left
+                    while (l &lt; r &amp;&amp; nums[r] == nums[r + 1]) r--; // skip duplicate right
+                } else if (sum &lt; 0) {
+                    l++;   // sum too small -&gt; need a bigger value -&gt; move left pointer right
                 } else {
-                    r--;   // sum too big -> need a smaller value -> move right pointer left
+                    r--;   // sum too big -&gt; need a smaller value -&gt; move right pointer left
                 }
             }
         }
         return result;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N²)</b></span>
-        <span>Space: <b>O(1)</b> extra (excluding output / sort)</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q5">
-  <h2>Q5. Max Number of K-Sum Pairs <span class="badge medium">Medium</span> <span class="badge company">LC 1679</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Array-ஐ sort பண்ணிட்டு, left ரூம் right pointer வெச்சு sum-ஐ k-கூட compare பண்றோம். sum == k-னா pair count++ ஆகி இரண்டு pointer-உம் உள்ள நகரும்; இல்லனா Two Sum மாதிரியே sum குறைவா இருந்தா l++, அதிகமா இருந்தா r--.</div>
-  </details>
-  <p class="statement">Given an integer array <code>nums</code> and an integer <code>k</code>, in one operation you can pick two numbers from the array whose sum equals <code>k</code> and remove both from the array. Return the <b>maximum number of operations</b> you can perform.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/max-number-of-k-sum-pairs/" target="_blank">leetcode.com/problems/max-number-of-k-sum-pairs</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [1,2,3,4], k = 5</code></div>
-    <div class="io-card"><div class="label">Output</div><code>2</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [3,1,3,4,3], k = 6</code></div>
-    <div class="io-card"><div class="label">Output</div><code>1</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Same shape as the sort+two-pointer Two Sum pass from Part 1, except this time every match consumes both elements and you keep going instead of stopping at the first hit. Sort first, then walk <code>l</code> and <code>r</code> inward: match → count it and move both in; sum too small → <code>l++</code>; sum too big → <code>r--</code>.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Nested Loop with a "Used" Marker</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int maxOperationsBrute(int[] nums, int k) {
+<div class="complexity">
+<span>Time: <b>O(N²)</b></span>
+<span>Space: <b>O(1)</b> extra (excluding output / sort)</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — sorted nums = [-4, -1, -1, 0, 1, 2], fixed i=1 (value -1) — a = l, b = r</p>
+<div class="array-viz">
+<div class="cell">-4</div>
+<div class="cell">-1<span class="ptr">i</span></div>
+<div class="cell a">-1<span class="ptr">l</span></div>
+<div class="cell">0</div>
+<div class="cell">1</div>
+<div class="cell b">2<span class="ptr">r</span></div>
+</div>
+<p class="step-label">nums[i]+nums[l]+nums[r] = -1-1+2 = 0 → found (-1,-1,2), l++, r--</p>
+<div class="array-viz">
+<div class="cell">-4</div>
+<div class="cell">-1<span class="ptr">i</span></div>
+<div class="cell">-1</div>
+<div class="cell a">0<span class="ptr">l</span></div>
+<div class="cell b">1<span class="ptr">r</span></div>
+<div class="cell">2</div>
+</div>
+<p class="step-label">nums[i]+nums[l]+nums[r] = -1+0+1 = 0 → found (-1,0,1), l++, r-- → l meets r, move to next i</p>
+<table class="dry-run">
+<tr><th>i (fixed)</th><th>l</th><th>r</th><th>sum</th><th>action</th></tr>
+<tr><td>-4</td><td>2</td><td>5</td><td>&lt; 0 all the way</td><td>no triplet, l crosses r</td></tr>
+<tr><td>-1</td><td>2</td><td>5</td><td>0</td><td class="hl">found (-1,-1,2)</td></tr>
+<tr><td>-1</td><td>3</td><td>4</td><td>0</td><td class="hl">found (-1,0,1)</td></tr>
+<tr><td>-1 (dup)</td><td>—</td><td>—</td><td>—</td><td>skip, nums[i]==nums[i-1]</td></tr>
+<tr><td>0</td><td>4</td><td>5</td><td>&gt; 0</td><td>no triplet</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N³)</td><td>O(N)</td></tr><tr><td>Optimal</td><td>O(N²)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q5"><h2>Q5. Max Number of K-Sum Pairs <span class="badge medium">Medium</span> <span class="badge company">LC 1679</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an integer array <code>nums</code> and an integer <code>k</code>, in one operation you can pick two numbers from the array whose sum equals <code>k</code> and remove both from the array. Return the <b>maximum number of operations</b> you can perform.</p>
+<a class="lc-link" href="https://leetcode.com/problems/max-number-of-k-sum-pairs/" target="_blank">leetcode.com/problems/max-number-of-k-sum-pairs</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [1,2,3,4], k = 5</code></div>
+<div class="io-card"><div class="label">Output</div><code>2</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [3,1,3,4,3], k = 6</code></div>
+<div class="io-card"><div class="label">Output</div><code>1</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Oru operation-la sum <code>k</code> varra <b>rendu numbers-a remove</b> pannalaam. Maximum evlo operations pannalaam?</p><p><b>Input:</b> <code>nums = [1,2,3,4], k = 5</code><br/><b>Expected output:</b> <code>2</code> (1+4, 2+3)</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Same shape as the sort+two-pointer Two Sum pass from Part 1, except this time every match consumes both elements and you keep going instead of stopping at the first hit. Sort first, then walk <code>l</code> and <code>r</code> inward: match → count it and move both in; sum too small → <code>l++</code>; sum too big → <code>r--</code>.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Sort pannitu two pointers (Two Sum maadhiri):</p><ul><li><code>sum == k</code>: count++, rendu pointers-um move (rendum used).</li><li><code>sum &lt; k</code>: <code>left++</code>.</li><li><code>sum &gt; k</code>: <code>right--</code>.</li></ul><p>Alternative: HashMap-la counts vechu, ovvoru number-kum <code>k − num</code> available-aa nu check pannalaam, O(N) time.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Nested Loop with a "Used" Marker</summary><div class="inner"><p class="why"><b>Idea:</b> Ovvoru number-kum, use aagaadha partner-a nested loop-la thedi, rendaiyum used-nu mark pannunga. Correct, aana O(N²).</p><pre><code class="language-java">static int maxOperationsBrute(int[] nums, int k) {
     int n = nums.length;
     boolean[] used = new boolean[n];
     int count = 0;
 
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i &lt; n; i++) {
         if (used[i]) continue;
-        for (int j = i + 1; j < n; j++) {
-            if (!used[j] && nums[i] + nums[j] == k) {
+        for (int j = i + 1; j &lt; n; j++) {
+            if (!used[j] &amp;&amp; nums[i] + nums[j] == k) {
                 used[i] = true;
                 used[j] = true;
                 count++;
@@ -590,70 +538,59 @@
     }
     return count;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N²)</b></span>
-        <span>Space: <b>O(N)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Sort + Two Pointers</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — sorted nums = [1, 2, 3, 4], k = 5 — a = l, b = r</p>
-      <div class="array-viz">
-        <div class="cell a">1<span class="ptr">l</span></div>
-        <div class="cell">2</div>
-        <div class="cell">3</div>
-        <div class="cell b">4<span class="ptr">r</span></div>
-      </div>
-      <p class="step-label">nums[l]+nums[r] = 1+4 = 5 == k → count=1, l++, r--</p>
-      <div class="array-viz">
-        <div class="cell">1</div>
-        <div class="cell a">2<span class="ptr">l</span></div>
-        <div class="cell b">3<span class="ptr">r</span></div>
-        <div class="cell">4</div>
-      </div>
-      <p class="step-label">nums[l]+nums[r] = 2+3 = 5 == k → count=2, l++, r-- → l meets r, stop</p>
-      <table class="dry-run">
-        <tr><th>l</th><th>r</th><th>nums[l]+nums[r]</th><th>vs k</th><th>action</th></tr>
-        <tr><td>0</td><td>3</td><td>1+4=5</td><td>== 5</td><td class="hl">pair found, count=1, l++, r--</td></tr>
-        <tr><td>1</td><td>2</td><td>2+3=5</td><td>== 5</td><td class="hl">pair found, count=2, l++, r--</td></tr>
-        <tr><td>2</td><td>1</td><td>—</td><td>l&lt;r false</td><td>stop</td></tr>
-      </table>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N²)</b></span>
+<span>Space: <b>O(N)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Sort + Two Pointers</summary><div class="inner"><p class="why"><b>Why this approach?</b> Sort pannitta, smallest-um largest-um pair aaga mudiyalana, endha pointer use illa nu clear-a theriyum. O(N log N) time, O(1) extra space. HashMap version O(N) time, O(N) space.</p><pre><code class="language-java">class Solution {
     public int maxOperations(int[] nums, int k) {
         Arrays.sort(nums);
         int l = 0, r = nums.length - 1;
         int count = 0;
 
-        while (l < r) {
+        while (l &lt; r) {
             int sum = nums[l] + nums[r];
             if (sum == k) {
                 count++;
                 l++;
                 r--;
-            } else if (sum < k) {
-                l++;   // sum too small -> move left pointer right
+            } else if (sum &lt; k) {
+                l++;   // sum too small -&gt; move left pointer right
             } else {
-                r--;   // sum too big -> move right pointer left
+                r--;   // sum too big -&gt; move right pointer left
             }
         }
         return count;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N log N)</b></span>
-        <span>Space: <b>O(1)</b> extra (excluding sort)</span>
-      </div>
-    </div>
-  </details>
-</section>
-
+<div class="complexity">
+<span>Time: <b>O(N log N)</b></span>
+<span>Space: <b>O(1)</b> extra (excluding sort)</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — sorted nums = [1, 2, 3, 4], k = 5 — a = l, b = r</p>
+<div class="array-viz">
+<div class="cell a">1<span class="ptr">l</span></div>
+<div class="cell">2</div>
+<div class="cell">3</div>
+<div class="cell b">4<span class="ptr">r</span></div>
+</div>
+<p class="step-label">nums[l]+nums[r] = 1+4 = 5 == k → count=1, l++, r--</p>
+<div class="array-viz">
+<div class="cell">1</div>
+<div class="cell a">2<span class="ptr">l</span></div>
+<div class="cell b">3<span class="ptr">r</span></div>
+<div class="cell">4</div>
+</div>
+<p class="step-label">nums[l]+nums[r] = 2+3 = 5 == k → count=2, l++, r-- → l meets r, stop</p>
+<table class="dry-run">
+<tr><th>l</th><th>r</th><th>nums[l]+nums[r]</th><th>vs k</th><th>action</th></tr>
+<tr><td>0</td><td>3</td><td>1+4=5</td><td>== 5</td><td class="hl">pair found, count=1, l++, r--</td></tr>
+<tr><td>1</td><td>2</td><td>2+3=5</td><td>== 5</td><td class="hl">pair found, count=2, l++, r--</td></tr>
+<tr><td>2</td><td>1</td><td>—</td><td>l&lt;r false</td><td>stop</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N²)</td><td>O(N)</td></tr><tr><td>Optimal</td><td>O(N log N)</td><td>O(1)</td></tr></table></div></section>
 </main>
-
 <footer>DSA Interview Notes · Two Pointers pattern (Part 2) · Java solutions · LeetCode 75 / Top Interview 150 gap-fill</footer>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>hljs.highlightAll();</script>
 </body>

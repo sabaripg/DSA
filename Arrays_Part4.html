@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Arrays — Part 4 | DSA Interview Notes</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" rel="stylesheet"/>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header{ padding:32px 24px 20px; border-bottom:1px solid var(--card-border); background:linear-gradient(180deg,#ffffff,#f6f7fb); }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{ max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card); border:1px solid var(--card-border); border-radius:10px; }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{ background:var(--card); border:1px solid var(--card-border); border-radius:12px; padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px; box-shadow:0 1px 2px rgba(20,20,40,.04); }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+
+  /* new note format */
+  details.idea{background:#f1effd; border-color:#c9c2f2;}
+  details.idea summary{color:#5a3fc0;}
+  details.dry{background:#eef6fb; border-color:#b9d8ea;}
+  details.dry summary{color:#1d6a96;}
+  .step{margin:14px 0;}
+  .step-title{font-weight:700; font-size:15px; margin:4px 0 6px; display:flex; align-items:center; gap:8px;}
+  .step-title .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  details .inner p{margin:8px 0;}
+  details .inner ul{margin:6px 0; padding-left:20px;}
+  details .inner li{margin-bottom:6px;}
+  p.why{background:rgba(255,255,255,.6); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:14px;}
+  table.tcsc{border-collapse:collapse; width:100%; margin:8px 0; font-size:13px;}
+  table.tcsc th, table.tcsc td{border:1px solid var(--card-border); padding:6px 10px; text-align:left;}
+  table.tcsc th{background:#f3f4f8; color:var(--muted);}
+  details.why .inner{font-size:14px;}
+</style>
+</head>
+<body>
+<header>
+<h1>📦 Arrays — Part 4</h1>
+<p class="sub">Java solutions · Brute Force → Optimal · TC/SC · The 3 array problems from the NeetCode / Striver lists that were not in any notes file yet: Next Permutation, First Missing Positive and Find the Duplicate Number. All three are "O(1) extra space" tricks that interviewers use to separate memorised answers from real understanding.</p>
+<details class="tamil">
+<summary>💬 இந்த part-ல என்ன இருக்கு?</summary>
+<div class="inner">இந்த மூணு problems-லயும் common point: extra space இல்லாம <b>array-ஐயே data structure-ஆ use பண்றது</b>. Next Permutation-ல suffix-ஐ reverse பண்றோம், First Missing Positive-ல ஒவ்வொரு value-ஐயும் அதோட index-க்கு அனுப்புறோம், Find Duplicate-ல array-ஐ linked list மாதிரி பார்த்து cycle கண்டுபிடிக்கிறோம். மூணும் product companies-ல அடிக்கடி கேக்குறது.</div>
+</details>
+</header>
+<section class="recognize">
+<h2>🔍 Pattern Radar — Using the Array Itself as the Data Structure</h2>
+<p>When a problem says "O(1) extra space" or "do not modify the array" on top of an O(n) target, the usual HashSet answer is banned. The way out is almost always to read the array's values as positions: as indices to swap into, or as "next" pointers to follow.</p>
+<ul class="signals">
+<li><span class="tag">"Next / previous arrangement in lexicographic order"</span> Scan from the right for the first <b>dip</b> <code>nums[i] &lt; nums[i+1]</code>; swap it with the smallest larger element to its right; <b>reverse</b> the suffix (Next Permutation).</li>
+<li><span class="tag">Values in range 1..n, "find missing / misplaced", O(1) space</span> <b>Cyclic sort</b>: value <code>v</code> belongs at index <code>v - 1</code>, so keep swapping each value home. A second pass finds the first index whose owner is missing (First Missing Positive, Find All Duplicates, Set Mismatch).</li>
+<li><span class="tag">n + 1 values in 1..n, "do not modify", O(1) space</span> Treat <code>i → nums[i]</code> as a linked list. A repeated value means two nodes point to the same next node, which creates a <b>cycle</b>; Floyd's tortoise and hare finds its entrance (Find the Duplicate Number).</li>
+</ul>
+<p style="margin-top:12px;"><b>Interview tip:</b> give the HashSet or sorting answer first and state its cost. Then say which constraint rules it out ("O(1) space", "read-only array") and move to the in-place trick. Interviewers at product companies are checking that you notice the constraint, not only that you know the trick.</p>
+</section>
+<nav class="toc">
+<h2>Problems in this pattern</h2>
+<ol>
+<li><a href="#q1">Next Permutation — LC 31</a></li>
+<li><a href="#q2">First Missing Positive — LC 41</a></li>
+<li><a href="#q3">Find the Duplicate Number — LC 287</a></li>
+</ol>
+</nav>
+<main>
+<section class="problem" id="q1"><h2>Q1. Next Permutation <span class="badge medium">Medium</span> <span class="badge company">LC 31</span> ⭐ VVI</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Rearrange <code>nums</code> into the lexicographically next greater permutation. If no greater arrangement exists (the array is in descending order), rearrange it into the lowest order (ascending). The change must be in place with O(1) extra memory.</p>
+<a class="lc-link" href="https://leetcode.com/problems/next-permutation/" target="_blank">leetcode.com/problems/next-permutation</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [1,2,3]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[1,3,2]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [3,2,1]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[1,2,3]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [1,1,5]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[1,5,1]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Array-a <b>lexicographically next bigger arrangement</b>-a maathanum (dictionary order-la adutha permutation). Already biggest arrangement na (full descending), smallest-ku (ascending) poganum. In-place, O(1) extra space.</p><p><b>Input:</b> <code>[1,2,3]</code> → <code>[1,3,2]</code><br/><b>Input:</b> <code>[3,2,1]</code> → <code>[1,2,3]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">The longest descending suffix is already at its maximum, so the change must happen just before it, at the rightmost <b>dip</b> <code>i</code>. Swap <code>nums[i]</code> with the rightmost element bigger than it (the smallest bigger one, because the suffix is descending). The suffix stays descending after the swap, so <b>reversing</b> it gives its smallest order. No dip means the whole array is descending: reverse everything.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Moonu steps, nyabagam vechukonga: <b>dip, swap, reverse</b>.</p><ul><li><b>Dip:</b> right-la irundhu paarunga, first <code>nums[i] &lt; nums[i+1]</code> aagura <code>i</code>. Adhukku right side full-a descending, adha innum periyadhaakka mudiyaadhu.</li><li><b>Swap:</b> right side-la <code>nums[i]</code>-a vida periya <b>rightmost</b> element-oda swap (adhu dhaan smallest bigger one).</li><li><b>Reverse:</b> <code>i+1</code> la irundhu end varai reverse. Descending suffix ascending aagum, smallest possible.</li></ul><p>Dip-e illana (full descending), full array-a reverse.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Generate All Permutations, Sort, Pick the Next One</summary><div class="inner"><p class="why"><b>Idea:</b> Ella permutations-ayum generate panni sort pannunga, current-ku adutha one-a edunga. Correct, aana n! permutations, n = 10-kke 36 lakh.</p><pre><code class="language-java">static void nextPermutationBrute(int[] nums) {
+    List&lt;List&lt;Integer&gt;&gt; all = new ArrayList&lt;&gt;();
+    permuteAll(nums.clone(), 0, all);
+    all.sort((a, b) -&gt; compareLists(a, b));            // lexicographic order
+
+    List&lt;Integer&gt; cur = new ArrayList&lt;&gt;();
+    for (int x : nums) cur.add(x);
+    List&lt;Integer&gt; next = all.get(0);                   // wrap around to the smallest
+    for (List&lt;Integer&gt; p : all) {
+        if (compareLists(p, cur) &gt; 0) { next = p; break; }
+    }
+    for (int i = 0; i &lt; nums.length; i++) nums[i] = next.get(i);
+}
+
+static void permuteAll(int[] a, int start, List&lt;List&lt;Integer&gt;&gt; out) {
+    if (start == a.length) {
+        List&lt;Integer&gt; p = new ArrayList&lt;&gt;();
+        for (int x : a) p.add(x);
+        out.add(p);
+        return;
+    }
+    for (int i = start; i &lt; a.length; i++) {
+        swap(a, start, i);
+        permuteAll(a, start + 1, out);
+        swap(a, start, i);
+    }
+}
+
+static int compareLists(List&lt;Integer&gt; a, List&lt;Integer&gt; b) {
+    for (int i = 0; i &lt; a.size(); i++) {
+        int c = Integer.compare(a.get(i), b.get(i));
+        if (c != 0) return c;
+    }
+    return 0;
+}
+
+static void swap(int[] a, int i, int j) { int t = a[i]; a[i] = a[j]; a[j] = t; }</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n! · n)</b> — every permutation is generated and compared</span>
+<span>Space: <b>O(n! · n)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Find the Dip, Swap, Reverse the Suffix</summary><div class="inner"><p class="why"><b>Why this approach?</b> Change panna vendiyadhu dip position mattum dhaan, matha part already max. Moonu linear scans: O(N) time, O(1) space, in-place.</p><pre><code class="language-java">class Solution {
+    public void nextPermutation(int[] nums) {
+        int n = nums.length;
+        int i = n - 2;
+        while (i &gt;= 0 &amp;&amp; nums[i] &gt;= nums[i + 1]) i--;   // 1. rightmost dip: nums[i] &lt; nums[i + 1]
+
+        if (i &gt;= 0) {
+            int j = n - 1;
+            while (nums[j] &lt;= nums[i]) j--;               // 2. rightmost element bigger than nums[i]
+            swap(nums, i, j);
+        }
+        reverse(nums, i + 1, n - 1);                      // 3. descending suffix -&gt; ascending
+    }
+
+    private void swap(int[] a, int i, int j) { int t = a[i]; a[i] = a[j]; a[j] = t; }
+
+    private void reverse(int[] a, int l, int r) {
+        while (l &lt; r) swap(a, l++, r--);
+    }
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n)</b> — at most three linear scans</span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — nums=[1,3,5,4,2]</p>
+<table class="dry-run">
+<tr><th>step</th><th>what happens</th><th>array</th></tr>
+<tr><td>1. find dip</td><td>from the right: 4 &gt; 2, 5 &gt; 4, 3 &lt; 5 → i = 1 (value 3)</td><td class="hl">[1, <b>3</b>, 5, 4, 2]</td></tr>
+<tr><td>2. find swap</td><td>rightmost value &gt; 3 in the suffix → j = 3 (value 4)</td><td class="hl">[1, 3, 5, <b>4</b>, 2]</td></tr>
+<tr><td>3. swap</td><td>swap i and j</td><td class="hl">[1, 4, 5, 3, 2]</td></tr>
+<tr><td>4. reverse</td><td>reverse suffix from i + 1</td><td class="hl">[1, 4, 2, 3, 5]</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(n! · n)</td><td>O(n! · n)</td></tr><tr><td>Optimal</td><td>O(n)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q2"><h2>Q2. First Missing Positive <span class="badge hard">Hard</span> <span class="badge company">LC 41</span> ⭐ VVI</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an unsorted integer array <code>nums</code>, return the smallest positive integer that is not present. You must run in O(n) time and use O(1) auxiliary space.</p>
+<a class="lc-link" href="https://leetcode.com/problems/first-missing-positive/" target="_blank">leetcode.com/problems/first-missing-positive</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [1,2,0]</code></div>
+<div class="io-card"><div class="label">Output</div><code>3</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [3,4,-1,1]</code></div>
+<div class="io-card"><div class="label">Output</div><code>2</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [7,8,9,11,12]</code></div>
+<div class="io-card"><div class="label">Output</div><code>1</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Unsorted array-la <b>missing aana smallest positive number</b> (1, 2, 3...) kandupidikkanum. O(N) time, O(1) extra space.</p><p><b>Input:</b> <code>[3,4,-1,1]</code><br/><b>Expected output:</b> <code>2</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">With <code>n</code> numbers, the answer is always between <code>1</code> and <code>n + 1</code>, so only values in <code>1..n</code> matter. Use the array as its own hash table: value <code>v</code> belongs at index <code>v - 1</code>. Swap each value toward its home until the current slot holds something out of range or a duplicate. Each swap places one value permanently, so the total is O(n) even with the inner <code>while</code>. Then the first index <code>i</code> with <code>nums[i] != i + 1</code> gives the answer.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Key observation: <code>n</code> numbers irundhaa answer eppovum <code>1..n+1</code> range-la dhaan. So <code>1..n</code> values mattum care pannunga.</p><p><b>Cyclic sort:</b> value <code>v</code>-oda "home" index <code>v − 1</code>. Ovvoru index-layum, value range-la irundhu home-la illana, home-ku swap pannunga, repeat. Negative, 0, n-a vida periyadhu, duplicates: ignore.</p><p>Apram scan: <code>nums[i] != i + 1</code> aagura first <code>i</code>-ku answer <code>i + 1</code>. Ellaam correct na <code>n + 1</code>.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — HashSet, Then Check 1, 2, 3, …</summary><div class="inner"><p class="why"><b>Idea:</b> HashSet-la ellathayum pottu, 1, 2, 3... nu check pannunga. O(N) time, aana O(N) space, question-oda O(1) space rule-a break pannudhu.</p><pre><code class="language-java">static int firstMissingPositiveBrute(int[] nums) {
+    Set&lt;Integer&gt; seen = new HashSet&lt;&gt;();
+    for (int x : nums) seen.add(x);
+    for (int k = 1; ; k++) {            // the answer is at most n + 1
+        if (!seen.contains(k)) return k;
+    }
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n)</b> — but needs a set, which breaks the O(1) space rule</span>
+<span>Space: <b>O(n)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Cyclic Sort: Put Each Value at Index value − 1</summary><div class="inner"><p class="why"><b>Why this approach?</b> Array-ye hash table-a use pannrom (value → index). Ovvoru swap-um oru value-a permanent-a home-ku anuppum, so total swaps ≤ N: O(N) time, O(1) space.</p><pre><code class="language-java">class Solution {
+    public int firstMissingPositive(int[] nums) {
+        int n = nums.length;
+        for (int i = 0; i &lt; n; i++) {
+            // keep sending nums[i] to its home slot (value v lives at index v - 1)
+            while (nums[i] &gt;= 1 &amp;&amp; nums[i] &lt;= n &amp;&amp; nums[nums[i] - 1] != nums[i]) {
+                int home = nums[i] - 1;
+                int tmp = nums[home];
+                nums[home] = nums[i];
+                nums[i] = tmp;
+            }
+        }
+        for (int i = 0; i &lt; n; i++) {
+            if (nums[i] != i + 1) return i + 1;   // first slot missing its owner
+        }
+        return n + 1;                              // 1..n are all present
+    }
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n)</b> — each swap puts one value in its final slot, so at most n swaps in total</span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — nums=[3,4,-1,1] (n=4)</p>
+<table class="dry-run">
+<tr><th>i</th><th>action</th><th>array after</th></tr>
+<tr><td>0</td><td>3 → home 2: swap; −1 out of range, stop</td><td class="hl">[−1, 4, 3, 1]</td></tr>
+<tr><td>1</td><td>4 → home 3: swap; 1 → home 0: swap; −1 stop</td><td class="hl">[1, −1, 3, 4]</td></tr>
+<tr><td>2, 3</td><td>3 and 4 already home</td><td class="hl">[1, −1, 3, 4]</td></tr>
+<tr><td>scan</td><td>index 1 holds −1, not 2</td><td class="hl">answer 2</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(n)</td><td>O(n)</td></tr><tr><td>Optimal</td><td>O(n)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q3"><h2>Q3. Find the Duplicate Number <span class="badge medium">Medium</span> <span class="badge company">LC 287</span> ⭐ VVI</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an array <code>nums</code> of <code>n + 1</code> integers where each integer is in the range <code>[1, n]</code>, there is exactly one repeated number (it may repeat more than once). Return it without modifying the array and using only O(1) extra space.</p>
+<a class="lc-link" href="https://leetcode.com/problems/find-the-duplicate-number/" target="_blank">leetcode.com/problems/find-the-duplicate-number</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [1,3,4,2,2]</code></div>
+<div class="io-card"><div class="label">Output</div><code>2</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [3,1,3,4,2]</code></div>
+<div class="io-card"><div class="label">Output</div><code>3</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [3,3,3,3,3]</code></div>
+<div class="io-card"><div class="label">Output</div><code>3</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p><code>n + 1</code> numbers, ellaam <code>1..n</code> range-la, so oru number repeat aagudhu. Adha kandupidikkanum, aana <b>array-a modify panna koodaadhu</b>, <b>O(1) extra space</b> mattum.</p><p><b>Input:</b> <code>[1,3,4,2,2]</code><br/><b>Expected output:</b> <code>2</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">A HashSet or sorting both break a rule (extra space, or modifying the array). Instead, read each value as a pointer: from index <code>i</code> go to index <code>nums[i]</code>. Index 0 is never a target (values are ≥ 1), so it is a clean starting node. Because one value appears twice, two indices point to the same node, so the walk falls into a <b>cycle</b> whose entrance is the duplicate. Floyd's algorithm: phase 1, slow moves 1 and fast moves 2 until they meet; phase 2, restart one pointer and move both by 1, and they meet at the entrance.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Array-a <b>linked list</b> maadhiri paarunga: index <code>i</code> → index <code>nums[i]</code> (next pointer). Duplicate value-ku rendu indices point pannum, so <b>cycle</b> form aagum. Cycle start aagura node dhaan duplicate.</p><p>Linked list cycle maadhiri <b>Floyd's tortoise and hare</b>:</p><ul><li>Phase 1: slow 1 step, fast 2 steps, meet aagura varaikkum.</li><li>Phase 2: slow-a start-ku reset, rendu-um 1 step. Meet aagura point = duplicate.</li></ul></div></details>
+<details class="brute step"><summary>🧩 Brute Force — HashSet: First Value Seen Twice</summary><div class="inner"><p class="why"><b>Idea:</b> HashSet-la add pannikitte ponga, already irundhaa adhu dhaan duplicate. O(N) time, aana O(N) space (sort panna array modify aagum, adhuvum allowed illa).</p><pre><code class="language-java">static int findDuplicateBrute(int[] nums) {
+    Set&lt;Integer&gt; seen = new HashSet&lt;&gt;();
+    for (int x : nums) {
+        if (!seen.add(x)) return x;      // add() returns false if x was already there
+    }
+    return -1;                           // unreachable for valid input
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n)</b> — one pass</span>
+<span>Space: <b>O(n) (breaks the O(1) space rule)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Floyd's Cycle Detection on Index → Value</summary><div class="inner"><p class="why"><b>Why this approach?</b> Rendu constraints (no modify, O(1) space) HashSet-ayum sorting-ayum ban pannudhu. Index→value-a pointer-a paatha, linked list cycle problem aagidum, Floyd O(N) time, O(1) space.</p><pre><code class="language-java">class Solution {
+    public int findDuplicate(int[] nums) {
+        // index i points to index nums[i]; the duplicate value is where the cycle starts
+        int slow = nums[0], fast = nums[0];
+        do {
+            slow = nums[slow];            // 1 step
+            fast = nums[nums[fast]];      // 2 steps
+        } while (slow != fast);           // phase 1: meet somewhere inside the cycle
+
+        slow = nums[0];
+        while (slow != fast) {            // phase 2: same speed, meet at the cycle entrance
+            slow = nums[slow];
+            fast = nums[fast];
+        }
+        return slow;
+    }
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n)</b> — both phases are linear</span>
+<span>Space: <b>O(1), and the array is never modified</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — nums=[1,3,4,2,2] (index → value: 0→1, 1→3, 2→4, 3→2, 4→2; cycle 2→4→2)</p>
+<table class="dry-run">
+<tr><th>phase</th><th>slow</th><th>fast</th><th>meet?</th></tr>
+<tr><td>start</td><td>1</td><td>1</td><td class="hl">—</td></tr>
+<tr><td>1, step 1</td><td>nums[1] = 3</td><td>nums[nums[1]] = 2</td><td class="hl">no</td></tr>
+<tr><td>1, step 2</td><td>nums[3] = 2</td><td>nums[nums[2]] = 2</td><td class="hl">yes, at 2</td></tr>
+<tr><td>2, reset slow = nums[0]</td><td>1</td><td>2</td><td class="hl">no</td></tr>
+<tr><td>2, step</td><td>3 → 2</td><td>4 → 2</td><td class="hl">yes → duplicate 2</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(n)</td><td>O(n) (breaks the O(1) space rule)</td></tr><tr><td>Optimal</td><td>O(n)</td><td>O(1), and the array is never modified</td></tr></table></div></section>
+</main>
+<footer>DSA Interview Notes · Arrays pattern · Part 4 · Java solutions · gap-fill: Next Permutation, First Missing Positive, Find the Duplicate Number</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

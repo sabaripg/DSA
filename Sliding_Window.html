@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Sliding Window — DSA Interview Notes</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" rel="stylesheet"/>
 <style>
   :root{
     --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
@@ -79,79 +80,84 @@
   .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
 
   .array-viz .cell.win{background:rgba(52,84,209,.14); border-color:var(--accent);}
+
+  /* new note format */
+  details.idea{background:#f1effd; border-color:#c9c2f2;}
+  details.idea summary{color:#5a3fc0;}
+  details.dry{background:#eef6fb; border-color:#b9d8ea;}
+  details.dry summary{color:#1d6a96;}
+  .step{margin:14px 0;}
+  .step-title{font-weight:700; font-size:15px; margin:4px 0 6px; display:flex; align-items:center; gap:8px;}
+  .step-title .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  details .inner p{margin:8px 0;}
+  details .inner ul{margin:6px 0; padding-left:20px;}
+  details .inner li{margin-bottom:6px;}
+  p.why{background:rgba(255,255,255,.6); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:14px;}
+  table.tcsc{border-collapse:collapse; width:100%; margin:8px 0; font-size:13px;}
+  table.tcsc th, table.tcsc td{border:1px solid var(--card-border); padding:6px 10px; text-align:left;}
+  table.tcsc th{background:#f3f4f8; color:var(--muted);}
+  details.why .inner{font-size:14px;}
 </style>
 </head>
 <body>
-
 <header>
-  <h1>🪟 Sliding Window — DSA Interview Notes</h1>
-  <p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Company tags</p>
-  <details class="tamil">
-    <summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
-    <div class="inner">Array/string-ஐ full-ஆ மறுபடியும் மறுபடியும் scan பண்றதுக்கு பதிலா, ஒரு window-ஐ (range of values) வெச்சிக்கிட்டு, அத right side-ல expand பண்ணி, condition break ஆனா left side-ல shrink பண்ணி நகர்த்திகிட்டே போவோம் — ஒரே pass-ல answer வந்துடும்.</div>
-  </details>
+<h1>🪟 Sliding Window — DSA Interview Notes</h1>
+<p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Company tags</p>
+<details class="tamil">
+<summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
+<div class="inner">Array/string-ஐ full-ஆ மறுபடியும் மறுபடியும் scan பண்றதுக்கு பதிலா, ஒரு window-ஐ (range of values) வெச்சிக்கிட்டு, அத right side-ல expand பண்ணி, condition break ஆனா left side-ல shrink பண்ணி நகர்த்திகிட்டே போவோம் — ஒரே pass-ல answer வந்துடும்.</div>
+</details>
 </header>
-
 <section class="recognize">
-  <h2>🔍 Pattern Radar — How Do You Know It's a Sliding Window Problem?</h2>
-  <p>The second you see "contiguous" + "longest/shortest/max/min" in the same sentence, your brain should go "sliding window." It's basically a smarter, lazier version of brute force — instead of recomputing the whole subarray sum/count from scratch every time, you just slide the boundary and update by ±1.</p>
-  <ul class="signals">
-    <li><span class="tag">Signal</span> <b>"contiguous subarray / substring"</b> — the answer must be a chunk of consecutive elements, not any random subset. That rules out most DP-on-subsets thinking.</li>
-    <li><span class="tag">Signal</span> <b>"maximum / minimum / longest / shortest ... length"</b> paired with contiguity — you're optimizing a window's size or content, exactly what sliding window is built for.</li>
-    <li><span class="tag">Signal</span> <b>"at most K" / "flip at most K" / "at most K distinct"</b> — a budget you can violate and fix. Expand right always, and only shrink left when the budget goes negative (Max Consecutive Ones II &amp; III live here).</li>
-    <li><span class="tag">Signal</span> <b>a running count/sum that updates by ±1 as elements enter/leave</b> — no need to rescan the window every step, just track a counter incrementally.</li>
-    <li><span class="tag">Signal</span> <b>brute force is "for every i, for every j ≥ i" over subarrays (O(N²))</b> — if that's your naive approach and the window only grows/shrinks monotonically, sliding window collapses it to O(N).</li>
-    <li>Not the same thing: if the subarray/substring does <b>NOT</b> need to be contiguous, it's not sliding window — that's usually DP or two pointers on a sorted structure instead. (Two pointers is really a subset of sliding window's toolkit — sliding window is the superset, since its window size can vary while two-pointer setups are typically fixed-role pointers on sorted data.)</li>
-  </ul>
+<h2>🔍 Pattern Radar — How Do You Know It's a Sliding Window Problem?</h2>
+<p>The second you see "contiguous" + "longest/shortest/max/min" in the same sentence, your brain should go "sliding window." It's basically a smarter, lazier version of brute force — instead of recomputing the whole subarray sum/count from scratch every time, you just slide the boundary and update by ±1.</p>
+<ul class="signals">
+<li><span class="tag">Signal</span> <b>"contiguous subarray / substring"</b> — the answer must be a chunk of consecutive elements, not any random subset. That rules out most DP-on-subsets thinking.</li>
+<li><span class="tag">Signal</span> <b>"maximum / minimum / longest / shortest ... length"</b> paired with contiguity — you're optimizing a window's size or content, exactly what sliding window is built for.</li>
+<li><span class="tag">Signal</span> <b>"at most K" / "flip at most K" / "at most K distinct"</b> — a budget you can violate and fix. Expand right always, and only shrink left when the budget goes negative (Max Consecutive Ones II &amp; III live here).</li>
+<li><span class="tag">Signal</span> <b>a running count/sum that updates by ±1 as elements enter/leave</b> — no need to rescan the window every step, just track a counter incrementally.</li>
+<li><span class="tag">Signal</span> <b>brute force is "for every i, for every j ≥ i" over subarrays (O(N²))</b> — if that's your naive approach and the window only grows/shrinks monotonically, sliding window collapses it to O(N).</li>
+<li>Not the same thing: if the subarray/substring does <b>NOT</b> need to be contiguous, it's not sliding window — that's usually DP or two pointers on a sorted structure instead. (Two pointers is really a subset of sliding window's toolkit — sliding window is the superset, since its window size can vary while two-pointer setups are typically fixed-role pointers on sorted data.)</li>
+</ul>
 </section>
-
 <nav class="toc">
-  <h2>Problems in this pattern</h2>
-  <ol>
-    <li><a href="#q1">Max Consecutive Ones I — LC 485</a></li>
-    <li><a href="#q2">Max Consecutive Ones II — LC 487</a></li>
-    <li><a href="#q3">Max Consecutive Ones III — LC 1004</a></li>
-  </ol>
+<h2>Problems in this pattern</h2>
+<ol>
+<li><a href="#q1">Max Consecutive Ones I — LC 485</a></li>
+<li><a href="#q2">Max Consecutive Ones II — LC 487</a></li>
+<li><a href="#q3">Max Consecutive Ones III — LC 1004</a></li>
+</ol>
 </nav>
-
 <main>
-
-<section class="problem" id="q1">
-  <h2>Q1. Max Consecutive Ones I <span class="badge easy">Easy</span> <span class="badge company">LC 485</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Streak-ஐ track பண்ணிக்கிட்டே போ. 1 கிடைச்சா streak++, 0 கிடைச்சா streak-ஐ 0-க்கு reset பண்ணிடு. இதுவரைக்கும் பாத்த max streak-தான் answer.</div>
-  </details>
-  <p class="statement">Given a binary array <code>nums</code>, return the maximum number of consecutive 1s in the array.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/max-consecutive-ones/" target="_blank">leetcode.com/problems/max-consecutive-ones</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [1,1,0,1,1,1]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>3</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [1,0,1,1,0,1]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>2</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Transformation: "maximum number of consecutive 1s" → "length of the largest subarray of 1s." Keep a running streak counter; a single <code>0</code> always kills the streak, so just reset it to 0 and keep taking the max — no left pointer / shrinking needed here.</div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Single Pass Streak Counter</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — nums = [1, 1, 0, 1, 1, 1]</p>
-      <table class="dry-run">
-        <tr><th>i</th><th>value</th><th>ans</th><th>res (max so far)</th></tr>
-        <tr><td>0</td><td>1</td><td>1</td><td class="hl">1</td></tr>
-        <tr><td>1</td><td>1</td><td>2</td><td class="hl">2</td></tr>
-        <tr><td>2</td><td>0</td><td class="hl">0 (reset)</td><td>2</td></tr>
-        <tr><td>3</td><td>1</td><td>1</td><td>2</td></tr>
-        <tr><td>4</td><td>1</td><td>2</td><td>2</td></tr>
-        <tr><td>5</td><td>1</td><td>3</td><td class="hl">3</td></tr>
-      </table>
-      <pre><code class="language-java">class Solution {
+<section class="problem" id="q1"><h2>Q1. Max Consecutive Ones I <span class="badge easy">Easy</span> <span class="badge company">LC 485</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given a binary array <code>nums</code>, return the maximum number of consecutive 1s in the array.</p>
+<a class="lc-link" href="https://leetcode.com/problems/max-consecutive-ones/" target="_blank">leetcode.com/problems/max-consecutive-ones</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [1,1,0,1,1,1]</code></div>
+<div class="io-card"><div class="label">Output</div><code>3</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [1,0,1,1,0,1]</code></div>
+<div class="io-card"><div class="label">Output</div><code>2</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Binary array (0, 1 mattum). <b>Continuous-a evlo 1s</b> varudhu, adhula maximum enna?</p><p><b>Input:</b> <code>[1,1,0,1,1,1]</code><br/><b>Expected output:</b> <code>3</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Transformation: "maximum number of consecutive 1s" → "length of the largest subarray of 1s." Keep a running streak counter; a single <code>0</code> always kills the streak, so just reset it to 0 and keep taking the max — no left pointer / shrinking needed here.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Oru streak counter: 1 vandhaa <code>streak++</code>, 0 vandhaa <code>streak = 0</code>. Ovvoru step-layum <code>max</code>-a update pannunga.</p><p>Idhu sliding window-oda simplest form: "zero flips allowed" (k = 0). Q2, Q3 idha extend pannum.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Count from Every Starting Index</summary><div class="inner"><p class="why"><b>Idea:</b> Ovvoru index-la irundhum, 0 varra varaikkum 1s count pannunga. Correct, aana O(N²).</p><pre><code class="language-java">static int maxOnesBrute(int[] nums) {
+    int best = 0;
+    for (int i = 0; i &lt; nums.length; i++) {
+        int len = 0;
+        for (int j = i; j &lt; nums.length &amp;&amp; nums[j] == 1; j++) len++;
+        best = Math.max(best, len);
+    }
+    return best;
+}</code></pre><div class="complexity"><span>Time: <b>O(N²)</b></span><span>Space: <b>O(1)</b></span></div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Single Pass Streak Counter</summary><div class="inner"><p class="why"><b>Why this approach?</b> Current streak-a carry panna, ovvoru element-um oru thadava dhaan. O(N) time, O(1) space.</p><pre><code class="language-java">class Solution {
     public int findMaxConsecutiveOnes(int[] nums) {
         int ans = 0;
         int res = Integer.MIN_VALUE;
@@ -162,51 +168,64 @@
         return res;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q2">
-  <h2>Q2. Max Consecutive Ones II <span class="badge medium">Medium</span> <span class="badge company">Google</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">1 zero-ஐ flip பண்ணலாம்ன்னா, அது "at most 1 zero இருக்குற longest subarray கண்டுபிடி"ன்னு மாறிடும். Right pointer-ஐ எப்பவும் expand பண்ணு, zero count 1-ஐ தாண்டினா left pointer-ஐ move பண்ணி shrink பண்ணு.</div>
-  </details>
-  <p class="statement">Given a binary array <code>nums</code>, return the maximum number of consecutive 1s in the array if you can flip at most one 0.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/max-consecutive-ones-ii/" target="_blank">leetcode.com/problems/max-consecutive-ones-ii</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [1,0,1,1,0]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>4</code> (flip index 0 or index 4)</div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [1,0,1,1,0,1]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>4</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Transformation: "flip at most one 0" → "find the longest subarray with AT MOST 1 zero in it." Give yourself a budget <code>k = 1</code>. Expand <code>right</code> every step; whenever a <code>0</code> pushes the budget below zero, shrink from <code>left</code> until the budget is back to ≥ 0. The window never actually shrinks in length overall — it just slides.</div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Sliding Window, Budget = 1 Zero</summary>
-    <div class="inner">
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — nums = [1, 1, 0, 1, 1, 1]</p>
+<table class="dry-run">
+<tr><th>i</th><th>value</th><th>ans</th><th>res (max so far)</th></tr>
+<tr><td>0</td><td>1</td><td>1</td><td class="hl">1</td></tr>
+<tr><td>1</td><td>1</td><td>2</td><td class="hl">2</td></tr>
+<tr><td>2</td><td>0</td><td class="hl">0 (reset)</td><td>2</td></tr>
+<tr><td>3</td><td>1</td><td>1</td><td>2</td></tr>
+<tr><td>4</td><td>1</td><td>2</td><td>2</td></tr>
+<tr><td>5</td><td>1</td><td>3</td><td class="hl">3</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N²)</td><td>O(1)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q2"><h2>Q2. Max Consecutive Ones II <span class="badge medium">Medium</span> <span class="badge company">Google</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given a binary array <code>nums</code>, return the maximum number of consecutive 1s in the array if you can flip at most one 0.</p>
+<a class="lc-link" href="https://leetcode.com/problems/max-consecutive-ones-ii/" target="_blank">leetcode.com/problems/max-consecutive-ones-ii</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [1,0,1,1,0]</code></div>
+<div class="io-card"><div class="label">Output</div><code>4</code> (flip index 0 or index 4)</div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [1,0,1,1,0,1]</code></div>
+<div class="io-card"><div class="label">Output</div><code>4</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Binary array-la <b>max oru 0-va 1-a flip</b> pannalaam. Appo maximum continuous 1s evlo?</p><p><b>Input:</b> <code>[1,0,1,1,0]</code><br/><b>Expected output:</b> <code>4</code> (index 1 illa 4-a flip)</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Transformation: "flip at most one 0" → "find the longest subarray with AT MOST 1 zero in it." Give yourself a budget <code>k = 1</code>. Expand <code>right</code> every step; whenever a <code>0</code> pushes the budget below zero, shrink from <code>left</code> until the budget is back to ≥ 0. The window never actually shrinks in length overall — it just slides.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Sliding window with a <b>budget</b>: window-kulla max 1 zero allowed.</p><ul><li><code>right</code> eppovum munnaadi pogum (expand). Zero vandhaa budget <code>k--</code>.</li><li>Budget negative aayidichu na, <code>left</code>-a oru step move pannunga. Left-la 0 poyidichu na budget thirumba <code>k++</code>.</li></ul><p>Trick: window <b>shrink aagave aagaadhu</b>, best size-la slide aagum. So kadaisila <code>right − left</code> dhaan answer, max variable kooda theva illa.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Extend from Every Start Until a Second Zero</summary><div class="inner"><p class="why"><b>Idea:</b> Ovvoru start-layum, rendaavadhu zero varra varaikkum extend pannunga. Correct, aana O(N²).</p><pre><code class="language-java">static int maxOnesFlipOneBrute(int[] nums) {
+    int best = 0;
+    for (int i = 0; i &lt; nums.length; i++) {
+        int zeros = 0;
+        for (int j = i; j &lt; nums.length; j++) {
+            if (nums[j] == 0) zeros++;
+            if (zeros &gt; 1) break;              // only one flip allowed
+            best = Math.max(best, j - i + 1);
+        }
+    }
+    return best;
+}</code></pre><div class="complexity"><span>Time: <b>O(N²)</b></span><span>Space: <b>O(1)</b></span></div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Sliding Window, Budget = 1 Zero</summary><div class="inner"><p class="why"><b>Why this approach?</b> Window oru thadava dhaan left-la irundhu right varai slide aagum, ovvoru element-um max rendu thadava touch. O(N) time, O(1) space.</p><pre><code class="language-java">class Solution {
     public int findMaxConsecutiveOnes(int[] nums) {
         int left = 0, right;
         int k = 1;   // budget: at most 1 zero allowed in the window
 
-        // right always moves forward -> expanding
-        for (right = 0; right < nums.length; right++) {
+        // right always moves forward -&gt; expanding
+        for (right = 0; right &lt; nums.length; right++) {
             if (nums[right] == 0)
                 k--;
 
-            // budget exceeded -> shrink from the left
-            if (k < 0 && nums[left++] == 0)
+            // budget exceeded -&gt; shrink from the left
+            if (k &lt; 0 &amp;&amp; nums[left++] == 0)
                 k++;
         }
 
@@ -214,87 +233,65 @@
         return right - left;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q3">
-  <h2>Q3. Max Consecutive Ones III <span class="badge medium">Medium</span> <span class="badge company">Google</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">இதே Q2 logic தான், ஆனா budget 1 இல்ல, k. Right pointer expand பண்ணிக்கிட்டே இரு, zero count k-ஐ தாண்டினா left pointer-ஐ move பண்ணு. Window size எப்பவுமே reduce ஆகாது, position மட்டும் slide ஆகும்.</div>
-  </details>
-  <p class="statement">Given a binary array <code>nums</code> and an integer <code>k</code>, return the maximum number of consecutive 1s in the array if you can flip at most <code>k</code> 0's. This is the general case: Q1 is <code>k = 0</code>, Q2 is <code>k = 1</code>, and this problem is any <code>k</code>.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/max-consecutive-ones-iii/" target="_blank">leetcode.com/problems/max-consecutive-ones-iii</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [1,1,1,0,0,0,1,1,1,1,0], k = 2</code></div>
-    <div class="io-card"><div class="label">Output</div><code>6</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [0,0,1,1,0,0,1,1,1,0,1,1,0,0,0,1,1,1,1], k = 3</code></div>
-    <div class="io-card"><div class="label">Output</div><code>10</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Transformation: "flip at most k 0's" → "find the longest subarray with AT MOST k zeroes." Sliding window terminology: <code>i...j</code> is the window, <code>j++</code> expands it, <code>i++</code> shrinks it. Rule: if zero-count ≤ k, keep expanding <code>j</code>; if zero-count &gt; k, shrink <code>i</code> until it's back within budget.</div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Sliding Window, Budget = K Zeroes</summary>
-    <div class="inner">
-      <p class="step-label">Window states — nums = [1,1,1,0,0,0,1,1,1,1,0], k = 2 (index shown under each cell)</p>
-
-      <p class="step-label">Step A — expanding: right has just reached index 4, budget still holds (2 zeroes seen, k=0 left, no shrink yet)</p>
-      <div class="array-viz">
-        <div class="cell a win">1<span class="ptr">L=0</span></div>
-        <div class="cell win">1</div>
-        <div class="cell win">1</div>
-        <div class="cell win">0</div>
-        <div class="cell b win">0<span class="ptr">R=4</span></div>
-        <div class="cell">0</div>
-        <div class="cell">1</div>
-        <div class="cell">1</div>
-        <div class="cell">1</div>
-        <div class="cell">1</div>
-        <div class="cell">0</div>
-      </div>
-
-      <p class="step-label">Step B — shrinking: right has reached index 8; budget was blown at index 5, so left got dragged from 0 up to 4 (each step it ate a zero out of the window until the budget balanced again)</p>
-      <div class="array-viz">
-        <div class="cell">1</div>
-        <div class="cell">1</div>
-        <div class="cell">1</div>
-        <div class="cell">0</div>
-        <div class="cell a win">0<span class="ptr">L=4</span></div>
-        <div class="cell win">0</div>
-        <div class="cell win">1</div>
-        <div class="cell win">1</div>
-        <div class="cell b win">1<span class="ptr">R=8</span></div>
-        <div class="cell">1</div>
-        <div class="cell">0</div>
-      </div>
-
-      <p class="step-label">Loop ends at right=11 (past last index), left=5 → answer = right − left = 11 − 5 = 6 ✔</p>
-
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">nums = [1,0,1,1,0], budget k = 1</p>
+<table class="dry-run">
+<tr><th>right</th><th>nums[right]</th><th>k after</th><th>shrink?</th><th>left</th></tr>
+<tr><td>0</td><td>1</td><td>1</td><td>no</td><td class="hl">0</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>no</td><td class="hl">0</td></tr>
+<tr><td>2</td><td>1</td><td>0</td><td>no</td><td class="hl">0</td></tr>
+<tr><td>3</td><td>1</td><td>0</td><td>no</td><td class="hl">0</td></tr>
+<tr><td>4</td><td>0</td><td>−1</td><td>yes: nums[0] = 1, left++ (k stays −1)</td><td class="hl">1 → answer 5 − 1 = 4</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N²)</td><td>O(1)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q3"><h2>Q3. Max Consecutive Ones III <span class="badge medium">Medium</span> <span class="badge company">Google</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given a binary array <code>nums</code> and an integer <code>k</code>, return the maximum number of consecutive 1s in the array if you can flip at most <code>k</code> 0's. This is the general case: Q1 is <code>k = 0</code>, Q2 is <code>k = 1</code>, and this problem is any <code>k</code>.</p>
+<a class="lc-link" href="https://leetcode.com/problems/max-consecutive-ones-iii/" target="_blank">leetcode.com/problems/max-consecutive-ones-iii</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [1,1,1,0,0,0,1,1,1,1,0], k = 2</code></div>
+<div class="io-card"><div class="label">Output</div><code>6</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [0,0,1,1,0,0,1,1,1,0,1,1,0,0,0,1,1,1,1], k = 3</code></div>
+<div class="io-card"><div class="label">Output</div><code>10</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>General version: <b>max <code>k</code> zeros-a flip</b> pannalaam. Maximum continuous 1s evlo? (Q1 = k 0, Q2 = k 1.)</p><p><b>Input:</b> <code>nums = [1,1,1,0,0,0,1,1,1,1,0], k = 2</code><br/><b>Expected output:</b> <code>6</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Transformation: "flip at most k 0's" → "find the longest subarray with AT MOST k zeroes." Sliding window terminology: <code>i...j</code> is the window, <code>j++</code> expands it, <code>i++</code> shrinks it. Rule: if zero-count ≤ k, keep expanding <code>j</code>; if zero-count &gt; k, shrink <code>i</code> until it's back within budget.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Q2 code-la budget <code>1</code>-ku badhila <code>k</code>. Vera onnum maaradhu.</p><p>Re-phrase pannunga: "<b>at most k zeros irukkira longest subarray</b>". Indha re-phrasing dhaan pattern recognition: "longest window with at most K bad things" = variable sliding window.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Extend from Every Start While Zeros ≤ k</summary><div class="inner"><p class="why"><b>Idea:</b> Ovvoru start-layum, zeros k-a thaandura varaikkum extend pannunga. Correct, aana O(N²).</p><pre><code class="language-java">static int longestOnesBrute(int[] nums, int k) {
+    int best = 0;
+    for (int i = 0; i &lt; nums.length; i++) {
+        int zeros = 0;
+        for (int j = i; j &lt; nums.length; j++) {
+            if (nums[j] == 0) zeros++;
+            if (zeros &gt; k) break;
+            best = Math.max(best, j - i + 1);
+        }
+    }
+    return best;
+}</code></pre><div class="complexity"><span>Time: <b>O(N²)</b></span><span>Space: <b>O(1)</b></span></div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Sliding Window, Budget = K Zeroes</summary><div class="inner"><p class="why"><b>Why this approach?</b> Right expand, budget break aana left shrink: ovvoru index-um max rendu thadava. O(N) time, O(1) space.</p><pre><code class="language-java">class Solution {
     // left, right: two ends of the window
-    // right++  -> window EXPANDS
-    // left++   -> window SHRINKS
+    // right++  -&gt; window EXPANDS
+    // left++   -&gt; window SHRINKS
     public int longestOnes(int[] nums, int k) {
         int left = 0, right;
 
-        // right always moves forward -> expanding
-        for (right = 0; right < nums.length; right++) {
+        // right always moves forward -&gt; expanding
+        for (right = 0; right &lt; nums.length; right++) {
             if (nums[right] == 0)
                 k--;                         // used up one flip
 
-            // budget exceeded (more zeroes than k) -> shrink from the left
-            if (k < 0 && nums[left++] == 0)
+            // budget exceeded (more zeroes than k) -&gt; shrink from the left
+            if (k &lt; 0 &amp;&amp; nums[left++] == 0)
                 k++;                         // got a flip back
         }
 
@@ -302,18 +299,43 @@
         return right - left;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Window states — nums = [1,1,1,0,0,0,1,1,1,1,0], k = 2 (index shown under each cell)</p>
+<p class="step-label">Step A — expanding: right has just reached index 4, budget still holds (2 zeroes seen, k=0 left, no shrink yet)</p>
+<div class="array-viz">
+<div class="cell a win">1<span class="ptr">L=0</span></div>
+<div class="cell win">1</div>
+<div class="cell win">1</div>
+<div class="cell win">0</div>
+<div class="cell b win">0<span class="ptr">R=4</span></div>
+<div class="cell">0</div>
+<div class="cell">1</div>
+<div class="cell">1</div>
+<div class="cell">1</div>
+<div class="cell">1</div>
+<div class="cell">0</div>
+</div>
+<p class="step-label">Step B — shrinking: right has reached index 8; budget was blown at index 5, so left got dragged from 0 up to 4 (each step it ate a zero out of the window until the budget balanced again)</p>
+<div class="array-viz">
+<div class="cell">1</div>
+<div class="cell">1</div>
+<div class="cell">1</div>
+<div class="cell">0</div>
+<div class="cell a win">0<span class="ptr">L=4</span></div>
+<div class="cell win">0</div>
+<div class="cell win">1</div>
+<div class="cell win">1</div>
+<div class="cell b win">1<span class="ptr">R=8</span></div>
+<div class="cell">1</div>
+<div class="cell">0</div>
+</div>
+<p class="step-label">Loop ends at right=11 (past last index), left=5 → answer = right − left = 11 − 5 = 6 ✔</p></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N²)</td><td>O(1)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(1)</td></tr></table></div></section>
 </main>
-
 <footer>DSA Interview Notes · Sliding Window pattern · Java solutions · Source: Tutort Academy DSA batch notes</footer>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>hljs.highlightAll();</script>
 </body>

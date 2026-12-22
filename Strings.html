@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Strings — DSA Interview Notes</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" rel="stylesheet"/>
 <style>
   :root{
     --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
@@ -78,142 +79,132 @@
   ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
   ul.signals li b{color:var(--accent);}
   .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+
+  /* new note format */
+  details.idea{background:#f1effd; border-color:#c9c2f2;}
+  details.idea summary{color:#5a3fc0;}
+  details.dry{background:#eef6fb; border-color:#b9d8ea;}
+  details.dry summary{color:#1d6a96;}
+  .step{margin:14px 0;}
+  .step-title{font-weight:700; font-size:15px; margin:4px 0 6px; display:flex; align-items:center; gap:8px;}
+  .step-title .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  details .inner p{margin:8px 0;}
+  details .inner ul{margin:6px 0; padding-left:20px;}
+  details .inner li{margin-bottom:6px;}
+  p.why{background:rgba(255,255,255,.6); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:14px;}
+  table.tcsc{border-collapse:collapse; width:100%; margin:8px 0; font-size:13px;}
+  table.tcsc th, table.tcsc td{border:1px solid var(--card-border); padding:6px 10px; text-align:left;}
+  table.tcsc th{background:#f3f4f8; color:var(--muted);}
+  details.why .inner{font-size:14px;}
 </style>
 </head>
 <body>
-
 <header>
-  <h1>🔤 Strings — DSA Interview Notes</h1>
-  <p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Company tags</p>
-  <details class="tamil">
-    <summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
-    <div class="inner">String-ன்னா basically ஒரு character array தான், ஆனா அதுக்கு சில extra rules இருக்கும் (immutable-ஆ இருக்கும், index வெச்சு charAt() பண்ணனும்). அதனால Strings-ல வர பொதுவான problems எல்லாம் — frequency count, two pointers, sliding window மாதிரி array tricks-ஐயே character-க்கு apply பண்றது தான்.</div>
-  </details>
+<h1>🔤 Strings — DSA Interview Notes</h1>
+<p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Company tags</p>
+<details class="tamil">
+<summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
+<div class="inner">String-ன்னா basically ஒரு character array தான், ஆனா அதுக்கு சில extra rules இருக்கும் (immutable-ஆ இருக்கும், index வெச்சு charAt() பண்ணனும்). அதனால Strings-ல வர பொதுவான problems எல்லாம் — frequency count, two pointers, sliding window மாதிரி array tricks-ஐயே character-க்கு apply பண்றது தான்.</div>
+</details>
 </header>
-
 <section class="recognize">
-  <h2>🔍 Pattern Radar — How Do You Know It's a String Problem?</h2>
-  <p>The second you spot words like "anagram", "palindrome", "longest substring", or "distinct characters" in a question, your brain should auto-jump to hashing, two pointers, or sliding window — strings almost never invent a brand-new trick, they just reuse array patterns one character at a time.</p>
-  <ul class="signals">
-    <li><span class="tag">Anagram / Permutation</span> Same letters, different order → count frequency with an <b>int[26]</b> array or <b>HashMap</b>, increment for one string and decrement for the other, then check everything cancels to zero.</li>
-    <li><span class="tag">Palindrome</span> Reads the same forwards and backwards → <b>two pointers</b> closing in from both ends, or reverse the string (StringBuilder) and compare.</li>
-    <li><span class="tag">Substring Existence</span> "Is b inside a?" → built-in <b>contains()</b> / <b>indexOf()</b>, or a manual two-pointer scan for the interview-safe version.</li>
-    <li><span class="tag">Longest Window</span> "No repeating characters" or "at most K distinct characters" → classic <b>sliding window</b> with a <b>HashSet</b> or frequency array — expand <code>right</code>, shrink <code>left</code> when the rule breaks.</li>
-    <li><span class="tag">First Unique / Counting</span> "First non-repeating character" → one frequency pass, then a second pass to answer using that frequency table.</li>
-    <li>Bottom line: strings are really just char arrays with extra rules — most of these problems reuse array tricks like two pointers, hashing, and sliding window, just applied to characters instead of numbers.</li>
-  </ul>
+<h2>🔍 Pattern Radar — How Do You Know It's a String Problem?</h2>
+<p>The second you spot words like "anagram", "palindrome", "longest substring", or "distinct characters" in a question, your brain should auto-jump to hashing, two pointers, or sliding window — strings almost never invent a brand-new trick, they just reuse array patterns one character at a time.</p>
+<ul class="signals">
+<li><span class="tag">Anagram / Permutation</span> Same letters, different order → count frequency with an <b>int[26]</b> array or <b>HashMap</b>, increment for one string and decrement for the other, then check everything cancels to zero.</li>
+<li><span class="tag">Palindrome</span> Reads the same forwards and backwards → <b>two pointers</b> closing in from both ends, or reverse the string (StringBuilder) and compare.</li>
+<li><span class="tag">Substring Existence</span> "Is b inside a?" → built-in <b>contains()</b> / <b>indexOf()</b>, or a manual two-pointer scan for the interview-safe version.</li>
+<li><span class="tag">Longest Window</span> "No repeating characters" or "at most K distinct characters" → classic <b>sliding window</b> with a <b>HashSet</b> or frequency array — expand <code>right</code>, shrink <code>left</code> when the rule breaks.</li>
+<li><span class="tag">First Unique / Counting</span> "First non-repeating character" → one frequency pass, then a second pass to answer using that frequency table.</li>
+<li>Bottom line: strings are really just char arrays with extra rules — most of these problems reuse array tricks like two pointers, hashing, and sliding window, just applied to characters instead of numbers.</li>
+</ul>
 </section>
-
 <nav class="toc">
-  <h2>Problems in this pattern</h2>
-  <ol>
-    <li><a href="#q1">Check if String b is a Substring of String a</a></li>
-    <li><a href="#q2">Valid Anagram — LC 242</a></li>
-    <li><a href="#q3">Check if a String is a Palindrome</a></li>
-    <li><a href="#q4">First Unique Character in a String — LC 387</a></li>
-    <li><a href="#q5">Longest Substring Without Repeating Characters — LC 3</a></li>
-    <li><a href="#q6">Longest Substring with At Most Two Distinct Characters — LC 159</a></li>
-    <li><a href="#q7">Longest Substring with At Most K Distinct Characters — LC 340</a></li>
-  </ol>
+<h2>Problems in this pattern</h2>
+<ol>
+<li><a href="#q1">Check if String b is a Substring of String a</a></li>
+<li><a href="#q2">Valid Anagram — LC 242</a></li>
+<li><a href="#q3">Check if a String is a Palindrome</a></li>
+<li><a href="#q4">First Unique Character in a String — LC 387</a></li>
+<li><a href="#q5">Longest Substring Without Repeating Characters — LC 3</a></li>
+<li><a href="#q6">Longest Substring with At Most Two Distinct Characters — LC 159</a></li>
+<li><a href="#q7">Longest Substring with At Most K Distinct Characters — LC 340</a></li>
+</ol>
 </nav>
-
 <main>
-
-<section class="problem" id="q1">
-  <h2>Q1. Check if String b is a Substring of String a <span class="badge easy">Easy</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Rெண்டு pointer வெச்சு, string a-ல எங்க வேணும்னாலும் string b முழுசா match ஆகுதான்னு scan பண்ணனும். Order மாறாம consecutive-ஆ letters இருந்தா substring, இல்லைன்னா அது subsequence மட்டும் தான்.</div>
-  </details>
-  <p class="statement">Given two strings <code>a</code> and <code>b</code>, check whether <code>b</code> is a substring of <code>a</code> (characters of <code>b</code> must appear consecutively and in order inside <code>a</code>).</p>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>a = "devang", b = "dev"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>true</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>a = "devang", b = "dvg"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>false</code> (dvg is a <i>subsequence</i>, not a substring)</div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Try every starting index in <code>a</code> and see how far <code>b</code> matches from there — that's the manual two-pointer scan. In an actual interview, mention Java already gives you <code>String.contains()</code> / <code>indexOf()</code> for free.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Manual Two-Pointer Scan</summary>
-    <div class="inner">
-      <p class="step-label">Visual — trying to match b = "dev" starting at every index of a = "devang"</p>
-      <div class="array-viz">
-        <div class="cell a">d<span class="ptr">i=0</span></div>
-        <div class="cell a">e</div>
-        <div class="cell a">v</div>
-        <div class="cell">a</div>
-        <div class="cell">n</div>
-        <div class="cell">g</div>
-      </div>
-      <p class="step-label">i=0: a[0..2] = "dev" matches b = "dev" fully → return true</p>
-      <pre><code class="language-java">static boolean checkSubstringBrute(String a, String b) {
+<section class="problem" id="q1"><h2>Q1. Check if String b is a Substring of String a <span class="badge easy">Easy</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given two strings <code>a</code> and <code>b</code>, check whether <code>b</code> is a substring of <code>a</code> (characters of <code>b</code> must appear consecutively and in order inside <code>a</code>).</p>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>a = "devang", b = "dev"</code></div>
+<div class="io-card"><div class="label">Output</div><code>true</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>a = "devang", b = "dvg"</code></div>
+<div class="io-card"><div class="label">Output</div><code>false</code> (dvg is a <i>subsequence</i>, not a substring)</div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Rendu strings <code>a</code>, <code>b</code>. <code>b</code> <code>a</code>-oda <b>substring</b>-aa (continuous-a, same order-la ulla irukkaa)?</p><p><b>Input:</b> <code>a = "devang", b = "dev"</code> → <code>true</code><br/><b>Input:</b> <code>a = "devang", b = "dvg"</code> → <code>false</code> (dvg subsequence, substring illa)</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Try every starting index in <code>a</code> and see how far <code>b</code> matches from there — that's the manual two-pointer scan. In an actual interview, mention Java already gives you <code>String.contains()</code> / <code>indexOf()</code> for free.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Ovvoru start position <code>i</code>-layum, <code>a[i..]</code> <code>b</code>-oda char by char match aagudhaa nu paarunga. Full match aana <code>true</code>.</p><p>Real code-la <code>a.contains(b)</code> / <code>a.indexOf(b)</code> use pannunga. Aana interview-la "manual-a ezhudhu" nu solluvaanga, so brute logic-um theriyanum. Substring (continuous) vs subsequence (order mattum) difference-a clear-a sollunga.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Manual Two-Pointer Scan</summary><div class="inner"><p class="why"><b>Idea:</b> Ovvoru start index-layum b-oda length varaikkum char by char compare pannunga. Idhu dhaan contains() ulla nadakkura logic, O(n · m).</p><pre><code class="language-java">static boolean checkSubstringBrute(String a, String b) {
     int m = a.length(), n = b.length();
-    if (n > m) return false;
+    if (n &gt; m) return false;
 
-    for (int i = 0; i <= m - n; i++) {
+    for (int i = 0; i &lt;= m - n; i++) {
         int j = 0;
-        while (j < n && a.charAt(i + j) == b.charAt(j))
+        while (j &lt; n &amp;&amp; a.charAt(i + j) == b.charAt(j))
             j++;
         if (j == n) return true;   // matched the entire length of b
     }
     return false;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(M × N)</b> worst case</span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Built-in contains() / indexOf()</summary>
-    <div class="inner">
-      <pre><code class="language-java">static boolean checkSubstring(String a, String b) {
+<div class="complexity">
+<span>Time: <b>O(M × N)</b> worst case</span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Built-in contains() / indexOf()</summary><div class="inner"><p class="why"><b>Why this approach?</b> Built-in contains() readable, tested, JVM-la optimised. Production code-la adhu dhaan sariyana choice. Interviewer KMP / Rabin-Karp kettaa, adhu O(n + m) nu sollunga.</p><pre><code class="language-java">static boolean checkSubstring(String a, String b) {
     return a.contains(b);
     // equivalent: return a.indexOf(b) != -1;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(M + N)</b></span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q2">
-  <h2>Q2. Valid Anagram <span class="badge easy">Easy</span> <span class="badge company">LC 242</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Anagram-ன்னா ரெண்டு strings-லயும் same letters, same frequency-ல இருக்கணும், order மட்டும் மாறலாம். ஒரு string-க்கு frequency ++ பண்ணி, இன்னொண்ணுக்கு -- பண்ணா, எல்லாம் 0-க்கு வந்தா anagram தான்.</div>
-  </details>
-  <p class="statement">Given two strings <code>s</code> and <code>t</code>, return <code>true</code> if <code>t</code> is an anagram of <code>s</code> — same characters, same frequencies, any order.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/valid-anagram/" target="_blank">leetcode.com/problems/valid-anagram</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>s = "anagram", t = "nagaram"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>true</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>s = "rat", t = "car"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>false</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Edge cases first: different lengths → not an anagram; identical strings → automatically an anagram. For the optimal path, remember lowercase English letters fit neatly into an <code>int[26]</code> — no need for a full HashMap.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Sort Both Strings</summary>
-    <div class="inner">
-      <p class="step-label">s = "anagram" → sorted "aaagmnr"; t = "nagaram" → sorted "aaagmnr" — equal, so anagram</p>
-      <pre><code class="language-java">public boolean isAnagramBrute(String s, String t) {
+<div class="complexity">
+<span>Time: <b>O(M + N)</b></span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Visual — trying to match b = "dev" starting at every index of a = "devang"</p>
+<div class="array-viz">
+<div class="cell a">d<span class="ptr">i=0</span></div>
+<div class="cell a">e</div>
+<div class="cell a">v</div>
+<div class="cell">a</div>
+<div class="cell">n</div>
+<div class="cell">g</div>
+</div>
+<p class="step-label">i=0: a[0..2] = "dev" matches b = "dev" fully → return true</p></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(M × N)</td><td>O(1)</td></tr><tr><td>Optimal</td><td>O(M + N)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q2"><h2>Q2. Valid Anagram <span class="badge easy">Easy</span> <span class="badge company">LC 242</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given two strings <code>s</code> and <code>t</code>, return <code>true</code> if <code>t</code> is an anagram of <code>s</code> — same characters, same frequencies, any order.</p>
+<a class="lc-link" href="https://leetcode.com/problems/valid-anagram/" target="_blank">leetcode.com/problems/valid-anagram</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>s = "anagram", t = "nagaram"</code></div>
+<div class="io-card"><div class="label">Output</div><code>true</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>s = "rat", t = "car"</code></div>
+<div class="io-card"><div class="label">Output</div><code>false</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p><code>t</code> <code>s</code>-oda <b>anagram</b>-aa? Same characters, same counts, order mattum vera.</p><p><b>Input:</b> <code>s = "anagram", t = "nagaram"</code> → <code>true</code><br/><b>Input:</b> <code>s = "rat", t = "car"</code> → <code>false</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Edge cases first: different lengths → not an anagram; identical strings → automatically an anagram. For the optimal path, remember lowercase English letters fit neatly into an <code>int[26]</code> — no need for a full HashMap.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Lengths different na udane <code>false</code>. Apram <code>int[26]</code> frequency array: <code>s</code>-oda chars-ku <code>++</code>, <code>t</code>-oda chars-ku <code>--</code>. Kadaisila ellaam 0 na anagram.</p><p>Follow-up: Unicode chars irundhaa <code>int[26]</code> badhila <code>HashMap&lt;Character, Integer&gt;</code>.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Sort Both Strings</summary><div class="inner"><p class="why"><b>Idea:</b> Rendu strings-ayum sort panni compare pannunga. Simple, aana O(n log n).</p><pre><code class="language-java">public boolean isAnagramBrute(String s, String t) {
     if (s.length() != t.length()) return false;
     if (s.equals(t)) return true;
 
@@ -224,35 +215,17 @@
 
     return Arrays.equals(sArr, tArr);
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N log N)</b></span>
-        <span>Space: <b>O(N)</b> (char arrays)</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Frequency Array (int[26])</summary>
-    <div class="inner">
-      <p class="step-label">Visual — s = "act", t = "cat": walk both strings together, freq[s[i]-'a']++ and freq[t[i]-'a']--</p>
-      <div class="array-viz">
-        <div class="cell a">a</div>
-        <div class="cell a">c</div>
-        <div class="cell a">t</div>
-      </div>
-      <div class="array-viz">
-        <div class="cell b">c</div>
-        <div class="cell b">a</div>
-        <div class="cell b">t</div>
-      </div>
-      <p class="step-label">after processing: freq[a]=0, freq[c]=0, freq[t]=0 → every slot is 0 → anagram</p>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N log N)</b></span>
+<span>Space: <b>O(N)</b> (char arrays)</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Frequency Array (int[26])</summary><div class="inner"><p class="why"><b>Why this approach?</b> 26 letters mattum dhaan, so counting array O(1) space-la frequencies compare pannum. Oru pass: O(n) time.</p><pre><code class="language-java">class Solution {
     public boolean isAnagram(String s, String t) {
         if (s.length() != t.length()) return false;
         if (s.equals(t)) return true;
 
         int[] freq = new int[26];
-        for (int i = 0; i < s.length(); i++) {
+        for (int i = 0; i &lt; s.length(); i++) {
             freq[s.charAt(i) - 'a']++;
             freq[t.charAt(i) - 'a']--;
         }
@@ -263,74 +236,57 @@
         return true;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N) + O(26)</b></span>
-        <span>Space: <b>O(26)</b></span>
-      </div>
-      <p class="step-label">Follow-up (Unicode input): swap <code>int[26]</code> for a <code>HashMap&lt;Character,Integer&gt;</code> — TC O(N) + O(unique chars), SC O(unique chars).</p>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q3">
-  <h2>Q3. Check if a String is a Palindrome <span class="badge easy">Easy</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Start, end-ன்னு ரெண்டு pointers வெச்சு, ரெண்டு பக்கத்துலயும் இருக்குற characters ஒண்ணா இருக்கான்னு check பண்ணிகிட்டே நடுவுக்கு நகர்ந்தா, palindrome-ஐ easyஆ verify பண்ணிடலாம்.</div>
-  </details>
-  <p class="statement">Check whether a given string reads the same forwards and backwards.</p>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>"katak"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>true</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>"abca"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>false</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Reversing the whole string and comparing works but costs extra space. The interview-preferred way: two pointers at both ends, walk inward, bail out the moment characters mismatch.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Reverse and Compare</summary>
-    <div class="inner">
-      <pre><code class="language-java">static boolean isPalindromeBrute(String s) {
+<div class="complexity">
+<span>Time: <b>O(N) + O(26)</b></span>
+<span>Space: <b>O(26)</b></span>
+</div>
+<p class="step-label">Follow-up (Unicode input): swap <code>int[26]</code> for a <code>HashMap&lt;Character,Integer&gt;</code> — TC O(N) + O(unique chars), SC O(unique chars).</p></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label"><b>Optimal</b></p>
+<p class="step-label">Visual — s = "act", t = "cat": walk both strings together, freq[s[i]-'a']++ and freq[t[i]-'a']--</p>
+<div class="array-viz">
+<div class="cell a">a</div>
+<div class="cell a">c</div>
+<div class="cell a">t</div>
+</div>
+<div class="array-viz">
+<div class="cell b">c</div>
+<div class="cell b">a</div>
+<div class="cell b">t</div>
+</div>
+<p class="step-label">after processing: freq[a]=0, freq[c]=0, freq[t]=0 → every slot is 0 → anagram</p>
+<p class="step-label"><b>Brute force</b></p>
+<p class="step-label">s = "anagram" → sorted "aaagmnr"; t = "nagaram" → sorted "aaagmnr" — equal, so anagram</p></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N log N)</td><td>O(N)</td></tr><tr><td>Optimal</td><td>O(N) + O(26)</td><td>O(26)</td></tr></table></div></section>
+<section class="problem" id="q3"><h2>Q3. Check if a String is a Palindrome <span class="badge easy">Easy</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Check whether a given string reads the same forwards and backwards.</p>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>"katak"</code></div>
+<div class="io-card"><div class="label">Output</div><code>true</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>"abca"</code></div>
+<div class="io-card"><div class="label">Output</div><code>false</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>String <b>palindrome</b>-aa (munnaadi irundhu padichaalum pinnaadi irundhu padichaalum same)?</p><p><b>Input:</b> <code>"katak"</code> → <code>true</code><br/><b>Input:</b> <code>"abca"</code> → <code>false</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Reversing the whole string and comparing works but costs extra space. The interview-preferred way: two pointers at both ends, walk inward, bail out the moment characters mismatch.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Two pointers: <code>left</code> start, <code>right</code> end. <code>s[left] != s[right]</code> na <code>false</code>. Illana rendu-um ulla move. Meet aana <code>true</code>.</p><p>LeetCode 125 version-la non-alphanumeric chars skip pannanum, case ignore pannanum. Andha extra rule-a interviewer-kitta clarify pannunga.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Reverse and Compare</summary><div class="inner"><p class="why"><b>Idea:</b> Reverse panna string-a (StringBuilder.reverse()) original-oda compare pannunga. Easy, aana O(n) extra space.</p><pre><code class="language-java">static boolean isPalindromeBrute(String s) {
     String reversed = new StringBuilder(s).reverse().toString();
     return s.equals(reversed);
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(N)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Two Pointers, In-Place</summary>
-    <div class="inner">
-      <p class="step-label">Visual — "katak": left and right close in, characters match each step</p>
-      <div class="array-viz">
-        <div class="cell a">k<span class="ptr">left</span></div>
-        <div class="cell">a</div>
-        <div class="cell">t</div>
-        <div class="cell">a</div>
-        <div class="cell b">k<span class="ptr">right</span></div>
-      </div>
-      <p class="step-label">k==k → left++, right-- → left=1, right=3</p>
-      <div class="array-viz">
-        <div class="cell">k</div>
-        <div class="cell a">a<span class="ptr">left</span></div>
-        <div class="cell">t</div>
-        <div class="cell b">a<span class="ptr">right</span></div>
-        <div class="cell">k</div>
-      </div>
-      <p class="step-label">a==a → left++, right-- → left=2, right=2 → left &lt;= right, loop ends → palindrome</p>
-      <pre><code class="language-java">static boolean isPalindrome(String s) {
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(N)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Two Pointers, In-Place</summary><div class="inner"><p class="why"><b>Why this approach?</b> Rendu ends-a direct-a compare panna reverse copy theva illa, mismatch vandhaa early exit. O(n) time, O(1) space.</p><pre><code class="language-java">static boolean isPalindrome(String s) {
     int left = 0, right = s.length() - 1;
 
-    while (left <= right) {
+    while (left &lt;= right) {
         if (s.charAt(left) != s.charAt(right))
             return false;
         left++;
@@ -338,48 +294,56 @@
     }
     return true;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N/2) → O(N)</b></span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q4">
-  <h2>Q4. First Unique Character in a String <span class="badge easy">Easy</span> <span class="badge company">LC 387</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">முதல்ல ஒவ்வொரு character-உம் எத்தனை தடவை வருதுன்னு count பண்ணு. அப்புறம் string-ஐ மறுபடியும் scan பண்ணி, எந்த character freq 1 ஆ இருக்குதோ, அதோட index-ஐ return பண்ணு.</div>
-  </details>
-  <p class="statement">Find the first non-repeating character in a string and return its index. If none exists, return <code>-1</code>.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/first-unique-character-in-a-string/" target="_blank">leetcode.com/problems/first-unique-character-in-a-string</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>"leetcode"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>0</code> (l)</div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>"loveleetcode"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>2</code> (v)</div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>"aabb"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>-1</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Two clean passes beat one messy pass: pass 1 builds a frequency table (<code>int[26]</code> works since input is lowercase English letters), pass 2 walks the string again and returns the first index whose frequency is exactly 1.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Nested Loop</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int firstUniqCharBrute(String s) {
-    for (int i = 0; i < s.length(); i++) {
+<div class="complexity">
+<span>Time: <b>O(N/2) → O(N)</b></span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Visual — "katak": left and right close in, characters match each step</p>
+<div class="array-viz">
+<div class="cell a">k<span class="ptr">left</span></div>
+<div class="cell">a</div>
+<div class="cell">t</div>
+<div class="cell">a</div>
+<div class="cell b">k<span class="ptr">right</span></div>
+</div>
+<p class="step-label">k==k → left++, right-- → left=1, right=3</p>
+<div class="array-viz">
+<div class="cell">k</div>
+<div class="cell a">a<span class="ptr">left</span></div>
+<div class="cell">t</div>
+<div class="cell b">a<span class="ptr">right</span></div>
+<div class="cell">k</div>
+</div>
+<p class="step-label">a==a → left++, right-- → left=2, right=2 → left &lt;= right, loop ends → palindrome</p></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N)</td><td>O(N)</td></tr><tr><td>Optimal</td><td>O(N/2) → O(N)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q4"><h2>Q4. First Unique Character in a String <span class="badge easy">Easy</span> <span class="badge company">LC 387</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Find the first non-repeating character in a string and return its index. If none exists, return <code>-1</code>.</p>
+<a class="lc-link" href="https://leetcode.com/problems/first-unique-character-in-a-string/" target="_blank">leetcode.com/problems/first-unique-character-in-a-string</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>"leetcode"</code></div>
+<div class="io-card"><div class="label">Output</div><code>0</code> (l)</div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>"loveleetcode"</code></div>
+<div class="io-card"><div class="label">Output</div><code>2</code> (v)</div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>"aabb"</code></div>
+<div class="io-card"><div class="label">Output</div><code>-1</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>String-la <b>repeat aagaadha first character</b>-oda index return pannanum. Illana <code>-1</code>.</p><p><b>Input:</b> <code>"loveleetcode"</code><br/><b>Expected output:</b> <code>2</code> ('v')</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Two clean passes beat one messy pass: pass 1 builds a frequency table (<code>int[26]</code> works since input is lowercase English letters), pass 2 walks the string again and returns the first index whose frequency is exactly 1.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Rendu passes:</p><ul><li>Pass 1: <code>int[26]</code>-la ovvoru char-oda count.</li><li>Pass 2: string-a <b>thirumba order-la</b> paarunga, count 1 aagura first char-oda index return.</li></ul><p>Pass 2 string-la dhaan pannanum (freq array-la illa), yenna "first" nu sonnadhu string order.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Nested Loop</summary><div class="inner"><p class="why"><b>Idea:</b> Ovvoru char-kum, string full-a scan panni vera engayaavadhu varudhaa nu check pannunga. Correct, aana O(n²).</p><pre><code class="language-java">static int firstUniqCharBrute(String s) {
+    for (int i = 0; i &lt; s.length(); i++) {
         boolean unique = true;
-        for (int j = 0; j < s.length(); j++) {
-            if (i != j && s.charAt(i) == s.charAt(j)) {
+        for (int j = 0; j &lt; s.length(); j++) {
+            if (i != j &amp;&amp; s.charAt(i) == s.charAt(j)) {
                 unique = false;
                 break;
             }
@@ -388,89 +352,82 @@
     }
     return -1;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N²)</b></span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Frequency Array, Two Passes</summary>
-    <div class="inner">
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N²)</b></span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Frequency Array, Two Passes</summary><div class="inner"><p class="why"><b>Why this approach?</b> Counts first-e theriyum na, ovvoru char-um O(1) check. Rendu passes: O(n) time, O(1) space (26 counters).</p><pre><code class="language-java">class Solution {
     public int firstUniqChar(String s) {
         int[] freq = new int[26];
 
-        for (int i = 0; i < s.length(); i++)
+        for (int i = 0; i &lt; s.length(); i++)
             freq[s.charAt(i) - 'a']++;
 
-        for (int i = 0; i < s.length(); i++)
+        for (int i = 0; i &lt; s.length(); i++)
             if (freq[s.charAt(i) - 'a'] == 1)
                 return i;
 
         return -1;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N) + O(26)</b></span>
-        <span>Space: <b>O(26)</b></span>
-      </div>
-      <p class="step-label">Need insertion order preserved with a Map instead of a fixed array? Use <code>LinkedHashMap&lt;Character,Integer&gt;</code> (Java) — same TC/SC shape.</p>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q5">
-  <h2>Q5. Longest Substring Without Repeating Characters <span class="badge medium">Medium</span> <span class="badge company">Google · LC 3</span> ⭐ VVI</h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Sliding window + Set வெச்சு solve பண்றது. புது character unique-ஆ இருந்தா window-ஐ வலது பக்கம் expand பண்ணு (right++). Already Set-ல இருக்குற character வந்தா, window-ஐ இடது பக்கத்துல இருந்து shrink பண்ணு (left++), அப்புறம் max window size-ஐ track பண்ணு.</div>
-  </details>
-  <p class="statement">Given a string <code>s</code>, find the length of the longest substring without repeating characters.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/longest-substring-without-repeating-characters/" target="_blank">leetcode.com/problems/longest-substring-without-repeating-characters</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>"abcabcbb"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>3</code> ("abc")</div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>"bbbbb"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>1</code> ("b")</div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>"pwwkew"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>3</code> ("wke" — must be a substring, not a subsequence like "pwke")</div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Keep a <code>HashSet</code> of characters currently "in the window". If <code>s.charAt(right)</code> is already in the set, that means the window has a duplicate — shrink from the left until it's gone, then keep expanding from the right.</div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Sliding Window + HashSet</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — s = "abcabcbb"</p>
-      <table class="dry-run">
-        <tr><th>i (left)</th><th>j (right)</th><th>s[j]</th><th>action</th><th>max</th></tr>
-        <tr><td>0</td><td>0</td><td>a</td><td>unique → add, j++</td><td class="hl">1</td></tr>
-        <tr><td>0</td><td>1</td><td>b</td><td>unique → add, j++</td><td class="hl">2</td></tr>
-        <tr><td>0</td><td>2</td><td>c</td><td>unique → add, j++</td><td class="hl">3</td></tr>
-        <tr><td>0</td><td>3</td><td>a</td><td>repeat → remove s[i], i++</td><td>3</td></tr>
-      </table>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N) + O(26)</b></span>
+<span>Space: <b>O(26)</b></span>
+</div>
+<p class="step-label">Need insertion order preserved with a Map instead of a fixed array? Use <code>LinkedHashMap&lt;Character,Integer&gt;</code> (Java) — same TC/SC shape.</p></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">s = "loveleetcode" → counts l:2, o:2, v:1, e:4, t:1, c:1, d:1</p>
+<table class="dry-run">
+<tr><th>i</th><th>s[i]</th><th>count</th><th>unique?</th></tr>
+<tr><td>0</td><td>l</td><td>2</td><td class="hl">no</td></tr>
+<tr><td>1</td><td>o</td><td>2</td><td class="hl">no</td></tr>
+<tr><td>2</td><td>v</td><td>1</td><td class="hl">yes → return 2</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N²)</td><td>O(1)</td></tr><tr><td>Optimal</td><td>O(N) + O(26)</td><td>O(26)</td></tr></table></div></section>
+<section class="problem" id="q5"><h2>Q5. Longest Substring Without Repeating Characters <span class="badge medium">Medium</span> <span class="badge company">Google · LC 3</span> ⭐ VVI</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given a string <code>s</code>, find the length of the longest substring without repeating characters.</p>
+<a class="lc-link" href="https://leetcode.com/problems/longest-substring-without-repeating-characters/" target="_blank">leetcode.com/problems/longest-substring-without-repeating-characters</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>"abcabcbb"</code></div>
+<div class="io-card"><div class="label">Output</div><code>3</code> ("abc")</div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>"bbbbb"</code></div>
+<div class="io-card"><div class="label">Output</div><code>1</code> ("b")</div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>"pwwkew"</code></div>
+<div class="io-card"><div class="label">Output</div><code>3</code> ("wke" — must be a substring, not a subsequence like "pwke")</div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>String-la <b>repeat aagaadha characters</b> mattum irukkira <b>longest substring</b> length enna?</p><p><b>Input:</b> <code>"abcabcbb"</code> → <code>3</code> ("abc")<br/><b>Input:</b> <code>"pwwkew"</code> → <code>3</code> ("wke", substring venum, "pwke" subsequence)</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Keep a <code>HashSet</code> of characters currently "in the window". If <code>s.charAt(right)</code> is already in the set, that means the window has a duplicate — shrink from the left until it's gone, then keep expanding from the right.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Sliding window + HashSet (window-la irukkira chars).</p><ul><li><code>s[right]</code> set-la illa na: add, <code>right++</code>, max update. Window expand.</li><li>Irundhaa (repeat): <code>s[left]</code>-a set-la irundhu remove, <code>left++</code>. Repeat poura varaikkum shrink.</li></ul><p>Faster variant: <code>HashMap&lt;Character, lastIndex&gt;</code> vechu <code>left</code>-a direct-a <code>lastIndex + 1</code>-ku jump pannalaam.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Extend from Every Start Until a Repeat</summary><div class="inner"><p class="why"><b>Idea:</b> Ovvoru start-layum, repeat varra varaikkum extend pannunga (fresh set). Correct, aana O(n²).</p><pre><code class="language-java">static int lengthOfLongestSubstringBrute(String s) {
+    int best = 0;
+    for (int i = 0; i &lt; s.length(); i++) {
+        Set&lt;Character&gt; seen = new HashSet&lt;&gt;();
+        for (int j = i; j &lt; s.length() &amp;&amp; seen.add(s.charAt(j)); j++)   // add() is false on a repeat
+            best = Math.max(best, j - i + 1);
+    }
+    return best;
+}</code></pre><div class="complexity"><span>Time: <b>O(n²)</b></span><span>Space: <b>O(min(n, alphabet))</b></span></div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Sliding Window + HashSet</summary><div class="inner"><p class="why"><b>Why this approach?</b> Window ore direction-la dhaan slide aagum, ovvoru char-um set-la oru thadava add, oru thadava remove. O(n) time, O(min(n, alphabet)) space.</p><pre><code class="language-java">class Solution {
     public int lengthOfLongestSubstring(String s) {
         int left = 0, right = 0, maxLen = 0;
-        Set<Character> set = new HashSet<>();
+        Set&lt;Character&gt; set = new HashSet&lt;&gt;();
 
-        while (right < s.length()) {
+        while (right &lt; s.length()) {
             if (!set.contains(s.charAt(right))) {
-                // unique character -> expand the window
+                // unique character -&gt; expand the window
                 set.add(s.charAt(right));
                 right++;
                 maxLen = Math.max(maxLen, set.size());
             } else {
-                // repeating character -> shrink the window
+                // repeating character -&gt; shrink the window
                 set.remove(s.charAt(left));
                 left++;
             }
@@ -478,59 +435,63 @@
         return maxLen;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(min(N, 26))</b> → O(N)</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q6">
-  <h2>Q6. Longest Substring with At Most Two Distinct Characters <span class="badge medium">Medium</span> <span class="badge company">Google · LC 159</span> ⭐ VVI</h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Freq array வெச்சு, window-ல எத்தனை distinct characters இருக்குன்னு count பண்ணு. அது 2-ஐ விட அதிகமா ஆகிடுச்சுன்னா, இடது பக்கத்துல இருந்து shrink பண்ணி, ஒரு character freq 0 ஆகும் வரைக்கும் குறை.</div>
-  </details>
-  <p class="statement">Given a string <code>s</code>, return the length of the longest substring that contains at most two distinct characters.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/longest-substring-with-at-most-two-distinct-characters/" target="_blank">leetcode.com/problems/longest-substring-with-at-most-two-distinct-characters</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>"eceba"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>3</code> ("ece")</div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>"ccaabbb"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>5</code> ("aabbb")</div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">This is Q5's sliding window, generalized: instead of "no duplicates allowed", the rule is "at most 2 distinct characters allowed". Track a <code>distinctCount</code> using a frequency array, and shrink the window whenever it exceeds 2.</div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Sliding Window + Frequency Array</summary>
-    <div class="inner">
-      <p class="step-label">Substring vs distinct-char-count vs size (from the walk-through)</p>
-      <table class="dry-run">
-        <tr><th>substring</th><th>distinct chars</th><th>size</th></tr>
-        <tr><td>ec</td><td>2</td><td>2</td></tr>
-        <tr><td>ece</td><td>2</td><td class="hl">3 (answer)</td></tr>
-        <tr><td>eceb</td><td>3</td><td>4 (invalid, shrink)</td></tr>
-      </table>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(min(N, 26))</b> → O(N)</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — s = "abcabcbb"</p>
+<table class="dry-run">
+<tr><th>i (left)</th><th>j (right)</th><th>s[j]</th><th>action</th><th>max</th></tr>
+<tr><td>0</td><td>0</td><td>a</td><td>unique → add, j++</td><td class="hl">1</td></tr>
+<tr><td>0</td><td>1</td><td>b</td><td>unique → add, j++</td><td class="hl">2</td></tr>
+<tr><td>0</td><td>2</td><td>c</td><td>unique → add, j++</td><td class="hl">3</td></tr>
+<tr><td>0</td><td>3</td><td>a</td><td>repeat → remove s[i], i++</td><td>3</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(n²)</td><td>O(min(n, alphabet))</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(min(N, 26))</td></tr></table></div></section>
+<section class="problem" id="q6"><h2>Q6. Longest Substring with At Most Two Distinct Characters <span class="badge medium">Medium</span> <span class="badge company">Google · LC 159</span> ⭐ VVI</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given a string <code>s</code>, return the length of the longest substring that contains at most two distinct characters.</p>
+<a class="lc-link" href="https://leetcode.com/problems/longest-substring-with-at-most-two-distinct-characters/" target="_blank">leetcode.com/problems/longest-substring-with-at-most-two-distinct-characters</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>"eceba"</code></div>
+<div class="io-card"><div class="label">Output</div><code>3</code> ("ece")</div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>"ccaabbb"</code></div>
+<div class="io-card"><div class="label">Output</div><code>5</code> ("aabbb")</div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p><b>Max 2 distinct characters</b> mattum irukkira longest substring length enna?</p><p><b>Input:</b> <code>"ccaabbb"</code><br/><b>Expected output:</b> <code>5</code> ("aabbb")</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">This is Q5's sliding window, generalized: instead of "no duplicates allowed", the rule is "at most 2 distinct characters allowed". Track a <code>distinctCount</code> using a frequency array, and shrink the window whenever it exceeds 2.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Variable window + <code>freq[128]</code> + <code>distinctCount</code>.</p><ul><li>Right char add: adhoda freq 0 la irundhu 1 aana, <code>distinctCount++</code>.</li><li><code>distinctCount &gt; 2</code> aana, left char remove; adhoda freq 0 aana <code>distinctCount--</code>. Valid aagura varaikkum shrink.</li><li>Ovvoru step-layum <code>right − left</code> max.</li></ul></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Extend from Every Start Until a Third Distinct Char</summary><div class="inner"><p class="why"><b>Idea:</b> Ovvoru start-layum, 3rd distinct char varra varaikkum extend pannunga. Correct, aana O(n²).</p><pre><code class="language-java">static int longestTwoDistinctBrute(String s) {
+    int best = 0;
+    for (int i = 0; i &lt; s.length(); i++) {
+        Set&lt;Character&gt; distinct = new HashSet&lt;&gt;();
+        for (int j = i; j &lt; s.length(); j++) {
+            distinct.add(s.charAt(j));
+            if (distinct.size() &gt; 2) break;
+            best = Math.max(best, j - i + 1);
+        }
+    }
+    return best;
+}</code></pre><div class="complexity"><span>Time: <b>O(n²)</b></span><span>Space: <b>O(1)</b></span></div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Sliding Window + Frequency Array</summary><div class="inner"><p class="why"><b>Why this approach?</b> Freq array distinct count-a O(1)-la update pannum, window ore direction-la. O(n) time, O(1) space (128 counters).</p><pre><code class="language-java">class Solution {
     public int lengthOfLongestSubstringTwoDistinct(String s) {
         int[] freq = new int[128];
         int left = 0, right = 0, maxLen = 0, distinctCount = 0;
         int k = 2;
 
-        while (right < s.length()) {
+        while (right &lt; s.length()) {
             // expand window: right always moves forward
             if (freq[s.charAt(right++)]++ == 0)
                 distinctCount++;
 
             // shrink window while it has more than k distinct chars
-            while (distinctCount > k) {
+            while (distinctCount &gt; k) {
                 if (--freq[s.charAt(left++)] == 0)
                     distinctCount--;
             }
@@ -539,53 +500,63 @@
         return maxLen;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(128)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q7">
-  <h2>Q7. Longest Substring with At Most K Distinct Characters <span class="badge medium">Medium</span> <span class="badge company">Google · LC 340</span> ⭐ VVI</h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Q6-ல hardcode பண்ணின k=2-ஐ, இப்போ generic k-ஆ மாத்தினா போதும். மத்தது அதே sliding window logic தான் — distinctCount, k-ஐ விட அதிகமா ஆகும்போது window-ஐ shrink பண்ணு.</div>
-  </details>
-  <p class="statement">Given a string <code>s</code> and an integer <code>k</code>, return the length of the longest substring that contains at most <code>k</code> distinct characters.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/longest-substring-with-at-most-k-distinct-characters/" target="_blank">leetcode.com/problems/longest-substring-with-at-most-k-distinct-characters</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>s = "eceba", k = 2</code></div>
-    <div class="io-card"><div class="label">Output</div><code>3</code> ("ece")</div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>s = "aa", k = 1</code></div>
-    <div class="io-card"><div class="label">Output</div><code>2</code> ("aa")</div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">"At most K" always means: expand <code>right</code> unconditionally, then run a <code>while (distinctCount &gt; K)</code> loop to shrink <code>left</code> back into bounds. ("At least K" flips to <code>while (count &gt;= K)</code>, and "exactly K" is usually solved as atMost(K) − atMost(K-1).) Watch the edge case <code>k == 0</code>.</div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Sliding Window + Frequency Array (generalized)</summary>
-    <div class="inner">
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(128)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Substring vs distinct-char-count vs size (from the walk-through)</p>
+<table class="dry-run">
+<tr><th>substring</th><th>distinct chars</th><th>size</th></tr>
+<tr><td>ec</td><td>2</td><td>2</td></tr>
+<tr><td>ece</td><td>2</td><td class="hl">3 (answer)</td></tr>
+<tr><td>eceb</td><td>3</td><td>4 (invalid, shrink)</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(n²)</td><td>O(1)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(128)</td></tr></table></div></section>
+<section class="problem" id="q7"><h2>Q7. Longest Substring with At Most K Distinct Characters <span class="badge medium">Medium</span> <span class="badge company">Google · LC 340</span> ⭐ VVI</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given a string <code>s</code> and an integer <code>k</code>, return the length of the longest substring that contains at most <code>k</code> distinct characters.</p>
+<a class="lc-link" href="https://leetcode.com/problems/longest-substring-with-at-most-k-distinct-characters/" target="_blank">leetcode.com/problems/longest-substring-with-at-most-k-distinct-characters</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>s = "eceba", k = 2</code></div>
+<div class="io-card"><div class="label">Output</div><code>3</code> ("ece")</div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>s = "aa", k = 1</code></div>
+<div class="io-card"><div class="label">Output</div><code>2</code> ("aa")</div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Q6-oda general version: <b>max <code>k</code> distinct characters</b> irukkira longest substring.</p><p><b>Input:</b> <code>s = "eceba", k = 2</code><br/><b>Expected output:</b> <code>3</code> ("ece")</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">"At most K" always means: expand <code>right</code> unconditionally, then run a <code>while (distinctCount &gt; K)</code> loop to shrink <code>left</code> back into bounds. ("At least K" flips to <code>while (count &gt;= K)</code>, and "exactly K" is usually solved as atMost(K) − atMost(K-1).) Watch the edge case <code>k == 0</code>.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Q6 code-la <code>2</code>-ku badhila <code>k</code>. <code>k == 0</code> edge case-a first handle pannunga (answer 0).</p><p>Pattern summary: "longest substring with at most K &lt;something&gt;" = expand right, condition break aana shrink left, max record. Q5, Q6, Q7, Max Consecutive Ones III ellaam ore template.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Extend from Every Start Until k+1 Distinct Chars</summary><div class="inner"><p class="why"><b>Idea:</b> Ovvoru start-layum, (k+1)th distinct char varra varaikkum extend pannunga. Correct, aana O(n²).</p><pre><code class="language-java">static int longestKDistinctBrute(String s, int k) {
+    int best = 0;
+    for (int i = 0; i &lt; s.length(); i++) {
+        Set&lt;Character&gt; distinct = new HashSet&lt;&gt;();
+        for (int j = i; j &lt; s.length(); j++) {
+            distinct.add(s.charAt(j));
+            if (distinct.size() &gt; k) break;
+            best = Math.max(best, j - i + 1);
+        }
+    }
+    return best;
+}</code></pre><div class="complexity"><span>Time: <b>O(n²)</b></span><span>Space: <b>O(k)</b></span></div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Sliding Window + Frequency Array (generalized)</summary><div class="inner"><p class="why"><b>Why this approach?</b> Same sliding window, ovvoru char-um max rendu thadava touch: O(n) time, O(1) space.</p><pre><code class="language-java">class Solution {
     public int lengthOfLongestSubstringKDistinct(String s, int k) {
         if (k == 0) return 0;
 
         int[] freq = new int[128];
         int left = 0, right = 0, maxLen = 0, distinctCount = 0;
 
-        while (right < s.length()) {
+        while (right &lt; s.length()) {
             // expand window: right always moves forward
             if (freq[s.charAt(right++)]++ == 0)
                 distinctCount++;
 
             // shrink window while it has more than k distinct chars
-            while (distinctCount > k) {
+            while (distinctCount &gt; k) {
                 if (--freq[s.charAt(left++)] == 0)
                     distinctCount--;
             }
@@ -594,18 +565,22 @@
         return maxLen;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(128)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(128)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">s = "eceba", k = 2</p>
+<table class="dry-run">
+<tr><th>right char</th><th>distinct</th><th>shrink</th><th>window</th><th>maxLen</th></tr>
+<tr><td>e</td><td>1</td><td>—</td><td>"e"</td><td class="hl">1</td></tr>
+<tr><td>c</td><td>2</td><td>—</td><td>"ec"</td><td class="hl">2</td></tr>
+<tr><td>e</td><td>2</td><td>—</td><td>"ece"</td><td class="hl">3</td></tr>
+<tr><td>b</td><td>3</td><td>drop e, drop c → 2</td><td>"eb"</td><td class="hl">3</td></tr>
+<tr><td>a</td><td>3</td><td>drop e → 2</td><td>"ba"</td><td class="hl">3</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(n²)</td><td>O(k)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(128)</td></tr></table></div></section>
 </main>
-
 <footer>DSA Interview Notes · Strings pattern · Java solutions · Source: Tutort Academy DSA batch notes</footer>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>hljs.highlightAll();</script>
 </body>

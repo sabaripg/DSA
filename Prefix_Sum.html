@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Prefix Sum — DSA Interview Notes</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" rel="stylesheet"/>
 <style>
   :root{
     --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
@@ -93,106 +94,91 @@
   ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
   ul.signals li b{color:var(--accent);}
   .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+
+  /* new note format */
+  details.idea{background:#f1effd; border-color:#c9c2f2;}
+  details.idea summary{color:#5a3fc0;}
+  details.dry{background:#eef6fb; border-color:#b9d8ea;}
+  details.dry summary{color:#1d6a96;}
+  .step{margin:14px 0;}
+  .step-title{font-weight:700; font-size:15px; margin:4px 0 6px; display:flex; align-items:center; gap:8px;}
+  .step-title .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  details .inner p{margin:8px 0;}
+  details .inner ul{margin:6px 0; padding-left:20px;}
+  details .inner li{margin-bottom:6px;}
+  p.why{background:rgba(255,255,255,.6); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:14px;}
+  table.tcsc{border-collapse:collapse; width:100%; margin:8px 0; font-size:13px;}
+  table.tcsc th, table.tcsc td{border:1px solid var(--card-border); padding:6px 10px; text-align:left;}
+  table.tcsc th{background:#f3f4f8; color:var(--muted);}
+  details.why .inner{font-size:14px;}
 </style>
 </head>
 <body>
-
 <header>
-  <h1>➕ Prefix Sum — DSA Interview Notes</h1>
-  <p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Company tags</p>
-  <details class="tamil">
-    <summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
-    <div class="inner">ஒவ்வொரு index வரைக்கும் இருக்குற cumulative sum-ஐ முன்னாடியே கணக்கு போட்டு வெச்சிட்டா, range sum queries எல்லாத்தையும் O(1)-ல எளிதா answer பண்ணிடலாம்.</div>
-  </details>
+<h1>➕ Prefix Sum — DSA Interview Notes</h1>
+<p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Company tags</p>
+<details class="tamil">
+<summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
+<div class="inner">ஒவ்வொரு index வரைக்கும் இருக்குற cumulative sum-ஐ முன்னாடியே கணக்கு போட்டு வெச்சிட்டா, range sum queries எல்லாத்தையும் O(1)-ல எளிதா answer பண்ணிடலாம்.</div>
+</details>
 </header>
-
 <section class="recognize">
-  <h2>🔍 Pattern Radar — How Do You Know It's a Prefix Sum Problem?</h2>
-  <p>The moment you catch yourself thinking "I'd need to re-sum this range every single time" — stop, that's your cue. Prefix Sum is the "do the work once, answer forever" pattern: precompute a running cumulative sum array ONE time, and every range-sum question after that collapses to a single subtraction instead of a fresh loop.</p>
-  <ul class="signals">
-    <li><span class="tag">Signal</span> <b>"subarray sum equals K" / "sum = zero"</b> — the words "contiguous subarray" + a target sum is the loudest tell. Build prefixSum on the fly and stash it in a HashMap of frequencies: if <code>prefixSum - K</code> has already shown up, you just found (or counted) a matching subarray without touching a nested loop. Q1 and Q3 in this file are literally the same idea, just K = 0 vs K = anything.</li>
-    <li><span class="tag">Signal</span> <b>a value "seen before" solves it</b> — anytime the trick is "has this exact running total appeared earlier?", you're in prefix-sum-plus-hashing territory. Two equal prefix sums means the chunk between them nets to zero — that's Q1's whole brute-force-killer.</li>
-    <li><span class="tag">Signal</span> <b>counting how many subarrays, not just finding one</b> — "return the total number of subarrays" (like Q3) screams frequency map, not a simple set. You need to know HOW MANY times a prefix sum occurred, so a plain HashSet won't cut it — that's your signal to reach for <code>Map&lt;Integer,Integer&gt;</code>.</li>
-    <li><span class="tag">Signal</span> <b>same array, multiple range queries</b> — if a problem (or a follow-up) asks "now do that again for a different range," that's a giant red flag for precomputing prefixSum once and answering every query in O(1) instead of rescanning the array each time.</li>
-    <li><span class="tag">Signal</span> <b>"majority element" — running count, not running sum</b> — Q2 isn't classic prefix sum, but it rhymes: instead of accumulating a sum, Boyer-Moore accumulates a vote count as it walks the array once. Worth pattern-matching on because both tricks share the "track one running value, decide in O(N) single pass" DNA.</li>
-    <li><span class="tag">Signal</span> <b>negative numbers in the array</b> — if the array can go negative, sliding window is dead on arrival (window sum isn't monotonic anymore), which nudges you straight back to prefix sum + hashmap, exactly like Q3's edge case calls out.</li>
-  </ul>
-  <p><b>The one formula to tattoo on your brain:</b> <code>prefixSum[j] - prefixSum[i-1] = sum of subarray from i to j</code>. Memorize that, and half of these "range sum" problems basically solve themselves.</p>
+<h2>🔍 Pattern Radar — How Do You Know It's a Prefix Sum Problem?</h2>
+<p>The moment you catch yourself thinking "I'd need to re-sum this range every single time" — stop, that's your cue. Prefix Sum is the "do the work once, answer forever" pattern: precompute a running cumulative sum array ONE time, and every range-sum question after that collapses to a single subtraction instead of a fresh loop.</p>
+<ul class="signals">
+<li><span class="tag">Signal</span> <b>"subarray sum equals K" / "sum = zero"</b> — the words "contiguous subarray" + a target sum is the loudest tell. Build prefixSum on the fly and stash it in a HashMap of frequencies: if <code>prefixSum - K</code> has already shown up, you just found (or counted) a matching subarray without touching a nested loop. Q1 and Q3 in this file are literally the same idea, just K = 0 vs K = anything.</li>
+<li><span class="tag">Signal</span> <b>a value "seen before" solves it</b> — anytime the trick is "has this exact running total appeared earlier?", you're in prefix-sum-plus-hashing territory. Two equal prefix sums means the chunk between them nets to zero — that's Q1's whole brute-force-killer.</li>
+<li><span class="tag">Signal</span> <b>counting how many subarrays, not just finding one</b> — "return the total number of subarrays" (like Q3) screams frequency map, not a simple set. You need to know HOW MANY times a prefix sum occurred, so a plain HashSet won't cut it — that's your signal to reach for <code>Map&lt;Integer,Integer&gt;</code>.</li>
+<li><span class="tag">Signal</span> <b>same array, multiple range queries</b> — if a problem (or a follow-up) asks "now do that again for a different range," that's a giant red flag for precomputing prefixSum once and answering every query in O(1) instead of rescanning the array each time.</li>
+<li><span class="tag">Signal</span> <b>"majority element" — running count, not running sum</b> — Q2 isn't classic prefix sum, but it rhymes: instead of accumulating a sum, Boyer-Moore accumulates a vote count as it walks the array once. Worth pattern-matching on because both tricks share the "track one running value, decide in O(N) single pass" DNA.</li>
+<li><span class="tag">Signal</span> <b>negative numbers in the array</b> — if the array can go negative, sliding window is dead on arrival (window sum isn't monotonic anymore), which nudges you straight back to prefix sum + hashmap, exactly like Q3's edge case calls out.</li>
+</ul>
+<p><b>The one formula to tattoo on your brain:</b> <code>prefixSum[j] - prefixSum[i-1] = sum of subarray from i to j</code>. Memorize that, and half of these "range sum" problems basically solve themselves.</p>
 </section>
-
 <nav class="toc">
-  <h2>Problems in this pattern</h2>
-  <ol>
-    <li><a href="#q1">Subarray With Sum Zero — CISCO</a></li>
-    <li><a href="#q2">Majority Element — LC 169</a></li>
-    <li><a href="#q3">Subarray Sum Equals K — LC 560</a></li>
-  </ol>
+<h2>Problems in this pattern</h2>
+<ol>
+<li><a href="#q1">Subarray With Sum Zero — CISCO</a></li>
+<li><a href="#q2">Majority Element — LC 169</a></li>
+<li><a href="#q3">Subarray Sum Equals K — LC 560</a></li>
+</ol>
 </nav>
-
 <main>
-
-<section class="problem" id="q1">
-  <h2>Q1. Subarray With Sum Zero <span class="badge medium">Medium</span> <span class="badge company">CISCO</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">prefix sum ஒரு தடவை repeat ஆயிடுச்சுன்னாலும், இல்லைன்னா நேரடியா 0 வந்துடுச்சுன்னாலும், அந்த இரண்டு இடங்களுக்கு நடுவுல இருக்குற subarray-ஓட sum கண்டிப்பா zero-தான்.</div>
-  </details>
-  <p class="statement">Given an array of positive and negative integers, determine whether there exists a <b>contiguous subarray</b> whose sum is exactly zero.</p>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>arr = [4, 2, -3, 1, 6]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>true</code> (subarray [2, -3, 1], starts at a non-zero index)</div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>arr = [-1, 2, -1, 5, 6]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>true</code> (subarray [-1, 2, -1], starts at index 0)</div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Never sort — order matters for subarrays. Build a running <code>prefixSum</code>. Two situations both mean "found it": (1) <code>prefixSum</code> itself becomes <code>0</code> → the subarray from index 0 up to here sums to zero; (2) the <b>same</b> <code>prefixSum</code> value shows up twice → everything between those two indices sums to zero, since <code>prefixSum[j] - prefixSum[i] = 0</code>. The same trick generalises to "subarray with sum = K" (the Google variant of this question) by checking for <code>prefixSum - K</code> instead — see Q3.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Check Every Subarray</summary>
-    <div class="inner">
-      <p>Generate all <code>N*(N+1)/2</code> subarrays and test each one's sum.</p>
-      <pre><code class="language-java">static boolean subarrayWithSumZeroBrute(int[] arr) {
+<section class="problem" id="q1"><h2>Q1. Subarray With Sum Zero <span class="badge medium">Medium</span> <span class="badge company">CISCO</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an array of positive and negative integers, determine whether there exists a <b>contiguous subarray</b> whose sum is exactly zero.</p>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>arr = [4, 2, -3, 1, 6]</code></div>
+<div class="io-card"><div class="label">Output</div><code>true</code> (subarray [2, -3, 1], starts at a non-zero index)</div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>arr = [-1, 2, -1, 5, 6]</code></div>
+<div class="io-card"><div class="label">Output</div><code>true</code> (subarray [-1, 2, -1], starts at index 0)</div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Positive-um negative-um irukkira array. <b>Sum exactly 0</b> varra oru continuous subarray irukkaa? true/false.</p><p><b>Input:</b> <code>[4, 2, -3, 1, 6]</code><br/><b>Expected output:</b> <code>true</code> (<code>[2, -3, 1]</code>)</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Never sort — order matters for subarrays. Build a running <code>prefixSum</code>. Two situations both mean "found it": (1) <code>prefixSum</code> itself becomes <code>0</code> → the subarray from index 0 up to here sums to zero; (2) the <b>same</b> <code>prefixSum</code> value shows up twice → everything between those two indices sums to zero, since <code>prefixSum[j] - prefixSum[i] = 0</code>. The same trick generalises to "subarray with sum = K" (the Google variant of this question) by checking for <code>prefixSum - K</code> instead — see Q3.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Running prefix sum paarunga. Rendu positions-la <b>same prefix sum</b> vandhaa, avanga naduvula irukkira subarray sum = 0 (edhuvum add aagala).</p><p>So prefix sums-a HashSet-la podunga. Pudhu prefix already set-la irundhaa, illa prefix 0 aanaa (start-la irundhe zero-sum), <code>true</code>. Start-la set-la 0 pottu vechaa rendu cases-um ore check.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Check Every Subarray</summary><div class="inner"><p class="why"><b>Idea:</b> Ella subarrays-oda sum-um check pannunga (start, end). Correct, aana O(N²).</p><p>Generate all <code>N*(N+1)/2</code> subarrays and test each one's sum.</p>
+<pre><code class="language-java">static boolean subarrayWithSumZeroBrute(int[] arr) {
     int n = arr.length;
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i &lt; n; i++) {
         int sum = 0;
-        for (int j = i; j < n; j++) {
+        for (int j = i; j &lt; n; j++) {
             sum += arr[j];
             if (sum == 0) return true;
         }
     }
     return false;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N&sup2;)</b></span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Prefix Sum + HashSet</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — arr = [-1, 2, -1, 5, 6]</p>
-      <table class="dry-run">
-        <tr><th>index</th><th>value</th><th>prefixSum</th><th>seen before?</th></tr>
-        <tr><td>0</td><td>-1</td><td>-1</td><td>no → add</td></tr>
-        <tr><td>1</td><td>2</td><td>1</td><td>no → add</td></tr>
-        <tr><td>2</td><td>-1</td><td class="hl">0</td><td class="hl">prefixSum == 0 → true</td></tr>
-      </table>
-      <p class="step-label">Second case — arr = [4, 2, -3, 1, 6] (repeated prefix sum, not starting at 0)</p>
-      <table class="dry-run">
-        <tr><th>index</th><th>value</th><th>prefixSum</th><th>seen before?</th></tr>
-        <tr><td>0</td><td>4</td><td class="hl">4</td><td>no → add</td></tr>
-        <tr><td>1</td><td>2</td><td>6</td><td>no → add</td></tr>
-        <tr><td>2</td><td>-3</td><td>3</td><td>no → add</td></tr>
-        <tr><td>3</td><td>1</td><td class="hl">4</td><td class="hl">4 already seen → true</td></tr>
-      </table>
-      <pre><code class="language-java">static boolean subarrayWithSumZero(int[] arr) {
+<div class="complexity">
+<span>Time: <b>O(N²)</b></span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Prefix Sum + HashSet</summary><div class="inner"><p class="why"><b>Why this approach?</b> Same prefix sum repeat = zero-sum subarray. Set lookup O(1), so oru pass-la mudinjidum: O(N) time, O(N) space.</p><pre><code class="language-java">static boolean subarrayWithSumZero(int[] arr) {
     Set&lt;Integer&gt; seenPrefixSums = new HashSet&lt;&gt;();
     int prefixSum = 0;
 
@@ -206,161 +192,135 @@
     }
     return false;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(N)</b></span>
-      </div>
-      <p class="step-label">Edge case: an array with no negative numbers can never have a zero-sum subarray (unless it contains an actual <code>0</code> element) — the algorithm handles this naturally since prefixSum only grows and never repeats.</p>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q2">
-  <h2>Q2. Majority Element <span class="badge easy">Easy</span> <span class="badge company">LC 169</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Boyer-Moore trick-ல, same element வந்தா count-ஐ ஒண்ணு கூட்டு, வேற element வந்தா ஒண்ணு குறை; கடைசில count மிச்சம் இருக்குற candidate தான் majority element.</div>
-  </details>
-  <p class="statement">Given an array <code>nums</code> of size <code>n</code>, return the majority element — the element that appears <b>more than ⌊n/2⌋ times</b>. You may assume the majority element always exists.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/majority-element/" target="_blank">leetcode.com/problems/majority-element</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [3, 2, 3]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>3</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [2, 2, 1, 1, 1, 2, 2]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>2</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">A majority element's frequency exceeds <code>n/2</code>, so it's more frequent than <b>all other elements combined</b>. That means if you pair it off against every different element one-for-one, it's the one left standing. This is exactly the Boyer-Moore Voting idea: keep a <code>candidate</code> and a <code>count</code>; same element → <code>count++</code>, different element → <code>count--</code>; when <code>count</code> hits 0, adopt a new candidate. Other valid approaches from class: HashMap frequency counting (O(N) time / O(N) space), or sort and read <code>nums[n/2]</code> (O(N log N) time, since after sorting the majority element always occupies the middle index).</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Count Frequency of Every Element</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int majorityElementBrute(int[] arr) {
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(N)</b></span>
+</div>
+<p class="step-label">Edge case: an array with no negative numbers can never have a zero-sum subarray (unless it contains an actual <code>0</code> element) — the algorithm handles this naturally since prefixSum only grows and never repeats.</p></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — arr = [-1, 2, -1, 5, 6]</p>
+<table class="dry-run">
+<tr><th>index</th><th>value</th><th>prefixSum</th><th>seen before?</th></tr>
+<tr><td>0</td><td>-1</td><td>-1</td><td>no → add</td></tr>
+<tr><td>1</td><td>2</td><td>1</td><td>no → add</td></tr>
+<tr><td>2</td><td>-1</td><td class="hl">0</td><td class="hl">prefixSum == 0 → true</td></tr>
+</table>
+<p class="step-label">Second case — arr = [4, 2, -3, 1, 6] (repeated prefix sum, not starting at 0)</p>
+<table class="dry-run">
+<tr><th>index</th><th>value</th><th>prefixSum</th><th>seen before?</th></tr>
+<tr><td>0</td><td>4</td><td class="hl">4</td><td>no → add</td></tr>
+<tr><td>1</td><td>2</td><td>6</td><td>no → add</td></tr>
+<tr><td>2</td><td>-3</td><td>3</td><td>no → add</td></tr>
+<tr><td>3</td><td>1</td><td class="hl">4</td><td class="hl">4 already seen → true</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N²)</td><td>O(1)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(N)</td></tr></table></div></section>
+<section class="problem" id="q2"><h2>Q2. Majority Element <span class="badge easy">Easy</span> <span class="badge company">LC 169</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an array <code>nums</code> of size <code>n</code>, return the majority element — the element that appears <b>more than ⌊n/2⌋ times</b>. You may assume the majority element always exists.</p>
+<a class="lc-link" href="https://leetcode.com/problems/majority-element/" target="_blank">leetcode.com/problems/majority-element</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [3, 2, 3]</code></div>
+<div class="io-card"><div class="label">Output</div><code>3</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [2, 2, 1, 1, 1, 2, 2]</code></div>
+<div class="io-card"><div class="label">Output</div><code>2</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Array-la <b>n/2 thadava-ku mela</b> varra element (majority) return pannanum. Adhu kandippa irukkum.</p><p><b>Input:</b> <code>[2, 2, 1, 1, 1, 2, 2]</code><br/><b>Expected output:</b> <code>2</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">A majority element's frequency exceeds <code>n/2</code>, so it's more frequent than <b>all other elements combined</b>. That means if you pair it off against every different element one-for-one, it's the one left standing. This is exactly the Boyer-Moore Voting idea: keep a <code>candidate</code> and a <code>count</code>; same element → <code>count++</code>, different element → <code>count--</code>; when <code>count</code> hits 0, adopt a new candidate. Other valid approaches from class: HashMap frequency counting (O(N) time / O(N) space), or sort and read <code>nums[n/2]</code> (O(N log N) time, since after sorting the majority element always occupies the middle index).</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p><b>Boyer-Moore voting:</b> election maadhiri. Oru <code>candidate</code>, oru <code>count</code>.</p><ul><li><code>count == 0</code> na current element pudhu candidate.</li><li>Same element vandhaa <code>count++</code>, different na <code>count--</code> (oru vote cancel).</li></ul><p>Majority element-ku matha ellathayum vida adhiga votes, so cancel aanaalum kadaisila adhu dhaan mishum. (Note: idhu actually prefix-sum technique illa, "voting" pattern. Ingae file-la irukku, aana Arrays topic-la belong pannum.)</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Count Frequency of Every Element</summary><div class="inner"><p class="why"><b>Idea:</b> Ovvoru element-kum full array scan panni count pannunga (illa HashMap counts). Nested loop O(N²), HashMap O(N) time + O(N) space.</p><pre><code class="language-java">static int majorityElementBrute(int[] arr) {
     int n = arr.length;
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i &lt; n; i++) {
         int freq = 1;
-        for (int j = i + 1; j < n; j++)
+        for (int j = i + 1; j &lt; n; j++)
             if (arr[i] == arr[j]) freq++;
 
-        if (freq > n / 2) return arr[i];
+        if (freq &gt; n / 2) return arr[i];
     }
     throw new IllegalArgumentException("No majority element");
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N&sup2;)</b></span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Boyer-Moore Voting Algorithm</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — nums = [2, 2, 1, 1, 1, 2, 2]</p>
-      <table class="dry-run">
-        <tr><th>i</th><th>value</th><th>action</th><th>candidate</th><th>count</th></tr>
-        <tr><td>0</td><td>2</td><td>seed</td><td class="hl">2</td><td>1</td></tr>
-        <tr><td>1</td><td>2</td><td>same → count++</td><td>2</td><td class="hl">2</td></tr>
-        <tr><td>2</td><td>1</td><td>diff → count--</td><td>2</td><td>1</td></tr>
-        <tr><td>3</td><td>1</td><td>diff → count--</td><td>2</td><td class="hl">0</td></tr>
-        <tr><td>4</td><td>1</td><td>count==0 → new candidate</td><td class="hl">1</td><td>1</td></tr>
-        <tr><td>5</td><td>2</td><td>diff → count--</td><td>1</td><td class="hl">0</td></tr>
-        <tr><td>6</td><td>2</td><td>count==0 → new candidate</td><td class="hl">2</td><td>1</td></tr>
-      </table>
-      <p class="step-label">Final candidate = 2 → matches expected output.</p>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N²)</b></span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Boyer-Moore Voting Algorithm</summary><div class="inner"><p class="why"><b>Why this approach?</b> Majority guarantee irukkradhaala, pairs cancel panni oru candidate mattum track panna podhum. O(N) time, O(1) space, HashMap-a vida better.</p><pre><code class="language-java">class Solution {
     public int majorityElement(int[] nums) {
         int candidate = nums[0];
         int count = 1;
 
-        for (int i = 1; i < nums.length; i++) {
+        for (int i = 1; i &lt; nums.length; i++) {
             if (count == 0) {
-                candidate = nums[i];   // new element -> reset frequency to 1
+                candidate = nums[i];   // new element -&gt; reset frequency to 1
                 count = 1;
             } else if (nums[i] == candidate) {
-                count++;               // same element -> increase frequency
+                count++;               // same element -&gt; increase frequency
             } else {
-                count--;                // different element -> decrease frequency
+                count--;                // different element -&gt; decrease frequency
             }
         }
         return candidate;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-      <p class="step-label">Edge case: Boyer-Moore only guarantees a correct result when a true majority (&gt;n/2) is guaranteed to exist. If it might not exist, add a second pass to verify <code>candidate</code>'s actual frequency &gt; n/2.</p>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q3">
-  <h2>Q3. Subarray Sum Equals K <span class="badge medium">Medium</span> <span class="badge company">Google</span> <span class="badge company">LC 560</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">prefixSum - k value ஏற்கனவே map-ல இருந்தா, அந்த இடைவெளியில sum = k ஆகுற subarray இருக்குனு அர்த்தம்; அதை frequency-ஆ count பண்ணிக்கிட்டே போ.</div>
-  </details>
-  <p class="statement">Given an integer array <code>nums</code> and an integer <code>k</code>, return the <b>total number</b> of contiguous subarrays whose sum equals <code>k</code>. (This is the counting extension of Q1's "does a zero-sum subarray exist" idea, generalised to any target sum.)</p>
-  <details class="tamil">
-    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Array <code>nums</code>-உம் ஒரு integer <code>k</code>-உம் கொடுத்திருக்காங்க. Sum exactly <code>k</code> ஆகுற contiguous subarrays எத்தனை இருக்குதோ, அந்த <b>total count</b>-ஐ கண்டுபிடிக்கணும். <code>nums</code>-ல negative numbers-உம் இருக்கலாம் (அதனால two-pointer/sliding window use பண்ண முடியாது).</div>
-  </details>
-  <a class="lc-link" href="https://leetcode.com/problems/subarray-sum-equals-k/" target="_blank">leetcode.com/problems/subarray-sum-equals-k</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [1, 1, 1], k = 2</code></div>
-    <div class="io-card"><div class="label">Output</div><code>2</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums = [1, 2, 3], k = 3</code></div>
-    <div class="io-card"><div class="label">Output</div><code>2</code> (subarrays [1,2] and [3])</div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">If <code>prefixSum[j] - prefixSum[i] = k</code>, the subarray between <code>i+1</code> and <code>j</code> sums to <code>k</code>. So at every index, check how many earlier prefix sums equal <code>prefixSum - k</code> — that count is how many new valid subarrays end here. Keep a frequency map of prefix sums seen so far, and seed it with <code>{0: 1}</code> so subarrays starting right at index 0 are counted too.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Check Every Subarray</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int subarraySumBrute(int[] nums, int k) {
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(1)</b></span>
+</div>
+<p class="step-label">Edge case: Boyer-Moore only guarantees a correct result when a true majority (&gt;n/2) is guaranteed to exist. If it might not exist, add a second pass to verify <code>candidate</code>'s actual frequency &gt; n/2.</p></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — nums = [2, 2, 1, 1, 1, 2, 2]</p>
+<table class="dry-run">
+<tr><th>i</th><th>value</th><th>action</th><th>candidate</th><th>count</th></tr>
+<tr><td>0</td><td>2</td><td>seed</td><td class="hl">2</td><td>1</td></tr>
+<tr><td>1</td><td>2</td><td>same → count++</td><td>2</td><td class="hl">2</td></tr>
+<tr><td>2</td><td>1</td><td>diff → count--</td><td>2</td><td>1</td></tr>
+<tr><td>3</td><td>1</td><td>diff → count--</td><td>2</td><td class="hl">0</td></tr>
+<tr><td>4</td><td>1</td><td>count==0 → new candidate</td><td class="hl">1</td><td>1</td></tr>
+<tr><td>5</td><td>2</td><td>diff → count--</td><td>1</td><td class="hl">0</td></tr>
+<tr><td>6</td><td>2</td><td>count==0 → new candidate</td><td class="hl">2</td><td>1</td></tr>
+</table>
+<p class="step-label">Final candidate = 2 → matches expected output.</p></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N²)</td><td>O(1)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q3"><h2>Q3. Subarray Sum Equals K <span class="badge medium">Medium</span> <span class="badge company">Google</span> <span class="badge company">LC 560</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an integer array <code>nums</code> and an integer <code>k</code>, return the <b>total number</b> of contiguous subarrays whose sum equals <code>k</code>. (This is the counting extension of Q1's "does a zero-sum subarray exist" idea, generalised to any target sum.)</p>
+<a class="lc-link" href="https://leetcode.com/problems/subarray-sum-equals-k/" target="_blank">leetcode.com/problems/subarray-sum-equals-k</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [1, 1, 1], k = 2</code></div>
+<div class="io-card"><div class="label">Output</div><code>2</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [1, 2, 3], k = 3</code></div>
+<div class="io-card"><div class="label">Output</div><code>2</code> (subarrays [1,2] and [3])</div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Sum exactly <code>k</code> varra <b>continuous subarrays evlo</b> nu count pannanum.</p><p><b>Input:</b> <code>nums = [1, 2, 3], k = 3</code><br/><b>Expected output:</b> <code>2</code> (<code>[1,2]</code> and <code>[3]</code>)</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">If <code>prefixSum[j] - prefixSum[i] = k</code>, the subarray between <code>i+1</code> and <code>j</code> sums to <code>k</code>. So at every index, check how many earlier prefix sums equal <code>prefixSum - k</code> — that count is how many new valid subarrays end here. Keep a frequency map of prefix sums seen so far, and seed it with <code>{0: 1}</code> so subarrays starting right at index 0 are counted too.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Subarray <code>(j, i]</code> sum = <code>prefix[i] − prefix[j]</code>. Idhu <code>k</code> aaganum na, <code>prefix[j] = prefix[i] − k</code>.</p><p>So ovvoru <code>i</code>-layum: "munnaadi evlo thadava <code>prefix − k</code> vandhirukku?" nu HashMap-la paarunga, adha count-la add pannunga. Apram current prefix-oda count-a map-la increase pannunga. Map-la start-la <code>{0: 1}</code> podunga (index 0-la irundhe start aagura subarrays-ku).</p><p>Negative numbers irukkradhaala sliding window work aagaadhu, adhanaala dhaan indha trick.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Check Every Subarray</summary><div class="inner"><p class="why"><b>Idea:</b> Ella (start, end) subarrays-oda sum-um calculate panni k-a compare pannunga. Correct, aana O(N²).</p><pre><code class="language-java">static int subarraySumBrute(int[] nums, int k) {
     int n = nums.length, count = 0;
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i &lt; n; i++) {
         int sum = 0;
-        for (int j = i; j < n; j++) {
+        for (int j = i; j &lt; n; j++) {
             sum += nums[j];
             if (sum == k) count++;
         }
     }
     return count;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N&sup2;)</b></span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Prefix Sum + HashMap Frequency Count</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — nums = [1, 1, 1], k = 2 (map starts as {0:1})</p>
-      <table class="dry-run">
-        <tr><th>index</th><th>value</th><th>prefixSum</th><th>need = prefixSum-k</th><th>matches found</th><th>runningCount</th></tr>
-        <tr><td>0</td><td>1</td><td>1</td><td>-1</td><td>0</td><td>0</td></tr>
-        <tr><td>1</td><td>1</td><td>2</td><td>0</td><td class="hl">1 (map has 0:1)</td><td class="hl">1</td></tr>
-        <tr><td>2</td><td>1</td><td>3</td><td>1</td><td class="hl">1 (map has 1:1)</td><td class="hl">2</td></tr>
-      </table>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N²)</b></span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Prefix Sum + HashMap Frequency Count</summary><div class="inner"><p class="why"><b>Why this approach?</b> Ovvoru end position-kum, valid starts count-a HashMap O(1)-la sollidum. Oru pass: O(N) time, O(N) space. Negative numbers irundhaalum work aagum.</p><pre><code class="language-java">class Solution {
     public int subarraySum(int[] nums, int k) {
         Map&lt;Integer, Integer&gt; prefixFreq = new HashMap&lt;&gt;();
-        prefixFreq.put(0, 1);   // empty prefix -> handles subarrays starting at index 0
+        prefixFreq.put(0, 1);   // empty prefix -&gt; handles subarrays starting at index 0
 
         int prefixSum = 0, count = 0;
         for (int num : nums) {
@@ -371,24 +331,24 @@
         return count;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(N)</b></span>
-      </div>
-      <p class="step-label">Edge case: array can contain negative numbers, so a sliding window won't work here — prefix sum + hashmap is required (unlike a pure non-negative "subarray sum" variant which can use two pointers).</p>
-    </div>
-  </details>
-
-  <details class="why">
-    <summary>🔍 Why does this actually work?</summary>
-    <div class="inner">The sum of any subarray <code>nums[i+1..j]</code> equals <code>prefixSum[j] - prefixSum[i]</code>. So "does a subarray ending at <code>j</code> sum to <code>k</code>?" becomes "does some earlier prefix sum equal <code>prefixSum[j] - k</code>?" — and every earlier index <code>i</code> whose prefix sum matches that value contributes exactly one valid subarray ending at <code>j</code>, which is why looking up the frequency (not just existence) of <code>prefixSum - k</code> gives the correct count, not just a yes/no. Seeding the map with <code>{0: 1}</code> handles the edge case where the subarray starts at index 0 — that corresponds to an "empty prefix" with sum 0, which must be countable even though no real index precedes it. Because you look up <code>prefixSum - k</code> <b>before</b> inserting the current prefix sum into the map, you never count a subarray of length 0 or accidentally pair an index with itself, and negative numbers are handled correctly since prefix sums (unlike a sliding window's running total) don't need to be monotonic for this technique to work.</div>
-  </details>
-</section>
-
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(N)</b></span>
+</div>
+<p class="step-label">Edge case: array can contain negative numbers, so a sliding window won't work here — prefix sum + hashmap is required (unlike a pure non-negative "subarray sum" variant which can use two pointers).</p><details class="why">
+<summary>🔍 Why does this actually work?</summary>
+<div class="inner">The sum of any subarray <code>nums[i+1..j]</code> equals <code>prefixSum[j] - prefixSum[i]</code>. So "does a subarray ending at <code>j</code> sum to <code>k</code>?" becomes "does some earlier prefix sum equal <code>prefixSum[j] - k</code>?" — and every earlier index <code>i</code> whose prefix sum matches that value contributes exactly one valid subarray ending at <code>j</code>, which is why looking up the frequency (not just existence) of <code>prefixSum - k</code> gives the correct count, not just a yes/no. Seeding the map with <code>{0: 1}</code> handles the edge case where the subarray starts at index 0 — that corresponds to an "empty prefix" with sum 0, which must be countable even though no real index precedes it. Because you look up <code>prefixSum - k</code> <b>before</b> inserting the current prefix sum into the map, you never count a subarray of length 0 or accidentally pair an index with itself, and negative numbers are handled correctly since prefix sums (unlike a sliding window's running total) don't need to be monotonic for this technique to work.</div>
+</details></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — nums = [1, 1, 1], k = 2 (map starts as {0:1})</p>
+<table class="dry-run">
+<tr><th>index</th><th>value</th><th>prefixSum</th><th>need = prefixSum-k</th><th>matches found</th><th>runningCount</th></tr>
+<tr><td>0</td><td>1</td><td>1</td><td>-1</td><td>0</td><td>0</td></tr>
+<tr><td>1</td><td>1</td><td>2</td><td>0</td><td class="hl">1 (map has 0:1)</td><td class="hl">1</td></tr>
+<tr><td>2</td><td>1</td><td>3</td><td>1</td><td class="hl">1 (map has 1:1)</td><td class="hl">2</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N²)</td><td>O(1)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(N)</td></tr></table></div></section>
 </main>
-
 <footer>DSA Interview Notes · Prefix Sum pattern · Java solutions · Source: Tutort Academy DSA batch notes</footer>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>hljs.highlightAll();</script>
 </body>

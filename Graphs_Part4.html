@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graphs — Part 4 (Advanced Graphs) | DSA Interview Notes</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header{ padding:32px 24px 20px; border-bottom:1px solid var(--card-border); background:linear-gradient(180deg,#ffffff,#f6f7fb); }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{ max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card); border:1px solid var(--card-border); border-radius:10px; }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{ background:var(--card); border:1px solid var(--card-border); border-radius:12px; padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px; box-shadow:0 1px 2px rgba(20,20,40,.04); }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🕸️ Graphs — Part 4: Advanced Graphs</h1>
+  <p class="sub">Java solutions · Brute Force → Optimal · TC/SC · The NeetCode 150 "Advanced Graphs" section: Dijkstra, Bellman-Ford with a stop limit, Prim's MST, topological sort from word order, Eulerian path (Hierholzer), and minimax Dijkstra on a grid. Graphs.html has these algorithms on their own; this part applies them to real interview problems.</p>
+  <details class="tamil">
+    <summary>💬 இந்த part-ல என்ன இருக்கு?</summary>
+    <div class="inner">Graphs.html-ல Dijkstra, Bellman-Ford, Kruskal-ஐ algorithms-ஆ மட்டும் பார்த்தோம். Interview-ல அவங்க "Dijkstra எழுது"ன்னு கேக்க மாட்டாங்க. Problem-ஐ குடுப்பாங்க, அது Dijkstra problem-ன்னு நீ கண்டுபிடிக்கணும். இந்த part-ல அந்த ஆறு classic problems: network delay (Dijkstra), K stops flights (Bellman-Ford), connect points (Prim MST), alien dictionary (topological sort), itinerary (Eulerian path), swim in rising water (minimax Dijkstra).</div>
+  </details>
+</header>
+
+<section class="recognize">
+  <h2>🔍 Pattern Radar — Which Graph Algorithm Is Hiding Here?</h2>
+  <p>Advanced graph questions are mostly about <b>recognition</b>: once you have named the algorithm, the code is a template you already know from Graphs.html. Read the constraint words carefully, they pick the algorithm for you.</p>
+  <ul class="signals">
+    <li><span class="tag">"Minimum time / cost from one source", weights ≥ 0</span> <b>Dijkstra</b> with a PriorityQueue of {node, dist}, skipping stale entries. "Time for the signal to reach all nodes" = the maximum of the shortest distances (Network Delay Time).</li>
+    <li><span class="tag">"At most K stops / K edges"</span> Plain Dijkstra breaks because a cheaper path may use too many edges. Use <b>Bellman-Ford limited to K+1 rounds</b>, copying the distance array each round so one round adds at most one edge (Cheapest Flights Within K Stops).</li>
+    <li><span class="tag">"Connect all points with minimum total cost"</span> That is a <b>Minimum Spanning Tree</b>. Sparse edge list → Kruskal + Union-Find. Complete graph where every pair is an edge → <b>Prim's O(V²) array version</b>, no heap needed (Min Cost to Connect All Points).</li>
+    <li><span class="tag">"Order / dependency / which comes before which"</span> Build a directed graph and run <b>topological sort</b> (Kahn's BFS with indegrees). A leftover node means a cycle, which means "invalid" (Alien Dictionary, same family as Course Schedule II).</li>
+    <li><span class="tag">"Use every edge exactly once"</span> That is an <b>Eulerian path</b>, solved with <b>Hierholzer's algorithm</b>: DFS, and append a node to the answer only when it has no unused edges left, then reverse (Reconstruct Itinerary).</li>
+    <li><span class="tag">"Minimise the maximum along a path"</span> A <b>minimax path</b>: Dijkstra where the path cost is <code>max(cost, cell)</code> instead of <code>cost + weight</code>. Binary search on the answer + BFS also works (Swim in Rising Water, Path With Minimum Effort).</li>
+  </ul>
+  <p style="margin-top:12px;"><b>Interview habit:</b> before coding, say the algorithm, its complexity, and why the simpler one fails. For example: "Dijkstra fails with a stop limit because it keeps the cheapest path even when that path uses too many stops, so I'll use Bellman-Ford capped at K+1 rounds." That one sentence is what separates a senior answer from a memorised one.</p>
+</section>
+
+<nav class="toc">
+  <h2>Problems in this pattern</h2>
+  <ol>
+    <li><a href="#q1">Network Delay Time — LC 743</a></li>
+    <li><a href="#q2">Cheapest Flights Within K Stops — LC 787</a></li>
+    <li><a href="#q3">Min Cost to Connect All Points — LC 1584</a></li>
+    <li><a href="#q4">Alien Dictionary — LC 269</a></li>
+    <li><a href="#q5">Reconstruct Itinerary — LC 332</a></li>
+    <li><a href="#q6">Swim in Rising Water — LC 778</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section class="problem" id="q1">
+  <h2>Q1. Network Delay Time <span class="badge medium">Medium</span> <span class="badge company">LC 743</span> ⭐ VVI</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Node <code>k</code>-ல இருந்து signal அனுப்புறோம், எல்லா nodes-க்கும் போய் சேர எவ்வளவு நேரம் ஆகும்? ஒவ்வொரு node-க்கும் shortest time கண்டுபிடிச்சு, அதுல <b>maximum</b> தான் answer. Weights எல்லாம் positive, single source, so இது நேரடியா <b>Dijkstra</b>. ஏதாவது node-க்கு போக முடியலன்னா <code>-1</code>.</div>
+  </details>
+  <p class="statement">You are given a network of <code>n</code> nodes labelled 1 to n and a list <code>times[i] = (u, v, w)</code> of directed travel times. A signal is sent from node <code>k</code>. Return the minimum time for all <code>n</code> nodes to receive it, or <code>-1</code> if some node can never receive it.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/network-delay-time/" target="_blank">leetcode.com/problems/network-delay-time</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>times = [[2,1,1],[2,3,1],[3,4,1]], n = 4, k = 2</code></div>
+    <div class="io-card"><div class="label">Output</div><code>2</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>times = [[1,2,1]], n = 2, k = 2</code></div>
+    <div class="io-card"><div class="label">Output</div><code>-1</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Every node receives the signal at its <b>shortest-path distance</b> from <code>k</code>, and all nodes have it once the slowest one does, so the answer is <code>max(dist)</code>. Weights are non-negative and there is one source, which is exactly Dijkstra. Use a min-heap of <code>{node, dist}</code> and skip any polled entry whose distance is larger than the best already recorded (a stale entry).</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Bellman-Ford (Relax Every Edge n−1 Times)</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int networkDelayTimeBrute(int[][] times, int n, int k) {
+    final int INF = Integer.MAX_VALUE;
+    int[] dist = new int[n + 1];
+    Arrays.fill(dist, INF);
+    dist[k] = 0;
+
+    for (int round = 1; round &lt; n; round++) {
+        boolean changed = false;
+        for (int[] e : times) {
+            int u = e[0], v = e[1], w = e[2];
+            if (dist[u] != INF &amp;&amp; dist[u] + w &lt; dist[v]) {
+                dist[v] = dist[u] + w;
+                changed = true;
+            }
+        }
+        if (!changed) break;        // nothing improved, distances are final
+    }
+
+    int max = 0;
+    for (int i = 1; i &lt;= n; i++) {
+        if (dist[i] == INF) return -1;
+        max = Math.max(max, dist[i]);
+    }
+    return max;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(V · E)</b> — up to V−1 rounds over every edge</span>
+        <span>Space: <b>O(V)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Dijkstra with a Min-Heap</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — times=[[2,1,1],[2,3,1],[3,4,1]], n=4, k=2</p>
+      <table class="dry-run">
+        <tr><th>poll {node,d}</th><th>relax</th><th>dist[1..4]</th><th>heap after</th></tr>
+        <tr><td>{2,0}</td><td>1 → 1, 3 → 1</td><td>[1, 0, 1, ∞]</td><td class="hl">{1,1} {3,1}</td></tr>
+        <tr><td>{1,1}</td><td>no edges</td><td>[1, 0, 1, ∞]</td><td class="hl">{3,1}</td></tr>
+        <tr><td>{3,1}</td><td>4 → 2</td><td>[1, 0, 1, 2]</td><td class="hl">{4,2}</td></tr>
+        <tr><td>{4,2}</td><td>no edges</td><td>max = 2</td><td class="hl">empty → answer 2</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public int networkDelayTime(int[][] times, int n, int k) {
+        List&lt;List&lt;int[]&gt;&gt; adj = new ArrayList&lt;&gt;();
+        for (int i = 0; i &lt;= n; i++) adj.add(new ArrayList&lt;&gt;());
+        for (int[] t : times) adj.get(t[0]).add(new int[]{t[1], t[2]});
+
+        int[] dist = new int[n + 1];
+        Arrays.fill(dist, Integer.MAX_VALUE);
+        dist[k] = 0;
+
+        PriorityQueue&lt;int[]&gt; pq = new PriorityQueue&lt;&gt;((a, b) -&gt; Integer.compare(a[1], b[1]));  // {node, dist}
+        pq.offer(new int[]{k, 0});
+
+        while (!pq.isEmpty()) {
+            int[] cur = pq.poll();
+            int u = cur[0], d = cur[1];
+            if (d &gt; dist[u]) continue;            // stale entry, a shorter path was already found
+            for (int[] edge : adj.get(u)) {
+                int v = edge[0], nd = d + edge[1];
+                if (nd &lt; dist[v]) {
+                    dist[v] = nd;
+                    pq.offer(new int[]{v, nd});
+                }
+            }
+        }
+
+        int max = 0;
+        for (int i = 1; i &lt;= n; i++) {
+            if (dist[i] == Integer.MAX_VALUE) return -1;   // unreachable node
+            max = Math.max(max, dist[i]);
+        }
+        return max;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(E log V)</b> — each edge can push one heap entry</span>
+        <span>Space: <b>O(V + E)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q2">
+  <h2>Q2. Cheapest Flights Within K Stops <span class="badge medium">Medium</span> <span class="badge company">LC 787</span> ⭐ VVI</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">இங்க Dijkstra நேரடியா work ஆகாது. ஏன்னா cheapest path-ல stops அதிகமா இருக்கலாம், அப்ப அது invalid. அதனால <b>Bellman-Ford</b>-ஐ <code>k + 1</code> rounds மட்டும் ஓட்டு (k stops = k+1 flights). முக்கியமான trick: ஒவ்வொரு round-லயும் <code>cost</code> array-ஓட <b>copy</b>-ல எழுது, பழைய array-ல இருந்து படி. இல்லன்னா ஒரே round-ல ரெண்டு மூணு edges போயிடும்.</div>
+  </details>
+  <p class="statement">There are <code>n</code> cities connected by flights <code>flights[i] = [from, to, price]</code>. Given <code>src</code>, <code>dst</code> and <code>k</code>, return the cheapest price from <code>src</code> to <code>dst</code> with at most <code>k</code> stops (intermediate cities), or <code>-1</code> if there is no such route.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/cheapest-flights-within-k-stops/" target="_blank">leetcode.com/problems/cheapest-flights-within-k-stops</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>n = 4, flights = [[0,1,100],[1,2,100],[2,0,100],[1,3,600],[2,3,200]], src = 0, dst = 3, k = 1</code></div>
+    <div class="io-card"><div class="label">Output</div><code>700</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>n = 3, flights = [[0,1,100],[1,2,100],[0,2,500]], src = 0, dst = 2, k = 0</code></div>
+    <div class="io-card"><div class="label">Output</div><code>500</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Standard Dijkstra keeps only the cheapest way to reach each city and can discard a slightly more expensive path that used fewer stops. Instead, run <b>Bellman-Ford for exactly k + 1 rounds</b>. Round <code>i</code> computes the cheapest cost using at most <code>i</code> flights. Read from the previous round's array and write into a <b>copy</b>, so a single round can never chain two flights.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — DFS Over Every Route with ≤ k+1 Flights</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int findCheapestPriceBrute(int n, int[][] flights, int src, int dst, int k) {
+    List&lt;List&lt;int[]&gt;&gt; adj = new ArrayList&lt;&gt;();
+    for (int i = 0; i &lt; n; i++) adj.add(new ArrayList&lt;&gt;());
+    for (int[] f : flights) adj.get(f[0]).add(new int[]{f[1], f[2]});
+
+    int[] best = {Integer.MAX_VALUE};
+    dfsFlights(adj, src, dst, k + 1, 0, best);      // k stops = at most k + 1 flights
+    return best[0] == Integer.MAX_VALUE ? -1 : best[0];
+}
+
+static void dfsFlights(List&lt;List&lt;int[]&gt;&gt; adj, int u, int dst, int flightsLeft, int cost, int[] best) {
+    if (cost &gt;= best[0]) return;                      // prune: already no better
+    if (u == dst) { best[0] = cost; return; }
+    if (flightsLeft == 0) return;
+    for (int[] e : adj.get(u)) {
+        dfsFlights(adj, e[0], dst, flightsLeft - 1, cost + e[1], best);
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(V^(k+1))</b> — every route of up to k+1 flights in the worst case</span>
+        <span>Space: <b>O(k) recursion depth</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Bellman-Ford Capped at k+1 Rounds</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — n=4, src=0, dst=3, k=1 → 2 rounds</p>
+      <table class="dry-run">
+        <tr><th>round</th><th>relaxations (read old cost[])</th><th>cost[0..3] after round</th></tr>
+        <tr><td>start</td><td>—</td><td class="hl">[0, ∞, ∞, ∞]</td></tr>
+        <tr><td>0 (1 flight)</td><td>0→1 = 100</td><td class="hl">[0, 100, ∞, ∞]</td></tr>
+        <tr><td>1 (2 flights)</td><td>1→2 = 200, 1→3 = 700, (2→3 skipped: old cost[2] = ∞)</td><td class="hl">[0, 100, 200, 700] → 700</td></tr>
+      </table>
+      <p class="step-label">The cheaper route 0→1→2→3 = 400 needs 2 stops, so it is correctly never found within 2 rounds.</p>
+      <pre><code class="language-java">class Solution {
+    public int findCheapestPrice(int n, int[][] flights, int src, int dst, int k) {
+        final int INF = Integer.MAX_VALUE;
+        int[] cost = new int[n];
+        Arrays.fill(cost, INF);
+        cost[src] = 0;
+
+        for (int round = 0; round &lt;= k; round++) {      // k stops = k + 1 flights = k + 1 rounds
+            int[] next = cost.clone();                   // read old, write new
+            for (int[] f : flights) {
+                int u = f[0], v = f[1], price = f[2];
+                if (cost[u] != INF &amp;&amp; cost[u] + price &lt; next[v]) {
+                    next[v] = cost[u] + price;
+                }
+            }
+            cost = next;
+        }
+        return cost[dst] == INF ? -1 : cost[dst];
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(k · E)</b> — k + 1 rounds over every flight</span>
+        <span>Space: <b>O(V)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q3">
+  <h2>Q3. Min Cost to Connect All Points <span class="badge medium">Medium</span> <span class="badge company">LC 1584</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">"எல்லா points-ஐயும் minimum total cost-ல connect பண்ணு" = <b>Minimum Spanning Tree</b>. ஒவ்வொரு pair-உம் ஒரு edge (Manhattan distance), so இது dense graph, கிட்டத்தட்ட n² edges. Kruskal-க்கு எல்லா edges-ஐயும் sort பண்ணணும். <b>Prim</b>-ல ஒரு simple array வெச்சு, ஒவ்வொரு step-லயும் tree-க்கு closest-ஆ இருக்குற point-ஐ சேர்த்தா போதும். O(n²), heap கூட தேவையில்ல.</div>
+  </details>
+  <p class="statement">You are given <code>points[i] = [xi, yi]</code>. The cost of connecting two points is their Manhattan distance <code>|xi - xj| + |yi - yj|</code>. Return the minimum cost to make all points connected, where there is exactly one simple path between any two points.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/min-cost-to-connect-all-points/" target="_blank">leetcode.com/problems/min-cost-to-connect-all-points</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>points = [[0,0],[2,2],[3,10],[5,2],[7,0]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>20</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>points = [[3,12],[-2,5],[-4,1]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>18</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">"Connect everything with one path between any two nodes at minimum cost" is a <b>Minimum Spanning Tree</b>. Kruskal (sort all edges + Union-Find) works but must build all n² edges. For a <b>complete graph</b>, Prim's array version is better: keep <code>minDist[i]</code> = cheapest edge from the current tree to point <code>i</code>, add the closest point, update the others. O(n²) with O(n) memory.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Kruskal: Build All n² Edges, Sort, Union-Find</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int minCostConnectPointsBrute(int[][] points) {
+    int n = points.length;
+    List&lt;int[]&gt; edges = new ArrayList&lt;&gt;();                 // {cost, i, j}
+    for (int i = 0; i &lt; n; i++)
+        for (int j = i + 1; j &lt; n; j++)
+            edges.add(new int[]{manhattan(points[i], points[j]), i, j});
+    edges.sort((a, b) -&gt; Integer.compare(a[0], b[0]));
+
+    int[] parent = new int[n];
+    for (int i = 0; i &lt; n; i++) parent[i] = i;
+
+    int total = 0, used = 0;
+    for (int[] e : edges) {
+        int ra = findRoot(parent, e[1]), rb = findRoot(parent, e[2]);
+        if (ra != rb) {                                     // joins two components: keep it
+            parent[ra] = rb;
+            total += e[0];
+            if (++used == n - 1) break;
+        }
+    }
+    return total;
+}
+
+static int manhattan(int[] a, int[] b) {
+    return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]);
+}
+
+static int findRoot(int[] parent, int x) {
+    while (parent[x] != x) {
+        parent[x] = parent[parent[x]];   // path halving
+        x = parent[x];
+    }
+    return x;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(n² log n)</b> — sorting n²/2 edges</span>
+        <span>Space: <b>O(n²) (the edge list)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Prim's Algorithm, O(n²) Array Version</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — points p0(0,0) p1(2,2) p2(3,10) p3(5,2) p4(7,0), start from p0</p>
+      <table class="dry-run">
+        <tr><th>pick</th><th>cost added</th><th>total</th><th>minDist[p1..p4] after update</th></tr>
+        <tr><td>p0</td><td>0</td><td>0</td><td class="hl">[4, 13, 7, 7]</td></tr>
+        <tr><td>p1</td><td>4</td><td>4</td><td class="hl">[—, 9, 3, 7]</td></tr>
+        <tr><td>p3</td><td>3</td><td>7</td><td class="hl">[—, 9, —, 4]</td></tr>
+        <tr><td>p4</td><td>4</td><td>11</td><td class="hl">[—, 9, —, —]</td></tr>
+        <tr><td>p2</td><td>9</td><td>20</td><td class="hl">all in tree → 20</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public int minCostConnectPoints(int[][] points) {
+        int n = points.length;
+        boolean[] inTree = new boolean[n];
+        int[] minDist = new int[n];              // cheapest edge from the tree to each point
+        Arrays.fill(minDist, Integer.MAX_VALUE);
+        minDist[0] = 0;
+        int total = 0;
+
+        for (int added = 0; added &lt; n; added++) {
+            int u = -1;
+            for (int i = 0; i &lt; n; i++) {        // closest point not yet in the tree
+                if (!inTree[i] &amp;&amp; (u == -1 || minDist[i] &lt; minDist[u])) u = i;
+            }
+            inTree[u] = true;
+            total += minDist[u];
+
+            for (int v = 0; v &lt; n; v++) {        // can u offer a cheaper edge to v?
+                if (!inTree[v]) {
+                    int d = Math.abs(points[u][0] - points[v][0])
+                          + Math.abs(points[u][1] - points[v][1]);
+                    if (d &lt; minDist[v]) minDist[v] = d;
+                }
+            }
+        }
+        return total;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(n²)</b> — n picks, each scanning n points</span>
+        <span>Space: <b>O(n)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q4">
+  <h2>Q4. Alien Dictionary <span class="badge hard">Hard</span> <span class="badge company">LC 269</span> ⭐ VVI</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Alien language-ல words sorted order-ல குடுத்திருக்காங்க. பக்கத்து பக்கத்து words-ஐ compare பண்ணு. <b>முதல் different character</b> தான் ஒரு rule குடுக்கும்: <code>x</code> comes before <code>y</code>, அதாவது edge <code>x → y</code>. எல்லா edges-உம் கிடைச்சதும் <b>topological sort</b> (Kahn's BFS). Cycle இருந்தா அல்லது "abc" "ab"-க்கு முன்னாடி வந்தா invalid, <code>""</code> return பண்ணு. (LeetCode Premium. Free version: LintCode 892.)</div>
+  </details>
+  <p class="statement">A new alien language uses the English lowercase letters in an unknown order. You are given a list of <code>words</code> sorted lexicographically by that language's rules. Return a string of its unique letters in the correct order. If the order is invalid, return <code>""</code>. If several orders are valid, return any of them.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/alien-dictionary/" target="_blank">leetcode.com/problems/alien-dictionary</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>words = ["wrt","wrf","er","ett","rftt"]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>"wertf"</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>words = ["z","x","z"]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>""  (z &lt; x and x &lt; z is a cycle)</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Compare each pair of <b>adjacent</b> words only. Walk to the first position where they differ: that pair of letters is one ordering rule, an edge <code>a[j] → b[j]</code>. Stop there, later letters say nothing. Two traps: if the longer word comes first and the shorter is its prefix ("abc" before "ab"), the input is invalid; and letters that never appear in a rule must still be in the output. Then run Kahn's topological sort. If not every letter is output, there was a cycle.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Try Every Permutation of the Letters</summary>
+    <div class="inner">
+      <pre><code class="language-java">static String alienOrderBrute(String[] words) {
+    Set&lt;Character&gt; letters = new TreeSet&lt;&gt;();
+    for (String w : words) for (char c : w.toCharArray()) letters.add(c);
+    char[] order = new char[letters.size()];
+    int i = 0;
+    for (char c : letters) order[i++] = c;
+    return tryPermutations(order, 0, words) ? new String(order) : "";
+}
+
+static boolean tryPermutations(char[] order, int start, String[] words) {
+    if (start == order.length) return sortedUnder(order, words);
+    for (int i = start; i &lt; order.length; i++) {
+        swapChars(order, start, i);
+        if (tryPermutations(order, start + 1, words)) return true;
+        swapChars(order, start, i);
+    }
+    return false;
+}
+
+static boolean sortedUnder(char[] order, String[] words) {
+    int[] rank = new int[26];
+    for (int i = 0; i &lt; order.length; i++) rank[order[i] - 'a'] = i;
+    for (int w = 0; w + 1 &lt; words.length; w++) {
+        String a = words[w], b = words[w + 1];
+        int len = Math.min(a.length(), b.length()), j = 0;
+        while (j &lt; len &amp;&amp; a.charAt(j) == b.charAt(j)) j++;
+        if (j == len) {
+            if (a.length() &gt; b.length()) return false;      // "abc" before "ab"
+        } else if (rank[a.charAt(j) - 'a'] &gt; rank[b.charAt(j) - 'a']) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static void swapChars(char[] a, int i, int j) { char t = a[i]; a[i] = a[j]; a[j] = t; }</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(L! · total chars)</b> — L = number of distinct letters, up to 26!</span>
+        <span>Space: <b>O(L)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Build Edges from Adjacent Words + Kahn's Topological Sort</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — words=["wrt","wrf","er","ett","rftt"]</p>
+      <table class="dry-run">
+        <tr><th>pair</th><th>first difference</th><th>edge</th><th>Kahn step: queue → output</th></tr>
+        <tr><td>wrt / wrf</td><td>t vs f</td><td>t → f</td><td class="hl">indegree 0: w → output "w"</td></tr>
+        <tr><td>wrf / er</td><td>w vs e</td><td>w → e</td><td class="hl">e drops to 0 → "we"</td></tr>
+        <tr><td>er / ett</td><td>r vs t</td><td>r → t</td><td class="hl">r drops to 0 → "wer"</td></tr>
+        <tr><td>ett / rftt</td><td>e vs r</td><td>e → r</td><td class="hl">t, then f → "wertf"</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public String alienOrder(String[] words) {
+        Map&lt;Character, Set&lt;Character&gt;&gt; adj = new HashMap&lt;&gt;();
+        Map&lt;Character, Integer&gt; indegree = new HashMap&lt;&gt;();
+        for (String w : words) {
+            for (char c : w.toCharArray()) {        // every letter is a node, even without rules
+                adj.putIfAbsent(c, new HashSet&lt;&gt;());
+                indegree.putIfAbsent(c, 0);
+            }
+        }
+
+        for (int i = 0; i + 1 &lt; words.length; i++) {
+            String a = words[i], b = words[i + 1];
+            if (a.length() &gt; b.length() &amp;&amp; a.startsWith(b)) return "";   // prefix rule broken
+            for (int j = 0; j &lt; Math.min(a.length(), b.length()); j++) {
+                char x = a.charAt(j), y = b.charAt(j);
+                if (x != y) {                       // first difference = one rule x -&gt; y
+                    if (adj.get(x).add(y)) indegree.merge(y, 1, Integer::sum);
+                    break;
+                }
+            }
+        }
+
+        Deque&lt;Character&gt; queue = new ArrayDeque&lt;&gt;();
+        for (Map.Entry&lt;Character, Integer&gt; e : indegree.entrySet()) {
+            if (e.getValue() == 0) queue.offer(e.getKey());
+        }
+
+        StringBuilder sb = new StringBuilder();
+        while (!queue.isEmpty()) {
+            char c = queue.poll();
+            sb.append(c);
+            for (char next : adj.get(c)) {
+                if (indegree.merge(next, -1, Integer::sum) == 0) queue.offer(next);
+            }
+        }
+        return sb.length() == indegree.size() ? sb.toString() : "";   // leftovers = cycle
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(C)</b> — C = total characters across all words; the graph has at most 26 nodes</span>
+        <span>Space: <b>O(1) (at most 26 letters and 26² edges)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q5">
+  <h2>Q5. Reconstruct Itinerary <span class="badge hard">Hard</span> <span class="badge company">LC 332</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">ஒவ்வொரு ticket-உம் ஒரு edge, எல்லா tickets-ஐயும் exactly ஒரு தடவை use பண்ணணும். அதாவது <b>Eulerian path</b>. Lexically smallest route வேணும், so ஒவ்வொரு airport-ஓட destinations-ஐ ஒரு min-heap-ல வெச்சுக்கோ. <b>Hierholzer trick</b>: DFS போ, ஒரு airport-ல இருந்து போக tickets இல்லாதப்ப தான் அதை route-ல சேர்ப்பாங்க. கடைசியில route-ஐ reverse பண்ணு. Greedy-ஆ smallest-க்கு போனா dead-end-ல மாட்டலாம், இந்த trick அதை auto-ஆ fix பண்ணும்.</div>
+  </details>
+  <p class="statement">You are given airline <code>tickets[i] = [from, to]</code>. Reconstruct the itinerary in order, starting from <code>"JFK"</code> and using every ticket exactly once. If there are several valid itineraries, return the one that is smallest in lexical order. At least one valid itinerary is guaranteed.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/reconstruct-itinerary/" target="_blank">leetcode.com/problems/reconstruct-itinerary</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>tickets = [["MUC","LHR"],["JFK","MUC"],["SFO","SJC"],["LHR","SFO"]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>["JFK","MUC","LHR","SFO","SJC"]</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>tickets = [["JFK","KUL"],["JFK","NRT"],["NRT","JFK"]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>["JFK","NRT","JFK","KUL"]</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Using every edge exactly once is an <b>Eulerian path</b>. Always flying to the smallest destination first can strand you (JFK→KUL is a dead end in example 2). Hierholzer's algorithm fixes that: keep each airport's destinations in a <b>min-heap</b>, DFS with an explicit stack, and only when an airport has <i>no unused tickets left</i> pop it and put it at the <b>front</b> of the route. A dead end gets placed last, which is exactly where it belongs.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Backtracking in Lexical Order</summary>
+    <div class="inner">
+      <pre><code class="language-java">static List&lt;String&gt; findItineraryBrute(List&lt;List&lt;String&gt;&gt; tickets) {
+    Map&lt;String, List&lt;String&gt;&gt; adj = new HashMap&lt;&gt;();
+    for (List&lt;String&gt; t : tickets) adj.computeIfAbsent(t.get(0), x -&gt; new ArrayList&lt;&gt;()).add(t.get(1));
+    for (List&lt;String&gt; dests : adj.values()) Collections.sort(dests);
+
+    List&lt;String&gt; route = new ArrayList&lt;&gt;();
+    route.add("JFK");
+    backtrackItinerary("JFK", adj, tickets.size(), route);
+    return route;
+}
+
+static boolean backtrackItinerary(String from, Map&lt;String, List&lt;String&gt;&gt; adj, int ticketsLeft, List&lt;String&gt; route) {
+    if (ticketsLeft == 0) return true;               // used every ticket: first hit is lexically smallest
+    List&lt;String&gt; dests = adj.get(from);
+    if (dests == null) return false;
+    for (int i = 0; i &lt; dests.size(); i++) {
+        String to = dests.remove(i);                 // use this ticket
+        route.add(to);
+        if (backtrackItinerary(to, adj, ticketsLeft - 1, route)) return true;
+        route.remove(route.size() - 1);              // undo
+        dests.add(i, to);
+    }
+    return false;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(E!) worst case</b> — can explore many dead-end orderings</span>
+        <span>Space: <b>O(E)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Hierholzer's Algorithm with Min-Heaps</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — tickets=[[JFK,KUL],[JFK,NRT],[NRT,JFK]]</p>
+      <table class="dry-run">
+        <tr><th>stack (top at right)</th><th>action</th><th>route</th></tr>
+        <tr><td>[JFK]</td><td>JFK has {KUL, NRT}: push KUL</td><td class="hl">[]</td></tr>
+        <tr><td>[JFK, KUL]</td><td>KUL has no tickets: pop to front</td><td class="hl">[KUL]</td></tr>
+        <tr><td>[JFK]</td><td>JFK has {NRT}: push NRT</td><td class="hl">[KUL]</td></tr>
+        <tr><td>[JFK, NRT]</td><td>NRT has {JFK}: push JFK</td><td class="hl">[KUL]</td></tr>
+        <tr><td>[JFK, NRT, JFK]</td><td>all exhausted: pop JFK, NRT, JFK</td><td class="hl">[JFK, NRT, JFK, KUL]</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public List&lt;String&gt; findItinerary(List&lt;List&lt;String&gt;&gt; tickets) {
+        Map&lt;String, PriorityQueue&lt;String&gt;&gt; adj = new HashMap&lt;&gt;();
+        for (List&lt;String&gt; t : tickets) {
+            adj.computeIfAbsent(t.get(0), x -&gt; new PriorityQueue&lt;&gt;()).offer(t.get(1));
+        }
+
+        LinkedList&lt;String&gt; route = new LinkedList&lt;&gt;();
+        Deque&lt;String&gt; stack = new ArrayDeque&lt;&gt;();
+        stack.push("JFK");
+
+        while (!stack.isEmpty()) {
+            PriorityQueue&lt;String&gt; dests = adj.get(stack.peek());
+            if (dests != null &amp;&amp; !dests.isEmpty()) {
+                stack.push(dests.poll());          // fly the smallest unused ticket
+            } else {
+                route.addFirst(stack.pop());       // stuck here: this airport comes last of what remains
+            }
+        }
+        return route;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(E log E)</b> — every ticket is pushed and polled from a heap once</span>
+        <span>Space: <b>O(E)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q6">
+  <h2>Q6. Swim in Rising Water <span class="badge hard">Hard</span> <span class="badge company">LC 778</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Time <code>t</code>-ல height ≤ t உள்ள cells-ல மட்டும் swim பண்ணலாம். Top-left-ல இருந்து bottom-right போக minimum t என்ன? ஒரு path-ஓட cost = அந்த path-ல இருக்குற <b>maximum height</b>. அந்த maximum-ஐ minimize பண்ணணும் (minimax). <b>Dijkstra</b> மாதிரியே min-heap வெச்சு, ஆனா cost-ஐ add பண்ணாம <code>max(cost, height)</code> எடு. Corner-ஐ poll பண்ணும்போது அதுதான் answer.</div>
+  </details>
+  <p class="statement">You are given an <code>n x n</code> grid where <code>grid[i][j]</code> is the elevation (all values distinct, from 0 to n²−1). At time <code>t</code> the water depth everywhere is <code>t</code>, and you can swim between 4-directionally adjacent squares if both have elevation ≤ <code>t</code>. Return the least time until you can reach <code>(n-1, n-1)</code> from <code>(0, 0)</code>.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/swim-in-rising-water/" target="_blank">leetcode.com/problems/swim-in-rising-water</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>grid = [[0,2],[1,3]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>3</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>grid = [[0,1,2,3,4],[24,23,22,21,5],[12,13,14,15,16],[11,17,18,19,20],[10,9,8,7,6]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>16</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">The time a path needs is the <b>highest cell on it</b>, so you want the path whose maximum is smallest. That is Dijkstra with a different combine step: the key of a neighbour is <code>max(currentKey, grid[nr][nc])</code>. Keys come out of the min-heap in non-decreasing order, so the first time you poll the bottom-right cell, its key is the answer. Alternative: binary search on <code>t</code> with a BFS check, O(n² log n).</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Try t = 0, 1, 2, … with a BFS Each Time</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int swimInWaterBrute(int[][] grid) {
+    for (int t = grid[0][0]; ; t++) {               // first t that lets us reach the corner
+        if (canReach(grid, t)) return t;
+    }
+}
+
+static boolean canReach(int[][] grid, int t) {
+    int n = grid.length;
+    boolean[][] seen = new boolean[n][n];
+    Deque&lt;int[]&gt; q = new ArrayDeque&lt;&gt;();
+    q.offer(new int[]{0, 0});
+    seen[0][0] = true;
+    int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+    while (!q.isEmpty()) {
+        int[] cell = q.poll();
+        if (cell[0] == n - 1 &amp;&amp; cell[1] == n - 1) return true;
+        for (int[] d : dirs) {
+            int r = cell[0] + d[0], c = cell[1] + d[1];
+            if (r &gt;= 0 &amp;&amp; r &lt; n &amp;&amp; c &gt;= 0 &amp;&amp; c &lt; n &amp;&amp; !seen[r][c] &amp;&amp; grid[r][c] &lt;= t) {
+                seen[r][c] = true;
+                q.offer(new int[]{r, c});
+            }
+        }
+    }
+    return false;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(n⁴)</b> — up to n² values of t, each a BFS over n² cells</span>
+        <span>Space: <b>O(n²)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Minimax Dijkstra on the Grid</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — grid=[[0,2],[1,3]]</p>
+      <table class="dry-run">
+        <tr><th>poll {key, cell}</th><th>push neighbours with max(key, height)</th><th>heap after</th></tr>
+        <tr><td>{0, (0,0)}</td><td>(0,1) → 2, (1,0) → 1</td><td class="hl">{1,(1,0)} {2,(0,1)}</td></tr>
+        <tr><td>{1, (1,0)}</td><td>(1,1) → max(1,3) = 3</td><td class="hl">{2,(0,1)} {3,(1,1)}</td></tr>
+        <tr><td>{2, (0,1)}</td><td>(1,1) already seen</td><td class="hl">{3,(1,1)}</td></tr>
+        <tr><td>{3, (1,1)}</td><td>reached the corner</td><td class="hl">answer 3</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public int swimInWater(int[][] grid) {
+        int n = grid.length;
+        boolean[][] seen = new boolean[n][n];
+        // {highest elevation on the path so far, row, col}
+        PriorityQueue&lt;int[]&gt; pq = new PriorityQueue&lt;&gt;((a, b) -&gt; Integer.compare(a[0], b[0]));
+        pq.offer(new int[]{grid[0][0], 0, 0});
+        seen[0][0] = true;
+        int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+
+        while (!pq.isEmpty()) {
+            int[] cur = pq.poll();
+            int t = cur[0], r = cur[1], c = cur[2];
+            if (r == n - 1 &amp;&amp; c == n - 1) return t;
+            for (int[] d : dirs) {
+                int nr = r + d[0], nc = c + d[1];
+                if (nr &gt;= 0 &amp;&amp; nr &lt; n &amp;&amp; nc &gt;= 0 &amp;&amp; nc &lt; n &amp;&amp; !seen[nr][nc]) {
+                    seen[nr][nc] = true;
+                    pq.offer(new int[]{Math.max(t, grid[nr][nc]), nr, nc});
+                }
+            }
+        }
+        return -1;   // unreachable for valid input
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(n² log n)</b> — each of the n² cells enters the heap once</span>
+        <span>Space: <b>O(n²)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer>DSA Interview Notes · Graphs pattern · Part 4 (Advanced Graphs) · Java solutions · NeetCode 150 gap-fill</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

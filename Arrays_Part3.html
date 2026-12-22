@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Arrays — Part 3 — DSA Interview Notes</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" rel="stylesheet"/>
 <style>
   :root{
     --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
@@ -94,210 +95,208 @@
   ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
   ul.signals li b{color:var(--accent);}
   .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+
+  /* new note format */
+  details.idea{background:#f1effd; border-color:#c9c2f2;}
+  details.idea summary{color:#5a3fc0;}
+  details.dry{background:#eef6fb; border-color:#b9d8ea;}
+  details.dry summary{color:#1d6a96;}
+  .step{margin:14px 0;}
+  .step-title{font-weight:700; font-size:15px; margin:4px 0 6px; display:flex; align-items:center; gap:8px;}
+  .step-title .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  details .inner p{margin:8px 0;}
+  details .inner ul{margin:6px 0; padding-left:20px;}
+  details .inner li{margin-bottom:6px;}
+  p.why{background:rgba(255,255,255,.6); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:14px;}
+  table.tcsc{border-collapse:collapse; width:100%; margin:8px 0; font-size:13px;}
+  table.tcsc th, table.tcsc td{border:1px solid var(--card-border); padding:6px 10px; text-align:left;}
+  table.tcsc th{background:#f3f4f8; color:var(--muted);}
+  details.why .inner{font-size:14px;}
 </style>
 </head>
 <body>
-
 <header>
-  <h1>📦 Arrays — Part 3 <span style="font-size:16px;color:var(--muted);font-weight:400;">(Bit Manipulation &amp; More)</span></h1>
-  <p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Company tags · Continues from <code>Arrays.html</code> and <code>Arrays_Part2.html</code></p>
-  <details class="tamil">
-    <summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
-    <div class="inner">Part 1, Part 2-ல traversal, greedy, prefix/suffix tricks எல்லாம் பாத்தாச்சு. Part 3-ல ஒரு mixed bag: Can Place Flowers, Increasing Triplet Subsequence மாதிரி quick greedy array checks, Find the Highest Altitude-க்கு ஒரு simple prefix sum warm-up, அப்புறம் Counting Bits &amp; Minimum Flips to Make a OR b Equal to c மாதிரி classic <b>bit manipulation</b> tricks — individual bits-ஐ <code>&amp;</code> (AND) மற்றும் <code>|</code> (OR) வெச்சு எப்படி check/set பண்றதுன்னு இதுல கத்துக்கலாம். Interview-ல bit tricks கேக்கிறப்போ இந்த patterns romba useful ஆ இருக்கும்.</div>
-  </details>
-  <div class="io-card" style="max-width:900px;margin:16px auto 0;">
+<h1>📦 Arrays — Part 3 <span style="font-size:16px;color:var(--muted);font-weight:400;">(Bit Manipulation &amp; More)</span></h1>
+<p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Company tags · Continues from <code>Arrays.html</code> and <code>Arrays_Part2.html</code></p>
+<details class="tamil">
+<summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
+<div class="inner">Part 1, Part 2-ல traversal, greedy, prefix/suffix tricks எல்லாம் பாத்தாச்சு. Part 3-ல ஒரு mixed bag: Can Place Flowers, Increasing Triplet Subsequence மாதிரி quick greedy array checks, Find the Highest Altitude-க்கு ஒரு simple prefix sum warm-up, அப்புறம் Counting Bits &amp; Minimum Flips to Make a OR b Equal to c மாதிரி classic <b>bit manipulation</b> tricks — individual bits-ஐ <code>&amp;</code> (AND) மற்றும் <code>|</code> (OR) வெச்சு எப்படி check/set பண்றதுன்னு இதுல கத்துக்கலாம். Interview-ல bit tricks கேக்கிறப்போ இந்த patterns romba useful ஆ இருக்கும்.</div>
+</details>
+<div class="io-card" style="max-width:900px;margin:16px auto 0;">
     This batch mixes greedy array checks (Can Place Flowers, Increasing Triplet Subsequence), a prefix-sum warm-up (Find the Highest Altitude), and classic bit-manipulation tricks (Counting Bits, Minimum Flips to Make a OR b Equal to c) — checking and setting individual bits with <code>&amp;</code> and <code>|</code>.
   </div>
 </header>
-
 <nav class="toc">
-  <h2>Problems in this pattern (Part 3)</h2>
-  <ol>
-    <li><a href="#q1">Can Place Flowers — LC 605</a></li>
-    <li><a href="#q2">Increasing Triplet Subsequence — LC 334</a></li>
-    <li><a href="#q3">Find the Highest Altitude — LC 1732</a></li>
-    <li><a href="#q4">Counting Bits — LC 338</a></li>
-    <li><a href="#q5">Minimum Flips to Make a OR b Equal to c — LC 1318</a></li>
-  </ol>
+<h2>Problems in this pattern (Part 3)</h2>
+<ol>
+<li><a href="#q1">Can Place Flowers — LC 605</a></li>
+<li><a href="#q2">Increasing Triplet Subsequence — LC 334</a></li>
+<li><a href="#q3">Find the Highest Altitude — LC 1732</a></li>
+<li><a href="#q4">Counting Bits — LC 338</a></li>
+<li><a href="#q5">Minimum Flips to Make a OR b Equal to c — LC 1318</a></li>
+</ol>
 </nav>
-
 <main>
-
-<section class="problem" id="q1">
-  <h2>Q1. Can Place Flowers <span class="badge easy">Easy</span> <span class="badge company">LC 605</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Rule simple: அடுத்தடுத்து ரெண்டு flowers plant பண்ண முடியாது. அதனால ஒவ்வொரு empty spot-லயும், அதோட <b>இடது</b> மற்றும் <b>வலது</b> neighbours-ம் empty-ஆ இருந்தா, அப்படியே greedy-ஆ plant பண்ணிடு — array boundary-ல இருக்குற spots-க்கு missing neighbour-ஐ empty-ன்னே treat பண்ணு.</div>
-  </details>
-  <p class="statement">You have a long flowerbed represented by array <code>flowerbed</code> where <code>0</code> means empty and <code>1</code> means already planted. Flowers cannot be planted in adjacent plots. Given an integer <code>n</code>, return <code>true</code> if <code>n</code> new flowers can be planted without violating the no-adjacent-flowers rule.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/can-place-flowers/" target="_blank">leetcode.com/problems/can-place-flowers</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>flowerbed=[1,0,0,0,1], n=1</code></div>
-    <div class="io-card"><div class="label">Output</div><code>true</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>flowerbed=[1,0,0,0,1], n=2</code></div>
-    <div class="io-card"><div class="label">Output</div><code>false</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Single left-to-right pass. At index <code>i</code>, treat an out-of-bounds neighbour as empty (<code>0</code>). If <code>flowerbed[i]==0</code> and both neighbours are empty, plant there and decrement <code>n</code>. Planting as early as possible is always safe — it never blocks a future spot.</div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Greedy Single Pass, Check Left/Right Neighbours</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — flowerbed = [1,0,0,0,1], n = 1</p>
-      <table class="dry-run">
-        <tr><th>i</th><th>flowerbed[i]</th><th>left empty?</th><th>right empty?</th><th>action</th><th>n after</th></tr>
-        <tr><td>0</td><td>1</td><td>—</td><td>—</td><td>skip (already planted)</td><td>1</td></tr>
-        <tr><td>1</td><td>0</td><td>flowerbed[0]=1 → no</td><td>—</td><td>skip</td><td>1</td></tr>
-        <tr><td>2</td><td>0</td><td>flowerbed[1]=0 → yes</td><td>flowerbed[3]=0 → yes</td><td class="hl">plant! → 1</td><td class="hl">0</td></tr>
-      </table>
-      <p class="step-label">n reaches 0 → loop can stop early, result: [1,0,1,0,1]</p>
-      <div class="array-viz">
-        <div class="cell">1</div>
-        <div class="cell">0</div>
-        <div class="cell win">1<span class="ptr">planted</span></div>
-        <div class="cell">0</div>
-        <div class="cell">1</div>
-      </div>
-      <pre><code class="language-java">class Solution {
+<section class="problem" id="q1"><h2>Q1. Can Place Flowers <span class="badge easy">Easy</span> <span class="badge company">LC 605</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">You have a long flowerbed represented by array <code>flowerbed</code> where <code>0</code> means empty and <code>1</code> means already planted. Flowers cannot be planted in adjacent plots. Given an integer <code>n</code>, return <code>true</code> if <code>n</code> new flowers can be planted without violating the no-adjacent-flowers rule.</p>
+<a class="lc-link" href="https://leetcode.com/problems/can-place-flowers/" target="_blank">leetcode.com/problems/can-place-flowers</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>flowerbed=[1,0,0,0,1], n=1</code></div>
+<div class="io-card"><div class="label">Output</div><code>true</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>flowerbed=[1,0,0,0,1], n=2</code></div>
+<div class="io-card"><div class="label">Output</div><code>false</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Flowerbed array: <code>0</code> = empty, <code>1</code> = already plant irukku. Rendu flowers <b>pakkathu pakkathula</b> irukka koodaadhu. Innum <code>n</code> flowers plant panna mudiyumaa? true/false.</p><p><b>Input:</b> <code>flowerbed=[1,0,0,0,1], n=1</code> → <code>true</code><br/><b>Input:</b> <code>flowerbed=[1,0,0,0,1], n=2</code> → <code>false</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Single left-to-right pass. At index <code>i</code>, treat an out-of-bounds neighbour as empty (<code>0</code>). If <code>flowerbed[i]==0</code> and both neighbours are empty, plant there and decrement <code>n</code>. Planting as early as possible is always safe — it never blocks a future spot.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Greedy: left-la irundhu nadakkum podhu, oru plot-la plant panna mudiyum na <b>udane plant pannidunga</b>. Condition: current 0, left 0 (illa start), right 0 (illa end).</p><p>Yen greedy safe? Early-a plant pannradhu right side-la ore oru plot-a dhaan block pannum, adhu vera endha choice-a vida worse illa. <code>n</code> 0 aayidichu na loop-a early stop pannalaam.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Rescan for a Free Spot for Every Flower</summary><div class="inner"><p class="why"><b>Idea:</b> Ovvoru flower-kum, bed full-a scan panni first valid spot-a kandupidichu plant pannunga. Correct, aana ovvoru flower-kum full scan: O(N · n).</p><pre><code class="language-java">static boolean canPlaceFlowersBrute(int[] flowerbed, int n) {
+    int[] bed = flowerbed.clone();
+    for (int planted = 0; planted &lt; n; planted++) {
+        int spot = -1;
+        for (int i = 0; i &lt; bed.length &amp;&amp; spot == -1; i++) {
+            boolean free = bed[i] == 0
+                    &amp;&amp; (i == 0 || bed[i - 1] == 0)
+                    &amp;&amp; (i == bed.length - 1 || bed[i + 1] == 0);
+            if (free) spot = i;
+        }
+        if (spot == -1) return false;      // no room for this flower
+        bed[spot] = 1;
+    }
+    return true;
+}</code></pre><div class="complexity"><span>Time: <b>O(N · n)</b></span><span>Space: <b>O(N) — the copy</b></span></div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Greedy Single Pass, Check Left/Right Neighbours</summary><div class="inner"><p class="why"><b>Why this approach?</b> Oru scan-laye ella possible spots-ayum greedy-a fill pannidalaam, so ovvoru plot-um oru thadava dhaan check aagum. O(N) time, O(1) space.</p><pre><code class="language-java">class Solution {
     public boolean canPlaceFlowers(int[] flowerbed, int n) {
         int len = flowerbed.length;
 
-        for (int i = 0; i < len && n > 0; i++) {
+        for (int i = 0; i &lt; len &amp;&amp; n &gt; 0; i++) {
             if (flowerbed[i] == 0) {
                 boolean leftEmpty = (i == 0) || (flowerbed[i - 1] == 0);
                 boolean rightEmpty = (i == len - 1) || (flowerbed[i + 1] == 0);
 
-                if (leftEmpty && rightEmpty) {
+                if (leftEmpty &amp;&amp; rightEmpty) {
                     flowerbed[i] = 1;   // plant here
                     n--;
                 }
             }
         }
-        return n <= 0;
+        return n &lt;= 0;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q2">
-  <h2>Q2. Increasing Triplet Subsequence <span class="badge medium">Medium</span> <span class="badge company">LC 334</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Three numbers <code>i &lt; j &lt; k</code> வெச்சு <code>nums[i] &lt; nums[j] &lt; nums[k]</code> கிடைக்குமான்னு பாக்கணும். Rெண்டு "candidates" மட்டும் track பண்ணா போதும் — இதுவரைக்கும் பாத்த மிக சின்ன number (<code>first</code>), அப்புறம் <code>first</code>-க்கு பிறகு வந்த மிக சின்ன "second" number. மூணாவது ஒரு number இந்த ரெண்டையும் தாண்டி வந்தா, triplet கிடைச்சாச்சு!</div>
-  </details>
-  <p class="statement">Given an integer array <code>nums</code>, return <code>true</code> if there exists a triple of indices <code>(i, j, k)</code> such that <code>i &lt; j &lt; k</code> and <code>nums[i] &lt; nums[j] &lt; nums[k]</code>. Otherwise, return <code>false</code>.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/increasing-triplet-subsequence/" target="_blank">leetcode.com/problems/increasing-triplet-subsequence</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums=[2,1,5,0,4,6]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>true</code> (0,4,6 or 1,4,6)</div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>nums=[5,4,3,2,1]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>false</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Keep two running values: <code>first</code> = smallest value seen so far, <code>second</code> = smallest value seen so far that is strictly greater than some earlier <code>first</code>. Any number that beats both means an increasing triplet exists. This works in a single O(N) pass with O(1) space.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Check Every Triple (i, j, k)</summary>
-    <div class="inner">
-      <pre><code class="language-java">static boolean increasingTripletBrute(int[] nums) {
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — flowerbed = [1,0,0,0,1], n = 1</p>
+<table class="dry-run">
+<tr><th>i</th><th>flowerbed[i]</th><th>left empty?</th><th>right empty?</th><th>action</th><th>n after</th></tr>
+<tr><td>0</td><td>1</td><td>—</td><td>—</td><td>skip (already planted)</td><td>1</td></tr>
+<tr><td>1</td><td>0</td><td>flowerbed[0]=1 → no</td><td>—</td><td>skip</td><td>1</td></tr>
+<tr><td>2</td><td>0</td><td>flowerbed[1]=0 → yes</td><td>flowerbed[3]=0 → yes</td><td class="hl">plant! → 1</td><td class="hl">0</td></tr>
+</table>
+<p class="step-label">n reaches 0 → loop can stop early, result: [1,0,1,0,1]</p>
+<div class="array-viz">
+<div class="cell">1</div>
+<div class="cell">0</div>
+<div class="cell win">1<span class="ptr">planted</span></div>
+<div class="cell">0</div>
+<div class="cell">1</div>
+</div></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N · n)</td><td>O(N) — the copy</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q2"><h2>Q2. Increasing Triplet Subsequence <span class="badge medium">Medium</span> <span class="badge company">LC 334</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an integer array <code>nums</code>, return <code>true</code> if there exists a triple of indices <code>(i, j, k)</code> such that <code>i &lt; j &lt; k</code> and <code>nums[i] &lt; nums[j] &lt; nums[k]</code>. Otherwise, return <code>false</code>.</p>
+<a class="lc-link" href="https://leetcode.com/problems/increasing-triplet-subsequence/" target="_blank">leetcode.com/problems/increasing-triplet-subsequence</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums=[2,1,5,0,4,6]</code></div>
+<div class="io-card"><div class="label">Output</div><code>true</code> (0,4,6 or 1,4,6)</div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums=[5,4,3,2,1]</code></div>
+<div class="io-card"><div class="label">Output</div><code>false</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Array-la <code>i &lt; j &lt; k</code> positions-la <code>nums[i] &lt; nums[j] &lt; nums[k]</code> irukkira maadhiri <b>3 increasing numbers</b> (order-la, continuous-a irukka theva illa) irukkaa? true/false.</p><p><b>Input:</b> <code>[2,1,5,0,4,6]</code> → <code>true</code> (0, 4, 6)<br/><b>Input:</b> <code>[5,4,3,2,1]</code> → <code>false</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Keep two running values: <code>first</code> = smallest value seen so far, <code>second</code> = smallest value seen so far that is strictly greater than some earlier <code>first</code>. Any number that beats both means an increasing triplet exists. This works in a single O(N) pass with O(1) space.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Rendu variables: <code>first</code> = idhu varaikkum paatha smallest, <code>second</code> = first-a vida periya smallest value.</p><ul><li><code>x &lt;= first</code> → <code>first = x</code></li><li>else <code>x &lt;= second</code> → <code>second = x</code></li><li>else → <code>x</code> rendaiyum vida periyadhu, triplet kedachidichu, <code>true</code>.</li></ul><p><b>Confusing part:</b> <code>first</code> update aagumbodhu adhu <code>second</code>-ku <i>apram</i> vandha index-a irukkalaam. Paravaa illa! <code>second</code> irukkuna, adhukku munnaadi adha vida chinna oru value already irundhudhu nu guarantee. So answer correct.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Check Every Triple (i, j, k)</summary><div class="inner"><p class="why"><b>Idea:</b> Ella (i, j, k) triples-ayum moonu nested loops-la check pannunga. Correct, aana O(N³).</p><pre><code class="language-java">static boolean increasingTripletBrute(int[] nums) {
     int n = nums.length;
-    for (int i = 0; i < n; i++) {
-        for (int j = i + 1; j < n; j++) {
-            for (int k = j + 1; k < n; k++) {
-                if (nums[i] < nums[j] && nums[j] < nums[k]) return true;
+    for (int i = 0; i &lt; n; i++) {
+        for (int j = i + 1; j &lt; n; j++) {
+            for (int k = j + 1; k &lt; n; k++) {
+                if (nums[i] &lt; nums[j] &amp;&amp; nums[j] &lt; nums[k]) return true;
             }
         }
     }
     return false;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N³)</b></span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Track Two Candidates (first, second), Single Pass</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — nums = [2, 1, 5, 0, 4, 6]</p>
-      <table class="dry-run">
-        <tr><th>num</th><th>first before</th><th>second before</th><th>condition</th><th>first after</th><th>second after</th></tr>
-        <tr><td>2</td><td>∞</td><td>∞</td><td>2&lt;=∞ → first</td><td class="hl">2</td><td>∞</td></tr>
-        <tr><td>1</td><td>2</td><td>∞</td><td>1&lt;=2 → first</td><td class="hl">1</td><td>∞</td></tr>
-        <tr><td>5</td><td>1</td><td>∞</td><td>5&lt;=1? no; 5&lt;=∞ → second</td><td>1</td><td class="hl">5</td></tr>
-        <tr><td>0</td><td>1</td><td>5</td><td>0&lt;=1 → first</td><td class="hl">0</td><td>5</td></tr>
-        <tr><td>4</td><td>0</td><td>5</td><td>4&lt;=0? no; 4&lt;=5 → second</td><td>0</td><td class="hl">4</td></tr>
-        <tr><td>6</td><td>0</td><td>4</td><td>6&lt;=0? no; 6&lt;=4? no → return true</td><td colspan="2" class="hl">true ✔</td></tr>
-      </table>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N³)</b></span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Track Two Candidates (first, second), Single Pass</summary><div class="inner"><p class="why"><b>Why this approach?</b> Namakku exact indices theva illa, triplet irukkaa nu mattum dhaan. Rendu best candidates (smallest, smallest second) track panna oru pass podhum: O(N) time, O(1) space.</p><pre><code class="language-java">class Solution {
     public boolean increasingTriplet(int[] nums) {
         int first = Integer.MAX_VALUE, second = Integer.MAX_VALUE;
 
         for (int num : nums) {
-            if (num <= first) {
+            if (num &lt;= first) {
                 first = num;                 // new smallest candidate for "i"
-            } else if (num <= second) {
-                second = num;                 // new smallest candidate for "j" (num > first)
+            } else if (num &lt;= second) {
+                second = num;                 // new smallest candidate for "j" (num &gt; first)
             } else {
-                return true;                  // num > second > first → triplet found
+                return true;                  // num &gt; second &gt; first → triplet found
             }
         }
         return false;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q3">
-  <h2>Q3. Find the Highest Altitude <span class="badge easy">Easy</span> <span class="badge company">LC 1732</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Start altitude 0. <code>gain[]</code> array-ல ஒவ்வொரு value-யும் "நேத்தைக்கு இருந்து இன்னைக்கு எவ்வளவு ஏறினோம்/இறங்கினோம்"-ன்னு காட்டும். Running total (prefix sum) வெச்சுக்கிட்டே போனா, ஒவ்வொரு point-ஓட altitude கிடைக்கும் — அதுல max எடுத்துக்கோ.</div>
-  </details>
-  <p class="statement">A road trip has <code>n + 1</code> points at different altitudes. You're given an integer array <code>gain</code> of length <code>n</code> where <code>gain[i]</code> is the net altitude change from point <code>i</code> to <code>i+1</code>. The starting altitude is <code>0</code>. Return the highest altitude reached at any point.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/find-the-highest-altitude/" target="_blank">leetcode.com/problems/find-the-highest-altitude</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>gain=[-5,1,5,0,-7]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>1</code> (altitudes: 0,-5,-4,1,1,-6)</div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>gain=[-4,-3,-2,-1,4,3,2]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>0</code> (starting point is the highest)</div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">This is a running prefix sum starting at 0. You don't need to store the whole altitude array — just keep a running total and update a <code>max</code> as you go, including the starting altitude of 0.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Build Full Altitude Array, Then Scan for Max</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int largestAltitudeBrute(int[] gain) {
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — nums = [2, 1, 5, 0, 4, 6]</p>
+<table class="dry-run">
+<tr><th>num</th><th>first before</th><th>second before</th><th>condition</th><th>first after</th><th>second after</th></tr>
+<tr><td>2</td><td>∞</td><td>∞</td><td>2&lt;=∞ → first</td><td class="hl">2</td><td>∞</td></tr>
+<tr><td>1</td><td>2</td><td>∞</td><td>1&lt;=2 → first</td><td class="hl">1</td><td>∞</td></tr>
+<tr><td>5</td><td>1</td><td>∞</td><td>5&lt;=1? no; 5&lt;=∞ → second</td><td>1</td><td class="hl">5</td></tr>
+<tr><td>0</td><td>1</td><td>5</td><td>0&lt;=1 → first</td><td class="hl">0</td><td>5</td></tr>
+<tr><td>4</td><td>0</td><td>5</td><td>4&lt;=0? no; 4&lt;=5 → second</td><td>0</td><td class="hl">4</td></tr>
+<tr><td>6</td><td>0</td><td>4</td><td>6&lt;=0? no; 6&lt;=4? no → return true</td><td class="hl" colspan="2">true ✔</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N³)</td><td>O(1)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q3"><h2>Q3. Find the Highest Altitude <span class="badge easy">Easy</span> <span class="badge company">LC 1732</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">A road trip has <code>n + 1</code> points at different altitudes. You're given an integer array <code>gain</code> of length <code>n</code> where <code>gain[i]</code> is the net altitude change from point <code>i</code> to <code>i+1</code>. The starting altitude is <code>0</code>. Return the highest altitude reached at any point.</p>
+<a class="lc-link" href="https://leetcode.com/problems/find-the-highest-altitude/" target="_blank">leetcode.com/problems/find-the-highest-altitude</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>gain=[-5,1,5,0,-7]</code></div>
+<div class="io-card"><div class="label">Output</div><code>1</code> (altitudes: 0,-5,-4,1,1,-6)</div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>gain=[-4,-3,-2,-1,4,3,2]</code></div>
+<div class="io-card"><div class="label">Output</div><code>0</code> (starting point is the highest)</div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Road trip: start altitude <code>0</code>. <code>gain[i]</code> = point i la irundhu i+1-ku altitude evlo maarudhu. Trip-la <b>highest altitude</b> evlo?</p><p><b>Input:</b> <code>gain=[-5,1,5,0,-7]</code><br/><b>Expected output:</b> <code>1</code> (altitudes: 0, -5, -4, 1, 1, -6)</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">This is a running prefix sum starting at 0. You don't need to store the whole altitude array — just keep a running total and update a <code>max</code> as you go, including the starting altitude of 0.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Altitude = gains-oda <b>running sum</b> (prefix sum). Oru <code>alt</code> variable-la gain-a add pannikitte ponga, ovvoru step-layum <code>max</code>-a update pannunga.</p><p><code>max</code>-a <b>0</b>-la start pannunga, yenna starting point-um oru altitude dhaan (example 2-la ellaam keela pogudhu, answer 0).</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Build Full Altitude Array, Then Scan for Max</summary><div class="inner"><p class="why"><b>Idea:</b> Full altitudes array (n+1 size) build pannitu, apram adhula max kandupidinga. Correct, aana extra array.</p><pre><code class="language-java">static int largestAltitudeBrute(int[] gain) {
     int n = gain.length;
     int[] altitude = new int[n + 1];
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i &lt; n; i++) {
         altitude[i + 1] = altitude[i] + gain[i];
     }
 
@@ -305,27 +304,11 @@
     for (int a : altitude) max = Math.max(max, a);
     return max;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(N)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Running Prefix Sum, Track Max on the Fly</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — gain = [-5, 1, 5, 0, -7], start altitude = 0</p>
-      <table class="dry-run">
-        <tr><th>step</th><th>g</th><th>altitude after</th><th>maxAltitude after</th></tr>
-        <tr><td>start</td><td>—</td><td>0</td><td>0</td></tr>
-        <tr><td>1</td><td>-5</td><td>-5</td><td>0</td></tr>
-        <tr><td>2</td><td>1</td><td>-4</td><td>0</td></tr>
-        <tr><td>3</td><td>5</td><td class="hl">1</td><td class="hl">1</td></tr>
-        <tr><td>4</td><td>0</td><td>1</td><td>1</td></tr>
-        <tr><td>5</td><td>-7</td><td>-6</td><td>1 ✔</td></tr>
-      </table>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(N)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Running Prefix Sum, Track Max on the Fly</summary><div class="inner"><p class="why"><b>Why this approach?</b> Max-ku previous altitudes ellam theva illa, current altitude mattum podhum. Oru pass, O(1) space.</p><pre><code class="language-java">class Solution {
     public int largestAltitude(int[] gain) {
         int altitude = 0, maxAltitude = 0;
 
@@ -336,148 +319,131 @@
         return maxAltitude;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q4">
-  <h2>Q4. Counting Bits <span class="badge easy">Easy</span> <span class="badge company">LC 338</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">ஒவ்வொரு number <code>i</code>-ஓட binary-ல எத்தனை 1s இருக்குன்னு கேட்குறாங்க, 0 to n வரைக்கும். Trick: <code>i</code>-ஐ right shift பண்ணா (<code>i &gt;&gt; 1</code>) கடைசி bit போயிடும் — அது already calculate பண்ணிருக்குற ஒரு சின்ன number தான். அதுக்கு கடைசி bit (<code>i &amp; 1</code>) சேர்த்தா <code>i</code>-ஓட answer கிடைச்சிடும். DP recurrence: <code>dp[i] = dp[i&gt;&gt;1] + (i&amp;1)</code>.</div>
-  </details>
-  <p class="statement">Given an integer <code>n</code>, return an array <code>ans</code> of length <code>n + 1</code> such that for each <code>i</code> (<code>0 &lt;= i &lt;= n</code>), <code>ans[i]</code> is the number of <code>1</code>'s in the binary representation of <code>i</code>. Try to do it in <code>O(n)</code> time using each number's earlier result.</p>
-  <details class="tamil">
-    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">ஒரு integer <code>n</code> கொடுத்திருக்காங்க. 0 முதல் <code>n</code> வரைக்கும் ஒவ்வொரு number <code>i</code>-க்கும், அதோட binary representation-ல எத்தனை <code>1</code>s இருக்குதோ, அத ஒரு array <code>ans</code>-ல வெச்சு return பண்ணணும். ஒவ்வொரு number-ஐயும் தனித்தனியா calculate பண்ணாம, முந்தைய results-ஐ reuse பண்ணி <code>O(n)</code> time-ல solve பண்ண முயற்சி பண்ணணும்.</div>
-  </details>
-  <a class="lc-link" href="https://leetcode.com/problems/counting-bits/" target="_blank">leetcode.com/problems/counting-bits</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>n=2</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[0,1,1]</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>n=5</code></div>
-    <div class="io-card"><div class="label">Output</div><code>[0,1,1,2,1,2]</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Any integer <code>i</code>, when right-shifted by 1 (<code>i &gt;&gt; 1</code>), drops its last bit — that's a smaller number whose bit-count you've already computed. So <code>dp[i] = dp[i &gt;&gt; 1] + (i &amp; 1)</code>, where <code>(i &amp; 1)</code> just checks whether the dropped bit was a 1.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Count Bits of Each Number Independently</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int[] countBitsBrute(int n) {
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — gain = [-5, 1, 5, 0, -7], start altitude = 0</p>
+<table class="dry-run">
+<tr><th>step</th><th>g</th><th>altitude after</th><th>maxAltitude after</th></tr>
+<tr><td>start</td><td>—</td><td>0</td><td>0</td></tr>
+<tr><td>1</td><td>-5</td><td>-5</td><td>0</td></tr>
+<tr><td>2</td><td>1</td><td>-4</td><td>0</td></tr>
+<tr><td>3</td><td>5</td><td class="hl">1</td><td class="hl">1</td></tr>
+<tr><td>4</td><td>0</td><td>1</td><td>1</td></tr>
+<tr><td>5</td><td>-7</td><td>-6</td><td>1 ✔</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N)</td><td>O(N)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q4"><h2>Q4. Counting Bits <span class="badge easy">Easy</span> <span class="badge company">LC 338</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an integer <code>n</code>, return an array <code>ans</code> of length <code>n + 1</code> such that for each <code>i</code> (<code>0 &lt;= i &lt;= n</code>), <code>ans[i]</code> is the number of <code>1</code>'s in the binary representation of <code>i</code>. Try to do it in <code>O(n)</code> time using each number's earlier result.</p>
+<a class="lc-link" href="https://leetcode.com/problems/counting-bits/" target="_blank">leetcode.com/problems/counting-bits</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>n=2</code></div>
+<div class="io-card"><div class="label">Output</div><code>[0,1,1]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>n=5</code></div>
+<div class="io-card"><div class="label">Output</div><code>[0,1,1,2,1,2]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p><code>0</code> la irundhu <code>n</code> varai ovvoru number-kum binary-la <b>evlo 1 bits</b> irukku nu oru array return pannanum. O(n)-la panna try pannunga.</p><p><b>Input:</b> <code>n = 5</code><br/><b>Expected output:</b> <code>[0,1,1,2,1,2]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Any integer <code>i</code>, when right-shifted by 1 (<code>i &gt;&gt; 1</code>), drops its last bit — that's a smaller number whose bit-count you've already computed. So <code>dp[i] = dp[i &gt;&gt; 1] + (i &amp; 1)</code>, where <code>(i &amp; 1)</code> just checks whether the dropped bit was a 1.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>DP trick: <code>i &gt;&gt; 1</code> (i / 2) = i-oda last bit-a remove panna number. Adhoda answer already calculate aayirukkum (chinnadhu).</p><p>So <code>dp[i] = dp[i &gt;&gt; 1] + (i &amp; 1)</code>. Last bit 1 na +1. Example: 5 = 101 → 5 &gt;&gt; 1 = 2 (10, 1 bit) + last bit 1 = 2.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Count Bits of Each Number Independently</summary><div class="inner"><p class="why"><b>Idea:</b> Ovvoru number-kum separate-a bits count pannunga (shift panni panni). Correct, aana O(n log n).</p><pre><code class="language-java">static int[] countBitsBrute(int n) {
     int[] ans = new int[n + 1];
-    for (int i = 0; i <= n; i++) {
+    for (int i = 0; i &lt;= n; i++) {
         int num = i, count = 0;
-        while (num > 0) {
-            count += num & 1;
-            num >>= 1;
+        while (num &gt; 0) {
+            count += num &amp; 1;
+            num &gt;&gt;= 1;
         }
         ans[i] = count;
     }
     return ans;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N log N)</b> — each i takes O(log i) to count its bits</span>
-        <span>Space: <b>O(N)</b> output, O(1) extra</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — DP Using dp[i] = dp[i&gt;&gt;1] + (i&amp;1)</summary>
-    <div class="inner">
-      <p class="step-label">DP Table — n = 7 (binary shown for clarity)</p>
-      <table class="dry-run">
-        <tr><th>i</th><th>binary</th><th>i&gt;&gt;1</th><th>i&amp;1</th><th>dp[i&gt;&gt;1]</th><th>dp[i]</th></tr>
-        <tr><td>0</td><td>0</td><td>—</td><td>—</td><td>—</td><td class="hl">0</td></tr>
-        <tr><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td class="hl">1</td></tr>
-        <tr><td>2</td><td>10</td><td>1</td><td>0</td><td>1</td><td class="hl">1</td></tr>
-        <tr><td>3</td><td>11</td><td>1</td><td>1</td><td>1</td><td class="hl">2</td></tr>
-        <tr><td>4</td><td>100</td><td>2</td><td>0</td><td>1</td><td class="hl">1</td></tr>
-        <tr><td>5</td><td>101</td><td>2</td><td>1</td><td>1</td><td class="hl">2</td></tr>
-        <tr><td>6</td><td>110</td><td>3</td><td>0</td><td>2</td><td class="hl">2</td></tr>
-        <tr><td>7</td><td>111</td><td>3</td><td>1</td><td>2</td><td class="hl">3</td></tr>
-      </table>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N log N)</b> — each i takes O(log i) to count its bits</span>
+<span>Space: <b>O(N)</b> output, O(1) extra</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — DP Using dp[i] = dp[i&gt;&gt;1] + (i&amp;1)</summary><div class="inner"><p class="why"><b>Why this approach?</b> Ovvoru number-um oru chinna number + oru bit. Previous answer reuse panna ovvoru number-kum O(1): total O(n).</p><pre><code class="language-java">class Solution {
     public int[] countBits(int n) {
         int[] dp = new int[n + 1];
 
-        for (int i = 1; i <= n; i++) {
-            dp[i] = dp[i >> 1] + (i & 1);
+        for (int i = 1; i &lt;= n; i++) {
+            dp[i] = dp[i &gt;&gt; 1] + (i &amp; 1);
         }
         return dp;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(N)</b> output, O(1) extra</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="why">
-    <summary>🔍 Why does this actually work?</summary>
-    <div class="inner">Right-shifting <code>i</code> by 1 (<code>i &gt;&gt; 1</code>) is the same as chopping off <code>i</code>'s last binary digit — the resulting number is strictly smaller than <code>i</code>, so by the time you process <code>i</code>, <code>dp[i &gt;&gt; 1]</code> has already been correctly computed (this is why the loop must go in increasing order). The dropped last bit is exactly <code>i &amp; 1</code> — either 0 or 1 — so the total bit count of <code>i</code> is just "bit count of everything except the last bit" plus "was that last bit a 1." This recurrence covers every integer exactly once with O(1) work each, which is why it beats the brute force's per-number O(log i) bit-counting loop.</div>
-  </details>
-</section>
-
-<section class="problem" id="q5">
-  <h2>Q5. Minimum Flips to Make a OR b Equal to c <span class="badge medium">Medium</span> <span class="badge company">LC 1318</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">32 bits-ஐயும் ஒவ்வொண்ணா பாரு. Target bit <code>c=1</code>-ஆ இருந்து, <code>a</code>,<code>b</code> ரெண்டும் அந்த bit-ல 0-ஆ இருந்தா, ஏதோ ஒண்ணை 1-ஆ flip பண்ணனும் (cost 1). Target bit <code>c=0</code>-ஆ இருந்தா, <code>a</code>,<code>b</code>-ல எத்தனை bits 1-ஆ இருக்குதோ, அத்தனையும் 0-ஆ flip பண்ணனும் (cost 0, 1, அல்லது 2).</div>
-  </details>
-  <p class="statement">Given 3 positive integers <code>a</code>, <code>b</code>, and <code>c</code>, return the minimum number of bit <b>flips</b> (in <code>a</code> and/or <code>b</code>) required so that <code>(a OR b) == c</code>.</p>
-  <details class="tamil">
-    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">3 positive integers <code>a</code>, <code>b</code>, <code>c</code> கொடுத்திருக்காங்க. <code>a</code>-லயும் <code>b</code>-லயும் இருக்குற bits-ஐ (0 to 1 அல்லது 1 to 0 ஆ) flip பண்ணி, <code>(a OR b) == c</code> ஆகும்படி மாத்தணும். இதுக்கு தேவைப்படுற <b>minimum flips</b> எத்தனை-ன்னு கண்டுபிடிக்கணும்.</div>
-  </details>
-  <a class="lc-link" href="https://leetcode.com/problems/minimum-flips-to-make-a-or-b-equal-to-c/" target="_blank">leetcode.com/problems/minimum-flips-to-make-a-or-b-equal-to-c</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>a=2, b=6, c=5</code></div>
-    <div class="io-card"><div class="label">Output</div><code>3</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>a=4, b=2, c=7</code></div>
-    <div class="io-card"><div class="label">Output</div><code>1</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Go bit by bit (0 to 31) using <code>(x &gt;&gt; i) &amp; 1</code> to read bit <code>i</code> of any number. If the target bit is <code>1</code> but both <code>a</code> and <code>b</code> have <code>0</code> there, you need exactly one flip. If the target bit is <code>0</code>, you must clear every <code>1</code> bit among <code>a</code> and <code>b</code> at that position — that can cost 0, 1, or 2 flips.</div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Bit-by-Bit Walkthrough with &amp; and |</summary>
-    <div class="inner">
-      <p class="step-label">Bit Table — a = 2 (010), b = 6 (110), c = 5 (101)</p>
-      <table class="dry-run">
-        <tr><th>bit i</th><th>a_i</th><th>b_i</th><th>c_i</th><th>a_i | b_i</th><th>condition</th><th>flips added</th><th>running total</th></tr>
-        <tr><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>c=1, a|b=0 → need to set a bit</td><td class="hl">+1</td><td class="hl">1</td></tr>
-        <tr><td>1</td><td>1</td><td>1</td><td>0</td><td>1</td><td>c=0, both a &amp; b are 1 → clear both</td><td class="hl">+2</td><td class="hl">3</td></tr>
-        <tr><td>2</td><td>0</td><td>1</td><td>1</td><td>1</td><td>c=1, a|b=1 → already matches</td><td>+0</td><td>3</td></tr>
-      </table>
-      <p class="step-label">Result: 3 flips ✔ (matches the expected output for a=2, b=6, c=5)</p>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(N)</b> output, O(1) extra</span>
+</div><details class="why">
+<summary>🔍 Why does this actually work?</summary>
+<div class="inner">Right-shifting <code>i</code> by 1 (<code>i &gt;&gt; 1</code>) is the same as chopping off <code>i</code>'s last binary digit — the resulting number is strictly smaller than <code>i</code>, so by the time you process <code>i</code>, <code>dp[i &gt;&gt; 1]</code> has already been correctly computed (this is why the loop must go in increasing order). The dropped last bit is exactly <code>i &amp; 1</code> — either 0 or 1 — so the total bit count of <code>i</code> is just "bit count of everything except the last bit" plus "was that last bit a 1." This recurrence covers every integer exactly once with O(1) work each, which is why it beats the brute force's per-number O(log i) bit-counting loop.</div>
+</details></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">DP Table — n = 7 (binary shown for clarity)</p>
+<table class="dry-run">
+<tr><th>i</th><th>binary</th><th>i&gt;&gt;1</th><th>i&amp;1</th><th>dp[i&gt;&gt;1]</th><th>dp[i]</th></tr>
+<tr><td>0</td><td>0</td><td>—</td><td>—</td><td>—</td><td class="hl">0</td></tr>
+<tr><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td class="hl">1</td></tr>
+<tr><td>2</td><td>10</td><td>1</td><td>0</td><td>1</td><td class="hl">1</td></tr>
+<tr><td>3</td><td>11</td><td>1</td><td>1</td><td>1</td><td class="hl">2</td></tr>
+<tr><td>4</td><td>100</td><td>2</td><td>0</td><td>1</td><td class="hl">1</td></tr>
+<tr><td>5</td><td>101</td><td>2</td><td>1</td><td>1</td><td class="hl">2</td></tr>
+<tr><td>6</td><td>110</td><td>3</td><td>0</td><td>2</td><td class="hl">2</td></tr>
+<tr><td>7</td><td>111</td><td>3</td><td>1</td><td>2</td><td class="hl">3</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N log N)</td><td>O(N)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(N)</td></tr></table></div></section>
+<section class="problem" id="q5"><h2>Q5. Minimum Flips to Make a OR b Equal to c <span class="badge medium">Medium</span> <span class="badge company">LC 1318</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given 3 positive integers <code>a</code>, <code>b</code>, and <code>c</code>, return the minimum number of bit <b>flips</b> (in <code>a</code> and/or <code>b</code>) required so that <code>(a OR b) == c</code>.</p>
+<a class="lc-link" href="https://leetcode.com/problems/minimum-flips-to-make-a-or-b-equal-to-c/" target="_blank">leetcode.com/problems/minimum-flips-to-make-a-or-b-equal-to-c</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>a=2, b=6, c=5</code></div>
+<div class="io-card"><div class="label">Output</div><code>3</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>a=4, b=2, c=7</code></div>
+<div class="io-card"><div class="label">Output</div><code>1</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Moonu numbers <code>a</code>, <code>b</code>, <code>c</code>. <code>a</code>, <code>b</code>-la <b>minimum evlo bits flip</b> pannaa <code>(a OR b) == c</code> aagum?</p><p><b>Input:</b> <code>a=2, b=6, c=5</code><br/><b>Expected output:</b> <code>3</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Go bit by bit (0 to 31) using <code>(x &gt;&gt; i) &amp; 1</code> to read bit <code>i</code> of any number. If the target bit is <code>1</code> but both <code>a</code> and <code>b</code> have <code>0</code> there, you need exactly one flip. If the target bit is <code>0</code>, you must clear every <code>1</code> bit among <code>a</code> and <code>b</code> at that position — that can cost 0, 1, or 2 flips.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Ovvoru bit position-um independent. Bit by bit paarunga (32 bits):</p><ul><li><b>c bit = 1:</b> a, b la at least onnu 1 venum. Rendu-um 0 na, oru flip.</li><li><b>c bit = 0:</b> a, b rendu-um 0 aaganum. Evlo 1 irukko avlo flips (0, 1 illa 2).</li></ul><p><code>(x &gt;&gt; i) &amp; 1</code> = x-oda i-th bit.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Compare Binary Strings</summary><div class="inner"><p class="why"><b>Idea:</b> Moonu numbers-ayum 32-char binary strings-a convert panni, char by char compare pannunga. Same logic, aana strings create panni slow-a irukkum.</p><pre><code class="language-java">static int minFlipsBrute(int a, int b, int c) {
+    String A = String.format("%32s", Integer.toBinaryString(a)).replace(' ', '0');
+    String B = String.format("%32s", Integer.toBinaryString(b)).replace(' ', '0');
+    String Cs = String.format("%32s", Integer.toBinaryString(c)).replace(' ', '0');
+    int flips = 0;
+    for (int i = 0; i &lt; 32; i++) {
+        if (Cs.charAt(i) == '1') {
+            if (A.charAt(i) == '0' &amp;&amp; B.charAt(i) == '0') flips++;
+        } else {
+            if (A.charAt(i) == '1') flips++;
+            if (B.charAt(i) == '1') flips++;
+        }
+    }
+    return flips;
+}</code></pre><div class="complexity"><span>Time: <b>O(32)</b></span><span>Space: <b>O(32) — three strings</b></span></div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Bit-by-Bit Walkthrough with &amp; and |</summary><div class="inner"><p class="why"><b>Why this approach?</b> Shift + AND-la bits direct-a edukkalaam, strings theva illa. 32 fixed steps: O(1) time, O(1) space.</p><pre><code class="language-java">class Solution {
     public int minFlips(int a, int b, int c) {
         int flips = 0;
 
-        for (int i = 0; i < 32; i++) {
-            int ai = (a >> i) & 1;
-            int bi = (b >> i) & 1;
-            int ci = (c >> i) & 1;
+        for (int i = 0; i &lt; 32; i++) {
+            int ai = (a &gt;&gt; i) &amp; 1;
+            int bi = (b &gt;&gt; i) &amp; 1;
+            int ci = (c &gt;&gt; i) &amp; 1;
 
             if (ci == 1) {
-                if (ai == 0 && bi == 0) flips++;   // need to turn one bit on
+                if (ai == 0 &amp;&amp; bi == 0) flips++;   // need to turn one bit on
             } else {
                 flips += ai + bi;                   // need to turn off every 1-bit here
             }
@@ -485,23 +451,24 @@
         return flips;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(32) = O(1)</b> (bounded by the number of bits in an int)</span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="why">
-    <summary>🔍 Why does this actually work?</summary>
-    <div class="inner">OR is computed independently bit-by-bit, so the total minimum flip count is just the sum of the minimum flips needed at each of the 32 bit positions — there's no interaction between bits, which is what makes a simple per-bit scan valid instead of needing to consider combinations. At a bit where <code>c</code> wants a <code>1</code>: if both <code>a</code> and <code>b</code> already have a <code>0</code> there, <code>a OR b</code> gives 0 no matter what, so exactly one of them must be flipped to 1 — one flip, no more, no less. At a bit where <code>c</code> wants a <code>0</code>: <code>a OR b</code> can only be 0 if <b>both</b> inputs are 0 there, so every 1-bit among <code>a</code> and <code>b</code> at that position must individually be flipped off — hence <code>ai + bi</code> flips (0, 1, or 2). Summing these per-bit minimums across all 32 positions gives the true global minimum, since each bit's flip decision is completely independent of every other bit's.</div>
-  </details>
-</section>
-
+<div class="complexity">
+<span>Time: <b>O(32) = O(1)</b> (bounded by the number of bits in an int)</span>
+<span>Space: <b>O(1)</b></span>
+</div><details class="why">
+<summary>🔍 Why does this actually work?</summary>
+<div class="inner">OR is computed independently bit-by-bit, so the total minimum flip count is just the sum of the minimum flips needed at each of the 32 bit positions — there's no interaction between bits, which is what makes a simple per-bit scan valid instead of needing to consider combinations. At a bit where <code>c</code> wants a <code>1</code>: if both <code>a</code> and <code>b</code> already have a <code>0</code> there, <code>a OR b</code> gives 0 no matter what, so exactly one of them must be flipped to 1 — one flip, no more, no less. At a bit where <code>c</code> wants a <code>0</code>: <code>a OR b</code> can only be 0 if <b>both</b> inputs are 0 there, so every 1-bit among <code>a</code> and <code>b</code> at that position must individually be flipped off — hence <code>ai + bi</code> flips (0, 1, or 2). Summing these per-bit minimums across all 32 positions gives the true global minimum, since each bit's flip decision is completely independent of every other bit's.</div>
+</details></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Bit Table — a = 2 (010), b = 6 (110), c = 5 (101)</p>
+<table class="dry-run">
+<tr><th>bit i</th><th>a_i</th><th>b_i</th><th>c_i</th><th>a_i | b_i</th><th>condition</th><th>flips added</th><th>running total</th></tr>
+<tr><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>c=1, a|b=0 → need to set a bit</td><td class="hl">+1</td><td class="hl">1</td></tr>
+<tr><td>1</td><td>1</td><td>1</td><td>0</td><td>1</td><td>c=0, both a &amp; b are 1 → clear both</td><td class="hl">+2</td><td class="hl">3</td></tr>
+<tr><td>2</td><td>0</td><td>1</td><td>1</td><td>1</td><td>c=1, a|b=1 → already matches</td><td>+0</td><td>3</td></tr>
+</table>
+<p class="step-label">Result: 3 flips ✔ (matches the expected output for a=2, b=6, c=5)</p></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(32)</td><td>O(32) — three strings</td></tr><tr><td>Optimal</td><td>O(32) = O(1)</td><td>O(1)</td></tr></table></div></section>
 </main>
-
 <footer>DSA Interview Notes · Arrays pattern (Part 3) · Java solutions · LeetCode 75 / Top Interview 150 gap-fill</footer>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>hljs.highlightAll();</script>
 </body>

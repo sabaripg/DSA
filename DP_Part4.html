@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dynamic Programming — Part 4 (2-D DP) | DSA Interview Notes</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header{ padding:32px 24px 20px; border-bottom:1px solid var(--card-border); background:linear-gradient(180deg,#ffffff,#f6f7fb); }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{ max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card); border:1px solid var(--card-border); border-radius:10px; }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{ background:var(--card); border:1px solid var(--card-border); border-radius:12px; padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px; box-shadow:0 1px 2px rgba(20,20,40,.04); }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🧮 Dynamic Programming — Part 4: 2-D DP</h1>
+  <p class="sub">Java solutions · Brute Force (plain recursion) → Optimal (table) · TC/SC · The 7 NeetCode 150 2-D DP problems not yet in DP.html to DP_Part3.html: unbounded and 0/1 knapsack counting, a state-machine stock problem, memoised DFS on a grid, two-string DP, interval DP, and regex matching.</p>
+  <details class="tamil">
+    <summary>💬 இந்த part-ல என்ன இருக்கு?</summary>
+    <div class="inner">DP Part 1 முதல் Part 3 வரை 1-D DP, LCS, Edit Distance எல்லாம் பார்த்தோம். இந்த Part 4-ல NeetCode 150-ல மீதி இருக்குற 2-D DP problems. ஒவ்வொண்ணுக்கும் முதல்ல plain recursion (brute force) எழுது, அப்புறம் "என்ன parameters மாறுது?"ன்னு பாரு. அந்த parameters தான் dp table-ஓட dimensions. Interview-லயும் இதே order-ல பேசு: recursion, memo, table, space optimise.</div>
+  </details>
+</header>
+
+<section class="recognize">
+  <h2>🔍 Pattern Radar — Which 2-D DP Shape Is This?</h2>
+  <p>Every problem here starts as a recursion with two changing parameters. Write that recursion first (it is the brute force below), then turn the two parameters into table dimensions. The shape of those parameters tells you which family you are in.</p>
+  <ul class="signals">
+    <li><span class="tag">"Number of ways to make a total" with reusable items</span> <b>Unbounded knapsack</b>: <code>dp[a] += dp[a - coin]</code>. Loop <b>coins outside</b>, amounts inside to count <i>combinations</i>; swap the loops and you count <i>permutations</i> instead (Coin Change II vs Combination Sum IV).</li>
+    <li><span class="tag">"Assign + or −" / "split into two groups"</span> Algebra turns it into <b>0/1 knapsack</b>: find subsets with sum <code>(total + target) / 2</code>. Loop the sum <b>backwards</b> so each item is used once (Target Sum, Partition Equal Subset Sum).</li>
+    <li><span class="tag">"Buy / sell with a rule" (cooldown, fee, K transactions)</span> A <b>state machine</b>: one DP variable per state (holding, just sold, resting) updated each day. The 2-D table (day × state) collapses to O(1) variables (Stock with Cooldown).</li>
+    <li><span class="tag">"Longest path in a grid", strictly increasing</span> <b>DFS + memo</b> on each cell. Strictly increasing means no cycles, so you need no visited set and each cell is solved once (Longest Increasing Path in a Matrix).</li>
+    <li><span class="tag">Two strings, "how many ways" / "does it match"</span> <code>dp[i][j]</code> over suffixes <code>s[i..]</code> and <code>t[j..]</code>; each cell asks "use this character or skip it" (Distinct Subsequences, Regular Expression Matching, plus LCS and Edit Distance from earlier parts).</li>
+    <li><span class="tag">"Burst / merge / cut, and the score depends on neighbours"</span> <b>Interval DP</b>: <code>dp[l][r]</code> over ranges, filled by increasing length. The trick is to pick the element handled <b>last</b> inside the range so its neighbours are fixed (Burst Balloons, Matrix Chain Multiplication).</li>
+  </ul>
+  <p style="margin-top:12px;"><b>Fill order rule:</b> a cell may only read cells that are already filled. If <code>dp[i][j]</code> reads <code>dp[i+1][…]</code>, loop <code>i</code> downwards; if it reads shorter intervals, loop by length. Getting this order right is most of the work once the recurrence is known.</p>
+</section>
+
+<nav class="toc">
+  <h2>Problems in this pattern</h2>
+  <ol>
+    <li><a href="#q1">Coin Change II — LC 518</a></li>
+    <li><a href="#q2">Target Sum — LC 494</a></li>
+    <li><a href="#q3">Best Time to Buy and Sell Stock with Cooldown — LC 309</a></li>
+    <li><a href="#q4">Longest Increasing Path in a Matrix — LC 329</a></li>
+    <li><a href="#q5">Distinct Subsequences — LC 115</a></li>
+    <li><a href="#q6">Burst Balloons — LC 312</a></li>
+    <li><a href="#q7">Regular Expression Matching — LC 10</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section class="problem" id="q1">
+  <h2>Q1. Coin Change II <span class="badge medium">Medium</span> <span class="badge company">LC 518</span> ⭐ VVI</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">Coin Change I-ல minimum coins கேட்டாங்க, இங்க <b>எத்தனை ways</b>-ன்னு கேக்குறாங்க. Coins unlimited, so unbounded knapsack. <code>dp[a]</code> = amount <code>a</code>-ஐ இதுவரை பார்த்த coins வெச்சு make பண்ற ways. முக்கியம்: <b>coins loop வெளியில</b>, amount loop உள்ள. அப்படி பண்ணா {1,2} and {2,1} ஒரே combination-ஆ ஒரு தடவை தான் count ஆகும்.</div>
+  </details>
+  <p class="statement">You are given an integer array <code>coins</code> of distinct denominations and an integer <code>amount</code>. Return the number of combinations that make up that amount, or <code>0</code> if it cannot be made. You have an infinite number of each coin.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/coin-change-ii/" target="_blank">leetcode.com/problems/coin-change-ii</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>amount = 5, coins = [1,2,5]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>4  (5, 2+2+1, 2+1+1+1, 1+1+1+1+1)</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>amount = 3, coins = [2]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>0</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Recursion: at coin <code>i</code> either use it again (stay at <code>i</code>, amount shrinks) or move past it forever (<code>i + 1</code>). Moving past forever is what stops 1+2 and 2+1 being counted twice. As a table this is <code>dp[a] += dp[a - coin]</code>, and the <b>coin loop must be the outer loop</b>. Put amounts outside and you count ordered sequences instead (that is Combination Sum IV).</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Recursion: Use Coin i Again or Skip It Forever</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int changeBrute(int amount, int[] coins) {
+    return countWays(coins, 0, amount);
+}
+
+static int countWays(int[] coins, int i, int remaining) {
+    if (remaining == 0) return 1;                     // built the amount exactly
+    if (i == coins.length || remaining &lt; 0) return 0;
+    return countWays(coins, i, remaining - coins[i])  // use coin i (can use it again)
+         + countWays(coins, i + 1, remaining);        // never use coin i again
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(2^(amount))</b> — exponential branching without memo</span>
+        <span>Space: <b>O(amount) recursion depth</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — 1-D Unbounded Knapsack (Coins Outer Loop)</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — amount=5, coins=[1,2,5]</p>
+      <table class="dry-run">
+        <tr><th>after coin</th><th>dp[0..5]</th></tr>
+        <tr><td>start</td><td class="hl">[1, 0, 0, 0, 0, 0]</td></tr>
+        <tr><td>1</td><td class="hl">[1, 1, 1, 1, 1, 1]</td></tr>
+        <tr><td>2</td><td class="hl">[1, 1, 2, 2, 3, 3]</td></tr>
+        <tr><td>5</td><td class="hl">[1, 1, 2, 2, 3, 4] → 4</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public int change(int amount, int[] coins) {
+        int[] dp = new int[amount + 1];   // dp[a] = ways to make a using the coins seen so far
+        dp[0] = 1;                        // one way to make 0: take nothing
+        for (int coin : coins) {          // coins OUTSIDE = combinations, not permutations
+            for (int a = coin; a &lt;= amount; a++) {
+                dp[a] += dp[a - coin];    // forward loop = this coin may be reused
+            }
+        }
+        return dp[amount];
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(C · amount)</b> — C coins times every amount</span>
+        <span>Space: <b>O(amount)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q2">
+  <h2>Q2. Target Sum <span class="badge medium">Medium</span> <span class="badge company">LC 494</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">ஒவ்வொரு number-க்கும் + அல்லது − போடணும். Plus போட்ட numbers sum = P, minus போட்டது = N. <code>P − N = target</code>, <code>P + N = total</code>. ரெண்டையும் add பண்ணா <code>P = (total + target) / 2</code>. So கேள்வி மாறிடுச்சு: "sum P வர்ற <b>subsets எத்தனை</b>?" இது 0/1 knapsack. Sum loop-ஐ <b>backwards</b> ஓட்டு, அப்போ ஒவ்வொரு number-உம் ஒரு தடவை தான் use ஆகும்.</div>
+  </details>
+  <p class="statement">You are given an integer array <code>nums</code> and an integer <code>target</code>. Put a <code>+</code> or <code>-</code> before each number and concatenate them into an expression. Return the number of different expressions that evaluate to <code>target</code>.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/target-sum/" target="_blank">leetcode.com/problems/target-sum</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums = [1,1,1,1,1], target = 3</code></div>
+    <div class="io-card"><div class="label">Output</div><code>5</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums = [1], target = 1</code></div>
+    <div class="io-card"><div class="label">Output</div><code>1</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Brute force tries both signs for every number: 2ⁿ. The insight: call the plus-group sum <code>P</code> and the minus-group sum <code>N</code>. Then <code>P - N = target</code> and <code>P + N = total</code>, so <code>P = (total + target) / 2</code>. If that is not a whole number, or <code>|target| &gt; total</code>, the answer is 0. Otherwise count subsets summing to <code>P</code> with a 0/1 knapsack (item × sum table, compressed to one row).</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Try + and − for Every Number</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int findTargetSumWaysBrute(int[] nums, int target) {
+    return signs(nums, 0, 0, target);
+}
+
+static int signs(int[] nums, int i, int sum, int target) {
+    if (i == nums.length) return sum == target ? 1 : 0;
+    return signs(nums, i + 1, sum + nums[i], target)    // put +
+         + signs(nums, i + 1, sum - nums[i], target);   // put -
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(2ⁿ)</b> — two choices per number</span>
+        <span>Space: <b>O(n) recursion depth</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Reduce to "Count Subsets with Sum P" (0/1 Knapsack)</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — nums=[1,1,1,1,1], target=3 → total=5, P=(5+3)/2=4</p>
+      <table class="dry-run">
+        <tr><th>after number</th><th>dp[0..4] (subsets with that sum)</th></tr>
+        <tr><td>start</td><td class="hl">[1, 0, 0, 0, 0]</td></tr>
+        <tr><td>1st 1</td><td class="hl">[1, 1, 0, 0, 0]</td></tr>
+        <tr><td>2nd 1</td><td class="hl">[1, 2, 1, 0, 0]</td></tr>
+        <tr><td>3rd 1</td><td class="hl">[1, 3, 3, 1, 0]</td></tr>
+        <tr><td>4th 1</td><td class="hl">[1, 4, 6, 4, 1]</td></tr>
+        <tr><td>5th 1</td><td class="hl">[1, 5, 10, 10, 5] → 5</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public int findTargetSumWays(int[] nums, int target) {
+        int total = 0;
+        for (int x : nums) total += x;
+
+        // P - N = target and P + N = total  =&gt;  P = (total + target) / 2
+        if (Math.abs(target) &gt; total || (total + target) % 2 != 0) return 0;
+        int p = (total + target) / 2;
+
+        int[] dp = new int[p + 1];        // dp[s] = number of subsets with sum s
+        dp[0] = 1;
+        for (int x : nums) {
+            for (int s = p; s &gt;= x; s--) {   // BACKWARDS: each number used at most once
+                dp[s] += dp[s - x];
+            }
+        }
+        return dp[p];
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(n · P)</b> — n numbers times every sum up to P</span>
+        <span>Space: <b>O(P)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q3">
+  <h2>Q3. Best Time to Buy and Sell Stock with Cooldown <span class="badge medium">Medium</span> <span class="badge company">LC 309</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">ஒவ்வொரு நாளும் நாம மூணு states-ல ஏதாவது ஒண்ணுல இருப்போம்: <b>hold</b> (share கையில இருக்கு), <b>sold</b> (இன்னைக்கு தான் வித்தோம், நாளைக்கு cooldown), <b>rest</b> (share இல்ல, வாங்க free). ஒவ்வொரு state-க்கும் best profit-ஐ ஒரு variable-ல வெச்சு, நாள் நாளா update பண்ணு. Day × state table-ஐ மூணு variables-ஆ சுருக்கிட்டோம், O(1) space.</div>
+  </details>
+  <p class="statement">You are given <code>prices[i]</code>, the price of a stock on day <code>i</code>. Find the maximum profit. You may complete as many transactions as you like, but after you sell you cannot buy on the next day (cooldown), and you must sell before you buy again.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown/" target="_blank">leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>prices = [1,2,3,0,2]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>3  (buy, sell, cooldown, buy, sell)</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>prices = [1]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>0</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">The recursion has two parameters: the day and whether you are holding a share. Selling on day <code>i</code> jumps to day <code>i + 2</code> (the cooldown). As a table that is day × {holding, not holding}. Even simpler: track three running values, <code>hold</code>, <code>sold</code> and <code>rest</code>, with transitions <code>sold = hold + p</code>, <code>hold = max(hold, rest - p)</code>, <code>rest = max(rest, previous sold)</code>.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Recursion on (day, holding)</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int maxProfitCooldownBrute(int[] prices) {
+    return trade(prices, 0, false);
+}
+
+static int trade(int[] prices, int i, boolean holding) {
+    if (i &gt;= prices.length) return 0;
+    int skip = trade(prices, i + 1, holding);                          // do nothing today
+    if (holding) {
+        return Math.max(skip, prices[i] + trade(prices, i + 2, false)); // sell, skip cooldown day
+    }
+    return Math.max(skip, -prices[i] + trade(prices, i + 1, true));     // buy
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(2ⁿ)</b> — two choices per day without memo</span>
+        <span>Space: <b>O(n) recursion depth</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — State Machine: hold / sold / rest</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — prices=[1,2,3,0,2] (start: hold=−∞, sold=0, rest=0)</p>
+      <table class="dry-run">
+        <tr><th>price</th><th>sold = hold + p</th><th>hold = max(hold, rest − p)</th><th>rest = max(rest, prevSold)</th></tr>
+        <tr><td>1</td><td>−∞</td><td>−1</td><td class="hl">0</td></tr>
+        <tr><td>2</td><td>1</td><td>−1</td><td class="hl">0</td></tr>
+        <tr><td>3</td><td>2</td><td>−1</td><td class="hl">1</td></tr>
+        <tr><td>0</td><td>−1</td><td>1</td><td class="hl">2</td></tr>
+        <tr><td>2</td><td>3</td><td>1</td><td class="hl">2 → answer max(3, 2) = 3</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public int maxProfit(int[] prices) {
+        int hold = Integer.MIN_VALUE / 2;   // holding a share (halved so hold + p cannot overflow)
+        int sold = 0;                       // sold today, so tomorrow is a cooldown
+        int rest = 0;                       // not holding, free to buy
+        for (int p : prices) {
+            int prevSold = sold;
+            sold = hold + p;                     // sell the share we hold
+            hold = Math.max(hold, rest - p);     // keep holding, or buy from rest
+            rest = Math.max(rest, prevSold);     // stay idle, or finish the cooldown
+        }
+        return Math.max(sold, rest);
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(n)</b> — one pass over the prices</span>
+        <span>Space: <b>O(1)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q4">
+  <h2>Q4. Longest Increasing Path in a Matrix <span class="badge hard">Hard</span> <span class="badge company">LC 329</span> ⭐ VVI</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">ஒவ்வொரு cell-ல இருந்தும் DFS பண்ணி, பெரிய value உள்ள neighbour-க்கு மட்டும் போ. Brute-ல ஒரே cell-ஐ பல தடவை recompute பண்ணுவோம். Fix: <code>memo[r][c]</code> = இந்த cell-ல ஆரம்பிக்கிற longest path. ஒரு தடவை கண்டுபிடிச்சா, அடுத்த தடவை நேரா return. Strictly increasing-ஆ தான் போறோம், so cycle வராது, visited set-உம் தேவையில்ல.</div>
+  </details>
+  <p class="statement">Given an <code>m x n</code> integer <code>matrix</code>, return the length of the longest strictly increasing path. From each cell you can move up, down, left or right; you may not move diagonally or outside the matrix.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/longest-increasing-path-in-a-matrix/" target="_blank">leetcode.com/problems/longest-increasing-path-in-a-matrix</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>matrix = [[9,9,4],[6,6,8],[2,1,1]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>4  (1 → 2 → 6 → 9)</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>matrix = [[3,4,5],[3,2,6],[2,2,1]]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>4  (3 → 4 → 5 → 6)</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">DFS from a cell only ever steps to a <b>strictly larger</b> neighbour, so a path can never loop back. That means the longest path starting at a cell is a fixed number you can cache. Memoise <code>dfs(r, c)</code> and every cell is computed once. (Alternative: topological sort by peeling cells layer by layer, same complexity.)</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — DFS from Every Cell, No Memo</summary>
+    <div class="inner">
+      <pre><code class="language-java">static final int[][] DIRS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+
+static int longestIncreasingPathBrute(int[][] matrix) {
+    int best = 0;
+    for (int r = 0; r &lt; matrix.length; r++)
+        for (int c = 0; c &lt; matrix[0].length; c++)
+            best = Math.max(best, explore(matrix, r, c));
+    return best;
+}
+
+static int explore(int[][] m, int r, int c) {
+    int best = 1;
+    for (int[] d : DIRS) {
+        int nr = r + d[0], nc = c + d[1];
+        if (nr &gt;= 0 &amp;&amp; nr &lt; m.length &amp;&amp; nc &gt;= 0 &amp;&amp; nc &lt; m[0].length &amp;&amp; m[nr][nc] &gt; m[r][c]) {
+            best = Math.max(best, 1 + explore(m, nr, nc));   // same cell recomputed many times
+        }
+    }
+    return best;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(4^(m·n)) worst case</b> — paths are re-explored from every start</span>
+        <span>Space: <b>O(m · n) recursion depth</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — DFS + Memoisation</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — matrix=[[9,9,4],[6,6,8],[2,1,1]]</p>
+      <table class="dry-run">
+        <tr><th>cell (value)</th><th>larger neighbours</th><th>memo</th></tr>
+        <tr><td>(0,0) 9</td><td>none</td><td class="hl">1</td></tr>
+        <tr><td>(1,0) 6</td><td>(0,0) 9</td><td class="hl">1 + 1 = 2</td></tr>
+        <tr><td>(2,0) 2</td><td>(1,0) 6</td><td class="hl">1 + 2 = 3</td></tr>
+        <tr><td>(2,1) 1</td><td>(2,0) 2, (1,1) 6</td><td class="hl">1 + max(3, 2) = 4</td></tr>
+        <tr><td>final memo</td><td>[[1,1,2],[2,2,1],[3,4,2]]</td><td class="hl">max = 4</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    private static final int[][] DIRS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+
+    public int longestIncreasingPath(int[][] matrix) {
+        int rows = matrix.length, cols = matrix[0].length;
+        int[][] memo = new int[rows][cols];    // 0 = not computed yet
+        int best = 0;
+        for (int r = 0; r &lt; rows; r++)
+            for (int c = 0; c &lt; cols; c++)
+                best = Math.max(best, dfs(matrix, r, c, memo));
+        return best;
+    }
+
+    private int dfs(int[][] m, int r, int c, int[][] memo) {
+        if (memo[r][c] != 0) return memo[r][c];
+        int best = 1;
+        for (int[] d : DIRS) {
+            int nr = r + d[0], nc = c + d[1];
+            if (nr &gt;= 0 &amp;&amp; nr &lt; m.length &amp;&amp; nc &gt;= 0 &amp;&amp; nc &lt; m[0].length &amp;&amp; m[nr][nc] &gt; m[r][c]) {
+                best = Math.max(best, 1 + dfs(m, nr, nc, memo));
+            }
+        }
+        return memo[r][c] = best;
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(m · n)</b> — each cell is solved once and checks 4 neighbours</span>
+        <span>Space: <b>O(m · n) memo + recursion</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q5">
+  <h2>Q5. Distinct Subsequences <span class="badge hard">Hard</span> <span class="badge company">LC 115</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner"><code>s</code>-ல இருந்து characters-ஐ delete பண்ணி <code>t</code>-ஐ எத்தனை ways-ல உருவாக்கலாம்? <code>s[i]</code>-க்கு ரெண்டு choice: skip பண்ணு, அல்லது <code>s[i] == t[j]</code>-ஆ இருந்தா அதை <code>t[j]</code>-க்கு use பண்ணு. ரெண்டு ways-ஐயும் add பண்ணு. <code>dp[i][j]</code> = <code>s[i..]</code>-ல இருந்து <code>t[j..]</code> form பண்ற ways. <code>t</code> empty-ஆ இருந்தா ஒரே ஒரு way.</div>
+  </details>
+  <p class="statement">Given two strings <code>s</code> and <code>t</code>, return the number of distinct subsequences of <code>s</code> that equal <code>t</code>. The answer fits in a 32-bit signed integer.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/distinct-subsequences/" target="_blank">leetcode.com/problems/distinct-subsequences</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>s = "rabbbit", t = "rabbit"</code></div>
+    <div class="io-card"><div class="label">Output</div><code>3</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>s = "babgbag", t = "bag"</code></div>
+    <div class="io-card"><div class="label">Output</div><code>5</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">At each character of <code>s</code> you either skip it or, if it equals the current character of <code>t</code>, use it to match. Both branches count, so add them: <code>dp[i][j] = dp[i+1][j] + (s[i]==t[j] ? dp[i+1][j+1] : 0)</code>. Base case: an empty <code>t</code> is matched in exactly one way. Java note: intermediate cells can exceed <code>int</code>, but the table only ever adds, so the wrap-around cancels out and the final answer (which fits) is still correct.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Recursion: Skip s[i] or Use It</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int numDistinctBrute(String s, String t) {
+    return match(s, t, 0, 0);
+}
+
+static int match(String s, String t, int i, int j) {
+    if (j == t.length()) return 1;        // matched all of t
+    if (i == s.length()) return 0;        // s ran out first
+    int ways = match(s, t, i + 1, j);     // skip s[i]
+    if (s.charAt(i) == t.charAt(j)) {
+        ways += match(s, t, i + 1, j + 1);   // use s[i] for t[j]
+    }
+    return ways;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(2^m)</b> — skip/use branching over s</span>
+        <span>Space: <b>O(m) recursion depth</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Bottom-Up Table over Suffixes</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — s="abb", t="ab" (fill i from m down to 0)</p>
+      <table class="dry-run">
+        <tr><th>i (s[i])</th><th>dp[i][0] (t[0..]="ab")</th><th>dp[i][1] (t[1..]="b")</th><th>dp[i][2] (t="")</th></tr>
+        <tr><td>3 (end)</td><td>0</td><td>0</td><td class="hl">1</td></tr>
+        <tr><td>2 (b)</td><td>0</td><td>0 + 1 = 1</td><td class="hl">1</td></tr>
+        <tr><td>1 (b)</td><td>0</td><td>1 + 1 = 2</td><td class="hl">1</td></tr>
+        <tr><td>0 (a)</td><td>0 + 2 = 2</td><td>2</td><td class="hl">1 → answer 2</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public int numDistinct(String s, String t) {
+        int m = s.length(), n = t.length();
+        // dp[i][j] = ways to form t[j..] from s[i..]
+        int[][] dp = new int[m + 1][n + 1];
+        for (int i = 0; i &lt;= m; i++) dp[i][n] = 1;   // empty t: one way
+
+        for (int i = m - 1; i &gt;= 0; i--) {
+            for (int j = n - 1; j &gt;= 0; j--) {
+                dp[i][j] = dp[i + 1][j];                              // skip s[i]
+                if (s.charAt(i) == t.charAt(j)) dp[i][j] += dp[i + 1][j + 1];   // use s[i]
+            }
+        }
+        return dp[0][0];
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(m · n)</b> — one cell per (i, j) pair</span>
+        <span>Space: <b>O(m · n) (one row is enough if needed)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q6">
+  <h2>Q6. Burst Balloons <span class="badge hard">Hard</span> <span class="badge company">LC 312</span> ⭐ VVI</h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner">"முதல்ல எதை burst பண்ணணும்"ன்னு யோசிச்சா neighbours மாறிட்டே இருக்கும், subproblems independent இல்ல. Trick: <b>கடைசியா</b> எதை burst பண்ணுவோம்னு யோசி. Range <code>(l, r)</code>-க்குள்ள <code>k</code> கடைசி balloon-ன்னா, அது burst ஆகும்போது அதோட neighbours <code>a[l]</code> and <code>a[r]</code> தான், fixed. So <code>dp[l][r] = max(dp[l][k] + a[l]·a[k]·a[r] + dp[k][r])</code>. ரெண்டு பக்கமும் 1 pad பண்ணு, சின்ன ranges-ல இருந்து பெரிய ranges-க்கு fill பண்ணு.</div>
+  </details>
+  <p class="statement">You are given <code>n</code> balloons with numbers <code>nums</code>. Bursting balloon <code>i</code> earns <code>nums[i - 1] * nums[i] * nums[i + 1]</code> coins, using its current neighbours (treat out-of-bounds as 1). Return the maximum coins you can collect by bursting all the balloons.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/burst-balloons/" target="_blank">leetcode.com/problems/burst-balloons</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums = [3,1,5,8]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>167</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>nums = [1,5]</code></div>
+    <div class="io-card"><div class="label">Output</div><code>10</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Choosing the <i>first</i> balloon to burst leaves two halves that are not independent, because they become neighbours. Choose the <b>last</b> balloon <code>k</code> in an open range <code>(l, r)</code> instead: when it pops, everything else inside is gone, so its neighbours are exactly the walls <code>a[l]</code> and <code>a[r]</code>, and the two sides <code>(l, k)</code> and <code>(k, r)</code> are independent. Pad the array with 1 on both ends and fill <code>dp</code> by increasing range length.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Try Every Burst Order</summary>
+    <div class="inner">
+      <pre><code class="language-java">static int maxCoinsBrute(int[] nums) {
+    List&lt;Integer&gt; list = new ArrayList&lt;&gt;();
+    for (int x : nums) list.add(x);
+    return burstAll(list);
+}
+
+static int burstAll(List&lt;Integer&gt; list) {
+    if (list.isEmpty()) return 0;
+    int best = 0;
+    for (int i = 0; i &lt; list.size(); i++) {
+        int left = i &gt; 0 ? list.get(i - 1) : 1;
+        int right = i &lt; list.size() - 1 ? list.get(i + 1) : 1;
+        int val = list.remove(i);                       // burst balloon i
+        best = Math.max(best, left * val * right + burstAll(list));
+        list.add(i, val);                               // undo
+    }
+    return best;
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(n!)</b> — every order of bursting</span>
+        <span>Space: <b>O(n) recursion depth</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Interval DP: Pick the LAST Balloon in Each Range</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — nums=[3,1,5,8] → a=[1,3,1,5,8,1], answer dp[0][5]</p>
+      <table class="dry-run">
+        <tr><th>range (l, r)</th><th>best last balloon k</th><th>dp[l][r]</th></tr>
+        <tr><td>(1,3)</td><td>k=2 (1): 3·1·5</td><td class="hl">15</td></tr>
+        <tr><td>(2,4)</td><td>k=3 (5): 1·5·8</td><td class="hl">40</td></tr>
+        <tr><td>(0,4)</td><td>k=1 (3): dp[0][1] + 1·3·8 + dp[1][4] = 0 + 24 + 135</td><td class="hl">159</td></tr>
+        <tr><td>(0,5)</td><td>k=4 (8): dp[0][4] + 1·8·1 + dp[4][5] = 159 + 8 + 0</td><td class="hl">167</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public int maxCoins(int[] nums) {
+        int n = nums.length;
+        int[] a = new int[n + 2];             // pad with 1 on both ends
+        a[0] = a[n + 1] = 1;
+        for (int i = 0; i &lt; n; i++) a[i + 1] = nums[i];
+
+        // dp[l][r] = best coins from bursting every balloon strictly between l and r
+        int[][] dp = new int[n + 2][n + 2];
+        for (int len = 2; len &lt;= n + 1; len++) {          // distance between the two walls
+            for (int l = 0; l + len &lt;= n + 1; l++) {
+                int r = l + len;
+                for (int k = l + 1; k &lt; r; k++) {           // k = LAST balloon burst inside (l, r)
+                    dp[l][r] = Math.max(dp[l][r], dp[l][k] + a[l] * a[k] * a[r] + dp[k][r]);
+                }
+            }
+        }
+        return dp[0][n + 1];
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(n³)</b> — n² ranges, each trying up to n last balloons</span>
+        <span>Space: <b>O(n²)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="problem" id="q7">
+  <h2>Q7. Regular Expression Matching <span class="badge hard">Hard</span> <span class="badge company">LC 10</span></h2>
+  <details class="tamil">
+    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
+    <div class="inner"><code>.</code> எந்த ஒரு character-ஓடயும் match ஆகும். <code>x*</code> = x zero அல்லது அதிக தடவை. ஒவ்வொரு step-லயும் முதல்ல current characters match ஆகுதான்னு பாரு (<code>first</code>). Pattern-ல அடுத்தது <code>*</code>-ன்னா ரெண்டு choice: <code>x*</code>-ஐ zero தடவை use பண்ணி skip பண்ணு (<code>j + 2</code>), அல்லது first match ஆனா s-ல ஒரு character சாப்பிட்டு pattern-ல அங்கேயே இரு (<code>i + 1</code>). <code>dp[i][j]</code> = <code>s[i..]</code> <code>p[j..]</code>-ஓட match ஆகுதா.</div>
+  </details>
+  <p class="statement">Implement regular expression matching on string <code>s</code> with pattern <code>p</code>, supporting <code>.</code> (matches any single character) and <code>*</code> (matches zero or more of the preceding element). The match must cover the <b>entire</b> input string.</p>
+  <a class="lc-link" href="https://leetcode.com/problems/regular-expression-matching/" target="_blank">leetcode.com/problems/regular-expression-matching</a>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>s = "aa", p = "a"</code></div>
+    <div class="io-card"><div class="label">Output</div><code>false</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>s = "aa", p = "a*"</code></div>
+    <div class="io-card"><div class="label">Output</div><code>true</code></div>
+  </div>
+  <div class="io-block">
+    <div class="io-card"><div class="label">Input</div><code>s = "ab", p = ".*"</code></div>
+    <div class="io-card"><div class="label">Output</div><code>true</code></div>
+  </div>
+
+  <details class="hint">
+    <summary>💡 Hint</summary>
+    <div class="inner">Compute <code>first</code> = "is there a character left in <code>s</code> and does it match <code>p[j]</code> (or <code>p[j]</code> is a dot)?". If <code>p[j + 1]</code> is <code>*</code>, then either the star block matches nothing (<code>dp[i][j + 2]</code>) or it eats one character and stays (<code>first &amp;&amp; dp[i + 1][j]</code>). Otherwise both advance (<code>first &amp;&amp; dp[i + 1][j + 1]</code>). Note that <code>i</code> runs all the way to <code>m</code>: an empty <code>s</code> can still match patterns like <code>"a*b*"</code>.</div>
+  </details>
+
+  <details class="brute">
+    <summary>🧩 Brute Force — Recursion with Substrings</summary>
+    <div class="inner">
+      <pre><code class="language-java">static boolean isMatchBrute(String s, String p) {
+    if (p.isEmpty()) return s.isEmpty();
+    boolean firstMatch = !s.isEmpty() &amp;&amp; (p.charAt(0) == s.charAt(0) || p.charAt(0) == '.');
+
+    if (p.length() &gt;= 2 &amp;&amp; p.charAt(1) == '*') {
+        return isMatchBrute(s, p.substring(2))                       // x* matches zero chars
+            || (firstMatch &amp;&amp; isMatchBrute(s.substring(1), p));      // x* eats one char, stays
+    }
+    return firstMatch &amp;&amp; isMatchBrute(s.substring(1), p.substring(1));
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>Exponential</b> — the two star branches overlap heavily without memo</span>
+        <span>Space: <b>O(m + n) recursion depth (plus substring copies)</b></span>
+      </div>
+    </div>
+  </details>
+
+  <details class="optimal" open>
+    <summary>✅ Optimal — Bottom-Up DP over Suffixes</summary>
+    <div class="inner">
+      <p class="step-label">Dry Run — s="aa", p="a*" (dp[i][j]: s[i..] vs p[j..])</p>
+      <table class="dry-run">
+        <tr><th>i (s[i..])</th><th>dp[i][1] (p="*")</th><th>dp[i][0] (p="a*")</th></tr>
+        <tr><td>2 ("")</td><td>false</td><td class="hl">star → dp[2][2] = true</td></tr>
+        <tr><td>1 ("a")</td><td>false</td><td class="hl">dp[1][2] = false, or first ✓ and dp[2][0] = true → true</td></tr>
+        <tr><td>0 ("aa")</td><td>false</td><td class="hl">dp[0][2] = false, or first ✓ and dp[1][0] = true → true</td></tr>
+      </table>
+      <pre><code class="language-java">class Solution {
+    public boolean isMatch(String s, String p) {
+        int m = s.length(), n = p.length();
+        // dp[i][j] = does s[i..] match p[j..]
+        boolean[][] dp = new boolean[m + 1][n + 1];
+        dp[m][n] = true;                       // empty matches empty
+
+        for (int i = m; i &gt;= 0; i--) {         // i = m too: empty s can match "a*b*"
+            for (int j = n - 1; j &gt;= 0; j--) {
+                boolean first = i &lt; m &amp;&amp; (p.charAt(j) == s.charAt(i) || p.charAt(j) == '.');
+                if (j + 1 &lt; n &amp;&amp; p.charAt(j + 1) == '*') {
+                    dp[i][j] = dp[i][j + 2]               // use x* zero times
+                            || (first &amp;&amp; dp[i + 1][j]);   // x* eats s[i], stay on x*
+                } else {
+                    dp[i][j] = first &amp;&amp; dp[i + 1][j + 1];
+                }
+            }
+        }
+        return dp[0][0];
+    }
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(m · n)</b> — one cell per (i, j) pair</span>
+        <span>Space: <b>O(m · n)</b></span>
+      </div>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer>DSA Interview Notes · Dynamic Programming pattern · Part 4 (2-D DP) · Java solutions · NeetCode 150 gap-fill</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

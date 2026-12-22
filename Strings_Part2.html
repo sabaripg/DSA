@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Strings — Part 2 — DSA Interview Notes</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" rel="stylesheet"/>
 <style>
   :root{
     --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
@@ -81,150 +82,144 @@
   ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
   ul.signals li b{color:var(--accent);}
   .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+
+  /* new note format */
+  details.idea{background:#f1effd; border-color:#c9c2f2;}
+  details.idea summary{color:#5a3fc0;}
+  details.dry{background:#eef6fb; border-color:#b9d8ea;}
+  details.dry summary{color:#1d6a96;}
+  .step{margin:14px 0;}
+  .step-title{font-weight:700; font-size:15px; margin:4px 0 6px; display:flex; align-items:center; gap:8px;}
+  .step-title .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  details .inner p{margin:8px 0;}
+  details .inner ul{margin:6px 0; padding-left:20px;}
+  details .inner li{margin-bottom:6px;}
+  p.why{background:rgba(255,255,255,.6); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:14px;}
+  table.tcsc{border-collapse:collapse; width:100%; margin:8px 0; font-size:13px;}
+  table.tcsc th, table.tcsc td{border:1px solid var(--card-border); padding:6px 10px; text-align:left;}
+  table.tcsc th{background:#f3f4f8; color:var(--muted);}
+  details.why .inner{font-size:14px;}
 </style>
 </head>
 <body>
-
 <header>
-  <h1>🔤 Strings — Part 2 <span style="font-size:16px;color:var(--muted);font-weight:400;">(More from LeetCode 75)</span></h1>
-  <p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Continues from <code>Strings.html</code></p>
-  <details class="tamil">
-    <summary>💬 Part 2-ல என்ன இருக்கு? (Tamil-ல)</summary>
-    <div class="inner">Part 1-ல namba anagram, palindrome, sliding window இதெல்லாம் cover பண்ணோம் இல்லையா? இதுல கொஞ்சம் வேற flavor-ஆ மூணு problems இருக்கு — ஒண்ணு ரெண்டு strings-ஐ alternate-ஆ merge பண்றது, இன்னொண்ணு ஒரு string இன்னொண்ணுக்குள்ள "evenly" fit ஆகுதான்னு ஒரு neat GCD trick வெச்சு check பண்றது, மூணாவது ஒரு char array-ஐ extra space இல்லாம same array-லயே in-place compress பண்றது. Interview-ல இது மாதிரி "string building / comparison" tricks கேட்டா, இந்த page-ஐ recall பண்ணிக்கோங்க.</div>
-  </details>
+<h1>🔤 Strings — Part 2 <span style="font-size:16px;color:var(--muted);font-weight:400;">(More from LeetCode 75)</span></h1>
+<p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Continues from <code>Strings.html</code></p>
+<details class="tamil">
+<summary>💬 Part 2-ல என்ன இருக்கு? (Tamil-ல)</summary>
+<div class="inner">Part 1-ல namba anagram, palindrome, sliding window இதெல்லாம் cover பண்ணோம் இல்லையா? இதுல கொஞ்சம் வேற flavor-ஆ மூணு problems இருக்கு — ஒண்ணு ரெண்டு strings-ஐ alternate-ஆ merge பண்றது, இன்னொண்ணு ஒரு string இன்னொண்ணுக்குள்ள "evenly" fit ஆகுதான்னு ஒரு neat GCD trick வெச்சு check பண்றது, மூணாவது ஒரு char array-ஐ extra space இல்லாம same array-லயே in-place compress பண்றது. Interview-ல இது மாதிரி "string building / comparison" tricks கேட்டா, இந்த page-ஐ recall பண்ணிக்கோங்க.</div>
+</details>
 </header>
-
 <div class="io-card" style="max-width:900px;margin:16px auto 0;">
-  <div class="label">What this set covers</div>
-  <p style="margin:8px 0 0; color:var(--text); font-size:14px; line-height:1.6;">These three problems lean on a different trio of string techniques than Part 1: <b>alternating merge</b> (two pointers walking two strings side by side), <b>custom divisibility</b> (a concatenation-order trick paired with GCD of lengths), and <b>in-place compression</b> (read/write pointers overwriting the same char array). Same "treat the string like a char array" philosophy as Part 1, just new patterns to pattern-match on.</p>
+<div class="label">What this set covers</div>
+<p style="margin:8px 0 0; color:var(--text); font-size:14px; line-height:1.6;">These three problems lean on a different trio of string techniques than Part 1: <b>alternating merge</b> (two pointers walking two strings side by side), <b>custom divisibility</b> (a concatenation-order trick paired with GCD of lengths), and <b>in-place compression</b> (read/write pointers overwriting the same char array). Same "treat the string like a char array" philosophy as Part 1, just new patterns to pattern-match on.</p>
 </div>
-
 <nav class="toc">
-  <h2>Problems in this pattern</h2>
-  <ol>
-    <li><a href="#q1">Merge Strings Alternately — LC 1768</a></li>
-    <li><a href="#q2">Greatest Common Divisor of Strings — LC 1071</a></li>
-    <li><a href="#q3">String Compression — LC 443</a></li>
-  </ol>
+<h2>Problems in this pattern</h2>
+<ol>
+<li><a href="#q1">Merge Strings Alternately — LC 1768</a></li>
+<li><a href="#q2">Greatest Common Divisor of Strings — LC 1071</a></li>
+<li><a href="#q3">String Compression — LC 443</a></li>
+</ol>
 </nav>
-
 <main>
-
-<section class="problem" id="q1">
-  <h2>Q1. Merge Strings Alternately <span class="badge easy">Easy</span> <span class="badge company">LC 1768</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Two pointers வெச்சு, word1 word2 ரெண்டையும் ஒரே time-ல scan பண்ணி, ஒவ்வொரு step-லயும் முதல்ல word1[i]-ஐ append பண்ணி, அப்புறம் word2[j]-ஐ append பண்ணு. ஒரு string முடிஞ்சிட்டா, மறு string-ல மிச்சம் இருக்குறத அப்படியே கடைசில ஒட்டிடு.</div>
-  </details>
-  <p class="statement">You are given two strings <code>word1</code> and <code>word2</code>. Merge the strings by adding letters in alternating order, starting with <code>word1</code>. If a string is longer than the other, append the additional letters onto the end of the merged string.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/merge-strings-alternately/" target="_blank">leetcode.com/problems/merge-strings-alternately</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>word1 = "abc", word2 = "pqr"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>"apbqcr"</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>word1 = "ab", word2 = "pqrs"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>"apbqrs"</code> (word2's leftover "rs" tacked on at the end)</div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Two pointers <code>i</code> and <code>j</code>, one per string, both starting at 0. Loop while either pointer still has characters left — append <code>word1.charAt(i)</code> if <code>i</code> is in bounds, then <code>word2.charAt(j)</code> if <code>j</code> is in bounds. A <code>StringBuilder</code> keeps every append O(1) amortized instead of rebuilding a new String each time.</div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Two Pointers + StringBuilder</summary>
-    <div class="inner">
-      <p class="step-label">Visual — word1 = "abc", word2 = "pqr": interleave one char from each side at a time</p>
-      <div class="array-viz">
-        <div class="cell a">a</div>
-        <div class="cell a">b</div>
-        <div class="cell a">c</div>
-      </div>
-      <div class="array-viz">
-        <div class="cell b">p</div>
-        <div class="cell b">q</div>
-        <div class="cell b">r</div>
-      </div>
-      <p class="step-label">merged order: a, p, b, q, c, r → "apbqcr"</p>
-      <div class="array-viz">
-        <div class="cell win">a</div>
-        <div class="cell win">p</div>
-        <div class="cell win">b</div>
-        <div class="cell win">q</div>
-        <div class="cell win">c</div>
-        <div class="cell win">r</div>
-      </div>
-      <pre><code class="language-java">class Solution {
+<section class="problem" id="q1"><h2>Q1. Merge Strings Alternately <span class="badge easy">Easy</span> <span class="badge company">LC 1768</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">You are given two strings <code>word1</code> and <code>word2</code>. Merge the strings by adding letters in alternating order, starting with <code>word1</code>. If a string is longer than the other, append the additional letters onto the end of the merged string.</p>
+<a class="lc-link" href="https://leetcode.com/problems/merge-strings-alternately/" target="_blank">leetcode.com/problems/merge-strings-alternately</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>word1 = "abc", word2 = "pqr"</code></div>
+<div class="io-card"><div class="label">Output</div><code>"apbqcr"</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>word1 = "ab", word2 = "pqrs"</code></div>
+<div class="io-card"><div class="label">Output</div><code>"apbqrs"</code> (word2's leftover "rs" tacked on at the end)</div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Rendu strings <code>word1</code>, <code>word2</code>. <b>Maari maari</b> oru oru letter edunga, <code>word1</code>-la start. Oru string mudinjidichu na, matha string-oda meedhi letters-a end-la sethidunga.</p><p><b>Input:</b> <code>word1 = "ab", word2 = "pqrs"</code><br/><b>Expected output:</b> <code>"apbqrs"</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Two pointers <code>i</code> and <code>j</code>, one per string, both starting at 0. Loop while either pointer still has characters left — append <code>word1.charAt(i)</code> if <code>i</code> is in bounds, then <code>word2.charAt(j)</code> if <code>j</code> is in bounds. A <code>StringBuilder</code> keeps every append O(1) amortized instead of rebuilding a new String each time.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Rendu pointers <code>i</code>, <code>j</code>. <code>i &lt; m || j &lt; n</code> varaikkum loop: <code>i</code> valid na word1 char append, <code>j</code> valid na word2 char append.</p><p><code>||</code> condition use panradhaala, oru string mudinjaalum matha string-oda leftover automatic-a append aagum, separate loop theva illa. StringBuilder use pannunga.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — String Concatenation in a Loop</summary><div class="inner"><p class="why"><b>Idea:</b> String-ku <code>+=</code> use panni char by char add pannunga. Work aagum, aana Java String immutable, ovvoru += full copy: O((m + n)²).</p><pre><code class="language-java">static String mergeAlternatelyBrute(String word1, String word2) {
+    String result = "";
+    for (int i = 0; i &lt; Math.max(word1.length(), word2.length()); i++) {
+        if (i &lt; word1.length()) result += word1.charAt(i);   // new String every time
+        if (i &lt; word2.length()) result += word2.charAt(i);
+    }
+    return result;
+}</code></pre><div class="complexity"><span>Time: <b>O((m + n)²)</b></span><span>Space: <b>O(m + n)</b></span></div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Two Pointers + StringBuilder</summary><div class="inner"><p class="why"><b>Why this approach?</b> StringBuilder append amortised O(1), so total O(m + n) time, output-ku O(m + n) space.</p><pre><code class="language-java">class Solution {
     public String mergeAlternately(String word1, String word2) {
         StringBuilder sb = new StringBuilder();
         int i = 0, j = 0;
         int m = word1.length(), n = word2.length();
 
-        while (i < m || j < n) {
-            if (i < m) sb.append(word1.charAt(i++));
-            if (j < n) sb.append(word2.charAt(j++));
+        while (i &lt; m || j &lt; n) {
+            if (i &lt; m) sb.append(word1.charAt(i++));
+            if (j &lt; n) sb.append(word2.charAt(j++));
         }
         return sb.toString();
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(M + N)</b></span>
-        <span>Space: <b>O(M + N)</b> (output string)</span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q2">
-  <h2>Q2. Greatest Common Divisor of Strings <span class="badge easy">Easy</span> <span class="badge company">LC 1071</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">String x, string s-ஐ "divide" பண்ணுதுன்னா, x-ஐ பல தடவை repeat பண்ணா s கிடைக்கணும். Rெண்டு strings str1, str2-க்கும் common-ஆ divide பண்ற மிகப்பெரிய string தேடனும். Neat trick: str1+str2 == str2+str1 ஆனா மட்டும் தான் ஒரு common divisor string இருக்கும், அதோட length gcd(len1, len2).</div>
-  </details>
-  <p class="statement">For two strings <code>s</code> and <code>t</code>, we say "<code>t</code> divides <code>s</code>" if and only if <code>s = t + t + ... + t</code> (<code>t</code> concatenated one or more times). Given two strings <code>str1</code> and <code>str2</code>, return the largest string <code>x</code> such that <code>x</code> divides both <code>str1</code> and <code>str2</code>.</p>
-  <details class="tamil">
-    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">ஒரு string <code>t</code>, இன்னொரு string <code>s</code>-ஐ "divide" பண்றதுன்னா, <code>t</code>-ஐ ஒண்ணுக்கு மேல தடவை concatenate பண்ணா exactly <code>s</code> கிடைக்கணும் (<code>s = t+t+...+t</code>). <code>str1</code>, <code>str2</code> ரெண்டையும் divide பண்ற <b>largest</b> string <code>x</code>-ஐ கண்டுபிடிக்கணும். அப்படி ஒரு common divisor string இல்லைனா <code>""</code> return பண்ணணும்.</div>
-  </details>
-  <a class="lc-link" href="https://leetcode.com/problems/greatest-common-divisor-of-strings/" target="_blank">leetcode.com/problems/greatest-common-divisor-of-strings</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>str1 = "ABCABC", str2 = "ABC"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>"ABC"</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>str1 = "ABABAB", str2 = "ABAB"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>"AB"</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>str1 = "LEET", str2 = "CODE"</code></div>
-    <div class="io-card"><div class="label">Output</div><code>""</code> (no common divisor string exists)</div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">A brute way: try every prefix length that evenly divides both string lengths, from longest to shortest, and check whether repeating that prefix rebuilds both strings exactly. The clever shortcut: if any valid answer exists, <code>str1 + str2</code> must equal <code>str2 + str1</code> — and its length is exactly <code>gcd(len1, len2)</code>.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Try Every Candidate Length</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — str1 = "ABABAB" (len 6), str2 = "ABAB" (len 4) → try len = min(6,4) = 4 down to 1</p>
-      <table class="dry-run">
-        <tr><th>len</th><th>divides both lengths?</th><th>candidate</th><th>rebuilds both strings?</th></tr>
-        <tr><td>4</td><td>6 % 4 ≠ 0 → skip</td><td>—</td><td>—</td></tr>
-        <tr><td>3</td><td>6 % 3 = 0, 4 % 3 ≠ 0 → skip</td><td>—</td><td>—</td></tr>
-        <tr><td>2</td><td>6 % 2 = 0, 4 % 2 = 0 ✓</td><td>"AB"</td><td class="hl">yes → return "AB"</td></tr>
-      </table>
-      <pre><code class="language-java">static String gcdOfStringsBrute(String str1, String str2) {
+<div class="complexity">
+<span>Time: <b>O(M + N)</b></span>
+<span>Space: <b>O(M + N)</b> (output string)</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Visual — word1 = "abc", word2 = "pqr": interleave one char from each side at a time</p>
+<div class="array-viz">
+<div class="cell a">a</div>
+<div class="cell a">b</div>
+<div class="cell a">c</div>
+</div>
+<div class="array-viz">
+<div class="cell b">p</div>
+<div class="cell b">q</div>
+<div class="cell b">r</div>
+</div>
+<p class="step-label">merged order: a, p, b, q, c, r → "apbqcr"</p>
+<div class="array-viz">
+<div class="cell win">a</div>
+<div class="cell win">p</div>
+<div class="cell win">b</div>
+<div class="cell win">q</div>
+<div class="cell win">c</div>
+<div class="cell win">r</div>
+</div></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O((m + n)²)</td><td>O(m + n)</td></tr><tr><td>Optimal</td><td>O(M + N)</td><td>O(M + N)</td></tr></table></div></section>
+<section class="problem" id="q2"><h2>Q2. Greatest Common Divisor of Strings <span class="badge easy">Easy</span> <span class="badge company">LC 1071</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">For two strings <code>s</code> and <code>t</code>, we say "<code>t</code> divides <code>s</code>" if and only if <code>s = t + t + ... + t</code> (<code>t</code> concatenated one or more times). Given two strings <code>str1</code> and <code>str2</code>, return the largest string <code>x</code> such that <code>x</code> divides both <code>str1</code> and <code>str2</code>.</p>
+<a class="lc-link" href="https://leetcode.com/problems/greatest-common-divisor-of-strings/" target="_blank">leetcode.com/problems/greatest-common-divisor-of-strings</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>str1 = "ABCABC", str2 = "ABC"</code></div>
+<div class="io-card"><div class="label">Output</div><code>"ABC"</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>str1 = "ABABAB", str2 = "ABAB"</code></div>
+<div class="io-card"><div class="label">Output</div><code>"AB"</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>str1 = "LEET", str2 = "CODE"</code></div>
+<div class="io-card"><div class="label">Output</div><code>""</code> (no common divisor string exists)</div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>"<code>t</code> divides <code>s</code>" = <code>s</code> = <code>t</code> + <code>t</code> + ... (repeat). <code>str1</code>-ayum <code>str2</code>-ayum divide pannra <b>largest string</b> enna? Illana <code>""</code>.</p><p><b>Input:</b> <code>str1 = "ABABAB", str2 = "ABAB"</code><br/><b>Expected output:</b> <code>"AB"</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">A brute way: try every prefix length that evenly divides both string lengths, from longest to shortest, and check whether repeating that prefix rebuilds both strings exactly. The clever shortcut: if any valid answer exists, <code>str1 + str2</code> must equal <code>str2 + str1</code> — and its length is exactly <code>gcd(len1, len2)</code>.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Rendu steps:</p><ul><li><b>Check:</b> <code>str1 + str2 == str2 + str1</code>? Common base string irundhaa, order maathinaalum same string varum. Illana <code>""</code>.</li><li><b>Length:</b> answer length = <code>gcd(len1, len2)</code> (numbers-oda GCD maadhiri dhaan). <code>str1.substring(0, gcd)</code> return.</li></ul><p>Euclid GCD nyabagam: <code>gcd(a, b) = b == 0 ? a : gcd(b, a % b)</code>.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Try Every Candidate Length</summary><div class="inner"><p class="why"><b>Idea:</b> Chinna string-oda length-la irundhu keela ovvoru length-ayum try panni, rendaiyum divide pannudhaa nu repeat panni check pannunga. Correct, aana O(min(m, n) · (m + n)).</p><pre><code class="language-java">static String gcdOfStringsBrute(String str1, String str2) {
     int maxLen = Math.min(str1.length(), str2.length());
 
-    for (int len = maxLen; len >= 1; len--) {
+    for (int len = maxLen; len &gt;= 1; len--) {
         if (str1.length() % len != 0 || str2.length() % len != 0)
             continue;
 
         String candidate = str1.substring(0, len);
-        if (isDivisor(candidate, str1) && isDivisor(candidate, str2))
+        if (isDivisor(candidate, str1) &amp;&amp; isDivisor(candidate, str2))
             return candidate;
     }
     return "";
@@ -233,21 +228,14 @@
 private static boolean isDivisor(String candidate, String s) {
     int times = s.length() / candidate.length();
     StringBuilder sb = new StringBuilder();
-    for (int i = 0; i < times; i++) sb.append(candidate);
+    for (int i = 0; i &lt; times; i++) sb.append(candidate);
     return sb.toString().equals(s);
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(min(M,N) × (M+N))</b></span>
-        <span>Space: <b>O(M+N)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Concatenation Check + GCD of Lengths</summary>
-    <div class="inner">
-      <p class="step-label">Why str1+str2 == str2+str1 works: if a common divisor string x exists, both str1 and str2 are made purely of repeats of x, so gluing them in either order produces the same sequence of x's. If they don't commute like that, no common divisor string can exist — return "" immediately.</p>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(min(M,N) × (M+N))</b></span>
+<span>Space: <b>O(M+N)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Concatenation Check + GCD of Lengths</summary><div class="inner"><p class="why"><b>Why this approach?</b> Concatenation check oru shot-la "common base irukkaa" nu sollidum, GCD exact length kudukkum. O(m + n) time.</p><pre><code class="language-java">class Solution {
     public String gcdOfStrings(String str1, String str2) {
         // if a common "base" string exists, order of concatenation won't matter
         if (!(str1 + str2).equals(str2 + str1)) return "";
@@ -260,130 +248,89 @@ private static boolean isDivisor(String candidate, String s) {
         return b == 0 ? a : gcd(b, a % b);
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(M + N)</b></span>
-        <span>Space: <b>O(M + N)</b> (concatenated strings)</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="why">
-    <summary>🔍 Why does this actually work?</summary>
-    <div class="inner">Two separate facts combine here. First, the commutativity check: if a common divisor string <code>x</code> exists, both <code>str1</code> and <code>str2</code> are built purely from repeated copies of <code>x</code> — say <code>str1 = x*p</code> and <code>str2 = x*q</code>. Then <code>str1+str2 = x*(p+q) = str2+str1</code>, since concatenating repeats of the same block in either order produces the identical sequence of blocks. If that equality fails, no common base string can possibly exist, so returning <code>""</code> immediately is safe. Second, once you know a common divisor exists, its length must be <code>gcd(len1, len2)</code> — any valid divisor length has to evenly divide both string lengths (by definition of "divides"), and the <b>largest</b> such length is exactly the greatest common divisor of the two lengths, which is also provably achievable here because the commutativity check already guarantees the strings share one consistent repeating block.</div>
-  </details>
-</section>
-
-<section class="problem" id="q3">
-  <h2>Q3. String Compression <span class="badge medium">Medium</span> <span class="badge company">LC 443</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Consecutive-ஆ repeat ஆகுற characters-ஐ, அந்த character + அதோட count-ஆ மாத்தி, அதே char array-லயே in-place-ஆ overwrite பண்ணனும். Read pointer ஒரு group full-ஆ scan பண்ணும், write pointer compressed result-ஐ same array-ல ஏற்கனவே ஆரம்பம் இருந்தே எழுதும் — extra array உபயோகிக்க கூடாது.</div>
-  </details>
-  <p class="statement">Given an array of characters <code>chars</code>, compress it in-place using the following algorithm: for each group of consecutive repeating characters, write the character followed by the count of that group (if the count is more than 1). The compressed result must be stored in the input array <code>chars</code>, and you should return the new length of the array.</p>
-  <details class="tamil">
-    <summary>📘 Problem-ஐ Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Characters-ஓட ஒரு array <code>chars</code> கொடுத்திருக்காங்க. Consecutive-ஆ repeat ஆகுற ஒவ்வொரு group-க்கும், அந்த character + அதோட count-ஐ (count 1-ஐ விட அதிகமா இருந்தா மட்டும்) எழுதி, அதே <code>chars</code> array-லேயே in-place-ஆ compress பண்ணணும். Compressed result-ஓட new length-ஐ return பண்ணணும் — extra array use பண்ணக்கூடாது.</div>
-  </details>
-  <a class="lc-link" href="https://leetcode.com/problems/string-compression/" target="_blank">leetcode.com/problems/string-compression</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>chars = ["a","a","b","b","c","c","c"]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>6</code>, chars → <code>["a","2","b","2","c","3"]</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>chars = ["a"]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>1</code>, chars → <code>["a"]</code> (single char, no count appended)</div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>chars = ["a","b","b","b","b","b","b","b","b","b","b","b","b"]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>4</code>, chars → <code>["a","b","1","2"]</code> (count 12 splits into digit chars '1','2')</div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Two pointers again, but this time both walk the same array: a <code>read</code> pointer scans ahead to measure the length of the current run of identical characters, and a <code>write</code> pointer lays down the character (and, if count &gt; 1, each digit of the count) starting from index 0. Because <code>write</code> never outruns <code>read</code>, overwriting the array as you go is always safe.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Build with StringBuilder, Copy Back</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int compressBrute(char[] chars) {
+<div class="complexity">
+<span>Time: <b>O(M + N)</b></span>
+<span>Space: <b>O(M + N)</b> (concatenated strings)</span>
+</div><details class="why">
+<summary>🔍 Why does this actually work?</summary>
+<div class="inner">Two separate facts combine here. First, the commutativity check: if a common divisor string <code>x</code> exists, both <code>str1</code> and <code>str2</code> are built purely from repeated copies of <code>x</code> — say <code>str1 = x*p</code> and <code>str2 = x*q</code>. Then <code>str1+str2 = x*(p+q) = str2+str1</code>, since concatenating repeats of the same block in either order produces the identical sequence of blocks. If that equality fails, no common base string can possibly exist, so returning <code>""</code> immediately is safe. Second, once you know a common divisor exists, its length must be <code>gcd(len1, len2)</code> — any valid divisor length has to evenly divide both string lengths (by definition of "divides"), and the <b>largest</b> such length is exactly the greatest common divisor of the two lengths, which is also provably achievable here because the commutativity check already guarantees the strings share one consistent repeating block.</div>
+</details></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label"><b>Optimal</b></p>
+<p class="step-label">Why str1+str2 == str2+str1 works: if a common divisor string x exists, both str1 and str2 are made purely of repeats of x, so gluing them in either order produces the same sequence of x's. If they don't commute like that, no common divisor string can exist — return "" immediately.</p>
+<p class="step-label"><b>Brute force</b></p>
+<p class="step-label">Dry Run — str1 = "ABABAB" (len 6), str2 = "ABAB" (len 4) → try len = min(6,4) = 4 down to 1</p>
+<table class="dry-run">
+<tr><th>len</th><th>divides both lengths?</th><th>candidate</th><th>rebuilds both strings?</th></tr>
+<tr><td>4</td><td>6 % 4 ≠ 0 → skip</td><td>—</td><td>—</td></tr>
+<tr><td>3</td><td>6 % 3 = 0, 4 % 3 ≠ 0 → skip</td><td>—</td><td>—</td></tr>
+<tr><td>2</td><td>6 % 2 = 0, 4 % 2 = 0 ✓</td><td>"AB"</td><td class="hl">yes → return "AB"</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(min(M,N) × (M+N))</td><td>O(M+N)</td></tr><tr><td>Optimal</td><td>O(M + N)</td><td>O(M + N)</td></tr></table></div></section>
+<section class="problem" id="q3"><h2>Q3. String Compression <span class="badge medium">Medium</span> <span class="badge company">LC 443</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an array of characters <code>chars</code>, compress it in-place using the following algorithm: for each group of consecutive repeating characters, write the character followed by the count of that group (if the count is more than 1). The compressed result must be stored in the input array <code>chars</code>, and you should return the new length of the array.</p>
+<a class="lc-link" href="https://leetcode.com/problems/string-compression/" target="_blank">leetcode.com/problems/string-compression</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>chars = ["a","a","b","b","c","c","c"]</code></div>
+<div class="io-card"><div class="label">Output</div><code>6</code>, chars → <code>["a","2","b","2","c","3"]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>chars = ["a"]</code></div>
+<div class="io-card"><div class="label">Output</div><code>1</code>, chars → <code>["a"]</code> (single char, no count appended)</div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>chars = ["a","b","b","b","b","b","b","b","b","b","b","b","b"]</code></div>
+<div class="io-card"><div class="label">Output</div><code>4</code>, chars → <code>["a","b","1","2"]</code> (count 12 splits into digit chars '1','2')</div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Char array-a <b>in-place compress</b> pannanum: continuous-a repeat aagura group-ku char + count (count 1-a vida adhigam na mattum). Count 12 na '1', '2' rendu chars. New length return pannanum.</p><p><b>Input:</b> <code>["a","a","b","b","c","c","c"]</code><br/><b>Expected output:</b> <code>6</code>, array → <code>["a","2","b","2","c","3"]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Two pointers again, but this time both walk the same array: a <code>read</code> pointer scans ahead to measure the length of the current run of identical characters, and a <code>write</code> pointer lays down the character (and, if count &gt; 1, each digit of the count) starting from index 0. Because <code>write</code> never outruns <code>read</code>, overwriting the array as you go is always safe.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Read pointer <code>i</code> (groups padikka), write pointer <code>write</code> (result ezhudha).</p><ul><li><code>i</code>-la irundhu same char evlo dooram varudho, adha count pannunga (group end <code>j</code>).</li><li><code>chars[write++] = char</code>.</li><li>Count &gt; 1 na, <code>String.valueOf(count)</code>-oda ovvoru digit-ayum ezhudhunga.</li><li><code>i = j</code>, next group.</li></ul><p>Compressed form eppovum original-a vida neelam illa, so write eppovum read-ku pinnaadi, safe.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Build with StringBuilder, Copy Back</summary><div class="inner"><p class="why"><b>Idea:</b> StringBuilder-la compressed string build pannitu, chars array-ku copy back pannunga. Correct, aana O(n) extra space, "in-place" illa.</p><pre><code class="language-java">static int compressBrute(char[] chars) {
     StringBuilder sb = new StringBuilder();
     int i = 0;
 
-    while (i < chars.length) {
+    while (i &lt; chars.length) {
         char currentChar = chars[i];
         int count = 0;
-        while (i < chars.length && chars[i] == currentChar) {
+        while (i &lt; chars.length &amp;&amp; chars[i] == currentChar) {
             i++;
             count++;
         }
         sb.append(currentChar);
-        if (count > 1) sb.append(count);
+        if (count &gt; 1) sb.append(count);
     }
 
     // copy the compressed result back into the original array
-    for (int j = 0; j < sb.length(); j++)
+    for (int j = 0; j &lt; sb.length(); j++)
         chars[j] = sb.charAt(j);
 
     return sb.length();
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(N)</b> (extra StringBuilder — not truly in-place)</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Two Pointers, True In-Place</summary>
-    <div class="inner">
-      <p class="step-label">Visual — chars = ["a","a","b","b","c","c","c"]: read scans each run, write overwrites from index 0</p>
-      <div class="array-viz">
-        <div class="cell a">a<span class="ptr">read</span></div>
-        <div class="cell a">a</div>
-        <div class="cell">b</div>
-        <div class="cell">b</div>
-        <div class="cell">c</div>
-        <div class="cell">c</div>
-        <div class="cell">c</div>
-      </div>
-      <p class="step-label">run of 'a' × 2 found → write 'a','2' at index 0,1 → write pointer now at 2</p>
-      <div class="array-viz">
-        <div class="cell win">a</div>
-        <div class="cell win">2</div>
-        <div class="cell">b<span class="ptr">read</span></div>
-        <div class="cell">b</div>
-        <div class="cell">c</div>
-        <div class="cell">c</div>
-        <div class="cell">c</div>
-      </div>
-      <p class="step-label">run of 'b' × 2 → write 'b','2' at index 2,3; run of 'c' × 3 → write 'c','3' at index 4,5 → final length = 6</p>
-      <div class="array-viz">
-        <div class="cell win">a</div>
-        <div class="cell win">2</div>
-        <div class="cell win">b</div>
-        <div class="cell win">2</div>
-        <div class="cell win">c</div>
-        <div class="cell win">3</div>
-        <div class="cell">·</div>
-      </div>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(N)</b> (extra StringBuilder — not truly in-place)</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Two Pointers, True In-Place</summary><div class="inner"><p class="why"><b>Why this approach?</b> Write pointer read pointer-a thaandavae thaandaadhu, so ore array-la overwrite pannalaam. O(n) time, O(1) extra space.</p><pre><code class="language-java">class Solution {
     public int compress(char[] chars) {
         int write = 0;   // next index to write compressed output
         int read = 0;    // start of the current run
 
-        while (read < chars.length) {
+        while (read &lt; chars.length) {
             char currentChar = chars[read];
             int count = 0;
 
-            while (read < chars.length && chars[read] == currentChar) {
+            while (read &lt; chars.length &amp;&amp; chars[read] == currentChar) {
                 read++;
                 count++;
             }
 
             chars[write++] = currentChar;
 
-            if (count > 1) {
+            if (count &gt; 1) {
                 for (char digit : Integer.toString(count).toCharArray())
                     chars[write++] = digit;
             }
@@ -391,23 +338,46 @@ private static boolean isDivisor(String candidate, String s) {
         return write;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(1)</b> (true in-place, output array doesn't count)</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="why">
-    <summary>🔍 Why does this actually work?</summary>
-    <div class="inner">The <code>write</code> pointer never gets ahead of <code>read</code>, because a run of length <code>count</code> consumes <code>count</code> positions under <code>read</code> but produces at most <code>1 + digits(count)</code> characters under <code>write</code> — and since <code>digits(count) &lt;= count</code> for any count ≥ 1 (a number's digit count grows far slower than the number itself), the compressed output for any run can never be longer than the run itself. That invariant is exactly what makes overwriting the array in-place safe: <code>write</code> always lags behind or equals <code>read</code>, so you never clobber a character before <code>read</code> has consumed it. The inner while-loop measuring the run length, followed by writing the char and (conditionally) its digit characters, directly implements the compression rule as stated, one run at a time.</div>
-  </details>
-</section>
-
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(1)</b> (true in-place, output array doesn't count)</span>
+</div><details class="why">
+<summary>🔍 Why does this actually work?</summary>
+<div class="inner">The <code>write</code> pointer never gets ahead of <code>read</code>, because a run of length <code>count</code> consumes <code>count</code> positions under <code>read</code> but produces at most <code>1 + digits(count)</code> characters under <code>write</code> — and since <code>digits(count) &lt;= count</code> for any count ≥ 1 (a number's digit count grows far slower than the number itself), the compressed output for any run can never be longer than the run itself. That invariant is exactly what makes overwriting the array in-place safe: <code>write</code> always lags behind or equals <code>read</code>, so you never clobber a character before <code>read</code> has consumed it. The inner while-loop measuring the run length, followed by writing the char and (conditionally) its digit characters, directly implements the compression rule as stated, one run at a time.</div>
+</details></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Visual — chars = ["a","a","b","b","c","c","c"]: read scans each run, write overwrites from index 0</p>
+<div class="array-viz">
+<div class="cell a">a<span class="ptr">read</span></div>
+<div class="cell a">a</div>
+<div class="cell">b</div>
+<div class="cell">b</div>
+<div class="cell">c</div>
+<div class="cell">c</div>
+<div class="cell">c</div>
+</div>
+<p class="step-label">run of 'a' × 2 found → write 'a','2' at index 0,1 → write pointer now at 2</p>
+<div class="array-viz">
+<div class="cell win">a</div>
+<div class="cell win">2</div>
+<div class="cell">b<span class="ptr">read</span></div>
+<div class="cell">b</div>
+<div class="cell">c</div>
+<div class="cell">c</div>
+<div class="cell">c</div>
+</div>
+<p class="step-label">run of 'b' × 2 → write 'b','2' at index 2,3; run of 'c' × 3 → write 'c','3' at index 4,5 → final length = 6</p>
+<div class="array-viz">
+<div class="cell win">a</div>
+<div class="cell win">2</div>
+<div class="cell win">b</div>
+<div class="cell win">2</div>
+<div class="cell win">c</div>
+<div class="cell win">3</div>
+<div class="cell">·</div>
+</div></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N)</td><td>O(N)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(1)</td></tr></table></div></section>
 </main>
-
 <footer>DSA Interview Notes · Strings pattern (Part 2) · Java solutions · LeetCode 75 / Top Interview 150 gap-fill</footer>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>hljs.highlightAll();</script>
 </body>

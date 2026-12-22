@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arrays — New Format Sample (Q3) | DSA Interview Notes</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header{ padding:32px 24px 20px; border-bottom:1px solid var(--card-border); background:linear-gradient(180deg,#ffffff,#f6f7fb); }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{ max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card); border:1px solid var(--card-border); border-radius:10px; }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{ background:var(--card); border:1px solid var(--card-border); border-radius:12px; padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px; box-shadow:0 1px 2px rgba(20,20,40,.04); }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+
+  details.idea{background:#f1effd; border-color:#c9c2f2;}
+  details.idea summary{color:#5a3fc0;}
+  details.dry{background:#eef6fb; border-color:#b9d8ea;}
+  details.dry summary{color:#1d6a96;}
+  .step{margin:14px 0;}
+  .step-title{font-weight:700; font-size:15px; margin:4px 0 6px; display:flex; align-items:center; gap:8px;}
+  .step-title .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  details .inner p{margin:8px 0;}
+  details .inner ul{margin:6px 0; padding-left:20px;}
+  details .inner li{margin-bottom:6px;}
+  p.why{background:rgba(255,255,255,.6); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:14px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📦 Arrays — New Note Format (Sample)</h1>
+  <p class="sub">Sample of the new layout, using Arrays.html Q3. Order: Problem (English) → Tanglish explanation → Hint → Solution idea → Brute Force → Optimal (why + code) → Dry Run → TC/SC summary. Once you approve this, the other notes can be converted to the same format.</p>
+</header>
+
+<nav class="toc">
+  <h2>Sections in this note</h2>
+  <ol>
+    <li><a href="#s1">Problem (English)</a></li>
+    <li><a href="#s2">Tanglish-la purinjikko</a></li>
+    <li><a href="#s3">Hint</a></li>
+    <li><a href="#s4">Solution idea (Tanglish)</a></li>
+    <li><a href="#s5">Brute Force</a></li>
+    <li><a href="#s6">Optimal</a></li>
+    <li><a href="#s7">Dry Run</a></li>
+    <li><a href="#s8">TC/SC summary</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section class="problem" id="q3">
+  <h2>Q3. Find the Two Largest Elements in a Single Pass <span class="badge easy">Easy</span> <span class="badge company">Morgan Stanley</span></h2>
+
+  <!-- 1. Problem in English -->
+  <div class="step" id="s1">
+    <div class="step-title"><span class="num">1</span> Problem</div>
+    <p class="statement">Given an integer array <code>arr</code>, find the largest element (<code>first</code>) and the second largest element (<code>second</code>) using <b>only one pass</b> over the array. If the largest value appears more than once, the second largest is that same value. If the array has fewer than 2 elements, the input is invalid.</p>
+    <div class="io-block">
+      <div class="io-card"><div class="label">Input</div><code>arr = [10, 12, 20, 4]</code></div>
+      <div class="io-card"><div class="label">Output</div><code>first = 20, second = 12</code></div>
+    </div>
+    <div class="io-block">
+      <div class="io-card"><div class="label">Input (duplicate max)</div><code>arr = [10, 20, 20, 4]</code></div>
+      <div class="io-card"><div class="label">Output</div><code>first = 20, second = 20</code></div>
+    </div>
+    <div class="io-block">
+      <div class="io-card"><div class="label">Input (all negative)</div><code>arr = [-5, -2, -9]</code></div>
+      <div class="io-card"><div class="label">Output</div><code>first = -2, second = -5</code></div>
+    </div>
+  </div>
+
+  <!-- 2. Tanglish explanation of the problem -->
+  <details class="tamil step" id="s2" open>
+    <summary>💬 Tanglish-la purinjikko — problem enna?</summary>
+    <div class="inner">
+      <p>Simple-a sollanumna bro, oru array kuduppaanga. Adhula <b>periya number</b> edhu, adhukku adutha <b>second periya number</b> edhu nu kandupidikkanum. Aana twist enna na, array-a <b>oru thadava mattum</b> dhaan scan pannanum. Sort pannitu last rendu eduthukalaam nu shortcut podaatheenga, interviewer adha dhaan test panraanga.</p>
+      <p><b>Input:</b> <code>[10, 12, 20, 4]</code> maadhiri oru int array.<br>
+      <b>Expected output:</b> <code>first = 20</code> (biggest), <code>second = 12</code> (second biggest).</p>
+      <p><b>Watch out:</b> <code>[10, 20, 20, 4]</code> la 20 rendu thadava varudhu. Inga second-um 20 dhaan, 10 illa. Interview-la "distinct second largest venumaa?" nu oru clarifying question kelunga, adhu senior-level habit.</p>
+    </div>
+  </details>
+
+  <!-- 3. Hint -->
+  <details class="hint step" id="s3">
+    <summary>💡 Hint</summary>
+    <div class="inner">Keep two variables, <code>first</code> and <code>second</code>, both starting at <code>Integer.MIN_VALUE</code>. For each value: if it beats <code>first</code>, the old <code>first</code> gets pushed down to <code>second</code>. Otherwise, if it only beats <code>second</code>, update <code>second</code>. Don't start them at <code>0</code>, or an all-negative array will break.</div>
+  </details>
+
+  <!-- 4. Solution idea in Tanglish -->
+  <details class="idea step" id="s4" open>
+    <summary>🧠 Solution idea — Tanglish-la</summary>
+    <div class="inner">
+      <p>Race-la top 2 positions maadhiri yosinga. <code>first</code> = gold medal, <code>second</code> = silver medal.</p>
+      <ul>
+        <li>Pudhu number <b>gold-a vida periyadhu</b> na: pazhaya gold-ku silver kudukkanum (<code>second = first</code>), apram pudhu number gold vaangum (<code>first = value</code>). <b>Order mukkiyam</b>: first second-a update pannanum, illana pazhaya gold value poidum.</li>
+        <li>Gold-a vida chinnadhu aana <b>silver-a vida periyadhu</b> na: silver mattum maarum (<code>second = value</code>).</li>
+        <li>Rendu-layum chinnadhu na: onnum pannaadheenga, skip.</li>
+      </ul>
+      <p>Starting value <code>Integer.MIN_VALUE</code> vechaa, <code>[-5, -2, -9]</code> maadhiri negative array-um correct-a work aagum. <code>0</code> vechaa answer <code>0, 0</code> nu thappa varum.</p>
+    </div>
+  </details>
+
+  <!-- 5. Brute force -->
+  <details class="brute step" id="s5">
+    <summary>🧩 Brute Force — Sort the Array</summary>
+    <div class="inner">
+      <p class="why"><b>Idea:</b> Sort panna, biggest last-la irukkum, second biggest adhukku munnaadi. Easy-a ezhudhalaam, correct-um kooda. Aana "single pass" rule-a break pannudhu, adhuvum oru O(N) problem-ku O(N log N) waste.</p>
+      <pre><code class="language-java">static int[] findTwoMaxBrute(int[] arr) {
+    if (arr.length &lt; 2) throw new IllegalArgumentException("Need at least 2 elements");
+    int[] copy = arr.clone();          // don't modify the caller's array
+    Arrays.sort(copy);
+    int n = copy.length;
+    return new int[]{copy[n - 1], copy[n - 2]};
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N log N)</b> — sorting dominates</span>
+        <span>Space: <b>O(N)</b> — the cloned array</span>
+      </div>
+    </div>
+  </details>
+
+  <!-- 6. Optimal -->
+  <details class="optimal step" id="s6" open>
+    <summary>✅ Optimal — Single Pass with Two Variables</summary>
+    <div class="inner">
+      <p class="why"><b>Why this approach?</b> Namakku full sorted order theva illa, top 2 mattum dhaan venum. Adhanaala ella elements-ayum arrange panra sort waste. Rendu variables vechu running-a "top 2" track panna, oru scan-la mudinjidum, extra array-um theva illa. N periya irundhaalum (10⁶, 10⁷) idhu fast-a odum.</p>
+      <pre><code class="language-java">static int[] findTwoMaxOptimal(int[] arr) {
+    if (arr.length &lt; 2) throw new IllegalArgumentException("Need at least 2 elements");
+
+    int first = Integer.MIN_VALUE, second = Integer.MIN_VALUE;
+    for (int value : arr) {
+        if (value &gt; first) {
+            second = first;     // old gold becomes silver (do this FIRST)
+            first = value;      // new gold
+        } else if (value &gt; second) {
+            second = value;     // only silver changes
+        }
+    }
+    return new int[]{first, second};
+}</code></pre>
+      <div class="complexity">
+        <span>Time: <b>O(N)</b> — one pass over the array</span>
+        <span>Space: <b>O(1)</b> — just two variables</span>
+      </div>
+      <p class="why" style="margin-top:10px;"><b>Follow-up interviewer kekkalaam:</b> "Distinct second largest venum" na, <code>else if (value &gt; second &amp;&amp; value != first)</code> nu condition maathunga. Appo <code>[10, 20, 20, 4]</code> ku answer <code>20, 10</code>.</p>
+    </div>
+  </details>
+
+  <!-- 7. Dry run -->
+  <details class="dry step" id="s7" open>
+    <summary>🔍 Dry Run</summary>
+    <div class="inner">
+      <p class="step-label">Optimal — arr = [10, 12, 20, 4]</p>
+      <table class="dry-run">
+        <tr><th>i</th><th>value</th><th>which branch?</th><th>first</th><th>second</th></tr>
+        <tr><td>start</td><td>—</td><td>init</td><td>MIN</td><td>MIN</td></tr>
+        <tr><td>0</td><td>10</td><td>10 &gt; first(MIN) → push down</td><td class="hl">10</td><td>MIN</td></tr>
+        <tr><td>1</td><td>12</td><td>12 &gt; first(10) → push down</td><td class="hl">12</td><td class="hl">10</td></tr>
+        <tr><td>2</td><td>20</td><td>20 &gt; first(12) → push down</td><td class="hl">20</td><td class="hl">12</td></tr>
+        <tr><td>3</td><td>4</td><td>4 &lt; second(12) → skip</td><td>20</td><td>12</td></tr>
+      </table>
+      <p class="step-label">Answer: first = 20, second = 12 ✔ · Steps taken: 4 (= N) · Extra memory: 2 ints</p>
+
+      <p class="step-label" style="margin-top:14px;">Edge case — arr = [10, 20, 20, 4] (duplicate max)</p>
+      <table class="dry-run">
+        <tr><th>i</th><th>value</th><th>which branch?</th><th>first</th><th>second</th></tr>
+        <tr><td>0</td><td>10</td><td>10 &gt; MIN → push down</td><td class="hl">10</td><td>MIN</td></tr>
+        <tr><td>1</td><td>20</td><td>20 &gt; 10 → push down</td><td class="hl">20</td><td class="hl">10</td></tr>
+        <tr><td>2</td><td>20</td><td>not &gt; first, but 20 &gt; second(10)</td><td>20</td><td class="hl">20</td></tr>
+        <tr><td>3</td><td>4</td><td>skip</td><td>20</td><td>20</td></tr>
+      </table>
+
+      <p class="step-label" style="margin-top:14px;">Brute force — same input [10, 12, 20, 4]</p>
+      <table class="dry-run">
+        <tr><th>step</th><th>array</th><th>result</th></tr>
+        <tr><td>clone + sort</td><td>[4, 10, 12, 20]</td><td>—</td></tr>
+        <tr><td>pick last two</td><td>copy[3], copy[2]</td><td class="hl">20, 12</td></tr>
+      </table>
+    </div>
+  </details>
+
+  <!-- 8. Summary -->
+  <div class="step" id="s8">
+    <div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div>
+    <table class="dry-run">
+      <tr><th>Approach</th><th>Time</th><th>Space</th><th>When to say it</th></tr>
+      <tr><td>Brute — sort</td><td>O(N log N)</td><td>O(N)</td><td>First 30 seconds, as a baseline</td></tr>
+      <tr><td>Optimal — two variables</td><td class="hl">O(N)</td><td class="hl">O(1)</td><td>The answer they want to see coded</td></tr>
+    </table>
+  </div>
+</section>
+
+</main>
+
+<footer>DSA Interview Notes · Arrays · New format sample (Q3) · Java solutions</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

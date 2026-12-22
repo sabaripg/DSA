@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Matrix — DSA Interview Notes</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" rel="stylesheet"/>
 <style>
   :root{
     --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
@@ -92,76 +93,77 @@
   ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
   ul.signals li b{color:var(--accent);}
   .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+
+  /* new note format */
+  details.idea{background:#f1effd; border-color:#c9c2f2;}
+  details.idea summary{color:#5a3fc0;}
+  details.dry{background:#eef6fb; border-color:#b9d8ea;}
+  details.dry summary{color:#1d6a96;}
+  .step{margin:14px 0;}
+  .step-title{font-weight:700; font-size:15px; margin:4px 0 6px; display:flex; align-items:center; gap:8px;}
+  .step-title .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  details .inner p{margin:8px 0;}
+  details .inner ul{margin:6px 0; padding-left:20px;}
+  details .inner li{margin-bottom:6px;}
+  p.why{background:rgba(255,255,255,.6); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:14px;}
+  table.tcsc{border-collapse:collapse; width:100%; margin:8px 0; font-size:13px;}
+  table.tcsc th, table.tcsc td{border:1px solid var(--card-border); padding:6px 10px; text-align:left;}
+  table.tcsc th{background:#f3f4f8; color:var(--muted);}
+  details.why .inner{font-size:14px;}
 </style>
 </head>
 <body>
-
 <header>
-  <h1>🔢 Matrix — DSA Interview Notes</h1>
-  <p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Company tags</p>
-  <details class="tamil">
-    <summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
-    <div class="inner">Matrix-ன்னா rows and columns-ஆ arrange பண்ணி வெச்ச ஒரு 2D array தான், mat[row][col] வெச்சே எந்த element-ஐயும் direct-ஆ access பண்ணிடலாம்.</div>
-  </details>
+<h1>🔢 Matrix — DSA Interview Notes</h1>
+<p class="sub">Java solutions · Brute Force → Optimal · TC/SC · Company tags</p>
+<details class="tamil">
+<summary>💬 இந்த pattern என்ன? (Tamil-ல)</summary>
+<div class="inner">Matrix-ன்னா rows and columns-ஆ arrange பண்ணி வெச்ச ஒரு 2D array தான், mat[row][col] வெச்சே எந்த element-ஐயும் direct-ஆ access பண்ணிடலாம்.</div>
+</details>
 </header>
-
 <section class="recognize">
-  <h2>🔍 Pattern Radar — How Do You Know It's a Matrix Problem?</h2>
-  <p>The dead giveaway is right there in the input: a 2D array instead of a 1D one. The moment you see `int[][]`, your brain should auto-switch to "two indices, two loops" mode — `i` for rows, `j` for columns. Honestly, most "matrix" interview questions are just your regular array patterns (sum, max, traversal) wearing a second dimension, so don't overthink it — nest the loop you already know and go.</p>
-  <ul class="signals">
-    <li><span class="tag">Signal</span> <b>"grid" / "2D array" / "rows and columns"</b> — straightforward, you need <code>mat.length</code> for rows and <code>mat[0].length</code> for columns (only if the matrix is uniform), then two nested loops (Q1, Q3).</li>
-    <li><span class="tag">Signal</span> <b>"jagged array" / rows of different lengths</b> — swap the fixed column bound for <code>mat[i].length</code> inside the loop, since there's no single "col size" that applies to every row (Q2).</li>
-    <li><span class="tag">Signal</span> <b>"diagonal" (primary/secondary)</b> — don't scan the whole matrix. Primary diagonal is just <code>i == j</code>, secondary is <code>i + j == n-1</code> (i.e. <code>j = n-1-i</code>) — collapse it into one O(N) loop over <code>i</code> (Q4).</li>
-    <li><span class="tag">Signal</span> <b>"transpose" / "rotate"</b> — this is the mat[i][j] ↔ mat[j][i] swap. If you need a fresh matrix, allocate <code>col × row</code> and write <code>result[j][i] = mat[i][j]</code>; if you're just printing it, flip your loop order instead (Q7).</li>
-    <li><span class="tag">Signal</span> <b>"row sum" / "richest customer" / max-per-row</b> — reset an accumulator at the top of each row, sum across columns, then track a running max — this is Q5's "richest customer wealth" pattern, and it shows up disguised in tons of grid problems.</li>
-    <li><span class="tag">Signal</span> <b>"column sum" / max-per-column</b> — same idea as row sum, just flip which loop is outer: outer loop on <code>j</code>, inner loop on <code>i</code> (Q6).</li>
-    <li><span class="tag">Signal</span> <b>Aggregation phrasing ("total", "sum of all values")</b> — nested loop with a running accumulator, nothing fancier needed (Q3).</li>
-    <li><span class="tag">Gotcha</span> If the matrix is jagged (rows have different lengths), <b>never</b> assume <code>mat[0].length</code> is the row length for every row — always check <code>mat[i].length</code> per row, or you'll crash on shorter rows or silently skip elements on longer ones.</li>
-  </ul>
+<h2>🔍 Pattern Radar — How Do You Know It's a Matrix Problem?</h2>
+<p>The dead giveaway is right there in the input: a 2D array instead of a 1D one. The moment you see `int[][]`, your brain should auto-switch to "two indices, two loops" mode — `i` for rows, `j` for columns. Honestly, most "matrix" interview questions are just your regular array patterns (sum, max, traversal) wearing a second dimension, so don't overthink it — nest the loop you already know and go.</p>
+<ul class="signals">
+<li><span class="tag">Signal</span> <b>"grid" / "2D array" / "rows and columns"</b> — straightforward, you need <code>mat.length</code> for rows and <code>mat[0].length</code> for columns (only if the matrix is uniform), then two nested loops (Q1, Q3).</li>
+<li><span class="tag">Signal</span> <b>"jagged array" / rows of different lengths</b> — swap the fixed column bound for <code>mat[i].length</code> inside the loop, since there's no single "col size" that applies to every row (Q2).</li>
+<li><span class="tag">Signal</span> <b>"diagonal" (primary/secondary)</b> — don't scan the whole matrix. Primary diagonal is just <code>i == j</code>, secondary is <code>i + j == n-1</code> (i.e. <code>j = n-1-i</code>) — collapse it into one O(N) loop over <code>i</code> (Q4).</li>
+<li><span class="tag">Signal</span> <b>"transpose" / "rotate"</b> — this is the mat[i][j] ↔ mat[j][i] swap. If you need a fresh matrix, allocate <code>col × row</code> and write <code>result[j][i] = mat[i][j]</code>; if you're just printing it, flip your loop order instead (Q7).</li>
+<li><span class="tag">Signal</span> <b>"row sum" / "richest customer" / max-per-row</b> — reset an accumulator at the top of each row, sum across columns, then track a running max — this is Q5's "richest customer wealth" pattern, and it shows up disguised in tons of grid problems.</li>
+<li><span class="tag">Signal</span> <b>"column sum" / max-per-column</b> — same idea as row sum, just flip which loop is outer: outer loop on <code>j</code>, inner loop on <code>i</code> (Q6).</li>
+<li><span class="tag">Signal</span> <b>Aggregation phrasing ("total", "sum of all values")</b> — nested loop with a running accumulator, nothing fancier needed (Q3).</li>
+<li><span class="tag">Gotcha</span> If the matrix is jagged (rows have different lengths), <b>never</b> assume <code>mat[0].length</code> is the row length for every row — always check <code>mat[i].length</code> per row, or you'll crash on shorter rows or silently skip elements on longer ones.</li>
+</ul>
 </section>
-
 <nav class="toc">
-  <h2>Problems in this pattern</h2>
-  <ol>
-    <li><a href="#q1">Traversal of a Matrix (Uniform 2D Array)</a></li>
-    <li><a href="#q2">Traversal of a Jagged Array</a></li>
-    <li><a href="#q3">Sum of All Values in a Matrix</a></li>
-    <li><a href="#q4">Diagonal Difference — Hackerrank / Walmart</a></li>
-    <li><a href="#q5">Richest Customer Wealth (Max Row Sum) — LC 1672</a></li>
-    <li><a href="#q6">Max Column Sum in a Matrix</a></li>
-    <li><a href="#q7">Transpose of a Matrix</a></li>
-  </ol>
+<h2>Problems in this pattern</h2>
+<ol>
+<li><a href="#q1">Traversal of a Matrix (Uniform 2D Array)</a></li>
+<li><a href="#q2">Traversal of a Jagged Array</a></li>
+<li><a href="#q3">Sum of All Values in a Matrix</a></li>
+<li><a href="#q4">Diagonal Difference — Hackerrank / Walmart</a></li>
+<li><a href="#q5">Richest Customer Wealth (Max Row Sum) — LC 1672</a></li>
+<li><a href="#q6">Max Column Sum in a Matrix</a></li>
+<li><a href="#q7">Transpose of a Matrix</a></li>
+</ol>
 </nav>
-
 <main>
-
-<section class="problem" id="q1">
-  <h2>Q1. Traversal of a Matrix (Uniform 2D Array) <span class="badge easy">Easy</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">mat.length வெச்சு row size-உம், mat[0].length வெச்சு col size-உம் எடுத்துக்கோ, அப்புறம் ரெண்டு nested loops போட்டா ஒவ்வொரு mat[i][j]-யும் access பண்ணிடலாம்.</div>
-  </details>
-  <p class="statement">Given a 2D matrix where every row has the same number of columns, print the row count, column count, and every element in row-major order.</p>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>mat = {{1,2,3,4},{5,6,7,8},{9,10,11,12}}</code></div>
-    <div class="io-card"><div class="label">Output</div><code>Row Size: 3, Col Size: 4<br>1 2 3 4<br>5 6 7 8<br>9 10 11 12</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner"><code>mat.length</code> gives the number of rows. <code>mat[0].length</code> gives the number of columns — but this only works when <b>every row is the same length</b>. Outer loop walks rows, inner loop walks columns.</div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Solution</summary>
-    <div class="inner">
-      <p class="step-label">Visual — traversing mat[1][2] (row 1, col 2)</p>
-      <table class="matrix-viz">
-        <tr><td>1</td><td>2</td><td>3</td><td>4</td></tr>
-        <tr><td>5</td><td>6</td><td class="hl">7</td><td>8</td></tr>
-        <tr><td>9</td><td>10</td><td>11</td><td>12</td></tr>
-      </table>
-      <pre><code class="language-java">public class MatrixTraversal {
+<section class="problem" id="q1"><h2>Q1. Traversal of a Matrix (Uniform 2D Array) <span class="badge easy">Easy</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given a 2D matrix where every row has the same number of columns, print the row count, column count, and every element in row-major order.</p>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>mat = {{1,2,3,4},{5,6,7,8},{9,10,11,12}}</code></div>
+<div class="io-card"><div class="label">Output</div><code>Row Size: 3, Col Size: 4<br/>1 2 3 4<br/>5 6 7 8<br/>9 10 11 12</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Oru 2D matrix (ella rows-um same columns count) kuduppaanga. <b>Rows evlo, columns evlo</b> nu print pannitu, apram ella elements-ayum row by row print pannanum.</p><p><b>Input:</b> <code>{{1,2,3,4},{5,6,7,8},{9,10,11,12}}</code><br/><b>Expected output:</b> <code>Row Size: 3, Col Size: 4</code>, apram 3 lines-la values.</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner"><code>mat.length</code> gives the number of rows. <code>mat[0].length</code> gives the number of columns — but this only works when <b>every row is the same length</b>. Outer loop walks rows, inner loop walks columns.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Java-la 2D array = <b>arrays-oda array</b>. <code>mat.length</code> = rows count, <code>mat[0].length</code> = columns count (uniform matrix-la mattum safe).</p><p>Rendu nested loops: outer <code>i</code> rows-ku, inner <code>j</code> columns-ku. Row mudinja odane <code>println()</code>. Idhu "row-major order" nu solluvaanga.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force</summary><div class="inner"><p class="why"><b>Idea:</b> Ovvoru cell-ayum oru thadava visit panna dhaan print panna mudiyum. Idhu already simplest, brute-um optimal-um same.</p></div></details>
+<details class="optimal step" open=""><summary>✅ Solution</summary><div class="inner"><p class="why"><b>Why this approach?</b> Ella R × C cells-ayum print pannanum, so O(R · C) dhaan minimum. Extra memory theva illa.</p><pre><code class="language-java">public class MatrixTraversal {
     static void traversal(int[][] mat) {
         int row = mat.length;
         System.out.println("Row Size: " + row);
@@ -169,8 +171,8 @@
         int col = mat[0].length;
         System.out.println("Col Size: " + col);
 
-        for (int i = 0; i < row; i++) {
-            for (int j = 0; j < col; j++) {
+        for (int i = 0; i &lt; row; i++) {
+            for (int j = 0; j &lt; col; j++) {
                 System.out.print(mat[i][j] + " ");
             }
             System.out.println();
@@ -186,48 +188,39 @@
         traversal(mat);
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(row × col)</b></span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q2">
-  <h2>Q2. Traversal of a Jagged Array <span class="badge easy">Easy</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Jagged array-ல ஒவ்வொரு row-க்கும் column count வேற வேற இருக்கும், அதனால mat[0].length யூஸ் பண்ணக்கூடாது — ஒவ்வொரு row-க்கும் mat[i].length வெச்சே loop பண்ணணும்.</div>
-  </details>
-  <p class="statement">A matrix can be a "jagged array" — an array whose rows are of different lengths (an N-dimension array is really a list of (N-1)-dimension arrays). Traverse and print such a matrix correctly.</p>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>mat = {{1,2},{5,6,7},{9,10,11,12}}</code></div>
-    <div class="io-card"><div class="label">Output</div><code>Row Size: 3<br>1 2<br>5 6 7<br>9 10 11 12</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">There is no single "column size" for a jagged array — using <code>mat[0].length</code> as the inner loop bound would crash or skip elements on longer/shorter rows. Always use <code>mat[i].length</code> as the inner loop's bound for row <code>i</code>.</div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Solution</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — row lengths differ per row</p>
-      <table class="dry-run">
-        <tr><th>row i</th><th>mat[i].length</th><th>elements printed</th></tr>
-        <tr><td>0</td><td class="hl">2</td><td>1 2</td></tr>
-        <tr><td>1</td><td class="hl">3</td><td>5 6 7</td></tr>
-        <tr><td>2</td><td class="hl">4</td><td>9 10 11 12</td></tr>
-      </table>
-      <pre><code class="language-java">public class JaggedArrayTraversal {
+<div class="complexity">
+<span>Time: <b>O(row × col)</b></span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Visual — traversing mat[1][2] (row 1, col 2)</p>
+<table class="matrix-viz">
+<tr><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+<tr><td>5</td><td>6</td><td class="hl">7</td><td>8</td></tr>
+<tr><td>9</td><td>10</td><td>11</td><td>12</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>same as optimal</td><td>—</td></tr><tr><td>Optimal</td><td>O(row × col)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q2"><h2>Q2. Traversal of a Jagged Array <span class="badge easy">Easy</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">A matrix can be a "jagged array" — an array whose rows are of different lengths (an N-dimension array is really a list of (N-1)-dimension arrays). Traverse and print such a matrix correctly.</p>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>mat = {{1,2},{5,6,7},{9,10,11,12}}</code></div>
+<div class="io-card"><div class="label">Output</div><code>Row Size: 3<br/>1 2<br/>5 6 7<br/>9 10 11 12</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p><b>Jagged array</b> = ovvoru row-kum different length irukkalaam. Adha correct-a print pannanum.</p><p><b>Input:</b> <code>{{1,2},{5,6,7},{9,10,11,12}}</code><br/><b>Expected output:</b> <code>1 2</code> / <code>5 6 7</code> / <code>9 10 11 12</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">There is no single "column size" for a jagged array — using <code>mat[0].length</code> as the inner loop bound would crash or skip elements on longer/shorter rows. Always use <code>mat[i].length</code> as the inner loop's bound for row <code>i</code>.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Q1-la <code>mat[0].length</code> use pannom. Jagged-la adhu <b>bug</b>: row 0-ku 2 columns dhaan, row 2-ku 4. Adhanaala inner loop-la <b><code>mat[i].length</code></b> use pannunga, ovvoru row-um adhoda own length.</p><p>Interview tip: matrix question-la "rows ellam same length-aa?" nu kelunga.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force</summary><div class="inner"><p class="why"><b>Idea:</b> Ella elements-ayum oru thadava visit pannanum, so brute-um optimal-um same.</p></div></details>
+<details class="optimal step" open=""><summary>✅ Solution</summary><div class="inner"><p class="why"><b>Why this approach?</b> Ovvoru row-oda own length use panna, jagged-um uniform-um rendu-kum correct-a work aagum. O(total elements) time, O(1) space.</p><pre><code class="language-java">public class JaggedArrayTraversal {
     static void traversal(int[][] mat) {
         int row = mat.length;
         System.out.println("Row Size: " + row);
 
-        for (int i = 0; i < row; i++) {
-            for (int j = 0; j < mat[i].length; j++) {   // mat[i].length, NOT mat[0].length
+        for (int i = 0; i &lt; row; i++) {
+            for (int j = 0; j &lt; mat[i].length; j++) {   // mat[i].length, NOT mat[0].length
                 System.out.print(mat[i][j] + " ");
             }
             System.out.println();
@@ -243,173 +236,148 @@
         traversal(mat);
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(total elements)</b></span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q3">
-  <h2>Q3. Sum of All Values in a Matrix <span class="badge easy">Easy</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">ஒவ்வொரு row-யும் அதுக்குள்ள இருக்குற column-யும் loop பண்ணி, sum += mat[i][j] பண்ணிட்டே போனா, முழு matrix-ஓட total sum கிடைச்சிடும்.</div>
-  </details>
-  <p class="statement">Compute the sum of every value in a matrix. The matrix may be jagged (rows of different lengths).</p>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>mat = {{1,2,3,4},{5,6,7,8},{9,10,11,12}}</code></div>
-    <div class="io-card"><div class="label">Output</div><code>78</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Use <code>long</code> for the sum to avoid overflow on large matrices. Prefer <code>sum += mat[i][j]</code> over <code>sum = sum + mat[i][j]</code> (the latter creates and reassigns an extra copy each time). Edge cases: empty matrix → return 0; jagged rows → loop bound is <code>mat[i].length</code>, not <code>mat[0].length</code>.</div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Solution</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — running sum as rows are scanned</p>
-      <table class="dry-run">
-        <tr><th>row</th><th>row values</th><th>row sum</th><th>running total</th></tr>
-        <tr><td>0</td><td>1 2 3 4</td><td>10</td><td class="hl">10</td></tr>
-        <tr><td>1</td><td>5 6 7 8</td><td>26</td><td class="hl">36</td></tr>
-        <tr><td>2</td><td>9 10 11 12</td><td>42</td><td class="hl">78</td></tr>
-      </table>
-      <pre><code class="language-java">static long sumOfMatrix(int[][] mat) {
+<div class="complexity">
+<span>Time: <b>O(total elements)</b></span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — row lengths differ per row</p>
+<table class="dry-run">
+<tr><th>row i</th><th>mat[i].length</th><th>elements printed</th></tr>
+<tr><td>0</td><td class="hl">2</td><td>1 2</td></tr>
+<tr><td>1</td><td class="hl">3</td><td>5 6 7</td></tr>
+<tr><td>2</td><td class="hl">4</td><td>9 10 11 12</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>same as optimal</td><td>—</td></tr><tr><td>Optimal</td><td>O(total elements)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q3"><h2>Q3. Sum of All Values in a Matrix <span class="badge easy">Easy</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Compute the sum of every value in a matrix. The matrix may be jagged (rows of different lengths).</p>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>mat = {{1,2,3,4},{5,6,7,8},{9,10,11,12}}</code></div>
+<div class="io-card"><div class="label">Output</div><code>78</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Matrix-la irukkira <b>ella values-oda sum</b> calculate pannanum. Matrix jagged-a irukkalaam.</p><p><b>Input:</b> <code>{{1,2,3,4},{5,6,7,8},{9,10,11,12}}</code><br/><b>Expected output:</b> <code>78</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Use <code>long</code> for the sum to avoid overflow on large matrices. Prefer <code>sum += mat[i][j]</code> over <code>sum = sum + mat[i][j]</code> (the latter creates and reassigns an extra copy each time). Edge cases: empty matrix → return 0; jagged rows → loop bound is <code>mat[i].length</code>, not <code>mat[0].length</code>.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Q2 traversal maadhiri dhaan, print-ku badhila <code>sum += mat[i][j]</code>. Moonu safety points:</p><ul><li>Empty / null matrix-ku 0 return.</li><li><code>mat[i].length</code> (jagged-ku).</li><li><code>long sum</code> (periya values-la overflow aagaama).</li></ul></div></details>
+<details class="brute step"><summary>🧩 Brute Force</summary><div class="inner"><p class="why"><b>Idea:</b> Ella values-ayum oru thadava add pannanum, so brute-um optimal-um same.</p></div></details>
+<details class="optimal step" open=""><summary>✅ Solution</summary><div class="inner"><p class="why"><b>Why this approach?</b> Ovvoru cell-um oru thadava: O(total elements) time, O(1) space. Indha moonu edge cases sonnaa interviewer happy.</p><pre><code class="language-java">static long sumOfMatrix(int[][] mat) {
     if (mat == null || mat.length == 0) return 0;   // edge case: empty matrix
 
     long sum = 0;                                    // long avoids overflow
-    for (int i = 0; i < mat.length; i++) {
-        for (int j = 0; j < mat[i].length; j++) {     // handles jagged arrays too
+    for (int i = 0; i &lt; mat.length; i++) {
+        for (int j = 0; j &lt; mat[i].length; j++) {     // handles jagged arrays too
             sum += mat[i][j];                         // += is more efficient than sum = sum + val
         }
     }
     return sum;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(row × col)</b></span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q4">
-  <h2>Q4. Diagonal Difference <span class="badge medium">Medium</span> <span class="badge company">Hackerrank · Walmart</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Primary diagonal-ல i == j, secondary diagonal-ல i + j == n-1 — இந்த rule தெரிஞ்சிட்டா, ஒரே loop-ல ரெண்டு diagonal sum-உம் ஒரே நேரத்துல கணக்கு போட்டுடலாம்.</div>
-  </details>
-  <p class="statement">Given a square matrix, calculate the absolute difference between the sum of its primary diagonal (top-left → bottom-right) and its secondary diagonal (top-right → bottom-left).</p>
-  <a class="lc-link" href="https://www.hackerrank.com/challenges/diagonal-difference/problems" target="_blank">hackerrank.com/challenges/diagonal-difference</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>arr = {{11,2,4},{4,5,6},{10,8,-12}}</code></div>
-    <div class="io-card"><div class="label">Output</div><code>15</code></div>
-  </div>
-
-  <p class="step-label">Primary diagonal (i == j): 11, 5, -12 → sum = 4</p>
-  <table class="matrix-viz">
-    <tr><td class="hl">11</td><td>2</td><td>4</td></tr>
-    <tr><td>4</td><td class="hl">5</td><td>6</td></tr>
-    <tr><td>10</td><td>8</td><td class="hl">-12</td></tr>
-  </table>
-  <p class="step-label">Secondary diagonal (i + j == n-1): 4, 5, 10 → sum = 19; |4 − 19| = 15</p>
-  <table class="matrix-viz">
-    <tr><td>11</td><td>2</td><td class="hl">4</td></tr>
-    <tr><td>4</td><td class="hl">5</td><td>6</td></tr>
-    <tr><td class="hl">10</td><td>8</td><td>-12</td></tr>
-  </table>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Primary diagonal: index rule <code>i == j</code>. Secondary diagonal: index rule <code>i + j == n-1</code>, which can be rearranged to <code>j = n-1-i</code> — so you never actually need to check every <code>(i,j)</code> pair, you can compute both diagonals in the same single loop over <code>i</code>.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Check Every Cell</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int diagonalDifferenceBrute(int[][] mat) {
+<div class="complexity">
+<span>Time: <b>O(row × col)</b></span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — running sum as rows are scanned</p>
+<table class="dry-run">
+<tr><th>row</th><th>row values</th><th>row sum</th><th>running total</th></tr>
+<tr><td>0</td><td>1 2 3 4</td><td>10</td><td class="hl">10</td></tr>
+<tr><td>1</td><td>5 6 7 8</td><td>26</td><td class="hl">36</td></tr>
+<tr><td>2</td><td>9 10 11 12</td><td>42</td><td class="hl">78</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>same as optimal</td><td>—</td></tr><tr><td>Optimal</td><td>O(row × col)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q4"><h2>Q4. Diagonal Difference <span class="badge medium">Medium</span> <span class="badge company">Hackerrank · Walmart</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given a square matrix, calculate the absolute difference between the sum of its primary diagonal (top-left → bottom-right) and its secondary diagonal (top-right → bottom-left).</p>
+<a class="lc-link" href="https://www.hackerrank.com/challenges/diagonal-difference/problems" target="_blank">hackerrank.com/challenges/diagonal-difference</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>arr = {{11,2,4},{4,5,6},{10,8,-12}}</code></div>
+<div class="io-card"><div class="label">Output</div><code>15</code></div>
+</div>
+<p class="step-label">Primary diagonal (i == j): 11, 5, -12 → sum = 4</p>
+<table class="matrix-viz">
+<tr><td class="hl">11</td><td>2</td><td>4</td></tr>
+<tr><td>4</td><td class="hl">5</td><td>6</td></tr>
+<tr><td>10</td><td>8</td><td class="hl">-12</td></tr>
+</table>
+<p class="step-label">Secondary diagonal (i + j == n-1): 4, 5, 10 → sum = 19; |4 − 19| = 15</p>
+<table class="matrix-viz">
+<tr><td>11</td><td>2</td><td class="hl">4</td></tr>
+<tr><td>4</td><td class="hl">5</td><td>6</td></tr>
+<tr><td class="hl">10</td><td>8</td><td>-12</td></tr>
+</table>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Square matrix-la <b>primary diagonal</b> (top-left → bottom-right) sum-um, <b>secondary diagonal</b> (top-right → bottom-left) sum-um calculate panni, rendu-kum <b>absolute difference</b> return pannanum.</p><p><b>Input:</b> <code>{{11,2,4},{4,5,6},{10,8,-12}}</code><br/><b>Expected output:</b> <code>15</code> (11+5−12 = 4, 4+5+10 = 19, |4−19| = 15)</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Primary diagonal: index rule <code>i == j</code>. Secondary diagonal: index rule <code>i + j == n-1</code>, which can be rearranged to <code>j = n-1-i</code> — so you never actually need to check every <code>(i,j)</code> pair, you can compute both diagonals in the same single loop over <code>i</code>.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Primary diagonal cells: <code>i == j</code>. Secondary diagonal cells: <code>i + j == n − 1</code>, adhaavadhu <code>j = n − 1 − i</code>.</p><p>So full matrix scan panna theva illa. Oru loop <code>i</code>-ku: <code>d1 += mat[i][i]</code>, <code>d2 += mat[i][n-1-i]</code>. Kadaisila <code>Math.abs(d1 − d2)</code>.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Check Every Cell</summary><div class="inner"><p class="why"><b>Idea:</b> Ella cells-ayum check panni, i == j na d1-la, i + j == n−1 na d2-la add pannunga. Correct, aana n² cells check aagum.</p><pre><code class="language-java">static int diagonalDifferenceBrute(int[][] mat) {
     int n = mat.length;
     int d1 = 0, d2 = 0;
 
-    for (int i = 0; i < n; i++) {
-        for (int j = 0; j < n; j++) {
+    for (int i = 0; i &lt; n; i++) {
+        for (int j = 0; j &lt; n; j++) {
             if (i == j) d1 += mat[i][j];
             if (i + j == n - 1) d2 += mat[i][j];
         }
     }
     return Math.abs(d1 - d2);
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N²)</b></span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Single Loop, j = n-1-i</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int diagonalDifference(int[][] mat) {
+<div class="complexity">
+<span>Time: <b>O(N²)</b></span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Single Loop, j = n-1-i</summary><div class="inner"><p class="why"><b>Why this approach?</b> Diagonal cells-oda column-a row-la irundhe calculate pannalaam, so n cells mattum touch pannrom. O(n) time, O(1) space.</p><pre><code class="language-java">static int diagonalDifference(int[][] mat) {
     int n = mat.length;
     int d1 = 0, d2 = 0;
 
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i &lt; n; i++) {
         d1 += mat[i][i];          // primary diagonal
         d2 += mat[i][n - 1 - i];  // secondary diagonal, j expressed in terms of i
     }
     return Math.abs(d1 - d2);
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(N)</b></span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q5">
-  <h2>Q5. Richest Customer Wealth (Max Row Sum) <span class="badge easy">Easy</span> <span class="badge company">LC 1672</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">ஒவ்வொரு row-யும் (அதாவது ஒவ்வொரு customer-ஓட accounts-ஐயும்) கூட்டி rowSum கண்டுபிடி, அப்புறம் எல்லா rowSum-லயும் max-ஐ track பண்ணினா richest customer கிடைச்சிடும்.</div>
-  </details>
-  <p class="statement">Given an m x n grid <code>accounts</code> where <code>accounts[i][j]</code> is the money the <code>i</code>-th customer has in bank <code>j</code>, return the maximum wealth (row sum) among all customers.</p>
-  <a class="lc-link" href="https://leetcode.com/problems/richest-customer-wealth/" target="_blank">leetcode.com/problems/richest-customer-wealth</a>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>accounts = [[1,5],[7,3],[3,5]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>10</code></div>
-  </div>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>accounts = [[2,8,7],[7,1,3],[1,9,5]]</code></div>
-    <div class="io-card"><div class="label">Output</div><code>17</code></div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">This is exactly "max row sum in a matrix" — reset <code>rowSum</code> to 0 at the start of each row, accumulate across that row's columns, then compare against a running <code>maxRowSum</code>. Constraints (<code>m, n ≤ 50</code>, <code>value ≤ 100</code>) keep the max possible sum at 2,50,000 — well within <code>int</code> range, no overflow risk.</div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Row Sum in One Pass</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — accounts = [[1,5],[7,3],[3,5]]</p>
-      <table class="dry-run">
-        <tr><th>customer i</th><th>row</th><th>rowSum</th><th>maxRowSum</th></tr>
-        <tr><td>0</td><td>[1,5]</td><td>6</td><td class="hl">6</td></tr>
-        <tr><td>1</td><td>[7,3]</td><td>10</td><td class="hl">10</td></tr>
-        <tr><td>2</td><td>[3,5]</td><td>8</td><td>10</td></tr>
-      </table>
-      <pre><code class="language-java">class Solution {
+<div class="complexity">
+<span>Time: <b>O(N)</b></span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">mat = {{11,2,4},{4,5,6},{10,8,-12}}, n = 3</p>
+<table class="dry-run">
+<tr><th>i</th><th>mat[i][i]</th><th>mat[i][n−1−i]</th><th>d1</th><th>d2</th></tr>
+<tr><td>0</td><td>11</td><td>4</td><td>11</td><td class="hl">4</td></tr>
+<tr><td>1</td><td>5</td><td>5</td><td>16</td><td class="hl">9</td></tr>
+<tr><td>2</td><td>−12</td><td>10</td><td>4</td><td class="hl">19 → |4 − 19| = 15</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(N²)</td><td>O(1)</td></tr><tr><td>Optimal</td><td>O(N)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q5"><h2>Q5. Richest Customer Wealth (Max Row Sum) <span class="badge easy">Easy</span> <span class="badge company">LC 1672</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an m x n grid <code>accounts</code> where <code>accounts[i][j]</code> is the money the <code>i</code>-th customer has in bank <code>j</code>, return the maximum wealth (row sum) among all customers.</p>
+<a class="lc-link" href="https://leetcode.com/problems/richest-customer-wealth/" target="_blank">leetcode.com/problems/richest-customer-wealth</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>accounts = [[1,5],[7,3],[3,5]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>10</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>accounts = [[2,8,7],[7,1,3],[1,9,5]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>17</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p><code>accounts[i][j]</code> = customer <code>i</code>-kku bank <code>j</code>-la evlo panam. Ovvoru customer-oda wealth = avanga row sum. <b>Richest customer-oda wealth</b> evlo?</p><p><b>Input:</b> <code>[[1,5],[7,3],[3,5]]</code><br/><b>Expected output:</b> <code>10</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">This is exactly "max row sum in a matrix" — reset <code>rowSum</code> to 0 at the start of each row, accumulate across that row's columns, then compare against a running <code>maxRowSum</code>. Constraints (<code>m, n ≤ 50</code>, <code>value ≤ 100</code>) keep the max possible sum at 2,50,000 — well within <code>int</code> range, no overflow risk.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Ovvoru row-kum oru <code>rowSum</code> calculate pannunga (inner loop), apram <code>maxRowSum</code>-a update pannunga. Ella row sums-ayum store panna theva illa, running max podhum.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force</summary><div class="inner"><p class="why"><b>Idea:</b> Ella cells-ayum oru thadava add pannanum, so brute-um optimal-um same approach dhaan.</p></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Row Sum in One Pass</summary><div class="inner"><p class="why"><b>Why this approach?</b> Ovvoru cell-um oru thadava: O(m · n) time. Row sums array theva illa, O(1) space.</p><pre><code class="language-java">class Solution {
     public int maximumWealth(int[][] accounts) {
         int maxRowSum = 0;
 
-        for (int i = 0; i < accounts.length; i++) {
+        for (int i = 0; i &lt; accounts.length; i++) {
             int rowSum = 0;
-            for (int j = 0; j < accounts[i].length; j++) {
+            for (int j = 0; j &lt; accounts[i].length; j++) {
                 rowSum += accounts[i][j];
             }
             maxRowSum = Math.max(maxRowSum, rowSum);
@@ -417,146 +385,132 @@
         return maxRowSum;
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(M × N)</b></span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q6">
-  <h2>Q6. Max Column Sum in a Matrix <span class="badge easy">Easy</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Row sum பண்ணின மாதிரியே, இப்போ column-ஐ outer loop-ஆ வெச்சு row-ஐ inner loop-ஆ பண்ணி, ஒவ்வொரு column-ஓட sum-உம் கணக்கு போட்டா, அதுல max column sum கிடைக்கும்.</div>
-  </details>
-  <p class="statement">Variation of the row-sum problem — given a matrix, find the maximum sum among all its columns (requires a uniform matrix, since jagged rows don't have well-defined columns).</p>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input</div><code>mat = {{1,2,3},{4,5,6},{7,8,9}}</code></div>
-    <div class="io-card"><div class="label">Output</div><code>18</code> (column [3,6,9])</div>
-  </div>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Flip the loop order from the row-sum solution: outer loop over columns <code>j</code>, inner loop over rows <code>i</code>, accumulating <code>mat[i][j]</code>. Track the max across all columns exactly like Q5 tracks it across rows.</div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Column Sum, Outer Loop on Columns</summary>
-    <div class="inner">
-      <p class="step-label">Dry Run — mat = {{1,2,3},{4,5,6},{7,8,9}}</p>
-      <table class="dry-run">
-        <tr><th>col j</th><th>column values</th><th>colSum</th><th>maxColSum</th></tr>
-        <tr><td>0</td><td>1,4,7</td><td>12</td><td class="hl">12</td></tr>
-        <tr><td>1</td><td>2,5,8</td><td>15</td><td class="hl">15</td></tr>
-        <tr><td>2</td><td>3,6,9</td><td>18</td><td class="hl">18</td></tr>
-      </table>
-      <table class="matrix-viz">
-        <tr><td>1</td><td>2</td><td class="hl">3</td></tr>
-        <tr><td>4</td><td>5</td><td class="hl">6</td></tr>
-        <tr><td>7</td><td>8</td><td class="hl">9</td></tr>
-      </table>
-      <pre><code class="language-java">static int maxColumnSum(int[][] mat) {
+<div class="complexity">
+<span>Time: <b>O(M × N)</b></span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — accounts = [[1,5],[7,3],[3,5]]</p>
+<table class="dry-run">
+<tr><th>customer i</th><th>row</th><th>rowSum</th><th>maxRowSum</th></tr>
+<tr><td>0</td><td>[1,5]</td><td>6</td><td class="hl">6</td></tr>
+<tr><td>1</td><td>[7,3]</td><td>10</td><td class="hl">10</td></tr>
+<tr><td>2</td><td>[3,5]</td><td>8</td><td>10</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>same as optimal</td><td>—</td></tr><tr><td>Optimal</td><td>O(M × N)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q6"><h2>Q6. Max Column Sum in a Matrix <span class="badge easy">Easy</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Variation of the row-sum problem — given a matrix, find the maximum sum among all its columns (requires a uniform matrix, since jagged rows don't have well-defined columns).</p>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>mat = {{1,2,3},{4,5,6},{7,8,9}}</code></div>
+<div class="io-card"><div class="label">Output</div><code>18</code> (column [3,6,9])</div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Q5-oda variation: row sum illa, <b>column sum</b>-la maximum enna? (Uniform matrix venum, jagged-la columns clear illa.)</p><p><b>Input:</b> <code>{{1,2,3},{4,5,6},{7,8,9}}</code><br/><b>Expected output:</b> <code>18</code> (column 3+6+9)</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Flip the loop order from the row-sum solution: outer loop over columns <code>j</code>, inner loop over rows <code>i</code>, accumulating <code>mat[i][j]</code>. Track the max across all columns exactly like Q5 tracks it across rows.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Loops-a <b>swap</b> pannunga: outer loop columns (<code>j</code>), inner loop rows (<code>i</code>). Appo ovvoru outer iteration-um oru column-oda full sum kudukkum.</p><p><code>maxColSum</code>-a <code>Integer.MIN_VALUE</code>-la start pannunga, negative values irundhaalum correct.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force</summary><div class="inner"><p class="why"><b>Idea:</b> Ella cells-ayum add pannanum, so brute-um optimal-um same.</p></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Column Sum, Outer Loop on Columns</summary><div class="inner"><p class="why"><b>Why this approach?</b> Column-wise iterate panna ovvoru column sum-um ore loop-la mudinjidum. O(R · C) time, O(1) space.</p><pre><code class="language-java">static int maxColumnSum(int[][] mat) {
     int row = mat.length;
     int col = mat[0].length;
     int maxColSum = Integer.MIN_VALUE;
 
-    for (int j = 0; j < col; j++) {
+    for (int j = 0; j &lt; col; j++) {
         int colSum = 0;
-        for (int i = 0; i < row; i++) {
+        for (int i = 0; i &lt; row; i++) {
             colSum += mat[i][j];
         }
         maxColSum = Math.max(maxColSum, colSum);
     }
     return maxColSum;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(row × col)</b></span>
-        <span>Space: <b>O(1)</b></span>
-      </div>
-    </div>
-  </details>
-</section>
-
-<section class="problem" id="q7">
-  <h2>Q7. Transpose of a Matrix <span class="badge easy">Easy</span></h2>
-  <details class="tamil">
-    <summary>💬 Tamil-ல புரிஞ்சிக்கோ</summary>
-    <div class="inner">Transpose பண்ணும்போது rows column ஆகிடும், columns row ஆகிடும் — simple-ஆ சொன்னா, mat[i][j] போய் result[j][i]-ல உட்காரும்.</div>
-  </details>
-  <p class="statement">Given an <code>M x N</code> matrix, produce its transpose — an <code>N x M</code> matrix where rows become columns and columns become rows (<code>transpose[j][i] = mat[i][j]</code>).</p>
-  <div class="io-block">
-    <div class="io-card"><div class="label">Input (3×4)</div><code>1 2 3 4<br>5 6 7 8<br>9 10 11 12</code></div>
-    <div class="io-card"><div class="label">Output (4×3)</div><code>1 5 9<br>2 6 10<br>3 7 11<br>4 8 12</code></div>
-  </div>
-
-  <p class="step-label">Every mat[i][j] lands at transpose[j][i] — e.g. mat[0][2] = 3 → transpose[2][0] = 3</p>
-  <table class="matrix-viz">
-    <tr><td>1</td><td>2</td><td class="hl">3</td><td>4</td></tr>
-    <tr><td>5</td><td>6</td><td>7</td><td>8</td></tr>
-    <tr><td>9</td><td>10</td><td>11</td><td>12</td></tr>
-  </table>
-  <table class="matrix-viz">
-    <tr><td>1</td><td>5</td><td>9</td></tr>
-    <tr><td>2</td><td>6</td><td>10</td></tr>
-    <tr><td class="hl">3</td><td>7</td><td>11</td></tr>
-    <tr><td>4</td><td>8</td><td>12</td></tr>
-  </table>
-
-  <details class="hint">
-    <summary>💡 Hint</summary>
-    <div class="inner">Two options: (1) allocate a brand-new <code>col × row</code> matrix and fill <code>result[j][i] = mat[i][j]</code>, or (2) if you only need to <i>display</i> the transpose, print <code>mat[i][j]</code> in <code>(j, i)</code> order directly without allocating anything extra.</div>
-  </details>
-
-  <details class="brute">
-    <summary>🧩 Brute Force — Build a New Matrix</summary>
-    <div class="inner">
-      <pre><code class="language-java">static int[][] transpose(int[][] mat) {
+<div class="complexity">
+<span>Time: <b>O(row × col)</b></span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — mat = {{1,2,3},{4,5,6},{7,8,9}}</p>
+<table class="dry-run">
+<tr><th>col j</th><th>column values</th><th>colSum</th><th>maxColSum</th></tr>
+<tr><td>0</td><td>1,4,7</td><td>12</td><td class="hl">12</td></tr>
+<tr><td>1</td><td>2,5,8</td><td>15</td><td class="hl">15</td></tr>
+<tr><td>2</td><td>3,6,9</td><td>18</td><td class="hl">18</td></tr>
+</table>
+<table class="matrix-viz">
+<tr><td>1</td><td>2</td><td class="hl">3</td></tr>
+<tr><td>4</td><td>5</td><td class="hl">6</td></tr>
+<tr><td>7</td><td>8</td><td class="hl">9</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>same as optimal</td><td>—</td></tr><tr><td>Optimal</td><td>O(row × col)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q7"><h2>Q7. Transpose of a Matrix <span class="badge easy">Easy</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an <code>M x N</code> matrix, produce its transpose — an <code>N x M</code> matrix where rows become columns and columns become rows (<code>transpose[j][i] = mat[i][j]</code>).</p>
+<div class="io-block">
+<div class="io-card"><div class="label">Input (3×4)</div><code>1 2 3 4<br/>5 6 7 8<br/>9 10 11 12</code></div>
+<div class="io-card"><div class="label">Output (4×3)</div><code>1 5 9<br/>2 6 10<br/>3 7 11<br/>4 8 12</code></div>
+</div>
+<p class="step-label">Every mat[i][j] lands at transpose[j][i] — e.g. mat[0][2] = 3 → transpose[2][0] = 3</p>
+<table class="matrix-viz">
+<tr><td>1</td><td>2</td><td class="hl">3</td><td>4</td></tr>
+<tr><td>5</td><td>6</td><td>7</td><td>8</td></tr>
+<tr><td>9</td><td>10</td><td>11</td><td>12</td></tr>
+</table>
+<table class="matrix-viz">
+<tr><td>1</td><td>5</td><td>9</td></tr>
+<tr><td>2</td><td>6</td><td>10</td></tr>
+<tr><td class="hl">3</td><td>7</td><td>11</td></tr>
+<tr><td>4</td><td>8</td><td>12</td></tr>
+</table>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>M × N matrix-oda <b>transpose</b>: rows columns aaganum, columns rows aaganum. <code>transpose[j][i] = mat[i][j]</code>, result N × M.</p><p><b>Input:</b> 3 × 4 matrix <code>1..12</code><br/><b>Expected output:</b> 4 × 3: <code>1 5 9 / 2 6 10 / 3 7 11 / 4 8 12</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Two options: (1) allocate a brand-new <code>col × row</code> matrix and fill <code>result[j][i] = mat[i][j]</code>, or (2) if you only need to <i>display</i> the transpose, print <code>mat[i][j]</code> in <code>(j, i)</code> order directly without allocating anything extra.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Print mattum pannanum na, pudhu matrix theva illa: <b>outer loop columns</b>, inner loop rows, <code>mat[i][j]</code> print pannunga. Original-oda column-a row-a print panra maadhiri.</p><p>Square matrix-a in-place transpose pannanum na, <code>j &gt; i</code> cells-a mattum diagonal across swap pannunga (Rotate Image-la use aagum).</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Build a New Matrix</summary><div class="inner"><p class="why"><b>Idea:</b> Pudhu N × M matrix create panni <code>t[j][i] = mat[i][j]</code> fill pannunga. Transposed matrix-a return/reuse pannanum na idhu dhaan correct.</p><pre><code class="language-java">static int[][] transpose(int[][] mat) {
     int row = mat.length;
     int col = mat[0].length;
     int[][] result = new int[col][row];
 
-    for (int i = 0; i < row; i++) {
-        for (int j = 0; j < col; j++) {
+    for (int i = 0; i &lt; row; i++) {
+        for (int j = 0; j &lt; col; j++) {
             result[j][i] = mat[i][j];
         }
     }
     return result;
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(row × col)</b></span>
-        <span>Space: <b>O(row × col)</b> (new matrix)</span>
-      </div>
-    </div>
-  </details>
-
-  <details class="optimal" open>
-    <summary>✅ Optimal — Print Directly, No Extra Matrix</summary>
-    <div class="inner">
-      <pre><code class="language-java">static void printTranspose(int[][] mat) {
+<div class="complexity">
+<span>Time: <b>O(row × col)</b></span>
+<span>Space: <b>O(row × col)</b> (new matrix)</span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Print Directly, No Extra Matrix</summary><div class="inner"><p class="why"><b>Why this approach?</b> Print mattum dhaan venum na, loop order-a maathina podhum, extra matrix theva illa. O(M · N) time, O(1) space.</p><pre><code class="language-java">static void printTranspose(int[][] mat) {
     int row = mat.length;
     int col = mat[0].length;
 
-    for (int j = 0; j < col; j++) {
-        for (int i = 0; i < row; i++) {
+    for (int j = 0; j &lt; col; j++) {
+        for (int i = 0; i &lt; row; i++) {
             System.out.print(mat[i][j] + " ");
         }
         System.out.println();
     }
 }</code></pre>
-      <div class="complexity">
-        <span>Time: <b>O(row × col)</b></span>
-        <span>Space: <b>O(1)</b> extra (nothing stored, only printed)</span>
-      </div>
-    </div>
-  </details>
-</section>
-
+<div class="complexity">
+<span>Time: <b>O(row × col)</b></span>
+<span>Space: <b>O(1)</b> extra (nothing stored, only printed)</span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">mat = 3 × 4 (1..12)</p>
+<table class="dry-run">
+<tr><th>j (outer)</th><th>i = 0, 1, 2</th><th>printed line</th></tr>
+<tr><td>0</td><td>mat[0][0], mat[1][0], mat[2][0]</td><td class="hl">1 5 9</td></tr>
+<tr><td>1</td><td>mat[0][1], mat[1][1], mat[2][1]</td><td class="hl">2 6 10</td></tr>
+<tr><td>2</td><td>mat[0][2], mat[1][2], mat[2][2]</td><td class="hl">3 7 11</td></tr>
+<tr><td>3</td><td>mat[0][3], mat[1][3], mat[2][3]</td><td class="hl">4 8 12</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(row × col)</td><td>O(row × col)</td></tr><tr><td>Optimal</td><td>O(row × col)</td><td>O(1)</td></tr></table></div></section>
 </main>
-
 <footer>DSA Interview Notes · Matrix pattern · Java solutions · Source: Tutort Academy DSA batch notes</footer>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>hljs.highlightAll();</script>
 </body>
