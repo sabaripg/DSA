@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Backtracking — Duplicates and Partitioning | DSA Interview Notes</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" rel="stylesheet"/>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header{ padding:32px 24px 20px; border-bottom:1px solid var(--card-border); background:linear-gradient(180deg,#ffffff,#f6f7fb); }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{ max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card); border:1px solid var(--card-border); border-radius:10px; }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{ background:var(--card); border:1px solid var(--card-border); border-radius:12px; padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px; box-shadow:0 1px 2px rgba(20,20,40,.04); }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+
+  /* new note format */
+  details.idea{background:#f1effd; border-color:#c9c2f2;}
+  details.idea summary{color:#5a3fc0;}
+  details.dry{background:#eef6fb; border-color:#b9d8ea;}
+  details.dry summary{color:#1d6a96;}
+  .step{margin:14px 0;}
+  .step-title{font-weight:700; font-size:15px; margin:4px 0 6px; display:flex; align-items:center; gap:8px;}
+  .step-title .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  details .inner p{margin:8px 0;}
+  details .inner ul{margin:6px 0; padding-left:20px;}
+  details .inner li{margin-bottom:6px;}
+  p.why{background:rgba(255,255,255,.6); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:14px;}
+  table.tcsc{border-collapse:collapse; width:100%; margin:8px 0; font-size:13px;}
+  table.tcsc th, table.tcsc td{border:1px solid var(--card-border); padding:6px 10px; text-align:left;}
+  table.tcsc th{background:#f3f4f8; color:var(--muted);}
+  details.why .inner{font-size:14px;}
+</style>
+</head>
+<body>
+<header>
+<h1>🔙 Backtracking — Duplicates and Partitioning</h1>
+<p class="sub">Java solutions · Brute Force → Optimal · TC/SC · The 3 NeetCode 150 backtracking problems not in the other Backtracking pages: Subsets II, Combination Sum II and Palindrome Partitioning.</p>
+<details class="tamil">
+<summary>💬 இந்த part-ல என்ன இருக்கு?</summary>
+<div class="inner">Indha page-la moonu: Subsets II and Combination Sum II (input-la duplicates — sort panni "same level-la same value skip" trick), Palindrome Partitioning (string-a cut panni ovvoru piece-um palindrome-aa nu check).</div>
+</details>
+</header>
+<section class="recognize">
+<h2>🔍 Pattern Radar — Duplicates in the Input?</h2>
+<p>When the input has repeated values but the answer must not have repeated lists, sort first and skip equal values at the same recursion level.</p>
+<ul class="signals">
+<li><span class="tag">"All subsets, input may contain duplicates"</span> Sort; in the loop, <code>if (i &gt; start &amp;&amp; a[i] == a[i−1]) continue;</code> (Subsets II).</li>
+<li><span class="tag">"Combinations summing to target, each number once, no duplicate combos"</span> Same skip rule, recurse with <code>i + 1</code>, and break once <code>a[i] &gt; remaining</code> (Combination Sum II).</li>
+<li><span class="tag">"Split the string so every part is a palindrome"</span> Choose the end of the first piece, keep it only if it is a palindrome, recurse on the rest (Palindrome Partitioning).</li>
+</ul>
+<p style="margin-top:12px;"><b>Why <code>i &gt; start</code>?</b> Picking the same value again at a <i>deeper</i> level is fine ([1,1]); picking it again as a <i>sibling</i> at the same level would rebuild the same list.</p>
+</section>
+<nav class="toc">
+<h2>Problems in this pattern</h2>
+<ol>
+<li><a href="#q1">Subsets II — LC 90</a></li>
+<li><a href="#q2">Combination Sum II — LC 40</a></li>
+<li><a href="#q3">Palindrome Partitioning — LC 131</a></li>
+</ol>
+</nav>
+<main>
+<section class="problem" id="q1"><h2>Q1. Subsets II <span class="badge medium">Medium</span> <span class="badge company">LC 90</span> ⭐ VVI</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an integer array <code>nums</code> that may contain duplicates, return all possible subsets. The result must not contain duplicate subsets.</p>
+<a class="lc-link" href="https://leetcode.com/problems/subsets-ii/" target="_blank">leetcode.com/problems/subsets-ii</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [1,2,2]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[[],[1],[1,2],[1,2,2],[2],[2,2]]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [0]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[[],[0]]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Array-la <b>duplicates irukkalaam</b>. Ellā subsets-um vēnum, aana same subset rendu thadava vara koodaadhu.</p><p><b>Input:</b> <code>[1,2,2]</code><br/><b>Expected output:</b> <code>[[],[1],[1,2],[1,2,2],[2],[2,2]]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Sort the array. In the backtracking loop starting at <code>start</code>, skip <code>nums[i]</code> when <code>i &gt; start</code> and it equals <code>nums[i−1]</code>.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Normal Subsets maadhiri dhaan, aana munnaadi <b>sort</b>. Loop-la same level-la same value rendaavadhu thadava vandhaa <b>skip</b>:</p><p><code>if (i &gt; start &amp;&amp; nums[i] == nums[i−1]) continue;</code></p><p>Adhanaala [1,2(first)] and [1,2(second)] rendu thadava varaadhu, aana [1,2,2] varum (adhu deeper level).</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Generate All, Deduplicate With a Set</summary><div class="inner"><p class="why"><b>Idea:</b> Ellā 2ⁿ subsets generate, sort panni Set&lt;List&gt;-la pōttu duplicates remove. O(2ⁿ · n) + hashing.</p><pre><code class="language-java">static List&lt;List&lt;Integer&gt;&gt; subsetsWithDupBrute(int[] nums) {
+    Arrays.sort(nums);
+    Set&lt;List&lt;Integer&gt;&gt; seen = new HashSet&lt;&gt;();
+    for (int mask = 0; mask &lt; (1 &lt;&lt; nums.length); mask++) {
+        List&lt;Integer&gt; sub = new ArrayList&lt;&gt;();
+        for (int i = 0; i &lt; nums.length; i++)
+            if ((mask &amp; (1 &lt;&lt; i)) != 0) sub.add(nums[i]);
+        seen.add(sub);                         // sorted input -&gt; equal subsets look equal
+    }
+    return new ArrayList&lt;&gt;(seen);
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(2ⁿ · n)</b> — every mask</span>
+<span>Space: <b>O(2ⁿ · n)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Sort + Skip Equal Siblings</summary><div class="inner"><p class="why"><b>Why this approach?</b> Skip rule-aala duplicates generate-e aagaadhu: O(2ⁿ · n) worst case, extra set illa.</p><pre><code class="language-java">class Solution {
+    public List&lt;List&lt;Integer&gt;&gt; subsetsWithDup(int[] nums) {
+        Arrays.sort(nums);
+        List&lt;List&lt;Integer&gt;&gt; res = new ArrayList&lt;&gt;();
+        backtrack(nums, 0, new ArrayList&lt;&gt;(), res);
+        return res;
+    }
+
+    private void backtrack(int[] nums, int start, List&lt;Integer&gt; cur, List&lt;List&lt;Integer&gt;&gt; res) {
+        res.add(new ArrayList&lt;&gt;(cur));
+        for (int i = start; i &lt; nums.length; i++) {
+            if (i &gt; start &amp;&amp; nums[i] == nums[i - 1]) continue;   // same value, same level
+            cur.add(nums[i]);
+            backtrack(nums, i + 1, cur, res);
+            cur.remove(cur.size() - 1);
+        }
+    }
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(2ⁿ · n)</b> — copying each subset</span>
+<span>Space: <b>O(n) recursion</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — nums = [1,2,2]</p>
+<table class="dry-run">
+<tr><th>Path</th><th>Added</th><th>Note</th></tr>
+<tr><td>[]</td><td>[]</td><td class="hl"></td></tr>
+<tr><td>[1]</td><td>[1]</td><td class="hl"></td></tr>
+<tr><td>[1,2]</td><td>[1,2]</td><td class="hl"></td></tr>
+<tr><td>[1,2,2]</td><td>[1,2,2]</td><td class="hl"></td></tr>
+<tr><td>[1, second 2]</td><td>—</td><td class="hl">skipped (i &gt; start, equal)</td></tr>
+<tr><td>[2]</td><td>[2]</td><td class="hl"></td></tr>
+<tr><td>[2,2]</td><td>[2,2]</td><td class="hl"></td></tr>
+<tr><td>[second 2]</td><td>—</td><td class="hl">skipped</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(2ⁿ · n)</td><td>O(2ⁿ · n)</td></tr><tr><td>Optimal</td><td>O(2ⁿ · n)</td><td>O(n) recursion</td></tr></table></div></section>
+<section class="problem" id="q2"><h2>Q2. Combination Sum II <span class="badge medium">Medium</span> <span class="badge company">LC 40</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given a collection of candidate numbers <code>candidates</code> (may contain duplicates) and a <code>target</code>, find all unique combinations where the chosen numbers sum to <code>target</code>. Each number may be used only once.</p>
+<a class="lc-link" href="https://leetcode.com/problems/combination-sum-ii/" target="_blank">leetcode.com/problems/combination-sum-ii</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>candidates = [10,1,2,7,6,1,5], target = 8</code></div>
+<div class="io-card"><div class="label">Output</div><code>[[1,1,6],[1,2,5],[1,7],[2,6]]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>candidates = [2,5,2,1,2], target = 5</code></div>
+<div class="io-card"><div class="label">Output</div><code>[[1,2,2],[5]]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Numbers (duplicates irukkalaam), ovvonnum <b>oru thadava</b> dhaan use. Sum = target aagura <b>unique combinations</b> ellam.</p><p><b>Input:</b> <code>[10,1,2,7,6,1,5], target = 8</code><br/><b>Expected output:</b> <code>[[1,1,6],[1,2,5],[1,7],[2,6]]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Sort. Recurse with <code>i + 1</code> (each number once). Skip equal siblings (<code>i &gt; start &amp;&amp; c[i] == c[i−1]</code>). Since the array is sorted, <code>break</code> as soon as <code>c[i] &gt; remaining</code>.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Combination Sum I-la irundhu rendu maatram:</p><ul><li>Ore number marupadi illa → recurse <code>i + 1</code>.</li><li>Duplicates → sort + Subsets II skip rule.</li></ul><p>Bonus pruning: sorted, so <code>c[i] &gt; remaining</code> na ini ellam periyadhu, <b>break</b>.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — All Subsets + Set</summary><div class="inner"><p class="why"><b>Idea:</b> Ellā subsets-um generate, sum = target na Set-la sorted list add. O(2ⁿ · n).</p><pre><code class="language-java">static List&lt;List&lt;Integer&gt;&gt; combinationSum2Brute(int[] c, int target) {
+    Arrays.sort(c);
+    Set&lt;List&lt;Integer&gt;&gt; seen = new HashSet&lt;&gt;();
+    for (int mask = 0; mask &lt; (1 &lt;&lt; c.length); mask++) {
+        List&lt;Integer&gt; sub = new ArrayList&lt;&gt;();
+        int sum = 0;
+        for (int i = 0; i &lt; c.length; i++)
+            if ((mask &amp; (1 &lt;&lt; i)) != 0) { sub.add(c[i]); sum += c[i]; }
+        if (sum == target) seen.add(sub);
+    }
+    return new ArrayList&lt;&gt;(seen);
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(2ⁿ · n)</b> — every subset</span>
+<span>Space: <b>O(2ⁿ · n)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Sort + Skip Siblings + Break Early</summary><div class="inner"><p class="why"><b>Why this approach?</b> Skip + break pruning; worst case O(2ⁿ · n) aanaalum practical-a romba fast.</p><pre><code class="language-java">class Solution {
+    public List&lt;List&lt;Integer&gt;&gt; combinationSum2(int[] candidates, int target) {
+        Arrays.sort(candidates);
+        List&lt;List&lt;Integer&gt;&gt; res = new ArrayList&lt;&gt;();
+        backtrack(candidates, 0, target, new ArrayList&lt;&gt;(), res);
+        return res;
+    }
+
+    private void backtrack(int[] c, int start, int remain, List&lt;Integer&gt; cur, List&lt;List&lt;Integer&gt;&gt; res) {
+        if (remain == 0) { res.add(new ArrayList&lt;&gt;(cur)); return; }
+        for (int i = start; i &lt; c.length; i++) {
+            if (i &gt; start &amp;&amp; c[i] == c[i - 1]) continue;   // avoid duplicate combos
+            if (c[i] &gt; remain) break;                       // sorted: the rest are bigger
+            cur.add(c[i]);
+            backtrack(c, i + 1, remain - c[i], cur, res);   // i + 1: use once
+            cur.remove(cur.size() - 1);
+        }
+    }
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(2ⁿ · n)</b> — worst case</span>
+<span>Space: <b>O(n) recursion</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — sorted [1,1,2,5,6,7,10], target 8</p>
+<table class="dry-run">
+<tr><th>Path</th><th>Remain</th><th>Result</th></tr>
+<tr><td>[1]</td><td>7</td><td class="hl">go deeper</td></tr>
+<tr><td>[1,1]</td><td>6</td><td class="hl">→ [1,1,6] ✓</td></tr>
+<tr><td>[1,2]</td><td>5</td><td class="hl">→ [1,2,5] ✓</td></tr>
+<tr><td>[1,7]</td><td>0</td><td class="hl">✓</td></tr>
+<tr><td>[second 1]</td><td>—</td><td class="hl">skipped at level 0</td></tr>
+<tr><td>[2,6]</td><td>0</td><td class="hl">✓</td></tr>
+<tr><td>[5]</td><td>3</td><td class="hl">next 6 &gt; 3 → break</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(2ⁿ · n)</td><td>O(2ⁿ · n)</td></tr><tr><td>Optimal</td><td>O(2ⁿ · n)</td><td>O(n) recursion</td></tr></table></div></section>
+<section class="problem" id="q3"><h2>Q3. Palindrome Partitioning <span class="badge medium">Medium</span> <span class="badge company">LC 131</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given a string <code>s</code>, partition it so that every substring of the partition is a palindrome. Return all possible palindrome partitionings.</p>
+<a class="lc-link" href="https://leetcode.com/problems/palindrome-partitioning/" target="_blank">leetcode.com/problems/palindrome-partitioning</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>s = "aab"</code></div>
+<div class="io-card"><div class="label">Output</div><code>[["a","a","b"],["aa","b"]]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>s = "a"</code></div>
+<div class="io-card"><div class="label">Output</div><code>[["a"]]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>String-a pieces-a cut pannanum, <b>ovvoru piece-um palindrome</b>-a irukkanum. Ellā possible ways-um.</p><p><b>Input:</b> <code>"aab"</code><br/><b>Expected output:</b> <code>[["a","a","b"],["aa","b"]]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Backtrack on the start index. For each end <code>e</code> from start, if <code>s[start..e]</code> is a palindrome, add it and recurse from <code>e + 1</code>. When start reaches the end, record the partition.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Backtracking on <code>start</code>: first piece endha idathula mudiyudhu nu choose pannunga (<code>end = start..n−1</code>).</p><ul><li><code>s[start..end]</code> palindrome na add, <code>end + 1</code>-la irundhu recurse, appuram remove.</li><li><code>start == n</code> na oru full partition kedaichidhu.</li></ul><p>Optimisation: <code>isPal[i][j]</code> DP table munnaadiye build panna palindrome check O(1).</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Try Every Cut Pattern</summary><div class="inner"><p class="why"><b>Idea:</b> Ellā 2ⁿ⁻¹ cut patterns-um generate panni ovvoru piece-um palindrome-aa nu check. O(2ⁿ · n).</p><pre><code class="language-java">static List&lt;List&lt;String&gt;&gt; partitionBrute(String s) {
+    List&lt;List&lt;String&gt;&gt; res = new ArrayList&lt;&gt;();
+    int n = s.length();
+    for (int mask = 0; mask &lt; (1 &lt;&lt; (n - 1)); mask++) {    // bit i = cut after s[i]
+        List&lt;String&gt; parts = new ArrayList&lt;&gt;();
+        int from = 0;
+        boolean ok = true;
+        for (int i = 0; i &lt; n; i++) {
+            if (i == n - 1 || (mask &amp; (1 &lt;&lt; i)) != 0) {
+                String p = s.substring(from, i + 1);
+                if (!new StringBuilder(p).reverse().toString().equals(p)) { ok = false; break; }
+                parts.add(p);
+                from = i + 1;
+            }
+        }
+        if (ok) res.add(parts);
+    }
+    return res;
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(2ⁿ · n)</b> — every cut pattern</span>
+<span>Space: <b>O(n)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Backtrack on Start Index</summary><div class="inner"><p class="why"><b>Why this approach?</b> Palindrome illaadha piece-la udane prune: worst case O(2ⁿ · n) ("aaaa…"), aana usually romba kammi.</p><pre><code class="language-java">class Solution {
+    public List&lt;List&lt;String&gt;&gt; partition(String s) {
+        List&lt;List&lt;String&gt;&gt; res = new ArrayList&lt;&gt;();
+        backtrack(s, 0, new ArrayList&lt;&gt;(), res);
+        return res;
+    }
+
+    private void backtrack(String s, int start, List&lt;String&gt; cur, List&lt;List&lt;String&gt;&gt; res) {
+        if (start == s.length()) { res.add(new ArrayList&lt;&gt;(cur)); return; }
+        for (int end = start; end &lt; s.length(); end++) {
+            if (!isPal(s, start, end)) continue;        // prune: this piece is not valid
+            cur.add(s.substring(start, end + 1));
+            backtrack(s, end + 1, cur, res);
+            cur.remove(cur.size() - 1);
+        }
+    }
+
+    private boolean isPal(String s, int l, int r) {
+        while (l &lt; r) if (s.charAt(l++) != s.charAt(r--)) return false;
+        return true;
+    }
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(2ⁿ · n)</b> — worst case, all same letter</span>
+<span>Space: <b>O(n) recursion</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — s = "aab"</p>
+<table class="dry-run">
+<tr><th>start</th><th>Piece tried</th><th>Palindrome?</th><th>Path</th></tr>
+<tr><td>0</td><td>"a"</td><td>yes</td><td class="hl">["a"]</td></tr>
+<tr><td>1</td><td>"a"</td><td>yes</td><td class="hl">["a","a"]</td></tr>
+<tr><td>2</td><td>"b"</td><td>yes</td><td class="hl">["a","a","b"] ✓</td></tr>
+<tr><td>1</td><td>"ab"</td><td>no</td><td class="hl">—</td></tr>
+<tr><td>0</td><td>"aa"</td><td>yes</td><td class="hl">["aa"]</td></tr>
+<tr><td>2</td><td>"b"</td><td>yes</td><td class="hl">["aa","b"] ✓</td></tr>
+<tr><td>0</td><td>"aab"</td><td>no</td><td class="hl">—</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(2ⁿ · n)</td><td>O(n)</td></tr><tr><td>Optimal</td><td>O(2ⁿ · n)</td><td>O(n) recursion</td></tr></table></div></section>
+</main>
+<footer>DSA Interview Notes · Backtracking · Duplicates and Partitioning · Java solutions · NeetCode 150 gap-fill</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

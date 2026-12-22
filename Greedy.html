@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Greedy | DSA Interview Notes</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" rel="stylesheet"/>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header{ padding:32px 24px 20px; border-bottom:1px solid var(--card-border); background:linear-gradient(180deg,#ffffff,#f6f7fb); }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{ max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card); border:1px solid var(--card-border); border-radius:10px; }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{ background:var(--card); border:1px solid var(--card-border); border-radius:12px; padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px; box-shadow:0 1px 2px rgba(20,20,40,.04); }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+
+  /* new note format */
+  details.idea{background:#f1effd; border-color:#c9c2f2;}
+  details.idea summary{color:#5a3fc0;}
+  details.dry{background:#eef6fb; border-color:#b9d8ea;}
+  details.dry summary{color:#1d6a96;}
+  .step{margin:14px 0;}
+  .step-title{font-weight:700; font-size:15px; margin:4px 0 6px; display:flex; align-items:center; gap:8px;}
+  .step-title .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  details .inner p{margin:8px 0;}
+  details .inner ul{margin:6px 0; padding-left:20px;}
+  details .inner li{margin-bottom:6px;}
+  p.why{background:rgba(255,255,255,.6); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:14px;}
+  table.tcsc{border-collapse:collapse; width:100%; margin:8px 0; font-size:13px;}
+  table.tcsc th, table.tcsc td{border:1px solid var(--card-border); padding:6px 10px; text-align:left;}
+  table.tcsc th{background:#f3f4f8; color:var(--muted);}
+  details.why .inner{font-size:14px;}
+</style>
+</head>
+<body>
+<header>
+<h1>🎯 Greedy</h1>
+<p class="sub">Java solutions · Brute Force → Optimal · TC/SC · The 4 NeetCode 150 greedy problems not covered elsewhere (Maximum Subarray, Jump Game I/II and Gas Station are in the Arrays pages).</p>
+<details class="tamil">
+<summary>💬 இந்த part-ல என்ன இருக்கு?</summary>
+<div class="inner">Greedy = ovvoru step-layum "ippo best-a theriyura choice" eduthu, thirumba maathaama munnaadi pōradhu. Trick enna na, andha local choice global answer-a kedukkaadhu nu oru reason (proof idea) sollanum. Indha page-la 4 NeetCode problems: Hand of Straights, Merge Triplets, Partition Labels, Valid Parenthesis String.</div>
+</details>
+</header>
+<section class="recognize">
+<h2>🔍 Pattern Radar — Is a Greedy Choice Safe Here?</h2>
+<p>Greedy works when one locally best move can never hurt the final answer. Before coding, say the "exchange argument" out loud: if an optimal answer made a different choice, swapping it for the greedy choice is never worse.</p>
+<ul class="signals">
+<li><span class="tag">"Smallest must start a group"</span> The smallest remaining value has no other place to go, so it must start a group (Hand of Straights).</li>
+<li><span class="tag">"Throw away anything that overshoots"</span> Items that would break a constraint can never be used, so filter them out and combine the rest freely (Merge Triplets).</li>
+<li><span class="tag">"Extend until it is safe to cut"</span> Track the furthest point you are forced to reach; cut the moment your index catches up (Partition Labels, Jump Game).</li>
+<li><span class="tag">"Wildcard could be several things"</span> Instead of branching, track the range of possible states (min and max open brackets) (Valid Parenthesis String).</li>
+</ul>
+<p style="margin-top:12px;"><b>Interview tip:</b> if you cannot explain why the greedy choice is safe, fall back to DP or backtracking. Many "greedy-looking" problems (Coin Change with odd coins) are actually DP.</p>
+</section>
+<nav class="toc">
+<h2>Problems in this pattern</h2>
+<ol>
+<li><a href="#q1">Hand of Straights — LC 846</a></li>
+<li><a href="#q2">Merge Triplets to Form Target Triplet — LC 1899</a></li>
+<li><a href="#q3">Partition Labels — LC 763</a></li>
+<li><a href="#q4">Valid Parenthesis String — LC 678</a></li>
+</ol>
+</nav>
+<main>
+<section class="problem" id="q1"><h2>Q1. Hand of Straights <span class="badge medium">Medium</span> <span class="badge company">LC 846</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Alice has a hand of cards, given as an integer array <code>hand</code>. She wants to rearrange the cards into groups so that each group is of size <code>groupSize</code> and consists of <code>groupSize</code> consecutive cards. Return <code>true</code> if she can, otherwise <code>false</code>.</p>
+<a class="lc-link" href="https://leetcode.com/problems/hand-of-straights/" target="_blank">leetcode.com/problems/hand-of-straights</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>hand = [1,2,3,6,2,3,4,7,8], groupSize = 3</code></div>
+<div class="io-card"><div class="label">Output</div><code>true  ([1,2,3], [2,3,4], [6,7,8])</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>hand = [1,2,3,4,5], groupSize = 4</code></div>
+<div class="io-card"><div class="label">Output</div><code>false</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Cards array. Ellā cards-ayum <code>groupSize</code> size groups-a pirikkanum, ovvoru group-um <b>consecutive numbers</b> (eg 2,3,4). Mudiyumaa?</p><p><b>Input:</b> <code>hand = [1,2,3,6,2,3,4,7,8], groupSize = 3</code><br/><b>Expected output:</b> <code>true</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Look at the smallest card left. It cannot be the middle or end of any group (nothing smaller exists), so it <b>must start</b> a group. Take it, then you need the next <code>groupSize − 1</code> consecutive values. Repeat.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Smallest card-ku vera option-ae illa: adhu kandippa oru group-oda <b>start</b>. So:</p><ul><li>TreeMap-la ovvoru value-oda count.</li><li>Smallest key <code>x</code> edunga, <code>x, x+1, ..., x+groupSize−1</code> ovvonnoda count-um 1 kammi pannunga. Edhaavadhu illana false.</li><li>Map empty aagura varaikkum repeat.</li></ul><p>Quick check: <code>n % groupSize != 0</code> na udane false.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Sorted List, Remove Each Group by Scanning</summary><div class="inner"><p class="why"><b>Idea:</b> Sort panni list-la vechu, ovvoru thadava-um smallest-a eduthu, next consecutive values-a list-la thedi remove. Ovvoru remove O(n): O(n²).</p><pre><code class="language-java">static boolean isNStraightHandBrute(int[] hand, int groupSize) {
+    if (hand.length % groupSize != 0) return false;
+    List&lt;Integer&gt; cards = new ArrayList&lt;&gt;();
+    for (int c : hand) cards.add(c);
+    Collections.sort(cards);
+    while (!cards.isEmpty()) {
+        int start = cards.remove(0);                       // smallest card starts a group
+        for (int v = start + 1; v &lt; start + groupSize; v++) {
+            if (!cards.remove(Integer.valueOf(v))) return false;   // O(n) search + remove
+        }
+    }
+    return true;
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n²)</b> — each remove scans the list</span>
+<span>Space: <b>O(n)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — TreeMap Counts, Smallest Card Starts a Group</summary><div class="inner"><p class="why"><b>Why this approach?</b> TreeMap smallest-a O(log n)-la kudukkum, ovvoru card oru thadava decrement: O(n log n) time, O(n) space.</p><pre><code class="language-java">class Solution {
+    public boolean isNStraightHand(int[] hand, int groupSize) {
+        if (hand.length % groupSize != 0) return false;
+        TreeMap&lt;Integer, Integer&gt; count = new TreeMap&lt;&gt;();
+        for (int c : hand) count.merge(c, 1, Integer::sum);
+
+        while (!count.isEmpty()) {
+            int start = count.firstKey();                  // smallest card must start a group
+            for (int v = start; v &lt; start + groupSize; v++) {
+                Integer c = count.get(v);
+                if (c == null) return false;               // a gap in the run
+                if (c == 1) count.remove(v); else count.put(v, c - 1);
+            }
+        }
+        return true;
+    }
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n log n)</b> — TreeMap operations</span>
+<span>Space: <b>O(n)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — hand = [1,2,3,6,2,3,4,7,8], groupSize = 3</p>
+<table class="dry-run">
+<tr><th>Smallest</th><th>Group taken</th><th>Counts left</th></tr>
+<tr><td>1</td><td>1,2,3</td><td class="hl">{2:1, 3:1, 4:1, 6:1, 7:1, 8:1}</td></tr>
+<tr><td>2</td><td>2,3,4</td><td class="hl">{6:1, 7:1, 8:1}</td></tr>
+<tr><td>6</td><td>6,7,8</td><td class="hl">{} → true</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(n²)</td><td>O(n)</td></tr><tr><td>Optimal</td><td>O(n log n)</td><td>O(n)</td></tr></table></div></section>
+<section class="problem" id="q2"><h2>Q2. Merge Triplets to Form Target Triplet <span class="badge medium">Medium</span> <span class="badge company">LC 1899</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">You are given a 2D array <code>triplets</code> and an array <code>target = [x, y, z]</code>. In one operation you pick two triplets <code>i</code>, <code>j</code> and set <code>triplets[j] = [max(a<sub>i</sub>, a<sub>j</sub>), max(b<sub>i</sub>, b<sub>j</sub>), max(c<sub>i</sub>, c<sub>j</sub>)]</code>. Return <code>true</code> if <code>target</code> can appear as an element of <code>triplets</code> after any number of operations.</p>
+<a class="lc-link" href="https://leetcode.com/problems/merge-triplets-to-form-target-triplet/" target="_blank">leetcode.com/problems/merge-triplets-to-form-target-triplet</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>triplets = [[2,5,3],[1,8,4],[1,7,5]], target = [2,7,5]</code></div>
+<div class="io-card"><div class="label">Output</div><code>true  (merge [2,5,3] and [1,7,5])</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>triplets = [[3,4,5],[4,5,6]], target = [3,2,5]</code></div>
+<div class="io-card"><div class="label">Output</div><code>false</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Triplets list. Rendu triplets-a merge panna position-wise <b>max</b> kedaikkum. Evvalavu merges pannaalum ok. <code>target</code> triplet form panna mudiyumaa?</p><p><b>Input:</b> <code>[[2,5,3],[1,8,4],[1,7,5]], target = [2,7,5]</code><br/><b>Expected output:</b> <code>true</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Merging takes the max, so values only grow. Any triplet with a value <b>bigger</b> than the target in some position can never be used. Merge all the other ("good") triplets: does every target position get matched by at least one of them?</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Max eduthaa values kammi aagave aagaadhu. So target-a vida <b>edhaavadhu oru position-la periya</b> value irukkura triplet-a use pannave koodaadhu (adhu target-a thaandidum).</p><p>Meedhi "good" triplets ellathaiyum merge pannaalum target-a thaanda maattom. So good triplets-la target-oda moonu positions-um <b>yaaraavadhu exact-a match</b> pannuraangalaa nu paatha podhum.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Try Every Subset of Triplets</summary><div class="inner"><p class="why"><b>Idea:</b> Ellā subsets of triplets-um try panni merge result target-aa nu check. O(2ⁿ · n), n chinnadhaa irundhaa mattum.</p><pre><code class="language-java">static boolean mergeTripletsBrute(int[][] triplets, int[] target) {
+    int n = triplets.length;
+    for (int mask = 1; mask &lt; (1 &lt;&lt; n); mask++) {          // every non-empty subset
+        int[] cur = {0, 0, 0};
+        for (int i = 0; i &lt; n; i++)
+            if ((mask &amp; (1 &lt;&lt; i)) != 0)
+                for (int k = 0; k &lt; 3; k++) cur[k] = Math.max(cur[k], triplets[i][k]);
+        if (Arrays.equals(cur, target)) return true;
+    }
+    return false;
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(2ⁿ · n)</b> — only for tiny inputs</span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Skip Bad Triplets, Track Matched Positions</summary><div class="inner"><p class="why"><b>Why this approach?</b> Oru pass, 3 booleans: O(n) time, O(1) space.</p><pre><code class="language-java">class Solution {
+    public boolean mergeTriplets(int[][] triplets, int[] target) {
+        boolean[] found = new boolean[3];
+        for (int[] t : triplets) {
+            if (t[0] &gt; target[0] || t[1] &gt; target[1] || t[2] &gt; target[2]) continue;  // would overshoot
+            for (int k = 0; k &lt; 3; k++)
+                if (t[k] == target[k]) found[k] = true;
+        }
+        return found[0] &amp;&amp; found[1] &amp;&amp; found[2];
+    }
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n)</b> — one pass</span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — target = [2,7,5]</p>
+<table class="dry-run">
+<tr><th>Triplet</th><th>Good?</th><th>Matches</th><th>found</th></tr>
+<tr><td>[2,5,3]</td><td>yes</td><td>pos 0</td><td class="hl">[T, F, F]</td></tr>
+<tr><td>[1,8,4]</td><td>no (8 &gt; 7)</td><td>—</td><td class="hl">[T, F, F]</td></tr>
+<tr><td>[1,7,5]</td><td>yes</td><td>pos 1, 2</td><td class="hl">[T, T, T] → true</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(2ⁿ · n)</td><td>O(1)</td></tr><tr><td>Optimal</td><td>O(n)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q3"><h2>Q3. Partition Labels <span class="badge medium">Medium</span> <span class="badge company">LC 763</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">You are given a string <code>s</code>. Partition it into as many parts as possible so that each letter appears in at most one part. Return a list of the sizes of these parts, in order.</p>
+<a class="lc-link" href="https://leetcode.com/problems/partition-labels/" target="_blank">leetcode.com/problems/partition-labels</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>s = "ababcbacadefegdehijhklij"</code></div>
+<div class="io-card"><div class="label">Output</div><code>[9,7,8]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>s = "eccbbbbdec"</code></div>
+<div class="io-card"><div class="label">Output</div><code>[10]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>String-a <b>maximum parts</b>-a cut pannanum, aana oru letter oru part-la mattum dhaan varanum. Parts sizes list return.</p><p><b>Input:</b> <code>"ababcbacadefegdehijhklij"</code><br/><b>Expected output:</b> <code>[9,7,8]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Record the <b>last index</b> of every letter. Walk the string keeping <code>end</code> = the furthest last-index of any letter seen in the current part. When <code>i == end</code>, nothing in this part appears later, so cut here.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Ovvoru letter-oda <b>last occurrence</b> index mudhal-la kandupidi. Appuram walk pannumbodhu <code>end = max(end, last[c])</code>: indha part kandippa angae varaikkum pōganum.</p><p><code>i == end</code> aana, indha part-la irukkura ellā letters-um mudinjiduchu, safe-a cut panni size add, adutha part start.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Rescan the Rest of the String to Extend Each Part</summary><div class="inner"><p class="why"><b>Idea:</b> Ovvoru part-kum, end-a extend pannumbodhellam meedhi string-a scan panni andha letter-oda last position thedunga. O(n²).</p><pre><code class="language-java">static List&lt;Integer&gt; partitionLabelsBrute(String s) {
+    List&lt;Integer&gt; res = new ArrayList&lt;&gt;();
+    int start = 0;
+    while (start &lt; s.length()) {
+        int end = s.lastIndexOf(s.charAt(start));
+        for (int i = start; i &lt;= end; i++)
+            end = Math.max(end, s.lastIndexOf(s.charAt(i)));   // O(n) scan each time
+        res.add(end - start + 1);
+        start = end + 1;
+    }
+    return res;
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n²)</b> — lastIndexOf per character</span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Last Index Table + One Greedy Sweep</summary><div class="inner"><p class="why"><b>Why this approach?</b> Rendu passes: O(n) time, O(1) space (26 letters).</p><pre><code class="language-java">class Solution {
+    public List&lt;Integer&gt; partitionLabels(String s) {
+        int[] last = new int[26];
+        for (int i = 0; i &lt; s.length(); i++) last[s.charAt(i) - 'a'] = i;
+
+        List&lt;Integer&gt; res = new ArrayList&lt;&gt;();
+        int start = 0, end = 0;
+        for (int i = 0; i &lt; s.length(); i++) {
+            end = Math.max(end, last[s.charAt(i) - 'a']);   // this part must reach here
+            if (i == end) {                                  // nothing in this part appears later
+                res.add(end - start + 1);
+                start = i + 1;
+            }
+        }
+        return res;
+    }
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n)</b> — two passes</span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — s = "ababcbaca defegde hijhklij" (first part)</p>
+<table class="dry-run">
+<tr><th>i</th><th>char</th><th>end</th><th>Cut?</th></tr>
+<tr><td>0</td><td>a</td><td>8 (last a)</td><td class="hl">no</td></tr>
+<tr><td>1</td><td>b</td><td>8</td><td class="hl">no</td></tr>
+<tr><td>4</td><td>c</td><td>8</td><td class="hl">no</td></tr>
+<tr><td>8</td><td>a</td><td>8</td><td class="hl">yes → size 9</td></tr>
+<tr><td>9..15</td><td>d,e,f,g</td><td>15</td><td class="hl">cut at 15 → size 7</td></tr>
+<tr><td>16..23</td><td>h..j</td><td>23</td><td class="hl">cut → size 8</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(n²)</td><td>O(1)</td></tr><tr><td>Optimal</td><td>O(n)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q4"><h2>Q4. Valid Parenthesis String <span class="badge medium">Medium</span> <span class="badge company">LC 678</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given a string <code>s</code> containing only <code>'('</code>, <code>')'</code> and <code>'*'</code>, return <code>true</code> if it is valid. <code>'*'</code> can be treated as <code>'('</code>, <code>')'</code> or an empty string.</p>
+<a class="lc-link" href="https://leetcode.com/problems/valid-parenthesis-string/" target="_blank">leetcode.com/problems/valid-parenthesis-string</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>s = "(*)"</code></div>
+<div class="io-card"><div class="label">Output</div><code>true</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>s = "(*))"</code></div>
+<div class="io-card"><div class="label">Output</div><code>true</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>s = ")*("</code></div>
+<div class="io-card"><div class="label">Output</div><code>false</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p><code>(</code>, <code>)</code>, <code>*</code> irukkura string. <code>*</code> = <code>(</code> illa <code>)</code> illa empty, endha maadhiri-um eduthukkalaam. Valid parentheses aakka mudiyumaa?</p><p><b>Input:</b> <code>"(*))"</code><br/><b>Expected output:</b> <code>true</code> (* = "(")</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Instead of trying all three meanings of each <code>*</code>, keep the <b>range</b> of possible open-bracket counts: <code>lo</code> (stars used as ")" when possible) and <code>hi</code> (stars used as "("). If <code>hi</code> goes negative, fail; clamp <code>lo</code> at 0. Valid if <code>lo == 0</code> at the end.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Ovvoru star-kum 3 choices try panna 3^k. Badhilaa "ippo open brackets <b>evvalavu irukkalaam</b>" nu oru range <code>[lo, hi]</code> track pannunga:</p><ul><li><code>(</code> → lo++, hi++.</li><li><code>)</code> → lo--, hi--.</li><li><code>*</code> → lo-- (close-a use), hi++ (open-a use).</li></ul><p><code>hi &lt; 0</code> na evvalavu try pannaalum close adhigam → false. <code>lo</code> 0-ku keezha pōga vidaadheenga. Kadaisi-la <code>lo == 0</code> na valid.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Try All Three Meanings of Every Star</summary><div class="inner"><p class="why"><b>Idea:</b> Recursion: ovvoru <code>*</code>-kum 3 options try, open count track. O(3^k).</p><pre><code class="language-java">static boolean checkValidStringBrute(String s) {
+    return tryAll(s, 0, 0);
+}
+static boolean tryAll(String s, int i, int open) {
+    if (open &lt; 0) return false;
+    if (i == s.length()) return open == 0;
+    char c = s.charAt(i);
+    if (c == '(') return tryAll(s, i + 1, open + 1);
+    if (c == ')') return tryAll(s, i + 1, open - 1);
+    return tryAll(s, i + 1, open + 1) || tryAll(s, i + 1, open - 1) || tryAll(s, i + 1, open);
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(3^k)</b> — k = number of stars</span>
+<span>Space: <b>O(n)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Track the Range [lo, hi] of Open Brackets</summary><div class="inner"><p class="why"><b>Why this approach?</b> Oru pass, rendu counters: O(n) time, O(1) space.</p><pre><code class="language-java">class Solution {
+    public boolean checkValidString(String s) {
+        int lo = 0, hi = 0;            // min and max possible open brackets
+        for (char c : s.toCharArray()) {
+            if (c == '(') { lo++; hi++; }
+            else if (c == ')') { lo--; hi--; }
+            else { lo--; hi++; }       // '*' as ')' or as '('
+            if (hi &lt; 0) return false;  // too many ')' even with every '*' as '('
+            if (lo &lt; 0) lo = 0;        // can't have negative open brackets
+        }
+        return lo == 0;
+    }
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n)</b> — one pass</span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — s = "(*))"</p>
+<table class="dry-run">
+<tr><th>char</th><th>lo</th><th>hi</th><th>Note</th></tr>
+<tr><td>(</td><td>1</td><td>1</td><td class="hl">—</td></tr>
+<tr><td>*</td><td>0</td><td>2</td><td class="hl">—</td></tr>
+<tr><td>)</td><td>0 (clamped)</td><td>1</td><td class="hl">—</td></tr>
+<tr><td>)</td><td>0 (clamped)</td><td>0</td><td class="hl">end: lo == 0 → true</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(3^k)</td><td>O(n)</td></tr><tr><td>Optimal</td><td>O(n)</td><td>O(1)</td></tr></table></div></section>
+</main>
+<footer>DSA Interview Notes · Greedy · Java solutions · NeetCode 150 gap-fill</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Strings — Part 3 | DSA Interview Notes</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" rel="stylesheet"/>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header{ padding:32px 24px 20px; border-bottom:1px solid var(--card-border); background:linear-gradient(180deg,#ffffff,#f6f7fb); }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{ max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card); border:1px solid var(--card-border); border-radius:10px; }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{ background:var(--card); border:1px solid var(--card-border); border-radius:12px; padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px; box-shadow:0 1px 2px rgba(20,20,40,.04); }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+
+  /* new note format */
+  details.idea{background:#f1effd; border-color:#c9c2f2;}
+  details.idea summary{color:#5a3fc0;}
+  details.dry{background:#eef6fb; border-color:#b9d8ea;}
+  details.dry summary{color:#1d6a96;}
+  .step{margin:14px 0;}
+  .step-title{font-weight:700; font-size:15px; margin:4px 0 6px; display:flex; align-items:center; gap:8px;}
+  .step-title .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  details .inner p{margin:8px 0;}
+  details .inner ul{margin:6px 0; padding-left:20px;}
+  details .inner li{margin-bottom:6px;}
+  p.why{background:rgba(255,255,255,.6); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:14px;}
+  table.tcsc{border-collapse:collapse; width:100%; margin:8px 0; font-size:13px;}
+  table.tcsc th, table.tcsc td{border:1px solid var(--card-border); padding:6px 10px; text-align:left;}
+  table.tcsc th{background:#f3f4f8; color:var(--muted);}
+  details.why .inner{font-size:14px;}
+</style>
+</head>
+<body>
+<header>
+<h1>🔤 Strings — Part 3</h1>
+<p class="sub">Java solutions · Brute Force → Optimal · TC/SC · The NeetCode 150 string problem not in Strings.html or Strings_Part2.html: Encode and Decode Strings.</p>
+<details class="tamil">
+<summary>💬 இந்த part-ல என்ன இருக்கு?</summary>
+<div class="inner">Indha Part 3-la oru problem: Encode and Decode Strings. Design maadhiri problem — list of strings-a oru single string-a maathi, marupadi correct-a piriyanum. Length-prefix trick dhaan key.</div>
+</details>
+</header>
+<section class="recognize">
+<h2>🔍 Pattern Radar — Serialising Data Safely</h2>
+<p>Any time you must pack many values into one string and unpack them later, ask: can the separator appear inside the data?</p>
+<ul class="signals">
+<li><span class="tag">"Encode a list of strings to one string"</span> Write <code>length + "#" + string</code> for each; the decoder reads the number, skips "#", and takes exactly that many characters (Encode and Decode Strings).</li>
+<li><span class="tag">"Serialize a tree / object"</span> Same idea: a format that can be read back without ambiguity (Serialize and Deserialize Binary Tree, Trees_Part4.html).</li>
+</ul>
+<p style="margin-top:12px;"><b>Length prefix beats delimiters:</b> a plain delimiter breaks when the data contains it; escaping works but is fiddly. A length prefix never breaks.</p>
+</section>
+<nav class="toc">
+<h2>Problems in this pattern</h2>
+<ol>
+<li><a href="#q1">Encode and Decode Strings — LC 271</a></li>
+</ol>
+</nav>
+<main>
+<section class="problem" id="q1"><h2>Q1. Encode and Decode Strings <span class="badge medium">Medium</span> <span class="badge company">LC 271</span> ⭐ VVI</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Design an algorithm to encode a list of strings into a single string, and decode that string back into the original list. Strings may contain any character, including digits, <code>#</code> and the empty string.</p>
+<a class="lc-link" href="https://leetcode.com/problems/encode-and-decode-strings/" target="_blank">leetcode.com/problems/encode-and-decode-strings</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>["neet","code","love","you"]</code></div>
+<div class="io-card"><div class="label">Output</div><code>decode(encode(x)) == ["neet","code","love","you"]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>["", "a#b", "12"]</code></div>
+<div class="io-card"><div class="label">Output</div><code>round-trips exactly</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Strings list-a <b>oru string</b>-a encode, adhai marupadi <b>exact same list</b>-a decode. Strings-la endha character-um irukkalaam (#, digits, empty string kooda).</p><p><b>Input:</b> <code>["neet","code"]</code><br/><b>Expected output:</b> decode(encode(...)) = <code>["neet","code"]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Before each string write its length and a marker: <code>"4#neet4#code"</code>. To decode, read digits up to <code>#</code>, then take exactly that many characters, whatever they are.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Simple delimiter (",") pōdhaadhu: data-laye "," irundhaa split thappaagum.</p><p><b>Length prefix</b>: ovvoru string-kum munnaadi <code>length + "#"</code>. Example: <code>"4#neet4#code"</code>.</p><p>Decode: digits-a "#" varaikkum padi → length L. "#"-ku appuram <b>exact-a L characters</b> edu (adhula # irundhaalum parava illa). Repeat.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Escape Special Characters + Delimiter</summary><div class="inner"><p class="why"><b>Idea:</b> Escaping approach: data-la irukkura "/" and "," ellathaiyum escape panni, "," delimiter. Correct dhaan, aana code fiddly, edge cases adhigam. O(total).</p><pre><code class="language-java">static String encodeBrute(List&lt;String&gt; strs) {
+    StringBuilder sb = new StringBuilder();
+    for (String s : strs) {
+        sb.append(s.replace("/", "//").replace(",", "/,"));   // escape
+        sb.append(",");                                        // delimiter
+    }
+    return sb.toString();
+}
+static List&lt;String&gt; decodeBrute(String s) {
+    List&lt;String&gt; res = new ArrayList&lt;&gt;();
+    StringBuilder cur = new StringBuilder();
+    for (int i = 0; i &lt; s.length(); i++) {
+        char c = s.charAt(i);
+        if (c == '/') { cur.append(s.charAt(++i)); }           // escaped char
+        else if (c == ',') { res.add(cur.toString()); cur.setLength(0); }
+        else cur.append(c);
+    }
+    return res;
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(total)</b> — but tricky to get right</span>
+<span>Space: <b>O(total)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Length Prefix "len#str"</summary><div class="inner"><p class="why"><b>Why this approach?</b> Length prefix: O(total length) encode and decode, escaping illa, ambiguity illa.</p><pre><code class="language-java">class Codec {
+    public String encode(List&lt;String&gt; strs) {
+        StringBuilder sb = new StringBuilder();
+        for (String s : strs) sb.append(s.length()).append('#').append(s);
+        return sb.toString();
+    }
+
+    public List&lt;String&gt; decode(String s) {
+        List&lt;String&gt; res = new ArrayList&lt;&gt;();
+        int i = 0;
+        while (i &lt; s.length()) {
+            int j = i;
+            while (s.charAt(j) != '#') j++;                  // digits of the length
+            int len = Integer.parseInt(s.substring(i, j));
+            res.add(s.substring(j + 1, j + 1 + len));        // take exactly len chars
+            i = j + 1 + len;
+        }
+        return res;
+    }
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(total)</b> — one pass each way</span>
+<span>Space: <b>O(total)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — ["a#b", "", "12"]</p>
+<table class="dry-run">
+<tr><th>Step</th><th>Text</th><th>Result</th></tr>
+<tr><td>encode</td><td>"3#a#b" + "0#" + "2#12"</td><td class="hl">"3#a#b0#2#12"</td></tr>
+<tr><td>decode i=0</td><td>len 3 → "a#b"</td><td class="hl">["a#b"]</td></tr>
+<tr><td>decode i=5</td><td>len 0 → ""</td><td class="hl">["a#b", ""]</td></tr>
+<tr><td>decode i=7</td><td>len 2 → "12"</td><td class="hl">["a#b", "", "12"]</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(total)</td><td>O(total)</td></tr><tr><td>Optimal</td><td>O(total)</td><td>O(total)</td></tr></table></div></section>
+</main>
+<footer>DSA Interview Notes · Strings · Part 3 · Java solutions · NeetCode 150 gap-fill</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

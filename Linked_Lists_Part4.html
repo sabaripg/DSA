@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Linked Lists — Part 4 | DSA Interview Notes</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" rel="stylesheet"/>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header{ padding:32px 24px 20px; border-bottom:1px solid var(--card-border); background:linear-gradient(180deg,#ffffff,#f6f7fb); }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{ max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card); border:1px solid var(--card-border); border-radius:10px; }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{ background:var(--card); border:1px solid var(--card-border); border-radius:12px; padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px; box-shadow:0 1px 2px rgba(20,20,40,.04); }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+
+  /* new note format */
+  details.idea{background:#f1effd; border-color:#c9c2f2;}
+  details.idea summary{color:#5a3fc0;}
+  details.dry{background:#eef6fb; border-color:#b9d8ea;}
+  details.dry summary{color:#1d6a96;}
+  .step{margin:14px 0;}
+  .step-title{font-weight:700; font-size:15px; margin:4px 0 6px; display:flex; align-items:center; gap:8px;}
+  .step-title .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  details .inner p{margin:8px 0;}
+  details .inner ul{margin:6px 0; padding-left:20px;}
+  details .inner li{margin-bottom:6px;}
+  p.why{background:rgba(255,255,255,.6); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:14px;}
+  table.tcsc{border-collapse:collapse; width:100%; margin:8px 0; font-size:13px;}
+  table.tcsc th, table.tcsc td{border:1px solid var(--card-border); padding:6px 10px; text-align:left;}
+  table.tcsc th{background:#f3f4f8; color:var(--muted);}
+  details.why .inner{font-size:14px;}
+</style>
+</head>
+<body>
+<header>
+<h1>🔗 Linked Lists — Part 4</h1>
+<p class="sub">Java solutions · Brute Force → Optimal · TC/SC · The 2 NeetCode 150 linked-list problems not in Linked_Lists.html to Linked_Lists_Part3.html: Reorder List and Remove Nth Node From End.</p>
+<details class="tamil">
+<summary>💬 இந்த part-ல என்ன இருக்கு?</summary>
+<div class="inner">Indha Part 4-la rendu: Reorder List (middle kandupidi + second half reverse + merge — moonu basic tricks serthu), Remove Nth Node From End (rendu pointers, n gap).</div>
+</details>
+</header>
+<section class="recognize">
+<h2>🔍 Pattern Radar — Combine the Basic Moves</h2>
+<p>Most linked-list mediums are built from four basic moves: find the middle (slow/fast), reverse, merge, and a dummy head. Spot which ones the problem needs.</p>
+<ul class="signals">
+<li><span class="tag">"L0 → Ln → L1 → Ln−1 …"</span> Middle + reverse second half + alternate merge, all in place (Reorder List).</li>
+<li><span class="tag">"Nth node from the end in one pass"</span> Move <code>fast</code> n steps ahead, then move both; when fast reaches the end, slow is just before the target. Dummy head handles removing the first node (Remove Nth Node).</li>
+</ul>
+<p style="margin-top:12px;"><b>Dummy head:</b> whenever the head itself might be removed or changed, start from <code>dummy = new ListNode(0, head)</code> and return <code>dummy.next</code>.</p>
+</section>
+<nav class="toc">
+<h2>Problems in this pattern</h2>
+<ol>
+<li><a href="#q1">Reorder List — LC 143</a></li>
+<li><a href="#q2">Remove Nth Node From End of List — LC 19</a></li>
+</ol>
+</nav>
+<main>
+<section class="problem" id="q1"><h2>Q1. Reorder List <span class="badge medium">Medium</span> <span class="badge company">LC 143</span> ⭐ VVI</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given the head of a singly linked list <code>L0 → L1 → … → Ln−1 → Ln</code>, reorder it in place to <code>L0 → Ln → L1 → Ln−1 → L2 → Ln−2 → …</code>. Only change the links, not the values.</p>
+<a class="lc-link" href="https://leetcode.com/problems/reorder-list/" target="_blank">leetcode.com/problems/reorder-list</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>head = [1,2,3,4]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[1,4,2,3]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>head = [1,2,3,4,5]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[1,5,2,4,3]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>List-a <b>first, last, second, second-last …</b> order-la in-place-a maathanum. Values maatha koodaadhu, links mattum.</p><p><b>Input:</b> <code>[1,2,3,4,5]</code><br/><b>Expected output:</b> <code>[1,5,2,4,3]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Three steps you already know: (1) find the middle with slow/fast pointers, (2) reverse the second half, (3) merge the two halves by alternating nodes.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Moonu basic steps:</p><ol><li><b>Middle</b>: slow/fast. First half end = slow; <code>slow.next = null</code> panni cut.</li><li>Second half-a <b>reverse</b>.</li><li>Rendu halves-a <b>alternate merge</b>: a1 → b1 → a2 → b2 …</li></ol><p>Brute-la nodes-a ArrayList-la pōttu rendu pakkam irundhu link pannalaam (O(n) space).</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Store Nodes in a List</summary><div class="inner"><p class="why"><b>Idea:</b> Nodes-a ArrayList-la store, i/j pointers rendu end-la irundhu link. O(n) time, O(n) space.</p><pre><code class="language-java">static void reorderListBrute(ListNode head) {
+    List&lt;ListNode&gt; nodes = new ArrayList&lt;&gt;();
+    for (ListNode c = head; c != null; c = c.next) nodes.add(c);
+    int i = 0, j = nodes.size() - 1;
+    while (i &lt; j) {
+        nodes.get(i).next = nodes.get(j);
+        i++;
+        if (i == j) break;
+        nodes.get(j).next = nodes.get(i);
+        j--;
+    }
+    if (!nodes.isEmpty()) nodes.get(i).next = null;
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n)</b> — one pass + linking</span>
+<span>Space: <b>O(n)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Middle + Reverse + Merge</summary><div class="inner"><p class="why"><b>Why this approach?</b> Middle + reverse + merge, ellam in-place: O(n) time, O(1) space.</p><pre><code class="language-java">class Solution {
+    public void reorderList(ListNode head) {
+        if (head == null || head.next == null) return;
+        // 1. find the middle
+        ListNode slow = head, fast = head;
+        while (fast.next != null &amp;&amp; fast.next.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+        // 2. reverse the second half
+        ListNode prev = null, cur = slow.next;
+        slow.next = null;                       // cut the list in two
+        while (cur != null) {
+            ListNode nxt = cur.next;
+            cur.next = prev;
+            prev = cur;
+            cur = nxt;
+        }
+        // 3. merge alternately
+        ListNode a = head, b = prev;
+        while (b != null) {
+            ListNode an = a.next, bn = b.next;
+            a.next = b;
+            b.next = an;
+            a = an;
+            b = bn;
+        }
+    }
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n)</b> — three linear passes</span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — head = [1,2,3,4,5]</p>
+<table class="dry-run">
+<tr><th>Step</th><th>State</th></tr>
+<tr><td>Middle</td><td class="hl">slow at 3 → halves 1→2→3 and 4→5</td></tr>
+<tr><td>Reverse</td><td class="hl">5→4</td></tr>
+<tr><td>Merge</td><td class="hl">1→5→2→4→3</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(n)</td><td>O(n)</td></tr><tr><td>Optimal</td><td>O(n)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q2"><h2>Q2. Remove Nth Node From End of List <span class="badge medium">Medium</span> <span class="badge company">LC 19</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given the head of a linked list, remove the <code>n</code>-th node from the end of the list and return its head.</p>
+<a class="lc-link" href="https://leetcode.com/problems/remove-nth-node-from-end-of-list/" target="_blank">leetcode.com/problems/remove-nth-node-from-end-of-list</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>head = [1,2,3,4,5], n = 2</code></div>
+<div class="io-card"><div class="label">Output</div><code>[1,2,3,5]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>head = [1], n = 1</code></div>
+<div class="io-card"><div class="label">Output</div><code>[]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>head = [1,2], n = 1</code></div>
+<div class="io-card"><div class="label">Output</div><code>[1]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>List-la <b>end-la irundhu n-th node</b>-a remove panni head return pannunga.</p><p><b>Input:</b> <code>[1,2,3,4,5], n = 2</code><br/><b>Expected output:</b> <code>[1,2,3,5]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Put a dummy node before the head. Move <code>fast</code> n + 1 steps from the dummy, then move <code>slow</code> (from dummy) and <code>fast</code> together until fast is null. Now <code>slow.next</code> is the node to delete.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Rendu pass: length kandupidi, <code>len − n</code>-th node-a delete. One pass: <b>rendu pointers n gap-la</b>.</p><ul><li>Dummy → head. fast-a dummy-la irundhu <code>n + 1</code> steps munnaadi anuppu.</li><li>Rendum serndhu nagaru, fast null aagura varaikkum.</li><li>Ippo slow target-ku <b>munnaadi</b> node: <code>slow.next = slow.next.next</code>.</li></ul><p>Dummy yen? Head-e delete aagura case (n = length) easy-a handle aagum.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Two Passes: Count, Then Delete</summary><div class="inner"><p class="why"><b>Idea:</b> First pass length count, second pass (len − n)-th node-ku munnaadi vandhu skip. O(n), rendu passes.</p><pre><code class="language-java">static ListNode removeNthFromEndBrute(ListNode head, int n) {
+    int len = 0;
+    for (ListNode c = head; c != null; c = c.next) len++;
+    ListNode dummy = new ListNode(0, head), cur = dummy;
+    for (int i = 0; i &lt; len - n; i++) cur = cur.next;   // node before the target
+    cur.next = cur.next.next;
+    return dummy.next;
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n)</b> — two passes</span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — One Pass, Two Pointers n Apart</summary><div class="inner"><p class="why"><b>Why this approach?</b> Oru pass, rendu pointers: O(n) time, O(1) space.</p><pre><code class="language-java">class Solution {
+    public ListNode removeNthFromEnd(ListNode head, int n) {
+        ListNode dummy = new ListNode(0, head);
+        ListNode fast = dummy, slow = dummy;
+        for (int i = 0; i &lt;= n; i++) fast = fast.next;   // gap of n + 1
+        while (fast != null) {
+            fast = fast.next;
+            slow = slow.next;
+        }
+        slow.next = slow.next.next;                       // skip the target
+        return dummy.next;
+    }
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n)</b> — one pass</span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — [1,2,3,4,5], n = 2</p>
+<table class="dry-run">
+<tr><th>Step</th><th>slow</th><th>fast</th></tr>
+<tr><td>after n+1 = 3 moves</td><td>dummy</td><td class="hl">3</td></tr>
+<tr><td>move</td><td>1</td><td class="hl">4</td></tr>
+<tr><td>move</td><td>2</td><td class="hl">5</td></tr>
+<tr><td>move</td><td>3</td><td class="hl">null → stop</td></tr>
+<tr><td>delete</td><td>3.next = 5</td><td class="hl">result 1→2→3→5</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(n)</td><td>O(1)</td></tr><tr><td>Optimal</td><td>O(n)</td><td>O(1)</td></tr></table></div></section>
+</main>
+<footer>DSA Interview Notes · Linked Lists · Part 4 · Java solutions · NeetCode 150 gap-fill</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

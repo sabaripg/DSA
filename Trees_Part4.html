@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Trees — Part 4 | DSA Interview Notes</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" rel="stylesheet"/>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header{ padding:32px 24px 20px; border-bottom:1px solid var(--card-border); background:linear-gradient(180deg,#ffffff,#f6f7fb); }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{ max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card); border:1px solid var(--card-border); border-radius:10px; }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{ background:var(--card); border:1px solid var(--card-border); border-radius:12px; padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px; box-shadow:0 1px 2px rgba(20,20,40,.04); }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+
+  /* new note format */
+  details.idea{background:#f1effd; border-color:#c9c2f2;}
+  details.idea summary{color:#5a3fc0;}
+  details.dry{background:#eef6fb; border-color:#b9d8ea;}
+  details.dry summary{color:#1d6a96;}
+  .step{margin:14px 0;}
+  .step-title{font-weight:700; font-size:15px; margin:4px 0 6px; display:flex; align-items:center; gap:8px;}
+  .step-title .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  details .inner p{margin:8px 0;}
+  details .inner ul{margin:6px 0; padding-left:20px;}
+  details .inner li{margin-bottom:6px;}
+  p.why{background:rgba(255,255,255,.6); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:14px;}
+  table.tcsc{border-collapse:collapse; width:100%; margin:8px 0; font-size:13px;}
+  table.tcsc th, table.tcsc td{border:1px solid var(--card-border); padding:6px 10px; text-align:left;}
+  table.tcsc th{background:#f3f4f8; color:var(--muted);}
+  details.why .inner{font-size:14px;}
+</style>
+</head>
+<body>
+<header>
+<h1>🌳 Trees — Part 4</h1>
+<p class="sub">Java solutions · Brute Force → Optimal · TC/SC · The 4 NeetCode 150 tree problems not in Trees.html, Trees_Part2.html or Trees_Part3.html: Invert, Diameter, Subtree, Serialize/Deserialize.</p>
+<details class="tamil">
+<summary>💬 இந்த part-ல என்ன இருக்கு?</summary>
+<div class="inner">Indha Part 4-la romba famous aana 4 tree questions: Invert Binary Tree (5 line answer, aana basics test pannuvaanga), Diameter (height-oda "bend" idea, Max Path Sum maadhiri), Subtree of Another Tree (Same Tree-a ovvoru node-layum), Serialize/Deserialize (Senior / Lead interviews-la design touch-oda varum).</div>
+</details>
+</header>
+<section class="recognize">
+<h2>🔍 Pattern Radar — Which Tree Recursion Is This?</h2>
+<p>All four are post-order or pre-order recursions. Decide what each call returns and what it updates globally.</p>
+<ul class="signals">
+<li><span class="tag">"Mirror / swap / invert"</span> Pre-order: do the work at the node (swap children), then recurse (Invert Binary Tree).</li>
+<li><span class="tag">"Longest path between any two nodes"</span> Post-order returns height; at each node the path that bends here is <code>left + right</code>, kept in a global max (Diameter, Max Path Sum).</li>
+<li><span class="tag">"Is this tree inside that tree"</span> Run Same Tree from every node, or serialise both and do string matching (Subtree of Another Tree).</li>
+<li><span class="tag">"Convert to string and back"</span> Pre-order with null markers is enough to rebuild a tree uniquely (Serialize and Deserialize).</li>
+</ul>
+<p style="margin-top:12px;"><b>Rule:</b> if the answer at a node needs its children's answers, it is post-order. If the parent passes information down, it is pre-order.</p>
+</section>
+<nav class="toc">
+<h2>Problems in this pattern</h2>
+<ol>
+<li><a href="#q1">Invert Binary Tree — LC 226</a></li>
+<li><a href="#q2">Diameter of Binary Tree — LC 543</a></li>
+<li><a href="#q3">Subtree of Another Tree — LC 572</a></li>
+<li><a href="#q4">Serialize and Deserialize Binary Tree — LC 297</a></li>
+</ol>
+</nav>
+<main>
+<section class="problem" id="q1"><h2>Q1. Invert Binary Tree <span class="badge easy">Easy</span> <span class="badge company">LC 226</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given the <code>root</code> of a binary tree, invert the tree (swap every node's left and right children) and return its root.</p>
+<a class="lc-link" href="https://leetcode.com/problems/invert-binary-tree/" target="_blank">leetcode.com/problems/invert-binary-tree</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>root = [4,2,7,1,3,6,9]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[4,7,2,9,6,3,1]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>root = []</code></div>
+<div class="io-card"><div class="label">Output</div><code>[]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Tree-a <b>mirror</b> pannanum: ovvoru node-oda left, right children-a swap.</p><p><b>Input:</b> <code>[4,2,7,1,3,6,9]</code><br/><b>Expected output:</b> <code>[4,7,2,9,6,3,1]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">At each node, swap <code>left</code> and <code>right</code>, then invert both subtrees. Order does not matter as long as every node gets swapped once.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Recursion: node null na return. Illana <code>left</code>, <code>right</code> swap panni, rendu children-kum recursive call. Ovvoru node oru thadava swap aana podhum.</p><p>Iterative venum na BFS queue: poll, swap, children offer.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Build a New Mirrored Copy</summary><div class="inner"><p class="why"><b>Idea:</b> Pudhu mirrored copy tree build pannunga (new nodes): <code>copy.left = mirror(orig.right)</code>. Correct, aana O(n) extra nodes.</p><pre><code class="language-java">static TreeNode invertTreeBrute(TreeNode root) {
+    if (root == null) return null;
+    TreeNode copy = new TreeNode(root.val);        // new node every time
+    copy.left = invertTreeBrute(root.right);
+    copy.right = invertTreeBrute(root.left);
+    return copy;
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n)</b> — every node copied</span>
+<span>Space: <b>O(n) new nodes</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Swap Children In Place, Recurse</summary><div class="inner"><p class="why"><b>Why this approach?</b> In-place swap: O(n) time, O(h) recursion, extra nodes illa.</p><pre><code class="language-java">class Solution {
+    public TreeNode invertTree(TreeNode root) {
+        if (root == null) return null;
+        TreeNode tmp = root.left;          // swap the children
+        root.left = root.right;
+        root.right = tmp;
+        invertTree(root.left);
+        invertTree(root.right);
+        return root;
+    }
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n)</b> — each node once</span>
+<span>Space: <b>O(h)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — root = [4,2,7,1,3,6,9]</p>
+<table class="dry-run">
+<tr><th>Node</th><th>Before (L, R)</th><th>After (L, R)</th></tr>
+<tr><td>4</td><td>2, 7</td><td class="hl">7, 2</td></tr>
+<tr><td>7</td><td>6, 9</td><td class="hl">9, 6</td></tr>
+<tr><td>2</td><td>1, 3</td><td class="hl">3, 1</td></tr>
+<tr><td>leaves</td><td>—</td><td class="hl">unchanged → [4,7,2,9,6,3,1]</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(n)</td><td>O(n) new nodes</td></tr><tr><td>Optimal</td><td>O(n)</td><td>O(h)</td></tr></table></div></section>
+<section class="problem" id="q2"><h2>Q2. Diameter of Binary Tree <span class="badge easy">Easy</span> <span class="badge company">LC 543</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given the <code>root</code> of a binary tree, return the length of its diameter: the number of <b>edges</b> on the longest path between any two nodes. The path may or may not pass through the root.</p>
+<a class="lc-link" href="https://leetcode.com/problems/diameter-of-binary-tree/" target="_blank">leetcode.com/problems/diameter-of-binary-tree</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>root = [1,2,3,4,5]</code></div>
+<div class="io-card"><div class="label">Output</div><code>3  (path 4 → 2 → 1 → 3)</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>root = [1,2]</code></div>
+<div class="io-card"><div class="label">Output</div><code>1</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Tree-la endha rendu nodes naduvula irukkura <b>longest path</b>-oda length (edges count). Root vazhiya pōga vendiyadhilla.</p><p><b>Input:</b> <code>[1,2,3,4,5]</code><br/><b>Expected output:</b> <code>3</code> (4 → 2 → 1 → 3)</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">The longest path "bends" at some node: it goes down the left side and down the right side. Its length there is <code>height(left) + height(right)</code>. Compute heights post-order and keep the best sum in a global variable.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Longest path edhaavadhu oru node-la "valaiyum": left side keezha + right side keezha. Andha node-la length = <code>leftHeight + rightHeight</code>.</p><p>Height function (post-order)-laye idhai calculate panni global <code>best</code> update pannunga, height-a return pannunga. Max Path Sum-oda simple version.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Recompute Heights at Every Node</summary><div class="inner"><p class="why"><b>Idea:</b> Ovvoru node-kum thaniya height(left) + height(right) calculate (height function thirumba thirumba): O(n²) skewed tree-la.</p><pre><code class="language-java">static int heightOf(TreeNode n) {
+    return n == null ? 0 : 1 + Math.max(heightOf(n.left), heightOf(n.right));
+}
+static int diameterBrute(TreeNode root) {
+    if (root == null) return 0;
+    int through = heightOf(root.left) + heightOf(root.right);   // path bending at root
+    return Math.max(through, Math.max(diameterBrute(root.left), diameterBrute(root.right)));
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n²)</b> — height recomputed per node</span>
+<span>Space: <b>O(h)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — One Post-Order Pass, Global Best</summary><div class="inner"><p class="why"><b>Why this approach?</b> Height-um diameter-um oru post-order pass-la: O(n) time, O(h) space.</p><pre><code class="language-java">class Solution {
+    private int best = 0;
+
+    public int diameterOfBinaryTree(TreeNode root) {
+        height(root);
+        return best;
+    }
+
+    private int height(TreeNode node) {
+        if (node == null) return 0;
+        int lh = height(node.left);
+        int rh = height(node.right);
+        best = Math.max(best, lh + rh);      // longest path bending at this node
+        return 1 + Math.max(lh, rh);
+    }
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n)</b> — each node once</span>
+<span>Space: <b>O(h)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — root = [1,2,3,4,5]</p>
+<table class="dry-run">
+<tr><th>Node</th><th>lh, rh</th><th>best</th><th>Returns height</th></tr>
+<tr><td>4</td><td>0, 0</td><td>0</td><td class="hl">1</td></tr>
+<tr><td>5</td><td>0, 0</td><td>0</td><td class="hl">1</td></tr>
+<tr><td>2</td><td>1, 1</td><td>2</td><td class="hl">2</td></tr>
+<tr><td>3</td><td>0, 0</td><td>2</td><td class="hl">1</td></tr>
+<tr><td>1</td><td>2, 1</td><td>3</td><td class="hl">3 → answer 3</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(n²)</td><td>O(h)</td></tr><tr><td>Optimal</td><td>O(n)</td><td>O(h)</td></tr></table></div></section>
+<section class="problem" id="q3"><h2>Q3. Subtree of Another Tree <span class="badge easy">Easy</span> <span class="badge company">LC 572</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given the roots of two binary trees <code>root</code> and <code>subRoot</code>, return <code>true</code> if there is a subtree of <code>root</code> with the same structure and node values as <code>subRoot</code>. A subtree consists of a node and <b>all</b> its descendants.</p>
+<a class="lc-link" href="https://leetcode.com/problems/subtree-of-another-tree/" target="_blank">leetcode.com/problems/subtree-of-another-tree</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>root = [3,4,5,1,2], subRoot = [4,1,2]</code></div>
+<div class="io-card"><div class="label">Output</div><code>true</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>root = [3,4,5,1,2,null,null,null,null,0], subRoot = [4,1,2]</code></div>
+<div class="io-card"><div class="label">Output</div><code>false</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p><code>root</code> tree-kulla <code>subRoot</code> maadhiri exact-a oru <b>subtree</b> irukkaa? Subtree = oru node + adhoda <b>ellā</b> descendants.</p><p><b>Input:</b> <code>root = [3,4,5,1,2], subRoot = [4,1,2]</code><br/><b>Expected output:</b> <code>true</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Simple way: at every node of <code>root</code>, run "Same Tree" against <code>subRoot</code>. Faster way: serialise both trees in pre-order with null markers and check if one string contains the other (use KMP for guaranteed linear time).</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Easy approach: root-la ovvoru node-layum "Same Tree" check (Trees.html Q5). O(m · n).</p><p>Faster: rendu trees-ayum <b>pre-order string</b>-a maathunga, null-ku <code>#</code>, ovvoru value-kum munnaadi separator (<code>,12</code> vs <code>,2</code> confuse aagaama). Appuram <b>KMP</b> vechu subRoot string root string-la irukkaa nu O(m + n)-la check.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Same Tree Check at Every Node</summary><div class="inner"><p class="why"><b>Idea:</b> Ovvoru node-layum Same Tree run pannunga: O(m · n). Interview-la idhu mostly accept aagum, follow-up-ku optimal.</p><pre><code class="language-java">static boolean sameTree(TreeNode a, TreeNode b) {
+    if (a == null || b == null) return a == b;
+    return a.val == b.val &amp;&amp; sameTree(a.left, b.left) &amp;&amp; sameTree(a.right, b.right);
+}
+static boolean isSubtreeBrute(TreeNode root, TreeNode subRoot) {
+    if (root == null) return subRoot == null;
+    return sameTree(root, subRoot) || isSubtreeBrute(root.left, subRoot) || isSubtreeBrute(root.right, subRoot);
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(m · n)</b> — same-tree check from every node</span>
+<span>Space: <b>O(h)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Pre-Order Serialisation + KMP Search</summary><div class="inner"><p class="why"><b>Why this approach?</b> Serialise O(m + n) + KMP O(m + n): linear time, O(m + n) space.</p><pre><code class="language-java">class Solution {
+    public boolean isSubtree(TreeNode root, TreeNode subRoot) {
+        StringBuilder a = new StringBuilder(), b = new StringBuilder();
+        serialize(root, a);
+        serialize(subRoot, b);
+        return kmpContains(a.toString(), b.toString());
+    }
+
+    private void serialize(TreeNode n, StringBuilder sb) {
+        if (n == null) { sb.append(",#"); return; }
+        sb.append(',').append(n.val);        // leading comma: ",2" never matches inside ",12"
+        serialize(n.left, sb);
+        serialize(n.right, sb);
+    }
+
+    private boolean kmpContains(String text, String pat) {
+        int[] lps = new int[pat.length()];
+        for (int i = 1, len = 0; i &lt; pat.length(); ) {
+            if (pat.charAt(i) == pat.charAt(len)) lps[i++] = ++len;
+            else if (len &gt; 0) len = lps[len - 1];
+            else lps[i++] = 0;
+        }
+        for (int i = 0, j = 0; i &lt; text.length(); ) {
+            if (text.charAt(i) == pat.charAt(j)) {
+                i++; j++;
+                if (j == pat.length()) return true;
+            } else if (j &gt; 0) j = lps[j - 1];
+            else i++;
+        }
+        return false;
+    }
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(m + n)</b> — serialise + KMP</span>
+<span>Space: <b>O(m + n)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — root = [3,4,5,1,2], subRoot = [4,1,2]</p>
+<table class="dry-run">
+<tr><th>Step</th><th>Value</th></tr>
+<tr><td>serialize(root)</td><td class="hl">",3,4,1,#,#,2,#,#,5,#,#"</td></tr>
+<tr><td>serialize(subRoot)</td><td class="hl">",4,1,#,#,2,#,#"</td></tr>
+<tr><td>KMP search</td><td class="hl">found at index 2 → true</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(m · n)</td><td>O(h)</td></tr><tr><td>Optimal</td><td>O(m + n)</td><td>O(m + n)</td></tr></table></div></section>
+<section class="problem" id="q4"><h2>Q4. Serialize and Deserialize Binary Tree <span class="badge hard">Hard</span> <span class="badge company">LC 297</span> ⭐ VVI</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Design an algorithm to serialise a binary tree to a string and deserialise that string back to the original tree structure. There is no restriction on the format, as long as the round trip works.</p>
+<a class="lc-link" href="https://leetcode.com/problems/serialize-and-deserialize-binary-tree/" target="_blank">leetcode.com/problems/serialize-and-deserialize-binary-tree</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>root = [1,2,3,null,null,4,5]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[1,2,3,null,null,4,5]  (after serialize → deserialize)</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>root = []</code></div>
+<div class="io-card"><div class="label">Output</div><code>[]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Tree-a oru <b>string</b>-a maathanum (serialize), andha string-la irundhu same tree-a thirumba build pannanum (deserialize). Format namma choice.</p><p><b>Input:</b> <code>[1,2,3,null,null,4,5]</code><br/><b>Expected output:</b> deserialize(serialize(root)) = same tree</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Pre-order traversal with an explicit marker for null children is enough to rebuild the tree uniquely. To deserialise, read tokens in the same pre-order: a number creates a node and recursively builds its left then right child; <code>#</code> returns null.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p><b>Pre-order + null markers</b>: <code>"1,2,#,#,3,4,#,#,5,#,#"</code>. Null-um ezhudhuradhaala shape fully theriyum.</p><p>Deserialize: tokens queue. <code>build()</code>: token <code>#</code> na null; illana node create, <code>node.left = build()</code>, <code>node.right = build()</code>. Serialize panna adhe order-la consume aagum.</p><p>Design discussion bonus: BFS format (LeetCode style), size, recursion depth for skewed trees.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Heap-Style Array Positions (2i+1, 2i+2)</summary><div class="inner"><p class="why"><b>Idea:</b> Array-index format: node i-oda children 2i+1, 2i+2 positions-la, illadha positions-ku null. Simple, aana skewed tree-ku O(2ʰ) size (exponential).</p><pre><code class="language-java">static class CodecBrute {
+    public String serialize(TreeNode root) {
+        List&lt;String&gt; slots = new ArrayList&lt;&gt;();
+        fill(root, 0, slots);
+        return String.join(",", slots);
+    }
+    private void fill(TreeNode n, int i, List&lt;String&gt; slots) {
+        if (n == null) return;
+        while (slots.size() &lt;= i) slots.add("#");    // grows to 2^height for skewed trees
+        slots.set(i, String.valueOf(n.val));
+        fill(n.left, 2 * i + 1, slots);
+        fill(n.right, 2 * i + 2, slots);
+    }
+    public TreeNode deserialize(String data) {
+        if (data.isEmpty()) return null;
+        return build(data.split(","), 0);
+    }
+    private TreeNode build(String[] a, int i) {
+        if (i &gt;= a.length || a[i].equals("#")) return null;
+        TreeNode n = new TreeNode(Integer.parseInt(a[i]));
+        n.left = build(a, 2 * i + 1);
+        n.right = build(a, 2 * i + 2);
+        return n;
+    }
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(2ʰ)</b> — string size explodes for skewed trees</span>
+<span>Space: <b>O(2ʰ)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Pre-Order with Null Markers</summary><div class="inner"><p class="why"><b>Why this approach?</b> Ovvoru node-um oru token + nulls: O(n) time, O(n) string, O(h) recursion.</p><pre><code class="language-java">class Codec {
+    public String serialize(TreeNode root) {
+        StringBuilder sb = new StringBuilder();
+        write(root, sb);
+        return sb.toString();
+    }
+
+    private void write(TreeNode n, StringBuilder sb) {
+        if (n == null) { sb.append("#,"); return; }
+        sb.append(n.val).append(',');
+        write(n.left, sb);
+        write(n.right, sb);
+    }
+
+    public TreeNode deserialize(String data) {
+        Deque&lt;String&gt; tokens = new ArrayDeque&lt;&gt;(Arrays.asList(data.split(",")));
+        return read(tokens);
+    }
+
+    private TreeNode read(Deque&lt;String&gt; tokens) {
+        String t = tokens.poll();
+        if (t.equals("#")) return null;
+        TreeNode n = new TreeNode(Integer.parseInt(t));
+        n.left = read(tokens);          // same pre-order as serialize
+        n.right = read(tokens);
+        return n;
+    }
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n)</b> — one token per node or null</span>
+<span>Space: <b>O(n)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — root = [1,2,3,null,null,4,5]</p>
+<table class="dry-run">
+<tr><th>Step</th><th>Output / token</th><th>Built</th></tr>
+<tr><td>serialize</td><td>"1,2,#,#,3,4,#,#,5,#,#,"</td><td class="hl">—</td></tr>
+<tr><td>read 1</td><td>node 1</td><td class="hl">go left</td></tr>
+<tr><td>read 2, #, #</td><td>node 2, no children</td><td class="hl">1.left = 2</td></tr>
+<tr><td>read 3</td><td>node 3</td><td class="hl">1.right = 3</td></tr>
+<tr><td>read 4, #, #, 5, #, #</td><td>leaves 4, 5</td><td class="hl">3.left = 4, 3.right = 5</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(2ʰ)</td><td>O(2ʰ)</td></tr><tr><td>Optimal</td><td>O(n)</td><td>O(n)</td></tr></table></div></section>
+</main>
+<footer>DSA Interview Notes · Trees · Part 4 · Java solutions · NeetCode 150 gap-fill</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

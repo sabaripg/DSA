@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Binary Search — Part 2 | DSA Interview Notes</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" rel="stylesheet"/>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header{ padding:32px 24px 20px; border-bottom:1px solid var(--card-border); background:linear-gradient(180deg,#ffffff,#f6f7fb); }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{ max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card); border:1px solid var(--card-border); border-radius:10px; }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{ background:var(--card); border:1px solid var(--card-border); border-radius:12px; padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px; box-shadow:0 1px 2px rgba(20,20,40,.04); }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+
+  /* new note format */
+  details.idea{background:#f1effd; border-color:#c9c2f2;}
+  details.idea summary{color:#5a3fc0;}
+  details.dry{background:#eef6fb; border-color:#b9d8ea;}
+  details.dry summary{color:#1d6a96;}
+  .step{margin:14px 0;}
+  .step-title{font-weight:700; font-size:15px; margin:4px 0 6px; display:flex; align-items:center; gap:8px;}
+  .step-title .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  details .inner p{margin:8px 0;}
+  details .inner ul{margin:6px 0; padding-left:20px;}
+  details .inner li{margin-bottom:6px;}
+  p.why{background:rgba(255,255,255,.6); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:14px;}
+  table.tcsc{border-collapse:collapse; width:100%; margin:8px 0; font-size:13px;}
+  table.tcsc th, table.tcsc td{border:1px solid var(--card-border); padding:6px 10px; text-align:left;}
+  table.tcsc th{background:#f3f4f8; color:var(--muted);}
+  details.why .inner{font-size:14px;}
+</style>
+</head>
+<body>
+<header>
+<h1>🔍 Binary Search — Part 2</h1>
+<p class="sub">Java solutions · Brute Force → Optimal · TC/SC · The NeetCode 150 binary-search problem not in Binary_Search.html: Time Based Key-Value Store.</p>
+<details class="tamil">
+<summary>💬 இந்த part-ல என்ன இருக்கு?</summary>
+<div class="inner">Indha Part 2-la oru design problem: Time Based Key-Value Store. Timestamps increasing-a varum, so ovvoru key-kum oru sorted list; get-la "≤ timestamp irukkura last entry" binary search.</div>
+</details>
+</header>
+<section class="recognize">
+<h2>🔍 Pattern Radar — Binary Search Inside a Design Problem</h2>
+<p>When a design problem stores values in time order and asks "the latest value at or before t", the list is already sorted, so search it.</p>
+<ul class="signals">
+<li><span class="tag">"Value at or before timestamp t"</span> Per key, a list of (time, value) appended in increasing time; find the last time ≤ t with binary search (Time Based Key-Value Store).</li>
+<li><span class="tag">"Version / snapshot at time t"</span> Same pattern: Snapshot Array, stock price history.</li>
+</ul>
+<p style="margin-top:12px;"><b>Template "last index with a[i] ≤ t":</b> <code>if (a[mid] &lt;= t) { ans = mid; lo = mid + 1; } else hi = mid − 1;</code></p>
+</section>
+<nav class="toc">
+<h2>Problems in this pattern</h2>
+<ol>
+<li><a href="#q1">Time Based Key-Value Store — LC 981</a></li>
+</ol>
+</nav>
+<main>
+<section class="problem" id="q1"><h2>Q1. Time Based Key-Value Store <span class="badge medium">Medium</span> <span class="badge company">LC 981</span> ⭐ VVI</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Design a class <code>TimeMap</code> with <code>set(key, value, timestamp)</code> and <code>get(key, timestamp)</code>. <code>get</code> returns the value set for <code>key</code> with the largest <code>timestamp_prev ≤ timestamp</code>, or <code>""</code> if there is none. Timestamps passed to <code>set</code> are strictly increasing.</p>
+<a class="lc-link" href="https://leetcode.com/problems/time-based-key-value-store/" target="_blank">leetcode.com/problems/time-based-key-value-store</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>set("foo","bar",1); get("foo",1); get("foo",3); set("foo","bar2",4); get("foo",4); get("foo",5)</code></div>
+<div class="io-card"><div class="label">Output</div><code>"bar", "bar", "bar2", "bar2"</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Key-value store, aana ovvoru value-kum oru <b>timestamp</b>. <code>get(key, t)</code> = <code>t</code>-ku <b>samam illa munnaadi</b> set aana latest value; illana <code>""</code>.</p><p><b>Input:</b> <code>set("foo","bar",1); get("foo",3)</code><br/><b>Expected output:</b> <code>"bar"</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner"><code>HashMap&lt;String, List&lt;entry&gt;&gt;</code>. Because timestamps increase, each list is already sorted by time. In <code>get</code>, binary search for the last entry with time ≤ the given timestamp.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Ovvoru key-kum oru list of (timestamp, value). Set timestamps eppavum increasing, so <b>list already sorted</b> — append podhum.</p><p><code>get</code>: andha list-la <b>last timestamp ≤ t</b> binary search. Kedaikalaina "". TreeMap.floorEntry use pannalaam, aana interview-la binary search ezhudhi kaatunga.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Linear Scan in get</summary><div class="inner"><p class="why"><b>Idea:</b> get-la list-a fully scan panni last valid entry. get O(n).</p><pre><code class="language-java">static class TimeMapBrute {
+    private final Map&lt;String, List&lt;String[]&gt;&gt; map = new HashMap&lt;&gt;();   // {time, value}
+
+    public void set(String key, String value, int timestamp) {
+        map.computeIfAbsent(key, k -&gt; new ArrayList&lt;&gt;()).add(new String[]{String.valueOf(timestamp), value});
+    }
+
+    public String get(String key, int timestamp) {
+        String res = "";
+        for (String[] e : map.getOrDefault(key, List.of()))
+            if (Integer.parseInt(e[0]) &lt;= timestamp) res = e[1];      // later entries win
+        return res;
+    }
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>get O(n)</b> — scan the whole list</span>
+<span>Space: <b>O(total sets)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — HashMap of Sorted Lists + Binary Search</summary><div class="inner"><p class="why"><b>Why this approach?</b> set O(1), get O(log n) binary search.</p><pre><code class="language-java">class TimeMap {
+    private final Map&lt;String, List&lt;Integer&gt;&gt; times = new HashMap&lt;&gt;();
+    private final Map&lt;String, List&lt;String&gt;&gt; values = new HashMap&lt;&gt;();
+
+    public void set(String key, String value, int timestamp) {
+        times.computeIfAbsent(key, k -&gt; new ArrayList&lt;&gt;()).add(timestamp);   // stays sorted
+        values.computeIfAbsent(key, k -&gt; new ArrayList&lt;&gt;()).add(value);
+    }
+
+    public String get(String key, int timestamp) {
+        List&lt;Integer&gt; t = times.get(key);
+        if (t == null) return "";
+        int lo = 0, hi = t.size() - 1, ans = -1;
+        while (lo &lt;= hi) {                       // last index with t[i] &lt;= timestamp
+            int mid = lo + (hi - lo) / 2;
+            if (t.get(mid) &lt;= timestamp) { ans = mid; lo = mid + 1; }
+            else hi = mid - 1;
+        }
+        return ans == -1 ? "" : values.get(key).get(ans);
+    }
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>set O(1), get O(log n)</b> — binary search per get</span>
+<span>Space: <b>O(total sets)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — times for "foo" = [1, 4, 7], get("foo", 5)</p>
+<table class="dry-run">
+<tr><th>lo</th><th>hi</th><th>mid (time)</th><th>Action</th></tr>
+<tr><td>0</td><td>2</td><td>1 (4)</td><td class="hl">4 ≤ 5 → ans = 1, lo = 2</td></tr>
+<tr><td>2</td><td>2</td><td>2 (7)</td><td class="hl">7 &gt; 5 → hi = 1</td></tr>
+<tr><td>2</td><td>1</td><td>—</td><td class="hl">stop → value at index 1 ("bar2")</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>get O(n)</td><td>O(total sets)</td></tr><tr><td>Optimal</td><td>set O(1), get O(log n)</td><td>O(total sets)</td></tr></table></div></section>
+</main>
+<footer>DSA Interview Notes · Binary Search · Part 2 · Java solutions · NeetCode 150 gap-fill</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

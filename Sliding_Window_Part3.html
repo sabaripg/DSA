@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Sliding Window — Part 3 | DSA Interview Notes</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" rel="stylesheet"/>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header{ padding:32px 24px 20px; border-bottom:1px solid var(--card-border); background:linear-gradient(180deg,#ffffff,#f6f7fb); }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{ max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card); border:1px solid var(--card-border); border-radius:10px; }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{ background:var(--card); border:1px solid var(--card-border); border-radius:12px; padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px; box-shadow:0 1px 2px rgba(20,20,40,.04); }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+
+  /* new note format */
+  details.idea{background:#f1effd; border-color:#c9c2f2;}
+  details.idea summary{color:#5a3fc0;}
+  details.dry{background:#eef6fb; border-color:#b9d8ea;}
+  details.dry summary{color:#1d6a96;}
+  .step{margin:14px 0;}
+  .step-title{font-weight:700; font-size:15px; margin:4px 0 6px; display:flex; align-items:center; gap:8px;}
+  .step-title .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  details .inner p{margin:8px 0;}
+  details .inner ul{margin:6px 0; padding-left:20px;}
+  details .inner li{margin-bottom:6px;}
+  p.why{background:rgba(255,255,255,.6); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:14px;}
+  table.tcsc{border-collapse:collapse; width:100%; margin:8px 0; font-size:13px;}
+  table.tcsc th, table.tcsc td{border:1px solid var(--card-border); padding:6px 10px; text-align:left;}
+  table.tcsc th{background:#f3f4f8; color:var(--muted);}
+  details.why .inner{font-size:14px;}
+</style>
+</head>
+<body>
+<header>
+<h1>🪟 Sliding Window — Part 3</h1>
+<p class="sub">Java solutions · Brute Force → Optimal · TC/SC · The 3 NeetCode 150 sliding-window problems not in Sliding_Window.html or Sliding_Window_Part2.html: character replacement, fixed-size anagram window, and the monotonic deque.</p>
+<details class="tamil">
+<summary>💬 இந்த part-ல என்ன இருக்கு?</summary>
+<div class="inner">Indha Part 3-la moonu: Longest Repeating Character Replacement (variable window + max frequency trick), Permutation in String (fixed size window + 26 counts), Sliding Window Maximum (monotonic deque — Hard, aana romba common).</div>
+</details>
+</header>
+<section class="recognize">
+<h2>🔍 Pattern Radar — Which Window Is This?</h2>
+<p>Decide: is the window size fixed or variable, and what do you need to know about the window in O(1)?</p>
+<ul class="signals">
+<li><span class="tag">"Longest substring where at most k changes"</span> Variable window; it stays valid while <code>windowLength − maxFreq ≤ k</code> (Character Replacement).</li>
+<li><span class="tag">"Does s2 contain a permutation of s1"</span> Fixed window of size <code>|s1|</code>; compare 26 letter counts as it slides (Permutation in String, Find All Anagrams).</li>
+<li><span class="tag">"Max / min of every window"</span> Monotonic deque of indices: drop smaller values from the back, expired indices from the front (Sliding Window Maximum).</li>
+</ul>
+<p style="margin-top:12px;"><b>Template:</b> expand <code>right</code> every step; shrink <code>left</code> only while the window breaks the rule; record the answer after shrinking.</p>
+</section>
+<nav class="toc">
+<h2>Problems in this pattern</h2>
+<ol>
+<li><a href="#q1">Longest Repeating Character Replacement — LC 424</a></li>
+<li><a href="#q2">Permutation in String — LC 567</a></li>
+<li><a href="#q3">Sliding Window Maximum — LC 239</a></li>
+</ol>
+</nav>
+<main>
+<section class="problem" id="q1"><h2>Q1. Longest Repeating Character Replacement <span class="badge medium">Medium</span> <span class="badge company">LC 424</span> ⭐ VVI</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">You are given a string <code>s</code> of uppercase letters and an integer <code>k</code>. You may change any character to any other uppercase letter at most <code>k</code> times. Return the length of the longest substring containing the same letter you can get.</p>
+<a class="lc-link" href="https://leetcode.com/problems/longest-repeating-character-replacement/" target="_blank">leetcode.com/problems/longest-repeating-character-replacement</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>s = "ABAB", k = 2</code></div>
+<div class="io-card"><div class="label">Output</div><code>4</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>s = "AABABBA", k = 1</code></div>
+<div class="io-card"><div class="label">Output</div><code>4</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Uppercase string, max <code>k</code> characters-a maathalaam. Ellā letters-um <b>same</b>-a irukkura longest substring length?</p><p><b>Input:</b> <code>s = "AABABBA", k = 1</code><br/><b>Expected output:</b> <code>4</code> ("ABBB" → oru A maathi "BBBB")</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">In a window, the cheapest fix is to keep the most frequent letter and change the rest: <code>changes = length − maxFreq</code>. Grow the window; if changes exceed <code>k</code>, move <code>left</code> by one.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Window-la most frequent letter-a vechukittu matha ellathaiyum maathanum: <code>changes = len − maxFreq</code>. Idhu ≤ k na window valid.</p><ul><li>right-a add, count update, <code>maxFreq = max(maxFreq, count)</code>.</li><li><code>len − maxFreq &gt; k</code> na left-a oru step nagarthu (count--).</li></ul><p>Trick: <code>maxFreq</code>-a kammi panna vendaam. Answer periyadhaa aaganum na maxFreq periyadhaa aaganum, so stale value answer-a thappaakkaadhu.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Every Substring, Track Counts</summary><div class="inner"><p class="why"><b>Idea:</b> Ellā substrings (i, j)-kum counts maintain panni <code>len − maxFreq ≤ k</code> check. O(n² · 26).</p><pre><code class="language-java">static int characterReplacementBrute(String s, int k) {
+    int best = 0;
+    for (int i = 0; i &lt; s.length(); i++) {
+        int[] cnt = new int[26];
+        int maxF = 0;
+        for (int j = i; j &lt; s.length(); j++) {
+            maxF = Math.max(maxF, ++cnt[s.charAt(j) - 'A']);
+            if (j - i + 1 - maxF &lt;= k) best = Math.max(best, j - i + 1);
+        }
+    }
+    return best;
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n²)</b> — all substrings</span>
+<span>Space: <b>O(26)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Variable Window, len − maxFreq ≤ k</summary><div class="inner"><p class="why"><b>Why this approach?</b> Ovvoru char window-la oru thadava varum, oru thadava pōgum: O(n) time, O(26) space.</p><pre><code class="language-java">class Solution {
+    public int characterReplacement(String s, int k) {
+        int[] cnt = new int[26];
+        int left = 0, maxF = 0, best = 0;
+        for (int right = 0; right &lt; s.length(); right++) {
+            maxF = Math.max(maxF, ++cnt[s.charAt(right) - 'A']);
+            while (right - left + 1 - maxF &gt; k) {        // too many changes needed
+                cnt[s.charAt(left) - 'A']--;
+                left++;
+            }
+            best = Math.max(best, right - left + 1);
+        }
+        return best;
+    }
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n)</b> — each char in and out once</span>
+<span>Space: <b>O(26)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — s = "AABABBA", k = 1</p>
+<table class="dry-run">
+<tr><th>right (char)</th><th>maxF</th><th>Window</th><th>best</th></tr>
+<tr><td>0 (A)</td><td>1</td><td>A</td><td class="hl">1</td></tr>
+<tr><td>1 (A)</td><td>2</td><td>AA</td><td class="hl">2</td></tr>
+<tr><td>2 (B)</td><td>2</td><td>AAB</td><td class="hl">3</td></tr>
+<tr><td>3 (A)</td><td>3</td><td>AABA</td><td class="hl">4</td></tr>
+<tr><td>4 (B)</td><td>3</td><td>AABAB → shrink → ABAB</td><td class="hl">4</td></tr>
+<tr><td>5 (B)</td><td>3</td><td>BABB → shrink → BABB</td><td class="hl">4</td></tr>
+<tr><td>6 (A)</td><td>3</td><td>BABBA → shrink → ABBA</td><td class="hl">4</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(n²)</td><td>O(26)</td></tr><tr><td>Optimal</td><td>O(n)</td><td>O(26)</td></tr></table></div></section>
+<section class="problem" id="q2"><h2>Q2. Permutation in String <span class="badge medium">Medium</span> <span class="badge company">LC 567</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given two strings <code>s1</code> and <code>s2</code>, return <code>true</code> if <code>s2</code> contains a permutation of <code>s1</code> as a substring.</p>
+<a class="lc-link" href="https://leetcode.com/problems/permutation-in-string/" target="_blank">leetcode.com/problems/permutation-in-string</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>s1 = "ab", s2 = "eidbaooo"</code></div>
+<div class="io-card"><div class="label">Output</div><code>true  ("ba")</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>s1 = "ab", s2 = "eidboaoo"</code></div>
+<div class="io-card"><div class="label">Output</div><code>false</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p><code>s2</code>-la <code>s1</code>-oda edhaavadhu <b>permutation</b> (same letters, endha order-um) continuous substring-a irukkaa?</p><p><b>Input:</b> <code>s1 = "ab", s2 = "eidbaooo"</code><br/><b>Expected output:</b> <code>true</code> ("ba")</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">A permutation has the same letter counts. Slide a window of length <code>|s1|</code> over <code>s2</code>, add the new letter and remove the old one, and compare the 26 counts (or keep a running "matches" counter).</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Permutation = same letter counts. So <b>fixed size window</b> (size = s1 length) s2 mēla slide pannunga, 26-size count array maintain.</p><p>Ovvoru step: pudhu char add, window-vittu pōra char remove, <code>Arrays.equals(need, have)</code> (26 compare = O(1)). Faster version-la "matches" counter vechu 26 compare-um avoid pannalaam.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Sort Every Window</summary><div class="inner"><p class="why"><b>Idea:</b> s2-la ovvoru length-|s1| substring-ayum sort panni sorted s1 kooda compare. O(n · m log m).</p><pre><code class="language-java">static boolean checkInclusionBrute(String s1, String s2) {
+    char[] a = s1.toCharArray(); Arrays.sort(a);
+    String target = new String(a);
+    for (int i = 0; i + s1.length() &lt;= s2.length(); i++) {
+        char[] w = s2.substring(i, i + s1.length()).toCharArray();
+        Arrays.sort(w);                                  // sort each window
+        if (new String(w).equals(target)) return true;
+    }
+    return false;
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n · m log m)</b> — sort per window</span>
+<span>Space: <b>O(m)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Fixed Window, 26 Letter Counts</summary><div class="inner"><p class="why"><b>Why this approach?</b> Window slide O(1) update + 26 compare: O(26 · n) = O(n) time, O(26) space.</p><pre><code class="language-java">class Solution {
+    public boolean checkInclusion(String s1, String s2) {
+        int m = s1.length();
+        if (m &gt; s2.length()) return false;
+        int[] need = new int[26], have = new int[26];
+        for (int i = 0; i &lt; m; i++) {
+            need[s1.charAt(i) - 'a']++;
+            have[s2.charAt(i) - 'a']++;
+        }
+        if (Arrays.equals(need, have)) return true;
+        for (int i = m; i &lt; s2.length(); i++) {
+            have[s2.charAt(i) - 'a']++;            // letter entering the window
+            have[s2.charAt(i - m) - 'a']--;        // letter leaving the window
+            if (Arrays.equals(need, have)) return true;
+        }
+        return false;
+    }
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n)</b> — 26-compare per step</span>
+<span>Space: <b>O(26)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — s1 = "ab", s2 = "eidbaooo"</p>
+<table class="dry-run">
+<tr><th>Window</th><th>Counts</th><th>Match?</th></tr>
+<tr><td>"ei"</td><td>e1 i1</td><td class="hl">no</td></tr>
+<tr><td>"id"</td><td>i1 d1</td><td class="hl">no</td></tr>
+<tr><td>"db"</td><td>d1 b1</td><td class="hl">no</td></tr>
+<tr><td>"ba"</td><td>a1 b1</td><td class="hl">yes → true</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(n · m log m)</td><td>O(m)</td></tr><tr><td>Optimal</td><td>O(n)</td><td>O(26)</td></tr></table></div></section>
+<section class="problem" id="q3"><h2>Q3. Sliding Window Maximum <span class="badge hard">Hard</span> <span class="badge company">LC 239</span> ⭐ VVI</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">You are given an integer array <code>nums</code> and a window of size <code>k</code> moving from left to right one position at a time. Return the maximum of each window.</p>
+<a class="lc-link" href="https://leetcode.com/problems/sliding-window-maximum/" target="_blank">leetcode.com/problems/sliding-window-maximum</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [1,3,-1,-3,5,3,6,7], k = 3</code></div>
+<div class="io-card"><div class="label">Output</div><code>[3,3,5,5,6,7]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [1], k = 1</code></div>
+<div class="io-card"><div class="label">Output</div><code>[1]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Size <code>k</code> window array mēla ōdudhu. Ovvoru window position-kum <b>maximum</b> enna?</p><p><b>Input:</b> <code>[1,3,-1,-3,5,3,6,7], k = 3</code><br/><b>Expected output:</b> <code>[3,3,5,5,6,7]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Keep a deque of <b>indices</b> whose values are in decreasing order. When a new value comes, pop smaller values from the back (they can never be a max again). Pop the front if it has left the window. The front is always the current max.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p><b>Monotonic decreasing deque</b> (indices):</p><ul><li>Pudhu value vandhaa, back-la irukkura chinna values ellam pop: avanga ini max aagave mudiyaadhu (pudhu periya value avangala vida late-a expire aagum).</li><li>Front index window-ku veliya pōna pop.</li><li>Front = current window max.</li></ul><p>Ovvoru index oru thadava push, oru thadava pop: O(n). Heap version O(n log n) dhaan.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Scan Every Window</summary><div class="inner"><p class="why"><b>Idea:</b> Ovvoru window-kum k elements scan panni max. O(n · k).</p><pre><code class="language-java">static int[] maxSlidingWindowBrute(int[] nums, int k) {
+    int[] res = new int[nums.length - k + 1];
+    for (int i = 0; i + k &lt;= nums.length; i++) {
+        int mx = Integer.MIN_VALUE;
+        for (int j = i; j &lt; i + k; j++) mx = Math.max(mx, nums[j]);
+        res[i] = mx;
+    }
+    return res;
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n · k)</b> — k work per window</span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Monotonic Deque of Indices</summary><div class="inner"><p class="why"><b>Why this approach?</b> Deque amortised O(1): O(n) time, O(k) space.</p><pre><code class="language-java">class Solution {
+    public int[] maxSlidingWindow(int[] nums, int k) {
+        int n = nums.length;
+        int[] res = new int[n - k + 1];
+        Deque&lt;Integer&gt; dq = new ArrayDeque&lt;&gt;();          // indices, values decreasing
+        for (int i = 0; i &lt; n; i++) {
+            if (!dq.isEmpty() &amp;&amp; dq.peekFirst() &lt;= i - k) dq.pollFirst();      // out of window
+            while (!dq.isEmpty() &amp;&amp; nums[dq.peekLast()] &lt;= nums[i]) dq.pollLast();  // useless
+            dq.offerLast(i);
+            if (i &gt;= k - 1) res[i - k + 1] = nums[dq.peekFirst()];
+        }
+        return res;
+    }
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n)</b> — each index pushed and popped once</span>
+<span>Space: <b>O(k)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — nums = [1,3,-1,-3,5,3,6,7], k = 3</p>
+<table class="dry-run">
+<tr><th>i (value)</th><th>Deque values after</th><th>Window max</th></tr>
+<tr><td>0 (1)</td><td>[1]</td><td class="hl">—</td></tr>
+<tr><td>1 (3)</td><td>[3]</td><td class="hl">—</td></tr>
+<tr><td>2 (-1)</td><td>[3, -1]</td><td class="hl">3</td></tr>
+<tr><td>3 (-3)</td><td>[3, -1, -3]</td><td class="hl">3</td></tr>
+<tr><td>4 (5)</td><td>[5]</td><td class="hl">5</td></tr>
+<tr><td>5 (3)</td><td>[5, 3]</td><td class="hl">5</td></tr>
+<tr><td>6 (6)</td><td>[6]</td><td class="hl">6</td></tr>
+<tr><td>7 (7)</td><td>[7]</td><td class="hl">7</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(n · k)</td><td>O(1)</td></tr><tr><td>Optimal</td><td>O(n)</td><td>O(k)</td></tr></table></div></section>
+</main>
+<footer>DSA Interview Notes · Sliding Window · Part 3 · Java solutions · NeetCode 150 gap-fill</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

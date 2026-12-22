@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Dynamic Programming — Part 5: more 1-D DP | DSA Interview Notes</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" rel="stylesheet"/>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header{ padding:32px 24px 20px; border-bottom:1px solid var(--card-border); background:linear-gradient(180deg,#ffffff,#f6f7fb); }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{ max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card); border:1px solid var(--card-border); border-radius:10px; }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{ background:var(--card); border:1px solid var(--card-border); border-radius:12px; padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px; box-shadow:0 1px 2px rgba(20,20,40,.04); }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+
+  /* new note format */
+  details.idea{background:#f1effd; border-color:#c9c2f2;}
+  details.idea summary{color:#5a3fc0;}
+  details.dry{background:#eef6fb; border-color:#b9d8ea;}
+  details.dry summary{color:#1d6a96;}
+  .step{margin:14px 0;}
+  .step-title{font-weight:700; font-size:15px; margin:4px 0 6px; display:flex; align-items:center; gap:8px;}
+  .step-title .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  details .inner p{margin:8px 0;}
+  details .inner ul{margin:6px 0; padding-left:20px;}
+  details .inner li{margin-bottom:6px;}
+  p.why{background:rgba(255,255,255,.6); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:14px;}
+  table.tcsc{border-collapse:collapse; width:100%; margin:8px 0; font-size:13px;}
+  table.tcsc th, table.tcsc td{border:1px solid var(--card-border); padding:6px 10px; text-align:left;}
+  table.tcsc th{background:#f3f4f8; color:var(--muted);}
+  details.why .inner{font-size:14px;}
+</style>
+</head>
+<body>
+<header>
+<h1>🧮 Dynamic Programming — Part 5: more 1-D DP</h1>
+<p class="sub">Java solutions · Brute Force (plain recursion) → Optimal · TC/SC · The 4 NeetCode 150 1-D DP problems not in DP.html to DP_Part4.html.</p>
+<details class="tamil">
+<summary>💬 இந்த part-ல என்ன இருக்கு?</summary>
+<div class="inner">Indha Part 5-la 4 one-dimensional DP: House Robber II (circular — rendu cases), Palindromic Substrings (expand around center), Maximum Product Subarray (min-um max-um track), Partition Equal Subset Sum (0/1 knapsack boolean).</div>
+</details>
+</header>
+<section class="recognize">
+<h2>🔍 Pattern Radar — Which 1-D DP Twist Is This?</h2>
+<p>Each problem is a known DP with one twist. Name the base problem, then handle the twist.</p>
+<ul class="signals">
+<li><span class="tag">"Houses in a circle"</span> First and last cannot both be taken: answer = max(rob without last, rob without first) (House Robber II).</li>
+<li><span class="tag">"Count palindromic substrings"</span> Every palindrome has a center; expand from each of the 2n − 1 centers (Palindromic Substrings).</li>
+<li><span class="tag">"Max product subarray"</span> A negative number flips max and min, so carry both the largest and the smallest product ending here (Maximum Product Subarray).</li>
+<li><span class="tag">"Split into two equal-sum halves"</span> Find a subset with sum = total / 2: boolean 0/1 knapsack, loop sums backwards (Partition Equal Subset Sum).</li>
+</ul>
+<p style="margin-top:12px;"><b>Reminder:</b> write the recursion first (that is your brute force), spot the repeated states, then turn it into a table and shrink the table to a few variables when only the last row is used.</p>
+</section>
+<nav class="toc">
+<h2>Problems in this pattern</h2>
+<ol>
+<li><a href="#q1">House Robber II — LC 213</a></li>
+<li><a href="#q2">Palindromic Substrings — LC 647</a></li>
+<li><a href="#q3">Maximum Product Subarray — LC 152</a></li>
+<li><a href="#q4">Partition Equal Subset Sum — LC 416</a></li>
+</ol>
+</nav>
+<main>
+<section class="problem" id="q1"><h2>Q1. House Robber II <span class="badge medium">Medium</span> <span class="badge company">LC 213</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Houses are arranged in a <b>circle</b>, so the first and last houses are neighbours. Adjacent houses cannot both be robbed. Given <code>nums</code> (money in each house), return the maximum amount you can rob.</p>
+<a class="lc-link" href="https://leetcode.com/problems/house-robber-ii/" target="_blank">leetcode.com/problems/house-robber-ii</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [2,3,2]</code></div>
+<div class="io-card"><div class="label">Output</div><code>3</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [1,2,3,1]</code></div>
+<div class="io-card"><div class="label">Output</div><code>4</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [1,2,3]</code></div>
+<div class="io-card"><div class="label">Output</div><code>3</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>House Robber maadhiri, aana houses <b>circle</b>-la: first and last house pakkathu pakkathu. Adjacent rob panna koodaadhu. Max money?</p><p><b>Input:</b> <code>[2,3,2]</code><br/><b>Expected output:</b> <code>3</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">The only new rule is "not both the first and the last". So solve the normal House Robber twice: once on houses <code>0..n−2</code> and once on <code>1..n−1</code>, and take the larger. Handle <code>n == 1</code> separately.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Pudhu rule: first-um last-um serthu edukka koodaadhu. So rendu normal House Robber run pannunga:</p><ul><li>Last house illama: <code>0..n−2</code>.</li><li>First house illama: <code>1..n−1</code>.</li></ul><p>Rendula max. Oru house mattum na adhuve answer.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Recursion With a "First Taken" Flag</summary><div class="inner"><p class="why"><b>Idea:</b> Recursion: ovvoru house-kum rob / skip, first house rob pannoma nu flag vechu last-la check. O(2ⁿ).</p><pre><code class="language-java">static int robIIBrute(int[] nums) {
+    if (nums.length == 1) return nums[0];
+    return Math.max(go(nums, 1, false), nums[0] + go(nums, 2, true));
+}
+static int go(int[] a, int i, boolean firstTaken) {
+    if (i &gt;= a.length) return 0;
+    if (i == a.length - 1 &amp;&amp; firstTaken) return 0;        // last house is next to the first
+    return Math.max(go(a, i + 1, firstTaken), a[i] + go(a, i + 2, firstTaken));
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(2ⁿ)</b> — two branches per house</span>
+<span>Space: <b>O(n)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Two Linear House Robbers</summary><div class="inner"><p class="why"><b>Why this approach?</b> Rendu linear passes, rendu variables: O(n) time, O(1) space.</p><pre><code class="language-java">class Solution {
+    public int rob(int[] nums) {
+        int n = nums.length;
+        if (n == 1) return nums[0];
+        return Math.max(robLine(nums, 0, n - 2), robLine(nums, 1, n - 1));
+    }
+
+    private int robLine(int[] a, int lo, int hi) {
+        int prev2 = 0, prev1 = 0;            // best up to i-2, best up to i-1
+        for (int i = lo; i &lt;= hi; i++) {
+            int cur = Math.max(prev1, prev2 + a[i]);
+            prev2 = prev1;
+            prev1 = cur;
+        }
+        return prev1;
+    }
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n)</b> — two passes</span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — nums = [1,2,3,1]</p>
+<table class="dry-run">
+<tr><th>Range</th><th>House values</th><th>Best</th></tr>
+<tr><td>0..2</td><td>1, 2, 3</td><td class="hl">max(2, 1+3) = 4</td></tr>
+<tr><td>1..3</td><td>2, 3, 1</td><td class="hl">max(3, 2+1) = 3</td></tr>
+<tr><td>answer</td><td>—</td><td class="hl">max(4, 3) = 4</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(2ⁿ)</td><td>O(n)</td></tr><tr><td>Optimal</td><td>O(n)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q2"><h2>Q2. Palindromic Substrings <span class="badge medium">Medium</span> <span class="badge company">LC 647</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given a string <code>s</code>, return the number of palindromic substrings in it (substrings at different positions count separately).</p>
+<a class="lc-link" href="https://leetcode.com/problems/palindromic-substrings/" target="_blank">leetcode.com/problems/palindromic-substrings</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>s = "abc"</code></div>
+<div class="io-card"><div class="label">Output</div><code>3  ("a", "b", "c")</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>s = "aaa"</code></div>
+<div class="io-card"><div class="label">Output</div><code>6  ("a"×3, "aa"×2, "aaa")</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>String-la evvalavu <b>palindromic substrings</b>? Different positions-la irundhaa separate-a count.</p><p><b>Input:</b> <code>"aaa"</code><br/><b>Expected output:</b> <code>6</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Every palindrome is centred on a character (odd length) or between two characters (even length). From each of the <code>2n − 1</code> centres, expand outwards while the ends match, counting one palindrome per successful step.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Ovvoru palindrome-kum oru <b>center</b> irukku: oru char (odd length) illa rendu chars naduvula (even). Mottham <code>2n − 1</code> centers.</p><p>Ovvoru center-la irundhu <code>l--, r++</code> expand, <code>s[l] == s[r]</code> irukkura varaikkum count++. DP table (<code>dp[i][j]</code>) version-um irukku, aana O(n²) space; expand version O(1) space.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Check Every Substring</summary><div class="inner"><p class="why"><b>Idea:</b> Ellā substrings-um generate panni ovvonnum palindrome-aa nu check. O(n³).</p><pre><code class="language-java">static int countSubstringsBrute(String s) {
+    int count = 0;
+    for (int i = 0; i &lt; s.length(); i++)
+        for (int j = i; j &lt; s.length(); j++) {
+            int l = i, r = j;
+            while (l &lt; r &amp;&amp; s.charAt(l) == s.charAt(r)) { l++; r--; }
+            if (l &gt;= r) count++;                       // s[i..j] is a palindrome
+        }
+    return count;
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n³)</b> — n² substrings × n check</span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Expand Around Every Center</summary><div class="inner"><p class="why"><b>Why this approach?</b> 2n − 1 centers × max n expand: O(n²) time, O(1) space.</p><pre><code class="language-java">class Solution {
+    public int countSubstrings(String s) {
+        int count = 0;
+        for (int c = 0; c &lt; s.length(); c++) {
+            count += expand(s, c, c);        // odd length, centre at c
+            count += expand(s, c, c + 1);    // even length, centre between c and c+1
+        }
+        return count;
+    }
+
+    private int expand(String s, int l, int r) {
+        int found = 0;
+        while (l &gt;= 0 &amp;&amp; r &lt; s.length() &amp;&amp; s.charAt(l) == s.charAt(r)) {
+            found++;
+            l--; r++;
+        }
+        return found;
+    }
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n²)</b> — 2n − 1 centres</span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — s = "aaa"</p>
+<table class="dry-run">
+<tr><th>Center</th><th>Palindromes found</th><th>Running count</th></tr>
+<tr><td>0</td><td>"a"</td><td class="hl">1</td></tr>
+<tr><td>0|1</td><td>"aa"</td><td class="hl">2</td></tr>
+<tr><td>1</td><td>"a", "aaa"</td><td class="hl">4</td></tr>
+<tr><td>1|2</td><td>"aa"</td><td class="hl">5</td></tr>
+<tr><td>2</td><td>"a"</td><td class="hl">6</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(n³)</td><td>O(1)</td></tr><tr><td>Optimal</td><td>O(n²)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q3"><h2>Q3. Maximum Product Subarray <span class="badge medium">Medium</span> <span class="badge company">LC 152</span> ⭐ VVI</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an integer array <code>nums</code>, find a non-empty contiguous subarray with the largest product, and return the product.</p>
+<a class="lc-link" href="https://leetcode.com/problems/maximum-product-subarray/" target="_blank">leetcode.com/problems/maximum-product-subarray</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [2,3,-2,4]</code></div>
+<div class="io-card"><div class="label">Output</div><code>6  ([2,3])</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [-2,0,-1]</code></div>
+<div class="io-card"><div class="label">Output</div><code>0</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Array-la <b>largest product</b> varra continuous subarray-oda product.</p><p><b>Input:</b> <code>[2,3,-2,4]</code><br/><b>Expected output:</b> <code>6</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Kadane for products, but a negative number turns the smallest product into the largest. So track both <code>maxHere</code> and <code>minHere</code> (products of subarrays ending at <code>i</code>). For each number, the new max is the largest of <code>x</code>, <code>maxHere·x</code>, <code>minHere·x</code>.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Kadane maadhiri, aana twist: negative number-aala <b>periya negative × negative = periya positive</b>. So rendu values track pannunga: i-la mudiyura <b>max product</b>, <b>min product</b>.</p><p>Pudhu x: candidates <code>x</code>, <code>max·x</code>, <code>min·x</code>. Avangala vechu pudhu max, min. Zero vandhaa automatic-a reset aagum (x = 0 candidate).</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Every Subarray Product</summary><div class="inner"><p class="why"><b>Idea:</b> Ellā subarrays (i, j)-kum running product, max. O(n²).</p><pre><code class="language-java">static int maxProductBrute(int[] nums) {
+    int best = Integer.MIN_VALUE;
+    for (int i = 0; i &lt; nums.length; i++) {
+        int prod = 1;
+        for (int j = i; j &lt; nums.length; j++) {
+            prod *= nums[j];
+            best = Math.max(best, prod);
+        }
+    }
+    return best;
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n²)</b> — all subarrays</span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Track Max and Min Product Ending Here</summary><div class="inner"><p class="why"><b>Why this approach?</b> Oru pass, rendu variables: O(n) time, O(1) space.</p><pre><code class="language-java">class Solution {
+    public int maxProduct(int[] nums) {
+        int maxHere = nums[0], minHere = nums[0], best = nums[0];
+        for (int i = 1; i &lt; nums.length; i++) {
+            int x = nums[i];
+            int a = maxHere * x, b = minHere * x;
+            maxHere = Math.max(x, Math.max(a, b));     // a negative x can turn min into max
+            minHere = Math.min(x, Math.min(a, b));
+            best = Math.max(best, maxHere);
+        }
+        return best;
+    }
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n)</b> — one pass</span>
+<span>Space: <b>O(1)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — nums = [2,3,-2,4]</p>
+<table class="dry-run">
+<tr><th>x</th><th>maxHere</th><th>minHere</th><th>best</th></tr>
+<tr><td>2</td><td>2</td><td>2</td><td class="hl">2</td></tr>
+<tr><td>3</td><td>6</td><td>3</td><td class="hl">6</td></tr>
+<tr><td>-2</td><td>-2</td><td>-12</td><td class="hl">6</td></tr>
+<tr><td>4</td><td>4</td><td>-48</td><td class="hl">6</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(n²)</td><td>O(1)</td></tr><tr><td>Optimal</td><td>O(n)</td><td>O(1)</td></tr></table></div></section>
+<section class="problem" id="q4"><h2>Q4. Partition Equal Subset Sum <span class="badge medium">Medium</span> <span class="badge company">LC 416</span> ⭐ VVI</h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given an integer array <code>nums</code> of positive numbers, return <code>true</code> if you can split it into two subsets with equal sums.</p>
+<a class="lc-link" href="https://leetcode.com/problems/partition-equal-subset-sum/" target="_blank">leetcode.com/problems/partition-equal-subset-sum</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [1,5,11,5]</code></div>
+<div class="io-card"><div class="label">Output</div><code>true  ([1,5,5] and [11])</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>nums = [1,2,3,5]</code></div>
+<div class="io-card"><div class="label">Output</div><code>false</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Positive numbers array-a <b>rendu subsets</b>-a pirikkanum, rendu sums-um samam. Mudiyumaa?</p><p><b>Input:</b> <code>[1,5,11,5]</code><br/><b>Expected output:</b> <code>true</code> ([1,5,5] and [11])</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">If the total is odd, it is impossible. Otherwise you need one subset with sum <code>total / 2</code>. Boolean 0/1 knapsack: <code>dp[s]</code> = can some subset reach sum <code>s</code>; for each number loop <code>s</code> <b>downwards</b> so each number is used once.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Total odd na udane false. Illana <b>oru subset sum = total / 2</b> kedaichaa podhum (meedhi automatic-a matha half).</p><p>So Subset Sum DP: <code>dp[0] = true</code>; ovvoru number-kum <code>s</code> target-la irundhu num varaikkum <b>keezha</b>: <code>dp[s] |= dp[s − num]</code>. Reverse loop yen? Same number rendu thadava use aaga koodaadhu.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Include / Exclude Recursion</summary><div class="inner"><p class="why"><b>Idea:</b> Ovvoru number-kum include / exclude recursion, target sum reach aagudhaa. O(2ⁿ).</p><pre><code class="language-java">static boolean canPartitionBrute(int[] nums) {
+    int total = 0;
+    for (int x : nums) total += x;
+    if (total % 2 != 0) return false;
+    return reach(nums, 0, total / 2);
+}
+static boolean reach(int[] a, int i, int left) {
+    if (left == 0) return true;
+    if (i == a.length || left &lt; 0) return false;
+    return reach(a, i + 1, left - a[i]) || reach(a, i + 1, left);
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(2ⁿ)</b> — two branches per number</span>
+<span>Space: <b>O(n)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Boolean 0/1 Knapsack, Sums Backwards</summary><div class="inner"><p class="why"><b>Why this approach?</b> O(n · target) time, O(target) space.</p><pre><code class="language-java">class Solution {
+    public boolean canPartition(int[] nums) {
+        int total = 0;
+        for (int x : nums) total += x;
+        if (total % 2 != 0) return false;
+        int target = total / 2;
+
+        boolean[] dp = new boolean[target + 1];
+        dp[0] = true;                                  // empty subset
+        for (int x : nums)
+            for (int s = target; s &gt;= x; s--)          // backwards: each number used once
+                dp[s] = dp[s] || dp[s - x];
+        return dp[target];
+    }
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n · target)</b> — target = total / 2</span>
+<span>Space: <b>O(target)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — nums = [1,5,11,5], target = 11</p>
+<table class="dry-run">
+<tr><th>After number</th><th>Reachable sums ≤ 11</th><th>dp[11]?</th></tr>
+<tr><td>start</td><td>{0}</td><td class="hl">no</td></tr>
+<tr><td>1</td><td>{0,1}</td><td class="hl">no</td></tr>
+<tr><td>5</td><td>{0,1,5,6}</td><td class="hl">no</td></tr>
+<tr><td>11</td><td>{0,1,5,6,11}</td><td class="hl">yes → true</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(2ⁿ)</td><td>O(n)</td></tr><tr><td>Optimal</td><td>O(n · target)</td><td>O(target)</td></tr></table></div></section>
+</main>
+<footer>DSA Interview Notes · Dynamic Programming · Part 5 · Java solutions · NeetCode 150 gap-fill</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

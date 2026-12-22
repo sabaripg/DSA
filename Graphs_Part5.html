@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Graphs — Part 5 | DSA Interview Notes</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" rel="stylesheet"/>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --card-border:#e3e6ee; --text:#1c1f2a; --muted:#6b7280;
+    --accent:#3454d1; --accent2:#0e8a76; --easy:#2e7d32; --medium:#a86b00; --hard:#c62828;
+    --tamil:#8a5a00; --tamil-bg:#fff6e0; --tamil-border:#e8c777;
+    --hint:#fffaeb; --hint-border:#e8d290; --hint-text:#8a6d1a;
+    --brute:#fdecea; --brute-border:#eab3ad; --brute-text:#a83232;
+    --opt:#eaf7ec; --opt-border:#a9d9ae; --opt-text:#1f7a4f;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header{ padding:32px 24px 20px; border-bottom:1px solid var(--card-border); background:linear-gradient(180deg,#ffffff,#f6f7fb); }
+  header h1{margin:0 0 6px; font-size:28px;}
+  header p.sub{color:var(--muted); margin:4px 0;}
+  nav.toc{ max-width:900px; margin:20px auto 0; padding:16px 20px; background:var(--card); border:1px solid var(--card-border); border-radius:10px; }
+  nav.toc h2{margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:24px;}
+  nav.toc li{margin-bottom:6px;}
+  nav.toc a{color:var(--accent); text-decoration:none; font-size:14px;}
+  nav.toc a:hover{text-decoration:underline;}
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  section.problem{ background:var(--card); border:1px solid var(--card-border); border-radius:12px; padding:22px 24px; margin-bottom:26px; scroll-margin-top:16px; box-shadow:0 1px 2px rgba(20,20,40,.04); }
+  section.problem h2{margin:0 0 8px; font-size:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .badge{font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;}
+  .badge.easy{background:rgba(46,125,50,.10); color:var(--easy); border:1px solid var(--easy);}
+  .badge.medium{background:rgba(168,107,0,.10); color:var(--medium); border:1px solid var(--medium);}
+  .badge.hard{background:rgba(198,40,40,.10); color:var(--hard); border:1px solid var(--hard);}
+  .badge.company{background:rgba(52,84,209,.08); color:var(--accent); border:1px solid var(--accent);}
+  a.lc-link{color:var(--accent2); font-size:13px;}
+  .statement{color:var(--text); margin:10px 0;}
+  .io-block{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+  .io-card{background:#f7f8fc; border:1px solid var(--card-border); border-radius:8px; padding:10px 14px; flex:1; min-width:220px;}
+  .io-card .label{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px;}
+  .io-card code{color:var(--accent2); font-size:13.5px; word-break:break-word;}
+  details{margin:12px 0; border-radius:8px; overflow:hidden; border:1px solid var(--card-border);}
+  details summary{cursor:pointer; padding:10px 14px; font-weight:600; font-size:14px; list-style:none; user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary:before{content:"▶"; display:inline-block; margin-right:8px; font-size:10px; transition:transform .15s;}
+  details[open] summary:before{transform:rotate(90deg);}
+  details.tamil{background:var(--tamil-bg); border-color:var(--tamil-border);}
+  details.tamil summary{color:var(--tamil);}
+  details.hint{background:var(--hint); border-color:var(--hint-border);}
+  details.hint summary{color:var(--hint-text);}
+  details.brute{background:var(--brute); border-color:var(--brute-border);}
+  details.brute summary{color:var(--brute-text);}
+  details.optimal{background:var(--opt); border-color:var(--opt-border);}
+  details.optimal summary{color:var(--opt-text);}
+  details .inner{padding:4px 14px 14px;}
+  .complexity{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .complexity span{font-size:12.5px; background:#f3f4f8; border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; color:var(--muted);}
+  .complexity span b{color:var(--text);}
+  pre{margin:10px 0; border-radius:8px; overflow-x:auto; border:1px solid var(--card-border); background:#f9fafc;}
+  pre code.hljs{padding:14px !important; font-size:13px; background:transparent !important;}
+  table.dry-run{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px;}
+  table.dry-run th, table.dry-run td{border:1px solid var(--card-border); padding:6px 10px; text-align:center;}
+  table.dry-run th{background:#f3f4f8; color:var(--muted);}
+  table.dry-run td.hl{color:var(--accent2); font-weight:700;}
+  .array-viz{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap;}
+  .array-viz .cell{width:38px; height:38px; display:flex; align-items:center; justify-content:center; background:#f7f8fc; border:1px solid var(--card-border); border-radius:6px; font-size:14px; position:relative;}
+  .array-viz .cell.a{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .array-viz .cell.b{border-color:var(--hard); color:var(--hard); box-shadow:0 0 0 1px var(--hard) inset;}
+  .array-viz .cell .ptr{position:absolute; bottom:-18px; font-size:10px; color:var(--muted);}
+  .step-label{color:var(--muted); font-size:12.5px; margin:8px 0 2px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px;}
+
+  section.recognize{ max-width:900px; margin:20px auto 0; padding:20px 24px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; }
+  section.recognize h2{margin:0 0 10px; font-size:16px; color:var(--accent);}
+  section.recognize > p{margin:0 0 12px; color:var(--text); font-size:14px; line-height:1.6;}
+  ul.signals{margin:0; padding-left:20px;}
+  ul.signals li{margin-bottom:8px; font-size:14px; line-height:1.6; color:var(--text);}
+  ul.signals li b{color:var(--accent);}
+  .signals .tag{display:inline-block; font-size:11px; font-weight:700; background:rgba(52,84,209,.10); color:var(--accent); padding:2px 8px; border-radius:12px; margin-right:6px;}
+
+  /* new note format */
+  details.idea{background:#f1effd; border-color:#c9c2f2;}
+  details.idea summary{color:#5a3fc0;}
+  details.dry{background:#eef6fb; border-color:#b9d8ea;}
+  details.dry summary{color:#1d6a96;}
+  .step{margin:14px 0;}
+  .step-title{font-weight:700; font-size:15px; margin:4px 0 6px; display:flex; align-items:center; gap:8px;}
+  .step-title .num{display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; align-items:center; justify-content:center;}
+  details .inner p{margin:8px 0;}
+  details .inner ul{margin:6px 0; padding-left:20px;}
+  details .inner li{margin-bottom:6px;}
+  p.why{background:rgba(255,255,255,.6); border-left:3px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:14px;}
+  table.tcsc{border-collapse:collapse; width:100%; margin:8px 0; font-size:13px;}
+  table.tcsc th, table.tcsc td{border:1px solid var(--card-border); padding:6px 10px; text-align:left;}
+  table.tcsc th{background:#f3f4f8; color:var(--muted);}
+  details.why .inner{font-size:14px;}
+</style>
+</head>
+<body>
+<header>
+<h1>🕸️ Graphs — Part 5</h1>
+<p class="sub">Java solutions · Brute Force → Optimal · TC/SC · The 6 NeetCode 150 graph problems not in Graphs.html to Graphs_Part4.html: grid flood fills, multi-source BFS, and Union-Find.</p>
+<details class="tamil">
+<summary>💬 இந்த part-ல என்ன இருக்கு?</summary>
+<div class="inner">Indha Part 5-la rendu families: (1) grid problems — Max Area of Island, Pacific Atlantic (reverse flood fill), Walls and Gates (multi-source BFS); (2) Union-Find (DSU) — Redundant Connection, Connected Components, Graph Valid Tree. DSU template-a onnu ezhudhi vechukonga, interview-la 2 nimishathula ezhudhanum.</div>
+</details>
+</header>
+<section class="recognize">
+<h2>🔍 Pattern Radar — Flood Fill, Multi-Source BFS or Union-Find?</h2>
+<p>Grid and connectivity questions are 3 templates. Pick the template first, then the problem is just bookkeeping.</p>
+<ul class="signals">
+<li><span class="tag">"Size / count of regions in a grid"</span> DFS flood fill from each unvisited land cell, sinking or marking as you go (Max Area of Island, Number of Islands).</li>
+<li><span class="tag">"Can water reach the border"</span> Flip it: flood <b>from</b> the borders uphill, then intersect the two reachable sets (Pacific Atlantic).</li>
+<li><span class="tag">"Distance to the nearest X"</span> Put <b>every</b> X in the queue first and run one BFS (Walls and Gates, Rotting Oranges).</li>
+<li><span class="tag">"Edges arrive one by one; cycle? connected?"</span> Union-Find: <code>find</code> with path compression, <code>union</code> by rank. A union that finds the same root means a cycle (Redundant Connection, Graph Valid Tree).</li>
+</ul>
+<p style="margin-top:12px;"><b>Tree check rule:</b> an undirected graph with n nodes is a tree exactly when it has n − 1 edges and is connected (equivalently, n − 1 edges and no cycle).</p>
+</section>
+<nav class="toc">
+<h2>Problems in this pattern</h2>
+<ol>
+<li><a href="#q1">Max Area of Island — LC 695</a></li>
+<li><a href="#q2">Pacific Atlantic Water Flow — LC 417</a></li>
+<li><a href="#q3">Walls and Gates — LC 286</a></li>
+<li><a href="#q4">Redundant Connection — LC 684</a></li>
+<li><a href="#q5">Number of Connected Components in an Undirected Graph — LC 323</a></li>
+<li><a href="#q6">Graph Valid Tree — LC 261</a></li>
+</ol>
+</nav>
+<main>
+<section class="problem" id="q1"><h2>Q1. Max Area of Island <span class="badge medium">Medium</span> <span class="badge company">LC 695</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">You are given an <code>m x n</code> binary matrix <code>grid</code>. An island is a group of <code>1</code>s connected 4-directionally. The area of an island is the number of cells in it. Return the maximum area of an island, or <code>0</code> if there is none.</p>
+<a class="lc-link" href="https://leetcode.com/problems/max-area-of-island/" target="_blank">leetcode.com/problems/max-area-of-island</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>grid = [[0,0,1,0,0],[0,1,1,1,0],[0,0,1,0,0],[1,1,0,0,0]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>5</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>grid = [[0,0,0,0]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>0</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>0/1 grid. Connected 1s = island, area = cells count. <b>Biggest island-oda area</b> enna?</p><p><b>Input:</b> <code>[[0,0,1,0,0],[0,1,1,1,0],[0,0,1,0,0],[1,1,0,0,0]]</code><br/><b>Expected output:</b> <code>5</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Number of Islands, but each DFS returns how many cells it sank: <code>1 + dfs(up) + dfs(down) + dfs(left) + dfs(right)</code>. Keep the maximum.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Number of Islands template dhaan. Land cell kedaicha DFS start; DFS ovvoru cell-ayum 0 aakki (sink) <code>1 + 4 neighbours</code> return pannum. Adhu island area. Max track pannunga.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Fresh BFS From Every Land Cell</summary><div class="inner"><p class="why"><b>Idea:</b> Ovvoru land cell-layum thaniya BFS (fresh visited) panni andha island size count. Same island-a thirumba thirumba count pannuvom: O((m·n)²).</p><pre><code class="language-java">static int maxAreaBrute(int[][] grid) {
+    int m = grid.length, n = grid[0].length, best = 0;
+    int[][] dirs = {{1,0},{-1,0},{0,1},{0,-1}};
+    for (int r = 0; r &lt; m; r++)
+        for (int c = 0; c &lt; n; c++) {
+            if (grid[r][c] != 1) continue;
+            boolean[][] seen = new boolean[m][n];          // new visited array each time
+            Deque&lt;int[]&gt; q = new ArrayDeque&lt;&gt;();
+            q.add(new int[]{r, c}); seen[r][c] = true;
+            int area = 0;
+            while (!q.isEmpty()) {
+                int[] p = q.poll(); area++;
+                for (int[] d : dirs) {
+                    int nr = p[0] + d[0], nc = p[1] + d[1];
+                    if (nr &gt;= 0 &amp;&amp; nr &lt; m &amp;&amp; nc &gt;= 0 &amp;&amp; nc &lt; n &amp;&amp; grid[nr][nc] == 1 &amp;&amp; !seen[nr][nc]) {
+                        seen[nr][nc] = true; q.add(new int[]{nr, nc});
+                    }
+                }
+            }
+            best = Math.max(best, area);
+        }
+    return best;
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O((m·n)²)</b> — each island re-explored per cell</span>
+<span>Space: <b>O(m·n)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — DFS That Sinks and Counts</summary><div class="inner"><p class="why"><b>Why this approach?</b> Ovvoru cell oru thadava sink aagum: O(m·n) time, O(m·n) recursion worst.</p><pre><code class="language-java">class Solution {
+    public int maxAreaOfIsland(int[][] grid) {
+        int best = 0;
+        for (int r = 0; r &lt; grid.length; r++)
+            for (int c = 0; c &lt; grid[0].length; c++)
+                if (grid[r][c] == 1) best = Math.max(best, sink(grid, r, c));
+        return best;
+    }
+
+    private int sink(int[][] g, int r, int c) {
+        if (r &lt; 0 || c &lt; 0 || r &gt;= g.length || c &gt;= g[0].length || g[r][c] != 1) return 0;
+        g[r][c] = 0;                                   // mark visited by sinking
+        return 1 + sink(g, r + 1, c) + sink(g, r - 1, c) + sink(g, r, c + 1) + sink(g, r, c - 1);
+    }
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(m·n)</b> — each cell once</span>
+<span>Space: <b>O(m·n)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — grid above</p>
+<table class="dry-run">
+<tr><th>Start cell</th><th>Cells sunk</th><th>Area</th><th>best</th></tr>
+<tr><td>(0,2)</td><td>(0,2),(1,2),(1,1),(1,3),(2,2)</td><td>5</td><td class="hl">5</td></tr>
+<tr><td>(3,0)</td><td>(3,0),(3,1)</td><td>2</td><td class="hl">5</td></tr>
+<tr><td>rest</td><td>all 0</td><td>—</td><td class="hl">5</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O((m·n)²)</td><td>O(m·n)</td></tr><tr><td>Optimal</td><td>O(m·n)</td><td>O(m·n)</td></tr></table></div></section>
+<section class="problem" id="q2"><h2>Q2. Pacific Atlantic Water Flow <span class="badge medium">Medium</span> <span class="badge company">LC 417</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">An <code>m x n</code> island has heights <code>heights[r][c]</code>. The Pacific touches the top and left edges; the Atlantic touches the bottom and right edges. Water flows from a cell to a 4-neighbour with height less than or equal to it. Return all cells from which water can reach <b>both</b> oceans.</p>
+<a class="lc-link" href="https://leetcode.com/problems/pacific-atlantic-water-flow/" target="_blank">leetcode.com/problems/pacific-atlantic-water-flow</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>heights = [[1,2,2,3,5],[3,2,3,4,4],[2,4,5,3,1],[6,7,1,4,5],[5,1,1,2,4]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[[0,4],[1,3],[1,4],[2,2],[3,0],[3,1],[4,0]]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>heights = [[1]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[[0,0]]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Height grid. Top/left = Pacific, bottom/right = Atlantic. Thanni same illa <b>kammiya height</b> neighbour-ku ōdum. Endha cells-la irundhu thanni <b>rendu oceans-kum</b> pōgum?</p><p><b>Input:</b> 5×5 heights (above)<br/><b>Expected output:</b> 7 cells (above)</p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Checking every cell separately is slow. Reverse the flow: start from the Pacific border cells and walk <b>uphill</b> (to neighbours with height ≥ current). That marks every cell that can drain into the Pacific. Do the same for the Atlantic, then take cells marked by both.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Ovvoru cell-la irundhu keezha ōdi paakkaradhu slow. <b>Reverse thinking</b>: ocean-la irundhu <b>mēla ēri</b> (height ≥ current) varra cells ellam andha ocean-ku drain aagum.</p><ul><li>Pacific border cells-la irundhu DFS → <code>pac[][]</code> mark.</li><li>Atlantic border-la irundhu DFS → <code>atl[][]</code>.</li><li>Rendulayum true = answer.</li></ul></div></details>
+<details class="brute step"><summary>🧩 Brute Force — DFS Downhill From Every Cell</summary><div class="inner"><p class="why"><b>Idea:</b> Ovvoru cell-la irundhum DFS panni (downhill) rendu oceans reach aagudhaa check. O((m·n)²).</p><pre><code class="language-java">static List&lt;List&lt;Integer&gt;&gt; pacificAtlanticBrute(int[][] h) {
+    int m = h.length, n = h[0].length;
+    List&lt;List&lt;Integer&gt;&gt; res = new ArrayList&lt;&gt;();
+    for (int r = 0; r &lt; m; r++)
+        for (int c = 0; c &lt; n; c++) {
+            boolean[] reach = new boolean[2];              // [pacific, atlantic]
+            flowDown(h, r, c, new boolean[m][n], reach);
+            if (reach[0] &amp;&amp; reach[1]) res.add(List.of(r, c));
+        }
+    return res;
+}
+static void flowDown(int[][] h, int r, int c, boolean[][] seen, boolean[] reach) {
+    int m = h.length, n = h[0].length;
+    seen[r][c] = true;
+    if (r == 0 || c == 0) reach[0] = true;
+    if (r == m - 1 || c == n - 1) reach[1] = true;
+    int[][] dirs = {{1,0},{-1,0},{0,1},{0,-1}};
+    for (int[] d : dirs) {
+        int nr = r + d[0], nc = c + d[1];
+        if (nr &gt;= 0 &amp;&amp; nr &lt; m &amp;&amp; nc &gt;= 0 &amp;&amp; nc &lt; n &amp;&amp; !seen[nr][nc] &amp;&amp; h[nr][nc] &lt;= h[r][c])
+            flowDown(h, nr, nc, seen, reach);
+    }
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O((m·n)²)</b> — a full DFS per cell</span>
+<span>Space: <b>O(m·n)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Reverse Flood Fill From Both Borders</summary><div class="inner"><p class="why"><b>Why this approach?</b> Rendu flood fills, ovvoru cell max rendu thadava: O(m·n) time and space.</p><pre><code class="language-java">class Solution {
+    public List&lt;List&lt;Integer&gt;&gt; pacificAtlantic(int[][] h) {
+        int m = h.length, n = h[0].length;
+        boolean[][] pac = new boolean[m][n], atl = new boolean[m][n];
+        for (int r = 0; r &lt; m; r++) { climb(h, r, 0, pac); climb(h, r, n - 1, atl); }
+        for (int c = 0; c &lt; n; c++) { climb(h, 0, c, pac); climb(h, m - 1, c, atl); }
+
+        List&lt;List&lt;Integer&gt;&gt; res = new ArrayList&lt;&gt;();
+        for (int r = 0; r &lt; m; r++)
+            for (int c = 0; c &lt; n; c++)
+                if (pac[r][c] &amp;&amp; atl[r][c]) res.add(List.of(r, c));
+        return res;
+    }
+
+    private void climb(int[][] h, int r, int c, boolean[][] seen) {
+        if (seen[r][c]) return;
+        seen[r][c] = true;
+        int[][] dirs = {{1,0},{-1,0},{0,1},{0,-1}};
+        for (int[] d : dirs) {
+            int nr = r + d[0], nc = c + d[1];
+            if (nr &gt;= 0 &amp;&amp; nr &lt; h.length &amp;&amp; nc &gt;= 0 &amp;&amp; nc &lt; h[0].length &amp;&amp; h[nr][nc] &gt;= h[r][c])
+                climb(h, nr, nc, seen);                // walk uphill from the ocean
+        }
+    }
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(m·n)</b> — two flood fills</span>
+<span>Space: <b>O(m·n)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — heights above, a few cells</p>
+<table class="dry-run">
+<tr><th>Cell (height)</th><th>pac?</th><th>atl?</th><th>In answer?</th></tr>
+<tr><td>(0,4) 5</td><td>yes (top edge)</td><td>yes (right edge)</td><td class="hl">yes</td></tr>
+<tr><td>(2,2) 5</td><td>yes via (1,2)=3 → (0,2)</td><td>yes via (3,2)=1 → (4,2) bottom edge</td><td class="hl">yes</td></tr>
+<tr><td>(0,0) 1</td><td>yes</td><td>no (everything around is higher, cannot drain right/down)</td><td class="hl">no</td></tr>
+<tr><td>(4,4) 4</td><td>no</td><td>yes</td><td class="hl">no</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O((m·n)²)</td><td>O(m·n)</td></tr><tr><td>Optimal</td><td>O(m·n)</td><td>O(m·n)</td></tr></table></div></section>
+<section class="problem" id="q3"><h2>Q3. Walls and Gates <span class="badge medium">Medium</span> <span class="badge company">LC 286</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">You are given an <code>m x n</code> grid <code>rooms</code>: <code>-1</code> is a wall, <code>0</code> is a gate, and <code>INF = 2147483647</code> is an empty room. Fill each empty room with the distance to its nearest gate (4-directional steps). If it cannot reach a gate, leave it as <code>INF</code>. Modify in place.</p>
+<a class="lc-link" href="https://leetcode.com/problems/walls-and-gates/" target="_blank">leetcode.com/problems/walls-and-gates</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>rooms = [[INF,-1,0,INF],[INF,INF,INF,-1],[INF,-1,INF,-1],[0,-1,INF,INF]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[[3,-1,0,1],[2,2,1,-1],[1,-1,2,-1],[0,-1,3,4]]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Grid: −1 wall, 0 gate, INF empty room. Ovvoru room-layum <b>nearest gate-ku distance</b> fill pannanum (reach aagalana INF-aave).</p><p><b>Input:</b> 4×4 grid (above)<br/><b>Expected output:</b> <code>[[3,-1,0,1],[2,2,1,-1],[1,-1,2,-1],[0,-1,3,4]]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Do not BFS from every room. Put <b>all gates</b> in the queue at once and BFS outward. The first time BFS reaches a room is from its nearest gate, so its distance is final.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p><b>Multi-source BFS</b> (Rotting Oranges maadhiri): ellā gates-ayum start-laye queue-la podunga. BFS level by level veliya pōgum; room mudhal thadava reach aagumbodhu adhu nearest gate-la irundhu dhaan, so <code>dist = parent + 1</code>.</p><p>INF room-a mattum update pannunga (adhuve visited check).</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — BFS From Every Room</summary><div class="inner"><p class="why"><b>Idea:</b> Ovvoru empty room-la irundhu thaniya BFS panni nearest gate kandupidi. O((m·n)²).</p><pre><code class="language-java">static void wallsAndGatesBrute(int[][] rooms) {
+    int m = rooms.length, n = rooms[0].length, INF = Integer.MAX_VALUE;
+    int[][] dirs = {{1,0},{-1,0},{0,1},{0,-1}};
+    int[][] ans = new int[m][];
+    for (int i = 0; i &lt; m; i++) ans[i] = rooms[i].clone();
+    for (int r = 0; r &lt; m; r++)
+        for (int c = 0; c &lt; n; c++) {
+            if (rooms[r][c] != INF) continue;
+            int[][] dist = new int[m][n];
+            for (int[] row : dist) Arrays.fill(row, -1);
+            Deque&lt;int[]&gt; q = new ArrayDeque&lt;&gt;();
+            q.add(new int[]{r, c}); dist[r][c] = 0;
+            while (!q.isEmpty()) {
+                int[] p = q.poll();
+                if (rooms[p[0]][p[1]] == 0) { ans[r][c] = dist[p[0]][p[1]]; break; }   // nearest gate
+                for (int[] d : dirs) {
+                    int nr = p[0] + d[0], nc = p[1] + d[1];
+                    if (nr &gt;= 0 &amp;&amp; nr &lt; m &amp;&amp; nc &gt;= 0 &amp;&amp; nc &lt; n &amp;&amp; rooms[nr][nc] != -1 &amp;&amp; dist[nr][nc] == -1) {
+                        dist[nr][nc] = dist[p[0]][p[1]] + 1; q.add(new int[]{nr, nc});
+                    }
+                }
+            }
+        }
+    for (int i = 0; i &lt; m; i++) rooms[i] = ans[i];
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O((m·n)²)</b> — a BFS per room</span>
+<span>Space: <b>O(m·n)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Multi-Source BFS From All Gates</summary><div class="inner"><p class="why"><b>Why this approach?</b> Ellā gates-um serthu oru BFS: O(m·n) time and space.</p><pre><code class="language-java">class Solution {
+    public void wallsAndGates(int[][] rooms) {
+        int m = rooms.length, n = rooms[0].length, INF = Integer.MAX_VALUE;
+        Deque&lt;int[]&gt; q = new ArrayDeque&lt;&gt;();
+        for (int r = 0; r &lt; m; r++)
+            for (int c = 0; c &lt; n; c++)
+                if (rooms[r][c] == 0) q.add(new int[]{r, c});      // every gate is a source
+
+        int[][] dirs = {{1,0},{-1,0},{0,1},{0,-1}};
+        while (!q.isEmpty()) {
+            int[] p = q.poll();
+            for (int[] d : dirs) {
+                int nr = p[0] + d[0], nc = p[1] + d[1];
+                if (nr &lt; 0 || nc &lt; 0 || nr &gt;= m || nc &gt;= n || rooms[nr][nc] != INF) continue;
+                rooms[nr][nc] = rooms[p[0]][p[1]] + 1;               // first visit = nearest gate
+                q.add(new int[]{nr, nc});
+            }
+        }
+    }
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(m·n)</b> — each cell enqueued once</span>
+<span>Space: <b>O(m·n)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — grid above (gates at (0,2) and (3,0))</p>
+<table class="dry-run">
+<tr><th>BFS level</th><th>Rooms filled</th></tr>
+<tr><td>0</td><td class="hl">gates (0,2), (3,0)</td></tr>
+<tr><td>1</td><td class="hl">(0,3)=1, (1,2)=1, (2,0)=1</td></tr>
+<tr><td>2</td><td class="hl">(1,1)=2, (2,2)=2, (1,0)=2</td></tr>
+<tr><td>3</td><td class="hl">(0,0)=3, (3,2)=3</td></tr>
+<tr><td>4</td><td class="hl">(3,3)=4</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O((m·n)²)</td><td>O(m·n)</td></tr><tr><td>Optimal</td><td>O(m·n)</td><td>O(m·n)</td></tr></table></div></section>
+<section class="problem" id="q4"><h2>Q4. Redundant Connection <span class="badge medium">Medium</span> <span class="badge company">LC 684</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">A tree with <code>n</code> nodes labelled <code>1..n</code> had one extra edge added. Given the <code>edges</code> list, return an edge that can be removed so the result is a tree. If there are several answers, return the one that occurs <b>last</b> in the input.</p>
+<a class="lc-link" href="https://leetcode.com/problems/redundant-connection/" target="_blank">leetcode.com/problems/redundant-connection</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>edges = [[1,2],[1,3],[2,3]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[2,3]</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>edges = [[1,2],[2,3],[3,4],[1,4],[1,5]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>[1,4]</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>Tree-la oru extra edge add pannirukkaanga (adhanaala oru cycle). Edhai remove panna tree aagum? Neraya answers irundhaa input-la <b>kadaisi-a varra</b> edge.</p><p><b>Input:</b> <code>[[1,2],[1,3],[2,3]]</code><br/><b>Expected output:</b> <code>[2,3]</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Add edges one by one with Union-Find. The first edge whose two ends already have the same root closes a cycle; that is the answer (and it is the last edge of that cycle in input order).</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p><b>Union-Find</b>: edges-a order-a add pannunga. <code>find(u) == find(v)</code> na u, v already connected, indha edge cycle-a close pannudhu → idhu dhaan answer.</p><p>DSU template: <code>parent[]</code>, <code>find</code> with path compression, <code>union</code> by rank. Almost O(1) per operation.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Remove Each Edge (From the End), Check Connectivity</summary><div class="inner"><p class="why"><b>Idea:</b> Kadaisi edge-la irundhu pinnaadi: andha edge-a remove panni meedhi graph connected-aa (DFS) nu check. Connected aana adhu answer. O(n²).</p><pre><code class="language-java">static int[] findRedundantBrute(int[][] edges) {
+    int n = edges.length;
+    for (int skip = n - 1; skip &gt;= 0; skip--) {
+        List&lt;List&lt;Integer&gt;&gt; g = new ArrayList&lt;&gt;();
+        for (int i = 0; i &lt;= n; i++) g.add(new ArrayList&lt;&gt;());
+        for (int i = 0; i &lt; n; i++) if (i != skip) {
+            g.get(edges[i][0]).add(edges[i][1]); g.get(edges[i][1]).add(edges[i][0]);
+        }
+        boolean[] seen = new boolean[n + 1];
+        Deque&lt;Integer&gt; st = new ArrayDeque&lt;&gt;(); st.push(1); seen[1] = true; int count = 1;
+        while (!st.isEmpty()) for (int nb : g.get(st.pop())) if (!seen[nb]) { seen[nb] = true; count++; st.push(nb); }
+        if (count == n) return edges[skip];      // n nodes, n-1 edges, connected = tree
+    }
+    return new int[0];
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n²)</b> — a DFS per removed edge</span>
+<span>Space: <b>O(n)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Union-Find, First Edge That Joins the Same Set</summary><div class="inner"><p class="why"><b>Why this approach?</b> Oru pass, DSU: O(n · α(n)) ≈ O(n) time, O(n) space.</p><pre><code class="language-java">class Solution {
+    private int[] parent, rank;
+
+    public int[] findRedundantConnection(int[][] edges) {
+        int n = edges.length;
+        parent = new int[n + 1]; rank = new int[n + 1];
+        for (int i = 0; i &lt;= n; i++) parent[i] = i;
+        for (int[] e : edges)
+            if (!union(e[0], e[1])) return e;        // already connected -&gt; this edge closes a cycle
+        return new int[0];
+    }
+
+    private int find(int x) {
+        if (parent[x] != x) parent[x] = find(parent[x]);   // path compression
+        return parent[x];
+    }
+
+    private boolean union(int a, int b) {
+        int ra = find(a), rb = find(b);
+        if (ra == rb) return false;
+        if (rank[ra] &lt; rank[rb]) { int t = ra; ra = rb; rb = t; }
+        parent[rb] = ra;                                    // union by rank
+        if (rank[ra] == rank[rb]) rank[ra]++;
+        return true;
+    }
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n · α(n))</b> — almost linear</span>
+<span>Space: <b>O(n)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — edges = [[1,2],[2,3],[3,4],[1,4],[1,5]]</p>
+<table class="dry-run">
+<tr><th>Edge</th><th>find(u), find(v)</th><th>Action</th></tr>
+<tr><td>1-2</td><td>1, 2</td><td class="hl">union</td></tr>
+<tr><td>2-3</td><td>1, 3</td><td class="hl">union</td></tr>
+<tr><td>3-4</td><td>1, 4</td><td class="hl">union</td></tr>
+<tr><td>1-4</td><td>1, 1</td><td class="hl">same root → return [1,4]</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(n²)</td><td>O(n)</td></tr><tr><td>Optimal</td><td>O(n · α(n))</td><td>O(n)</td></tr></table></div></section>
+<section class="problem" id="q5"><h2>Q5. Number of Connected Components in an Undirected Graph <span class="badge medium">Medium</span> <span class="badge company">LC 323</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">You have a graph of <code>n</code> nodes labelled <code>0..n−1</code> and a list of undirected <code>edges</code>. Return the number of connected components.</p>
+<a class="lc-link" href="https://leetcode.com/problems/number-of-connected-components-in-an-undirected-graph/" target="_blank">leetcode.com/problems/number-of-connected-components-in-an-undirected-graph</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>n = 5, edges = [[0,1],[1,2],[3,4]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>2</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>n = 5, edges = [[0,1],[1,2],[2,3],[3,4]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>1</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>n nodes, undirected edges. Evvalavu <b>connected components</b>?</p><p><b>Input:</b> <code>n = 5, edges = [[0,1],[1,2],[3,4]]</code><br/><b>Expected output:</b> <code>2</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">Start with <code>n</code> components. Every successful Union-Find union merges two components, so subtract one. Or: count how many times you start a fresh DFS.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Count = n-la start. Ovvoru edge-kum <code>union(u, v)</code>; rendu different components merge aana <code>count--</code>. Same component-na onnum illa.</p><p>Number of Provinces (Graphs_Part2) idhe problem, matrix input-la.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — Adjacency List + DFS Count</summary><div class="inner"><p class="why"><b>Idea:</b> Adjacency list build panni, unvisited node-la DFS start aagumbodhellam count++. Idhuvum O(n + e), valid answer; DSU edges stream-a varra follow-ups-ku better.</p><pre><code class="language-java">static int countComponentsBrute(int n, int[][] edges) {
+    List&lt;List&lt;Integer&gt;&gt; g = new ArrayList&lt;&gt;();
+    for (int i = 0; i &lt; n; i++) g.add(new ArrayList&lt;&gt;());
+    for (int[] e : edges) { g.get(e[0]).add(e[1]); g.get(e[1]).add(e[0]); }
+    boolean[] seen = new boolean[n];
+    int count = 0;
+    for (int s = 0; s &lt; n; s++) {
+        if (seen[s]) continue;
+        count++;                                     // new component
+        Deque&lt;Integer&gt; st = new ArrayDeque&lt;&gt;(); st.push(s); seen[s] = true;
+        while (!st.isEmpty()) for (int nb : g.get(st.pop())) if (!seen[nb]) { seen[nb] = true; st.push(nb); }
+    }
+    return count;
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n + e)</b> — DFS</span>
+<span>Space: <b>O(n + e)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Union-Find, Count Successful Unions</summary><div class="inner"><p class="why"><b>Why this approach?</b> DSU: O(e · α(n)) time, O(n) space, adjacency list theva illa.</p><pre><code class="language-java">class Solution {
+    private int[] parent;
+
+    public int countComponents(int n, int[][] edges) {
+        parent = new int[n];
+        for (int i = 0; i &lt; n; i++) parent[i] = i;
+        int count = n;
+        for (int[] e : edges) {
+            int a = find(e[0]), b = find(e[1]);
+            if (a != b) { parent[a] = b; count--; }   // two components became one
+        }
+        return count;
+    }
+
+    private int find(int x) {
+        while (parent[x] != x) {
+            parent[x] = parent[parent[x]];           // path halving
+            x = parent[x];
+        }
+        return x;
+    }
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(e · α(n))</b> — almost linear</span>
+<span>Space: <b>O(n)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — n = 5, edges = [[0,1],[1,2],[3,4]]</p>
+<table class="dry-run">
+<tr><th>Edge</th><th>Roots</th><th>count</th></tr>
+<tr><td>start</td><td>—</td><td class="hl">5</td></tr>
+<tr><td>0-1</td><td>0, 1 differ</td><td class="hl">4</td></tr>
+<tr><td>1-2</td><td>1, 2 differ</td><td class="hl">3</td></tr>
+<tr><td>3-4</td><td>3, 4 differ</td><td class="hl">2 → answer</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(n + e)</td><td>O(n + e)</td></tr><tr><td>Optimal</td><td>O(e · α(n))</td><td>O(n)</td></tr></table></div></section>
+<section class="problem" id="q6"><h2>Q6. Graph Valid Tree <span class="badge medium">Medium</span> <span class="badge company">LC 261</span></h2>
+<div class="step"><div class="step-title"><span class="num">1</span> Problem</div>
+<p class="statement">Given <code>n</code> nodes labelled <code>0..n−1</code> and a list of undirected <code>edges</code>, return <code>true</code> if these edges make up a valid tree.</p>
+<a class="lc-link" href="https://leetcode.com/problems/graph-valid-tree/" target="_blank">leetcode.com/problems/graph-valid-tree</a>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>n = 5, edges = [[0,1],[0,2],[0,3],[1,4]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>true</code></div>
+</div>
+<div class="io-block">
+<div class="io-card"><div class="label">Input</div><code>n = 5, edges = [[0,1],[1,2],[2,3],[1,3],[1,4]]</code></div>
+<div class="io-card"><div class="label">Output</div><code>false</code></div>
+</div>
+</div>
+<details class="tamil step" open=""><summary>💬 Tanglish-la purinjikko — problem enna?</summary><div class="inner"><p>n nodes, edges list. Idhu <b>valid tree</b>-aa? (Ellām connected, cycle illa.)</p><p><b>Input:</b> <code>n = 5, edges = [[0,1],[0,2],[0,3],[1,4]]</code><br/><b>Expected output:</b> <code>true</code></p></div></details>
+<details class="hint step">
+<summary>💡 Hint</summary>
+<div class="inner">A tree has exactly <code>n − 1</code> edges and no cycle. Check the edge count first, then add edges with Union-Find: any edge joining two nodes that are already connected makes a cycle.</div>
+</details>
+<details class="idea step" open=""><summary>🧠 Solution idea — Tanglish-la</summary><div class="inner"><p>Tree rule: <b>edges == n − 1</b> and <b>cycle illa</b> (idhu rendum irundhaa automatic-a connected).</p><p>So mudhal-la edge count check, appuram DSU: oru edge-oda rendu ends already same root-na cycle → false.</p></div></details>
+<details class="brute step"><summary>🧩 Brute Force — DFS Path Check Before Adding Each Edge</summary><div class="inner"><p class="why"><b>Idea:</b> Ovvoru edge-a add pannumbodhum, u-la irundhu v-ku already path irukkaa nu DFS panni check (irundhaa cycle). Appuram connected check. O(e · (n + e)).</p><pre><code class="language-java">static boolean validTreeBrute(int n, int[][] edges) {
+    List&lt;List&lt;Integer&gt;&gt; g = new ArrayList&lt;&gt;();
+    for (int i = 0; i &lt; n; i++) g.add(new ArrayList&lt;&gt;());
+    for (int[] e : edges) {
+        if (hasPath(g, e[0], e[1], n)) return false;     // would close a cycle
+        g.get(e[0]).add(e[1]); g.get(e[1]).add(e[0]);
+    }
+    for (int v = 1; v &lt; n; v++) if (!hasPath(g, 0, v, n)) return false;   // must be connected
+    return true;
+}
+static boolean hasPath(List&lt;List&lt;Integer&gt;&gt; g, int s, int t, int n) {
+    if (s == t) return true;
+    boolean[] seen = new boolean[n];
+    Deque&lt;Integer&gt; st = new ArrayDeque&lt;&gt;(); st.push(s); seen[s] = true;
+    while (!st.isEmpty()) for (int nb : g.get(st.pop())) {
+        if (nb == t) return true;
+        if (!seen[nb]) { seen[nb] = true; st.push(nb); }
+    }
+    return false;
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(e · (n + e))</b> — a DFS per edge</span>
+<span>Space: <b>O(n + e)</b></span>
+</div></div></details>
+<details class="optimal step" open=""><summary>✅ Optimal — Edge Count + Union-Find Cycle Check</summary><div class="inner"><p class="why"><b>Why this approach?</b> Count check + DSU: O(n · α(n)) time, O(n) space.</p><pre><code class="language-java">class Solution {
+    private int[] parent;
+
+    public boolean validTree(int n, int[][] edges) {
+        if (edges.length != n - 1) return false;         // a tree has exactly n-1 edges
+        parent = new int[n];
+        for (int i = 0; i &lt; n; i++) parent[i] = i;
+        for (int[] e : edges) {
+            int a = find(e[0]), b = find(e[1]);
+            if (a == b) return false;                     // cycle
+            parent[a] = b;
+        }
+        return true;                                      // n-1 edges + no cycle = connected
+    }
+
+    private int find(int x) {
+        if (parent[x] != x) parent[x] = find(parent[x]);
+        return parent[x];
+    }
+}</code></pre>
+<div class="complexity">
+<span>Time: <b>O(n · α(n))</b> — almost linear</span>
+<span>Space: <b>O(n)</b></span>
+</div></div></details>
+<details class="dry step" open=""><summary>🔍 Dry Run</summary><div class="inner"><p class="step-label">Dry Run — n = 5, edges = [[0,1],[1,2],[2,3],[1,3],[1,4]]</p>
+<table class="dry-run">
+<tr><th>Check</th><th>Result</th></tr>
+<tr><td>edges == n − 1?</td><td class="hl">5 ≠ 4 → false immediately</td></tr>
+<tr><td>(if we kept going) 1-3</td><td class="hl">find(1) == find(3) → cycle</td></tr>
+</table></div></details>
+<div class="step"><div class="step-title"><span class="num">⏱</span> Time &amp; Space summary</div><table class="tcsc"><tr><th>Approach</th><th>Time</th><th>Space</th></tr><tr><td>Brute force</td><td>O(e · (n + e))</td><td>O(n + e)</td></tr><tr><td>Optimal</td><td>O(n · α(n))</td><td>O(n)</td></tr></table></div></section>
+</main>
+<footer>DSA Interview Notes · Graphs · Part 5 · Java solutions · NeetCode 150 gap-fill</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>
